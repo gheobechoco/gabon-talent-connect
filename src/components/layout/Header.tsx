@@ -44,6 +44,12 @@ const Header = () => {
 
           {/* Desktop CTA */}
           <div className="hidden lg:flex items-center gap-3">
+            <Link to="/espace-recruteur">
+              <Button variant="outline" size="sm" className="gap-2">
+                <Building2 className="w-4 h-4" />
+                Espace Recruteur
+              </Button>
+            </Link>
             <Button variant="ghost" size="sm">
               Se connecter
             </Button>
