@@ -1,3 +1,4 @@
+import { Link } from "react-router-dom";
 import Header from "@/components/layout/Header";
 import Footer from "@/components/layout/Footer";
 import SearchBar from "@/components/SearchBar";
@@ -103,10 +104,12 @@ const Index = () => {
                 Créer mon PorteCV
                 <ArrowRight className="w-5 h-5" />
               </Button>
-              <Button variant="hero-outline" size="xl" className="gap-2">
-                <Building2 className="w-5 h-5" />
-                Espace Recruteur
-              </Button>
+              <Link to="/espace-recruteur">
+                <Button variant="hero-outline" size="xl" className="gap-2">
+                  <Building2 className="w-5 h-5" />
+                  Espace Recruteur
+                </Button>
+              </Link>
             </div>
           </div>
 

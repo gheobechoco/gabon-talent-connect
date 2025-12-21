@@ -1,0 +1,106 @@
+import { Button } from "@/components/ui/button";
+import { Check, X, Info, ShoppingCart } from "lucide-react";
+import { cn } from "@/lib/utils";
+
+interface PricingCardProps {
+  name: string;
+  description: string;
+  priceFCFA?: number;
+  priceUSD?: number;
+  isFree?: boolean;
+  features: { text: string; included: boolean }[];
+  ctaLabel: string;
+  popular?: boolean;
+  onAddToCart?: () => void;
+}
+
+const PricingCard = ({
+  name,
+  description,
+  priceFCFA,
+  priceUSD,
+  isFree = false,
+  features,
+  ctaLabel,
+  popular = false,
+  onAddToCart,
+}: PricingCardProps) => {
+  return (
+    <div
+      className={cn(
+        "relative bg-card rounded-xl border overflow-hidden transition-all duration-300 hover:shadow-lg",
+        popular
+          ? "border-primary shadow-burgundy scale-105 z-10"
+          : "border-border hover:border-primary/30"
+      )}
+    >
+      {popular && (
+        <div className="absolute top-0 left-0 right-0 bg-accent text-accent-foreground text-center py-2 text-sm font-semibold">
+          Meilleur rapport qualité/prix
+        </div>
+      )}
+
+      <div className={cn("p-6", popular && "pt-12")}>
+        {/* Header */}
+        <h3 className="font-display text-2xl font-bold text-primary text-center mb-2">
+          {name}
+        </h3>
+        <p className="text-muted-foreground text-center text-sm mb-6">
+          {description}
+        </p>
+
+        {/* Price */}
+        <div className="text-center mb-6">
+          {isFree ? (
+            <div className="text-4xl font-bold text-success">Gratuit</div>
+          ) : (
+            <>
+              <div className="text-3xl font-bold text-primary">
+                {priceFCFA?.toLocaleString("fr-FR")} FCFA
+              </div>
+              <div className="text-lg text-muted-foreground mt-1">
+                <span className="text-xl font-semibold">{priceUSD}</span>
+                <sup className="text-xs">USD</sup>
+              </div>
+            </>
+          )}
+        </div>
+
+        {/* CTA */}
+        <Button
+          variant={popular ? "gold" : isFree ? "outline" : "default"}
+          size="lg"
+          className="w-full gap-2 mb-6"
+          onClick={onAddToCart}
+        >
+          {!isFree && <ShoppingCart className="w-4 h-4" />}
+          {ctaLabel}
+        </Button>
+
+        {/* Features */}
+        <ul className="space-y-3">
+          {features.map((feature, index) => (
+            <li key={index} className="flex items-start gap-3">
+              {feature.included ? (
+                <Check className="w-5 h-5 text-success flex-shrink-0 mt-0.5" />
+              ) : (
+                <X className="w-5 h-5 text-destructive flex-shrink-0 mt-0.5" />
+              )}
+              <span
+                className={cn(
+                  "text-sm",
+                  feature.included ? "text-foreground" : "text-muted-foreground"
+                )}
+              >
+                {feature.text}
+              </span>
+              <Info className="w-4 h-4 text-muted-foreground flex-shrink-0 ml-auto cursor-help" />
+            </li>
+          ))}
+        </ul>
+      </div>
+    </div>
+  );
+};
+
+export default PricingCard;
