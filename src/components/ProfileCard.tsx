@@ -1,3 +1,4 @@
+import { motion } from "framer-motion";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { MapPin, GraduationCap, Calendar, Star, Eye } from "lucide-react";
@@ -12,6 +13,7 @@ interface ProfileCardProps {
   region: string;
   certifie?: boolean;
   photoUrl?: string;
+  index?: number;
 }
 
 const ProfileCard = ({
@@ -24,6 +26,7 @@ const ProfileCard = ({
   region,
   certifie = true,
   photoUrl,
+  index = 0,
 }: ProfileCardProps) => {
   const getScoreColor = (score: number) => {
     if (score >= 85) return "text-success";
@@ -32,9 +35,26 @@ const ProfileCard = ({
   };
 
   return (
-    <div className="group card-institutional hover:shadow-lg transition-all duration-300 hover:-translate-y-1">
+    <motion.div
+      initial={{ opacity: 0, y: 40, scale: 0.95 }}
+      whileInView={{ opacity: 1, y: 0, scale: 1 }}
+      viewport={{ once: true, margin: "-50px" }}
+      transition={{ duration: 0.5, delay: index * 0.15, ease: "easeOut" }}
+      whileHover={{ 
+        y: -8, 
+        boxShadow: "0 25px 50px -12px hsl(345 75% 39% / 0.25)",
+        transition: { duration: 0.2 }
+      }}
+      className="group card-institutional cursor-pointer"
+    >
       {/* Header with certification badge */}
-      <div className="section-header flex items-center justify-between">
+      <div className="section-header flex items-center justify-between relative overflow-hidden">
+        <motion.div 
+          className="absolute inset-0 bg-gradient-to-r from-transparent via-primary-foreground/10 to-transparent"
+          initial={{ x: "-100%" }}
+          whileHover={{ x: "100%" }}
+          transition={{ duration: 0.6 }}
+        />
         <div className="flex items-center gap-3">
           <div className="w-12 h-12 rounded-full bg-primary-foreground/20 flex items-center justify-center overflow-hidden">
             {photoUrl ? (
@@ -100,7 +120,7 @@ const ProfileCard = ({
           </Button>
         </div>
       </div>
-    </div>
+    </motion.div>
   );
 };
 

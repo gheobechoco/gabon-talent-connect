@@ -1,4 +1,5 @@
 import { Link } from "react-router-dom";
+import { motion } from "framer-motion";
 import Header from "@/components/layout/Header";
 import Footer from "@/components/layout/Footer";
 import SearchBar from "@/components/SearchBar";
@@ -77,46 +78,94 @@ const Index = () => {
         />
         
         {/* Decorative elements */}
-        <div className="absolute top-20 right-10 w-64 h-64 bg-accent/20 rounded-full blur-3xl" />
-        <div className="absolute bottom-10 left-10 w-48 h-48 bg-primary-foreground/10 rounded-full blur-2xl" />
+        <motion.div 
+          className="absolute top-20 right-10 w-64 h-64 bg-accent/20 rounded-full blur-3xl"
+          animate={{ 
+            scale: [1, 1.2, 1],
+            opacity: [0.2, 0.3, 0.2]
+          }}
+          transition={{ duration: 4, repeat: Infinity, ease: "easeInOut" }}
+        />
+        <motion.div 
+          className="absolute bottom-10 left-10 w-48 h-48 bg-primary-foreground/10 rounded-full blur-2xl"
+          animate={{ 
+            scale: [1, 1.3, 1],
+            opacity: [0.1, 0.2, 0.1]
+          }}
+          transition={{ duration: 5, repeat: Infinity, ease: "easeInOut", delay: 1 }}
+        />
 
         <div className="relative container mx-auto px-4 py-16 lg:py-24">
-          <div className="max-w-4xl mx-auto text-center mb-10">
-            <div className="inline-flex items-center gap-2 bg-primary-foreground/10 backdrop-blur-sm border border-primary-foreground/20 rounded-full px-4 py-2 mb-6">
+          <motion.div 
+            className="max-w-4xl mx-auto text-center mb-10"
+            initial={{ opacity: 0, y: 30 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.8, ease: "easeOut" }}
+          >
+            <motion.div 
+              className="inline-flex items-center gap-2 bg-primary-foreground/10 backdrop-blur-sm border border-primary-foreground/20 rounded-full px-4 py-2 mb-6"
+              initial={{ opacity: 0, scale: 0.9 }}
+              animate={{ opacity: 1, scale: 1 }}
+              transition={{ delay: 0.2, duration: 0.5 }}
+            >
               <Sparkles className="w-4 h-4 text-accent" />
               <span className="text-sm font-medium text-primary-foreground">La plateforme n°1 de l'emploi junior au Gabon</span>
-            </div>
+            </motion.div>
             
-            <h1 className="font-display text-4xl md:text-5xl lg:text-6xl font-bold text-primary-foreground mb-6 leading-tight">
+            <motion.h1 
+              className="font-display text-4xl md:text-5xl lg:text-6xl font-bold text-primary-foreground mb-6 leading-tight"
+              initial={{ opacity: 0, y: 20 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ delay: 0.3, duration: 0.8 }}
+            >
               Le CV académique certifié qui connecte les{" "}
               <span className="text-accent">talents gabonais</span>{" "}
               à leur premier emploi
-            </h1>
+            </motion.h1>
             
-            <p className="text-lg lg:text-xl text-primary-foreground/90 mb-8 max-w-2xl mx-auto">
+            <motion.p 
+              className="text-lg lg:text-xl text-primary-foreground/90 mb-8 max-w-2xl mx-auto"
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              transition={{ delay: 0.5, duration: 0.8 }}
+            >
               Créez votre PorteCV Premium, faites-le certifier par votre école, 
               et accédez aux meilleures opportunités du marché gabonais.
-            </p>
+            </motion.p>
 
-            <div className="flex flex-col sm:flex-row items-center justify-center gap-4 mb-12">
-              <Button variant="hero" size="xl" className="gap-2">
-                <GraduationCap className="w-5 h-5" />
-                Créer mon PorteCV
-                <ArrowRight className="w-5 h-5" />
-              </Button>
-              <Link to="/espace-recruteur">
-                <Button variant="hero-outline" size="xl" className="gap-2">
-                  <Building2 className="w-5 h-5" />
-                  Espace Recruteur
+            <motion.div 
+              className="flex flex-col sm:flex-row items-center justify-center gap-4 mb-12"
+              initial={{ opacity: 0, y: 20 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ delay: 0.7, duration: 0.5 }}
+            >
+              <motion.div whileHover={{ scale: 1.05 }} whileTap={{ scale: 0.98 }}>
+                <Button variant="hero" size="xl" className="gap-2">
+                  <GraduationCap className="w-5 h-5" />
+                  Créer mon PorteCV
+                  <ArrowRight className="w-5 h-5" />
                 </Button>
+              </motion.div>
+              <Link to="/espace-recruteur">
+                <motion.div whileHover={{ scale: 1.05 }} whileTap={{ scale: 0.98 }}>
+                  <Button variant="hero-outline" size="xl" className="gap-2">
+                    <Building2 className="w-5 h-5" />
+                    Espace Recruteur
+                  </Button>
+                </motion.div>
               </Link>
-            </div>
-          </div>
+            </motion.div>
+          </motion.div>
 
           {/* Search Bar */}
-          <div className="max-w-5xl mx-auto">
+          <motion.div 
+            className="max-w-5xl mx-auto"
+            initial={{ opacity: 0, y: 30 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ delay: 0.9, duration: 0.5 }}
+          >
             <SearchBar variant="hero" />
-          </div>
+          </motion.div>
         </div>
       </section>
 
@@ -125,13 +174,7 @@ const Index = () => {
         <div className="container mx-auto px-4">
           <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 lg:gap-6">
             {stats.map((stat, index) => (
-              <div 
-                key={index}
-                className="animate-fade-in"
-                style={{ animationDelay: `${index * 100}ms` }}
-              >
-                <StatCard {...stat} />
-              </div>
+              <StatCard key={index} {...stat} index={index} />
             ))}
           </div>
         </div>
@@ -140,10 +183,22 @@ const Index = () => {
       {/* Vue Recruteur Express */}
       <section className="py-16 lg:py-24">
         <div className="container mx-auto px-4">
-          <div className="text-center mb-12">
-            <span className="inline-block bg-primary/10 text-primary text-sm font-semibold px-4 py-1.5 rounded-full mb-4">
+          <motion.div 
+            className="text-center mb-12"
+            initial={{ opacity: 0, y: 20 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true }}
+            transition={{ duration: 0.5 }}
+          >
+            <motion.span 
+              className="inline-block bg-primary/10 text-primary text-sm font-semibold px-4 py-1.5 rounded-full mb-4"
+              initial={{ scale: 0.9, opacity: 0 }}
+              whileInView={{ scale: 1, opacity: 1 }}
+              viewport={{ once: true }}
+              transition={{ delay: 0.2 }}
+            >
               Vue Recruteur Express
-            </span>
+            </motion.span>
             <h2 className="font-display text-3xl lg:text-4xl font-bold text-foreground mb-4">
               Découvrez nos talents certifiés
             </h2>
@@ -151,26 +206,28 @@ const Index = () => {
               Parcourez rapidement les profils de nos étudiants et jeunes diplômés. 
               Chaque PorteCV est vérifié et certifié par son établissement.
             </p>
-          </div>
+          </motion.div>
 
           <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6 mb-10">
             {profiles.map((profile, index) => (
-              <div 
-                key={index}
-                className="animate-fade-in"
-                style={{ animationDelay: `${index * 150}ms` }}
-              >
-                <ProfileCard {...profile} />
-              </div>
+              <ProfileCard key={index} {...profile} index={index} />
             ))}
           </div>
 
-          <div className="text-center">
-            <Button variant="outline" size="lg" className="gap-2">
-              Voir tous les profils
-              <ArrowRight className="w-4 h-4" />
-            </Button>
-          </div>
+          <motion.div 
+            className="text-center"
+            initial={{ opacity: 0, y: 20 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true }}
+            transition={{ delay: 0.5, duration: 0.5 }}
+          >
+            <motion.div whileHover={{ scale: 1.05 }} whileTap={{ scale: 0.98 }}>
+              <Button variant="outline" size="lg" className="gap-2">
+                Voir tous les profils
+                <ArrowRight className="w-4 h-4" />
+              </Button>
+            </motion.div>
+          </motion.div>
         </div>
       </section>
 
@@ -193,14 +250,20 @@ const Index = () => {
       {/* Value Propositions */}
       <section className="py-16 lg:py-24">
         <div className="container mx-auto px-4">
-          <div className="text-center mb-12">
+          <motion.div 
+            className="text-center mb-12"
+            initial={{ opacity: 0, y: 20 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true }}
+            transition={{ duration: 0.5 }}
+          >
             <h2 className="font-display text-3xl lg:text-4xl font-bold text-foreground mb-4">
               Engagés pour l'emploi au Gabon
             </h2>
             <p className="text-muted-foreground max-w-2xl mx-auto">
               Une plateforme pensée pour chaque acteur de l'écosystème emploi gabonais
             </p>
-          </div>
+          </motion.div>
 
           <div className="grid md:grid-cols-3 gap-6 lg:gap-8">
             <ValueCard
@@ -216,6 +279,7 @@ const Index = () => {
               ctaLabel="Créer mon PorteCV"
               ctaHref="/signup/student"
               variant="student"
+              index={0}
             />
             
             <ValueCard
@@ -231,6 +295,7 @@ const Index = () => {
               ctaLabel="Découvrir nos offres"
               ctaHref="/signup/recruiter"
               variant="recruiter"
+              index={1}
             />
             
             <ValueCard
@@ -246,6 +311,7 @@ const Index = () => {
               ctaLabel="Devenir partenaire"
               ctaHref="/signup/school"
               variant="school"
+              index={2}
             />
           </div>
         </div>
@@ -254,14 +320,20 @@ const Index = () => {
       {/* How it works */}
       <section className="py-16 lg:py-24 bg-secondary text-secondary-foreground">
         <div className="container mx-auto px-4">
-          <div className="text-center mb-12">
+          <motion.div 
+            className="text-center mb-12"
+            initial={{ opacity: 0, y: 20 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true }}
+            transition={{ duration: 0.5 }}
+          >
             <h2 className="font-display text-3xl lg:text-4xl font-bold mb-4">
               Comment ça marche ?
             </h2>
             <p className="text-secondary-foreground/80 max-w-2xl mx-auto">
               Un processus simple et guidé pour créer votre PorteCV certifié
             </p>
-          </div>
+          </motion.div>
 
           <div className="grid md:grid-cols-4 gap-6 lg:gap-8">
             {[
@@ -290,18 +362,35 @@ const Index = () => {
                 description: "Les recruteurs vous contactent directement",
               },
             ].map((item, index) => (
-              <div key={index} className="text-center group">
+              <motion.div 
+                key={index} 
+                className="text-center group cursor-pointer"
+                initial={{ opacity: 0, y: 30 }}
+                whileInView={{ opacity: 1, y: 0 }}
+                viewport={{ once: true }}
+                transition={{ delay: index * 0.15, duration: 0.5 }}
+                whileHover={{ scale: 1.05 }}
+              >
                 <div className="relative inline-block mb-4">
-                  <div className="w-16 h-16 rounded-2xl bg-secondary-foreground/10 flex items-center justify-center group-hover:bg-accent group-hover:scale-110 transition-all duration-300">
-                    <item.icon className="w-8 h-8 text-secondary-foreground group-hover:text-accent-foreground" />
-                  </div>
-                  <span className="absolute -top-2 -right-2 w-7 h-7 rounded-full bg-accent text-accent-foreground text-sm font-bold flex items-center justify-center">
+                  <motion.div 
+                    className="w-16 h-16 rounded-2xl bg-secondary-foreground/10 flex items-center justify-center group-hover:bg-accent transition-colors duration-300"
+                    whileHover={{ rotate: 5 }}
+                  >
+                    <item.icon className="w-8 h-8 text-secondary-foreground group-hover:text-accent-foreground transition-colors" />
+                  </motion.div>
+                  <motion.span 
+                    className="absolute -top-2 -right-2 w-7 h-7 rounded-full bg-accent text-accent-foreground text-sm font-bold flex items-center justify-center"
+                    initial={{ scale: 0 }}
+                    whileInView={{ scale: 1 }}
+                    viewport={{ once: true }}
+                    transition={{ delay: 0.3 + index * 0.15, type: "spring", stiffness: 500 }}
+                  >
                     {item.step}
-                  </span>
+                  </motion.span>
                 </div>
                 <h3 className="font-semibold text-lg mb-2">{item.title}</h3>
                 <p className="text-sm text-secondary-foreground/70">{item.description}</p>
-              </div>
+              </motion.div>
             ))}
           </div>
         </div>
