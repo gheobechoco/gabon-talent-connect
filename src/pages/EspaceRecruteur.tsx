@@ -1,3 +1,4 @@
+import { Link } from "react-router-dom";
 import Header from "@/components/layout/Header";
 import Footer from "@/components/layout/Footer";
 import PricingCard from "@/components/recruteur/PricingCard";
@@ -128,10 +129,12 @@ const EspaceRecruteur = () => {
             </p>
 
             <div className="flex flex-col sm:flex-row items-center justify-center gap-4 mb-12">
-              <Button variant="hero" size="xl" className="gap-2">
-                <FileText className="w-5 h-5" />
-                Publier une annonce
-                <ArrowRight className="w-5 h-5" />
+              <Button variant="hero" size="xl" className="gap-2" asChild>
+                <Link to="/publier-annonce">
+                  <FileText className="w-5 h-5" />
+                  Publier une annonce
+                  <ArrowRight className="w-5 h-5" />
+                </Link>
               </Button>
               <Button variant="hero-outline" size="xl" className="gap-2">
                 <Search className="w-5 h-5" />
