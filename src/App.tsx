@@ -7,6 +7,7 @@ import Index from "./pages/Index";
 import EspaceRecruteur from "./pages/EspaceRecruteur";
 import EspaceEcole from "./pages/EspaceEcole";
 import PublierAnnonce from "./pages/PublierAnnonce";
+import CreerPorteCV from "./pages/CreerPorteCV";
 import NotFound from "./pages/NotFound";
 
 const queryClient = new QueryClient();
@@ -22,6 +23,7 @@ const App = () => (
           <Route path="/espace-recruteur" element={<EspaceRecruteur />} />
           <Route path="/espace-ecole" element={<EspaceEcole />} />
           <Route path="/publier-annonce" element={<PublierAnnonce />} />
+          <Route path="/creer-portecv" element={<CreerPorteCV />} />
           {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
           <Route path="*" element={<NotFound />} />
         </Routes>
