@@ -59,9 +59,11 @@ const Header = () => {
             <Button variant="ghost" size="sm">
               Se connecter
             </Button>
-            <Button variant="default" size="sm">
-              Créer mon PorteCV
-            </Button>
+            <Link to="/creer-portecv">
+              <Button variant="default" size="sm">
+                Créer mon PorteCV
+              </Button>
+            </Link>
           </div>
 
           {/* Mobile menu button */}
@@ -90,12 +92,26 @@ const Header = () => {
               ))}
             </nav>
             <div className="flex flex-col gap-2 px-4">
-              <Button variant="outline" className="w-full justify-center">
+              <Link to="/espace-ecole" onClick={() => setIsMenuOpen(false)}>
+                <Button variant="ghost" className="w-full justify-center gap-2">
+                  <GraduationCap className="w-4 h-4" />
+                  Espace École
+                </Button>
+              </Link>
+              <Link to="/espace-recruteur" onClick={() => setIsMenuOpen(false)}>
+                <Button variant="outline" className="w-full justify-center gap-2">
+                  <Building2 className="w-4 h-4" />
+                  Espace Recruteur
+                </Button>
+              </Link>
+              <Button variant="ghost" className="w-full justify-center">
                 Se connecter
               </Button>
-              <Button variant="default" className="w-full justify-center">
-                Créer mon PorteCV
-              </Button>
+              <Link to="/creer-portecv" onClick={() => setIsMenuOpen(false)}>
+                <Button variant="default" className="w-full justify-center">
+                  Créer mon PorteCV
+                </Button>
+              </Link>
             </div>
           </div>
         )}
