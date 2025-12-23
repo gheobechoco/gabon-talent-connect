@@ -5,6 +5,7 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { BrowserRouter, Routes, Route } from "react-router-dom";
 import Index from "./pages/Index";
 import EspaceRecruteur from "./pages/EspaceRecruteur";
+import EspaceEcole from "./pages/EspaceEcole";
 import PublierAnnonce from "./pages/PublierAnnonce";
 import NotFound from "./pages/NotFound";
 
@@ -19,6 +20,7 @@ const App = () => (
         <Routes>
           <Route path="/" element={<Index />} />
           <Route path="/espace-recruteur" element={<EspaceRecruteur />} />
+          <Route path="/espace-ecole" element={<EspaceEcole />} />
           <Route path="/publier-annonce" element={<PublierAnnonce />} />
           {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
           <Route path="*" element={<NotFound />} />
