@@ -106,7 +106,8 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
     try {
       const redirectUrl = `${window.location.origin}/`;
       
-      const { data, error } = await supabase.auth.signUp({
+      // Pass role in metadata - the database trigger will handle role assignment
+      const { error } = await supabase.auth.signUp({
         email,
         password,
         options: {
@@ -114,27 +115,12 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
           data: {
             first_name: metadata?.first_name,
             last_name: metadata?.last_name,
+            role: metadata?.role || 'student',
           },
         },
       });
 
       if (error) throw error;
-
-      // If signup successful and role provided, add role
-      if (data.user && metadata?.role) {
-        const { error: roleError } = await supabase
-          .from("user_roles")
-          .insert({ user_id: data.user.id, role: metadata.role });
-
-        if (roleError) {
-          console.error("Error adding role:", roleError);
-        }
-
-        // Create student/recruiter/school specific record
-        if (metadata.role === "student") {
-          await supabase.from("students").insert({ user_id: data.user.id });
-        }
-      }
 
       return { error: null };
     } catch (error) {

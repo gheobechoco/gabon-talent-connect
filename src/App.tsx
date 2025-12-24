@@ -15,6 +15,10 @@ import Jobs from "./pages/Jobs";
 import Checkout from "./pages/Checkout";
 import PostJob from "./pages/recruiter/PostJob";
 import CVTheque from "./pages/recruiter/CVTheque";
+import PorteCVEdit from "./pages/student/PorteCVEdit";
+import SchoolStudents from "./pages/school/SchoolStudents";
+import StudentImport from "./pages/school/StudentImport";
+import SchoolCertifications from "./pages/school/SchoolCertifications";
 import NotFound from "./pages/NotFound";
 
 const queryClient = new QueryClient();
@@ -34,16 +38,16 @@ const App = () => (
             <Route path="/espace-ecole" element={<EspaceEcole />} />
             <Route path="/publier-annonce" element={<PublierAnnonce />} />
             <Route path="/creer-portecv" element={<CreerPorteCV />} />
-            <Route path="/portecv/edit" element={<CreerPorteCV />} />
+            <Route path="/portecv/edit" element={<PorteCVEdit />} />
             <Route path="/jobs" element={<Jobs />} />
             <Route path="/cvtheque" element={<CVTheque />} />
             <Route path="/checkout" element={<Checkout />} />
             <Route path="/recruiter/post-job" element={<PostJob />} />
             <Route path="/recruiter/applications" element={<Dashboard />} />
-            <Route path="/school/students" element={<EspaceEcole />} />
-            <Route path="/school/certifications" element={<EspaceEcole />} />
+            <Route path="/school/students" element={<SchoolStudents />} />
+            <Route path="/school/students/import" element={<StudentImport />} />
+            <Route path="/school/certifications" element={<SchoolCertifications />} />
             <Route path="/school/statistics" element={<EspaceEcole />} />
-            <Route path="/school/students/import" element={<EspaceEcole />} />
             <Route path="/certifications/request" element={<Dashboard />} />
             <Route path="/settings" element={<Dashboard />} />
             <Route path="*" element={<NotFound />} />
