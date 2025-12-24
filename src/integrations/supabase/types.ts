@@ -14,16 +14,824 @@ export type Database = {
   }
   public: {
     Tables: {
-      [_ in never]: never
+      cart_items: {
+        Row: {
+          created_at: string | null
+          id: string
+          item_name: string
+          item_type: string
+          quantity: number | null
+          unit_price: number
+          user_id: string
+        }
+        Insert: {
+          created_at?: string | null
+          id?: string
+          item_name: string
+          item_type: string
+          quantity?: number | null
+          unit_price: number
+          user_id: string
+        }
+        Update: {
+          created_at?: string | null
+          id?: string
+          item_name?: string
+          item_type?: string
+          quantity?: number | null
+          unit_price?: number
+          user_id?: string
+        }
+        Relationships: []
+      }
+      certifications: {
+        Row: {
+          badge_id: string | null
+          created_at: string | null
+          description: string | null
+          id: string
+          portecv_id: string
+          school_id: string
+          signature: string | null
+          status: string | null
+          student_id: string
+          title: string
+          type: string
+          updated_at: string | null
+          validated_at: string | null
+          validated_by: string | null
+        }
+        Insert: {
+          badge_id?: string | null
+          created_at?: string | null
+          description?: string | null
+          id?: string
+          portecv_id: string
+          school_id: string
+          signature?: string | null
+          status?: string | null
+          student_id: string
+          title: string
+          type: string
+          updated_at?: string | null
+          validated_at?: string | null
+          validated_by?: string | null
+        }
+        Update: {
+          badge_id?: string | null
+          created_at?: string | null
+          description?: string | null
+          id?: string
+          portecv_id?: string
+          school_id?: string
+          signature?: string | null
+          status?: string | null
+          student_id?: string
+          title?: string
+          type?: string
+          updated_at?: string | null
+          validated_at?: string | null
+          validated_by?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "certifications_portecv_id_fkey"
+            columns: ["portecv_id"]
+            isOneToOne: false
+            referencedRelation: "portecv"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "certifications_school_id_fkey"
+            columns: ["school_id"]
+            isOneToOne: false
+            referencedRelation: "schools"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "certifications_student_id_fkey"
+            columns: ["student_id"]
+            isOneToOne: false
+            referencedRelation: "students"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      companies: {
+        Row: {
+          address: string | null
+          city: string | null
+          country: string | null
+          created_at: string | null
+          description: string | null
+          employee_count: string | null
+          id: string
+          logo_url: string | null
+          name: string
+          sector: string | null
+          updated_at: string | null
+          website: string | null
+        }
+        Insert: {
+          address?: string | null
+          city?: string | null
+          country?: string | null
+          created_at?: string | null
+          description?: string | null
+          employee_count?: string | null
+          id?: string
+          logo_url?: string | null
+          name: string
+          sector?: string | null
+          updated_at?: string | null
+          website?: string | null
+        }
+        Update: {
+          address?: string | null
+          city?: string | null
+          country?: string | null
+          created_at?: string | null
+          description?: string | null
+          employee_count?: string | null
+          id?: string
+          logo_url?: string | null
+          name?: string
+          sector?: string | null
+          updated_at?: string | null
+          website?: string | null
+        }
+        Relationships: []
+      }
+      company_recruiters: {
+        Row: {
+          company_id: string
+          created_at: string | null
+          id: string
+          linkedin_url: string | null
+          position: string | null
+          user_id: string
+        }
+        Insert: {
+          company_id: string
+          created_at?: string | null
+          id?: string
+          linkedin_url?: string | null
+          position?: string | null
+          user_id: string
+        }
+        Update: {
+          company_id?: string
+          created_at?: string | null
+          id?: string
+          linkedin_url?: string | null
+          position?: string | null
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "company_recruiters_company_id_fkey"
+            columns: ["company_id"]
+            isOneToOne: false
+            referencedRelation: "companies"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      job_applications: {
+        Row: {
+          cover_letter: string | null
+          created_at: string | null
+          id: string
+          job_id: string
+          portecv_id: string | null
+          status: string | null
+          student_id: string
+          updated_at: string | null
+        }
+        Insert: {
+          cover_letter?: string | null
+          created_at?: string | null
+          id?: string
+          job_id: string
+          portecv_id?: string | null
+          status?: string | null
+          student_id: string
+          updated_at?: string | null
+        }
+        Update: {
+          cover_letter?: string | null
+          created_at?: string | null
+          id?: string
+          job_id?: string
+          portecv_id?: string | null
+          status?: string | null
+          student_id?: string
+          updated_at?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "job_applications_job_id_fkey"
+            columns: ["job_id"]
+            isOneToOne: false
+            referencedRelation: "job_postings"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "job_applications_portecv_id_fkey"
+            columns: ["portecv_id"]
+            isOneToOne: false
+            referencedRelation: "portecv"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "job_applications_student_id_fkey"
+            columns: ["student_id"]
+            isOneToOne: false
+            referencedRelation: "students"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      job_postings: {
+        Row: {
+          company_id: string
+          contract_type: string | null
+          created_at: string | null
+          created_by: string
+          description: string | null
+          experience_required: string | null
+          expires_at: string | null
+          id: string
+          location: string | null
+          salary_max: number | null
+          salary_min: number | null
+          skills_required: string[] | null
+          status: string | null
+          title: string
+          updated_at: string | null
+        }
+        Insert: {
+          company_id: string
+          contract_type?: string | null
+          created_at?: string | null
+          created_by: string
+          description?: string | null
+          experience_required?: string | null
+          expires_at?: string | null
+          id?: string
+          location?: string | null
+          salary_max?: number | null
+          salary_min?: number | null
+          skills_required?: string[] | null
+          status?: string | null
+          title: string
+          updated_at?: string | null
+        }
+        Update: {
+          company_id?: string
+          contract_type?: string | null
+          created_at?: string | null
+          created_by?: string
+          description?: string | null
+          experience_required?: string | null
+          expires_at?: string | null
+          id?: string
+          location?: string | null
+          salary_max?: number | null
+          salary_min?: number | null
+          skills_required?: string[] | null
+          status?: string | null
+          title?: string
+          updated_at?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "job_postings_company_id_fkey"
+            columns: ["company_id"]
+            isOneToOne: false
+            referencedRelation: "companies"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      order_items: {
+        Row: {
+          created_at: string | null
+          id: string
+          item_name: string
+          item_type: string
+          order_id: string
+          quantity: number | null
+          unit_price: number
+        }
+        Insert: {
+          created_at?: string | null
+          id?: string
+          item_name: string
+          item_type: string
+          order_id: string
+          quantity?: number | null
+          unit_price: number
+        }
+        Update: {
+          created_at?: string | null
+          id?: string
+          item_name?: string
+          item_type?: string
+          order_id?: string
+          quantity?: number | null
+          unit_price?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "order_items_order_id_fkey"
+            columns: ["order_id"]
+            isOneToOne: false
+            referencedRelation: "orders"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      orders: {
+        Row: {
+          created_at: string | null
+          currency: string | null
+          id: string
+          payment_method: string | null
+          status: string | null
+          total_amount: number
+          updated_at: string | null
+          user_id: string
+        }
+        Insert: {
+          created_at?: string | null
+          currency?: string | null
+          id?: string
+          payment_method?: string | null
+          status?: string | null
+          total_amount: number
+          updated_at?: string | null
+          user_id: string
+        }
+        Update: {
+          created_at?: string | null
+          currency?: string | null
+          id?: string
+          payment_method?: string | null
+          status?: string | null
+          total_amount?: number
+          updated_at?: string | null
+          user_id?: string
+        }
+        Relationships: []
+      }
+      portecv: {
+        Row: {
+          completion_percentage: number | null
+          created_at: string | null
+          id: string
+          is_public: boolean | null
+          status: string | null
+          student_id: string
+          summary: string | null
+          title: string | null
+          updated_at: string | null
+        }
+        Insert: {
+          completion_percentage?: number | null
+          created_at?: string | null
+          id?: string
+          is_public?: boolean | null
+          status?: string | null
+          student_id: string
+          summary?: string | null
+          title?: string | null
+          updated_at?: string | null
+        }
+        Update: {
+          completion_percentage?: number | null
+          created_at?: string | null
+          id?: string
+          is_public?: boolean | null
+          status?: string | null
+          student_id?: string
+          summary?: string | null
+          title?: string | null
+          updated_at?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "portecv_student_id_fkey"
+            columns: ["student_id"]
+            isOneToOne: false
+            referencedRelation: "students"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      portecv_education: {
+        Row: {
+          created_at: string | null
+          current: boolean | null
+          degree: string
+          description: string | null
+          end_date: string | null
+          field: string | null
+          id: string
+          institution: string
+          portecv_id: string
+          start_date: string | null
+        }
+        Insert: {
+          created_at?: string | null
+          current?: boolean | null
+          degree: string
+          description?: string | null
+          end_date?: string | null
+          field?: string | null
+          id?: string
+          institution: string
+          portecv_id: string
+          start_date?: string | null
+        }
+        Update: {
+          created_at?: string | null
+          current?: boolean | null
+          degree?: string
+          description?: string | null
+          end_date?: string | null
+          field?: string | null
+          id?: string
+          institution?: string
+          portecv_id?: string
+          start_date?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "portecv_education_portecv_id_fkey"
+            columns: ["portecv_id"]
+            isOneToOne: false
+            referencedRelation: "portecv"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      portecv_experience: {
+        Row: {
+          company: string
+          created_at: string | null
+          current: boolean | null
+          description: string | null
+          end_date: string | null
+          id: string
+          location: string | null
+          portecv_id: string
+          position: string
+          start_date: string | null
+        }
+        Insert: {
+          company: string
+          created_at?: string | null
+          current?: boolean | null
+          description?: string | null
+          end_date?: string | null
+          id?: string
+          location?: string | null
+          portecv_id: string
+          position: string
+          start_date?: string | null
+        }
+        Update: {
+          company?: string
+          created_at?: string | null
+          current?: boolean | null
+          description?: string | null
+          end_date?: string | null
+          id?: string
+          location?: string | null
+          portecv_id?: string
+          position?: string
+          start_date?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "portecv_experience_portecv_id_fkey"
+            columns: ["portecv_id"]
+            isOneToOne: false
+            referencedRelation: "portecv"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      portecv_languages: {
+        Row: {
+          created_at: string | null
+          id: string
+          level: string
+          name: string
+          portecv_id: string
+        }
+        Insert: {
+          created_at?: string | null
+          id?: string
+          level: string
+          name: string
+          portecv_id: string
+        }
+        Update: {
+          created_at?: string | null
+          id?: string
+          level?: string
+          name?: string
+          portecv_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "portecv_languages_portecv_id_fkey"
+            columns: ["portecv_id"]
+            isOneToOne: false
+            referencedRelation: "portecv"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      portecv_projects: {
+        Row: {
+          created_at: string | null
+          description: string | null
+          end_date: string | null
+          id: string
+          portecv_id: string
+          start_date: string | null
+          technologies: string[] | null
+          title: string
+          url: string | null
+        }
+        Insert: {
+          created_at?: string | null
+          description?: string | null
+          end_date?: string | null
+          id?: string
+          portecv_id: string
+          start_date?: string | null
+          technologies?: string[] | null
+          title: string
+          url?: string | null
+        }
+        Update: {
+          created_at?: string | null
+          description?: string | null
+          end_date?: string | null
+          id?: string
+          portecv_id?: string
+          start_date?: string | null
+          technologies?: string[] | null
+          title?: string
+          url?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "portecv_projects_portecv_id_fkey"
+            columns: ["portecv_id"]
+            isOneToOne: false
+            referencedRelation: "portecv"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      portecv_skills: {
+        Row: {
+          created_at: string | null
+          id: string
+          level: string | null
+          name: string
+          portecv_id: string
+        }
+        Insert: {
+          created_at?: string | null
+          id?: string
+          level?: string | null
+          name: string
+          portecv_id: string
+        }
+        Update: {
+          created_at?: string | null
+          id?: string
+          level?: string | null
+          name?: string
+          portecv_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "portecv_skills_portecv_id_fkey"
+            columns: ["portecv_id"]
+            isOneToOne: false
+            referencedRelation: "portecv"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      profiles: {
+        Row: {
+          avatar_url: string | null
+          created_at: string | null
+          email: string
+          first_name: string | null
+          id: string
+          last_name: string | null
+          phone: string | null
+          updated_at: string | null
+        }
+        Insert: {
+          avatar_url?: string | null
+          created_at?: string | null
+          email: string
+          first_name?: string | null
+          id: string
+          last_name?: string | null
+          phone?: string | null
+          updated_at?: string | null
+        }
+        Update: {
+          avatar_url?: string | null
+          created_at?: string | null
+          email?: string
+          first_name?: string | null
+          id?: string
+          last_name?: string | null
+          phone?: string | null
+          updated_at?: string | null
+        }
+        Relationships: []
+      }
+      school_admins: {
+        Row: {
+          created_at: string | null
+          id: string
+          position: string | null
+          school_id: string
+          user_id: string
+        }
+        Insert: {
+          created_at?: string | null
+          id?: string
+          position?: string | null
+          school_id: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string | null
+          id?: string
+          position?: string | null
+          school_id?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "school_admins_school_id_fkey"
+            columns: ["school_id"]
+            isOneToOne: false
+            referencedRelation: "schools"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      schools: {
+        Row: {
+          address: string | null
+          city: string | null
+          contact_email: string | null
+          contact_phone: string | null
+          country: string | null
+          created_at: string | null
+          id: string
+          logo_url: string | null
+          name: string
+          updated_at: string | null
+          verified: boolean | null
+          website: string | null
+        }
+        Insert: {
+          address?: string | null
+          city?: string | null
+          contact_email?: string | null
+          contact_phone?: string | null
+          country?: string | null
+          created_at?: string | null
+          id?: string
+          logo_url?: string | null
+          name: string
+          updated_at?: string | null
+          verified?: boolean | null
+          website?: string | null
+        }
+        Update: {
+          address?: string | null
+          city?: string | null
+          contact_email?: string | null
+          contact_phone?: string | null
+          country?: string | null
+          created_at?: string | null
+          id?: string
+          logo_url?: string | null
+          name?: string
+          updated_at?: string | null
+          verified?: boolean | null
+          website?: string | null
+        }
+        Relationships: []
+      }
+      students: {
+        Row: {
+          consent_given: boolean | null
+          created_at: string | null
+          date_of_birth: string | null
+          field_of_study: string | null
+          id: string
+          level: string | null
+          matricule: string | null
+          nationality: string | null
+          promotion: string | null
+          school_id: string | null
+          updated_at: string | null
+          user_id: string
+        }
+        Insert: {
+          consent_given?: boolean | null
+          created_at?: string | null
+          date_of_birth?: string | null
+          field_of_study?: string | null
+          id?: string
+          level?: string | null
+          matricule?: string | null
+          nationality?: string | null
+          promotion?: string | null
+          school_id?: string | null
+          updated_at?: string | null
+          user_id: string
+        }
+        Update: {
+          consent_given?: boolean | null
+          created_at?: string | null
+          date_of_birth?: string | null
+          field_of_study?: string | null
+          id?: string
+          level?: string | null
+          matricule?: string | null
+          nationality?: string | null
+          promotion?: string | null
+          school_id?: string | null
+          updated_at?: string | null
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "students_school_id_fkey"
+            columns: ["school_id"]
+            isOneToOne: false
+            referencedRelation: "schools"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      user_roles: {
+        Row: {
+          created_at: string | null
+          id: string
+          role: Database["public"]["Enums"]["app_role"]
+          user_id: string
+        }
+        Insert: {
+          created_at?: string | null
+          id?: string
+          role: Database["public"]["Enums"]["app_role"]
+          user_id: string
+        }
+        Update: {
+          created_at?: string | null
+          id?: string
+          role?: Database["public"]["Enums"]["app_role"]
+          user_id?: string
+        }
+        Relationships: []
+      }
     }
     Views: {
       [_ in never]: never
     }
     Functions: {
-      [_ in never]: never
+      get_student_school_id: { Args: { _user_id: string }; Returns: string }
+      get_user_school_id: { Args: { _user_id: string }; Returns: string }
+      has_role: {
+        Args: {
+          _role: Database["public"]["Enums"]["app_role"]
+          _user_id: string
+        }
+        Returns: boolean
+      }
     }
     Enums: {
-      [_ in never]: never
+      app_role: "student" | "recruiter" | "school"
     }
     CompositeTypes: {
       [_ in never]: never
@@ -150,6 +958,8 @@ export type CompositeTypes<
 
 export const Constants = {
   public: {
-    Enums: {},
+    Enums: {
+      app_role: ["student", "recruiter", "school"],
+    },
   },
 } as const
