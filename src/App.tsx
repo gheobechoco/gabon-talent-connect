@@ -3,32 +3,54 @@ import { Toaster as Sonner } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { BrowserRouter, Routes, Route } from "react-router-dom";
+import { AuthProvider } from "@/contexts/AuthContext";
 import Index from "./pages/Index";
+import Auth from "./pages/Auth";
+import Dashboard from "./pages/Dashboard";
 import EspaceRecruteur from "./pages/EspaceRecruteur";
 import EspaceEcole from "./pages/EspaceEcole";
 import PublierAnnonce from "./pages/PublierAnnonce";
 import CreerPorteCV from "./pages/CreerPorteCV";
+import Jobs from "./pages/Jobs";
+import Checkout from "./pages/Checkout";
+import PostJob from "./pages/recruiter/PostJob";
+import CVTheque from "./pages/recruiter/CVTheque";
 import NotFound from "./pages/NotFound";
 
 const queryClient = new QueryClient();
 
 const App = () => (
   <QueryClientProvider client={queryClient}>
-    <TooltipProvider>
-      <Toaster />
-      <Sonner />
-      <BrowserRouter>
-        <Routes>
-          <Route path="/" element={<Index />} />
-          <Route path="/espace-recruteur" element={<EspaceRecruteur />} />
-          <Route path="/espace-ecole" element={<EspaceEcole />} />
-          <Route path="/publier-annonce" element={<PublierAnnonce />} />
-          <Route path="/creer-portecv" element={<CreerPorteCV />} />
-          {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
-          <Route path="*" element={<NotFound />} />
-        </Routes>
-      </BrowserRouter>
-    </TooltipProvider>
+    <AuthProvider>
+      <TooltipProvider>
+        <Toaster />
+        <Sonner />
+        <BrowserRouter>
+          <Routes>
+            <Route path="/" element={<Index />} />
+            <Route path="/auth" element={<Auth />} />
+            <Route path="/dashboard" element={<Dashboard />} />
+            <Route path="/espace-recruteur" element={<EspaceRecruteur />} />
+            <Route path="/espace-ecole" element={<EspaceEcole />} />
+            <Route path="/publier-annonce" element={<PublierAnnonce />} />
+            <Route path="/creer-portecv" element={<CreerPorteCV />} />
+            <Route path="/portecv/edit" element={<CreerPorteCV />} />
+            <Route path="/jobs" element={<Jobs />} />
+            <Route path="/cvtheque" element={<CVTheque />} />
+            <Route path="/checkout" element={<Checkout />} />
+            <Route path="/recruiter/post-job" element={<PostJob />} />
+            <Route path="/recruiter/applications" element={<Dashboard />} />
+            <Route path="/school/students" element={<EspaceEcole />} />
+            <Route path="/school/certifications" element={<EspaceEcole />} />
+            <Route path="/school/statistics" element={<EspaceEcole />} />
+            <Route path="/school/students/import" element={<EspaceEcole />} />
+            <Route path="/certifications/request" element={<Dashboard />} />
+            <Route path="/settings" element={<Dashboard />} />
+            <Route path="*" element={<NotFound />} />
+          </Routes>
+        </BrowserRouter>
+      </TooltipProvider>
+    </AuthProvider>
   </QueryClientProvider>
 );
 
