@@ -1,18 +1,28 @@
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
-import { Menu, X, User, Building2, GraduationCap } from "lucide-react";
-import { Link } from "react-router-dom";
+import { Menu, X, User, Building2, GraduationCap, LogOut, ShoppingCart } from "lucide-react";
+import { Link, useNavigate } from "react-router-dom";
+import { useAuth } from "@/contexts/AuthContext";
+import { useCart } from "@/hooks/useCart";
+import { Badge } from "@/components/ui/badge";
 
 const Header = () => {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
+  const { user, profile, primaryRole, signOut } = useAuth();
+  const { itemCount } = useCart();
+  const navigate = useNavigate();
 
   const navLinks = [
     { label: "Accueil", href: "/" },
-    { label: "Trouver un talent", href: "/talents" },
-    { label: "Offres d'emploi", href: "/emplois" },
-    { label: "Écoles partenaires", href: "/ecoles" },
-    { label: "À propos", href: "/about" },
+    { label: "Offres d'emploi", href: "/jobs" },
+    { label: "CVthèque", href: "/cvtheque" },
+    { label: "Écoles partenaires", href: "/espace-ecole" },
   ];
+
+  const handleSignOut = async () => {
+    await signOut();
+    navigate("/");
+  };
 
   return (
     <header className="sticky top-0 z-50 bg-card/95 backdrop-blur-sm border-b border-border">
@@ -44,26 +54,59 @@ const Header = () => {
 
           {/* Desktop CTA */}
           <div className="hidden lg:flex items-center gap-3">
-            <Link to="/espace-ecole">
-              <Button variant="ghost" size="sm" className="gap-2">
-                <GraduationCap className="w-4 h-4" />
-                Espace École
-              </Button>
-            </Link>
-            <Link to="/espace-recruteur">
-              <Button variant="outline" size="sm" className="gap-2">
-                <Building2 className="w-4 h-4" />
-                Espace Recruteur
-              </Button>
-            </Link>
-            <Button variant="ghost" size="sm">
-              Se connecter
-            </Button>
-            <Link to="/creer-portecv">
-              <Button variant="default" size="sm">
-                Créer mon PorteCV
-              </Button>
-            </Link>
+            {user ? (
+              <>
+                {primaryRole === "recruiter" && (
+                  <Link to="/checkout" className="relative">
+                    <Button variant="ghost" size="icon">
+                      <ShoppingCart className="w-5 h-5" />
+                      {itemCount > 0 && (
+                        <Badge className="absolute -top-1 -right-1 h-5 w-5 p-0 flex items-center justify-center text-xs">
+                          {itemCount}
+                        </Badge>
+                      )}
+                    </Button>
+                  </Link>
+                )}
+                <Link to="/dashboard">
+                  <Button variant="outline" size="sm" className="gap-2">
+                    {primaryRole === "student" && <User className="w-4 h-4" />}
+                    {primaryRole === "recruiter" && <Building2 className="w-4 h-4" />}
+                    {primaryRole === "school" && <GraduationCap className="w-4 h-4" />}
+                    {profile?.first_name || "Mon espace"}
+                  </Button>
+                </Link>
+                <Button variant="ghost" size="sm" onClick={handleSignOut} className="gap-2">
+                  <LogOut className="w-4 h-4" />
+                  Déconnexion
+                </Button>
+              </>
+            ) : (
+              <>
+                <Link to="/espace-ecole">
+                  <Button variant="ghost" size="sm" className="gap-2">
+                    <GraduationCap className="w-4 h-4" />
+                    Espace École
+                  </Button>
+                </Link>
+                <Link to="/espace-recruteur">
+                  <Button variant="outline" size="sm" className="gap-2">
+                    <Building2 className="w-4 h-4" />
+                    Espace Recruteur
+                  </Button>
+                </Link>
+                <Link to="/auth">
+                  <Button variant="ghost" size="sm">
+                    Se connecter
+                  </Button>
+                </Link>
+                <Link to="/auth?mode=signup&role=student">
+                  <Button variant="default" size="sm">
+                    Créer mon PorteCV
+                  </Button>
+                </Link>
+              </>
+            )}
           </div>
 
           {/* Mobile menu button */}
@@ -92,26 +135,32 @@ const Header = () => {
               ))}
             </nav>
             <div className="flex flex-col gap-2 px-4">
-              <Link to="/espace-ecole" onClick={() => setIsMenuOpen(false)}>
-                <Button variant="ghost" className="w-full justify-center gap-2">
-                  <GraduationCap className="w-4 h-4" />
-                  Espace École
-                </Button>
-              </Link>
-              <Link to="/espace-recruteur" onClick={() => setIsMenuOpen(false)}>
-                <Button variant="outline" className="w-full justify-center gap-2">
-                  <Building2 className="w-4 h-4" />
-                  Espace Recruteur
-                </Button>
-              </Link>
-              <Button variant="ghost" className="w-full justify-center">
-                Se connecter
-              </Button>
-              <Link to="/creer-portecv" onClick={() => setIsMenuOpen(false)}>
-                <Button variant="default" className="w-full justify-center">
-                  Créer mon PorteCV
-                </Button>
-              </Link>
+              {user ? (
+                <>
+                  <Link to="/dashboard" onClick={() => setIsMenuOpen(false)}>
+                    <Button variant="outline" className="w-full justify-center gap-2">
+                      Mon tableau de bord
+                    </Button>
+                  </Link>
+                  <Button variant="ghost" className="w-full justify-center gap-2" onClick={handleSignOut}>
+                    <LogOut className="w-4 h-4" />
+                    Déconnexion
+                  </Button>
+                </>
+              ) : (
+                <>
+                  <Link to="/auth" onClick={() => setIsMenuOpen(false)}>
+                    <Button variant="ghost" className="w-full justify-center">
+                      Se connecter
+                    </Button>
+                  </Link>
+                  <Link to="/auth?mode=signup&role=student" onClick={() => setIsMenuOpen(false)}>
+                    <Button variant="default" className="w-full justify-center">
+                      Créer mon PorteCV
+                    </Button>
+                  </Link>
+                </>
+              )}
             </div>
           </div>
         )}
