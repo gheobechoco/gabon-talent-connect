@@ -25,6 +25,7 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import { useToast } from "@/hooks/use-toast";
+import { certificationStatusSchema, validateWithSchema } from "@/lib/validations";
 import { Award, Clock, Check, X, Eye, FileText } from "lucide-react";
 
 interface CertificationRequest {
@@ -138,16 +139,46 @@ const SchoolCertifications = () => {
   const handleValidate = async (approved: boolean) => {
     if (!selectedCert) return;
 
+    // Validate status change
+    const newStatus = approved ? "validated" : "rejected";
+    const validation = validateWithSchema(certificationStatusSchema, {
+      status: newStatus,
+      certificationId: selectedCert.id,
+    });
+
+    if (!validation.success) {
+      toast({
+        title: "Erreur de validation",
+        description: validation.errors[0],
+        variant: "destructive",
+      });
+      return;
+    }
+
+    const validatedData = validation.data;
+
+    // Verify current status is pending (valid state transition)
+    if (selectedCert.status !== "pending") {
+      toast({
+        title: "Action impossible",
+        description: "Cette certification a déjà été traitée",
+        variant: "destructive",
+      });
+      setShowDialog(false);
+      return;
+    }
+
     setIsProcessing(true);
     try {
       const { error } = await supabase
         .from("certifications")
         .update({
-          status: approved ? "validated" : "rejected",
+          status: validatedData.status,
           validated_at: approved ? new Date().toISOString() : null,
           validated_by: approved ? user!.id : null,
         })
-        .eq("id", selectedCert.id);
+        .eq("id", validatedData.certificationId)
+        .eq("status", "pending"); // Only update if still pending
 
       if (error) throw error;
 

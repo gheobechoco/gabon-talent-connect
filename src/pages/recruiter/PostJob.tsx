@@ -14,6 +14,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Badge } from "@/components/ui/badge";
 import { supabase } from "@/integrations/supabase/client";
 import { useToast } from "@/hooks/use-toast";
+import { jobPostingSchema, validateWithSchema } from "@/lib/validations";
 import {
   Briefcase,
   MapPin,
@@ -31,6 +32,7 @@ const PostJob = () => {
   const { addToCart } = useCart();
   
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [validationErrors, setValidationErrors] = useState<string[]>([]);
   const [formData, setFormData] = useState({
     title: "",
     description: "",
@@ -45,13 +47,26 @@ const PostJob = () => {
 
   const handleInputChange = (field: string, value: string) => {
     setFormData((prev) => ({ ...prev, [field]: value }));
+    // Clear validation errors when user starts typing
+    if (validationErrors.length > 0) {
+      setValidationErrors([]);
+    }
   };
 
   const addSkill = () => {
-    if (formData.newSkill.trim() && !formData.skillsRequired.includes(formData.newSkill.trim())) {
+    const trimmedSkill = formData.newSkill.trim();
+    if (trimmedSkill && trimmedSkill.length <= 50 && !formData.skillsRequired.includes(trimmedSkill)) {
+      if (formData.skillsRequired.length >= 20) {
+        toast({
+          title: "Limite atteinte",
+          description: "Vous ne pouvez pas ajouter plus de 20 compétences",
+          variant: "destructive",
+        });
+        return;
+      }
       setFormData((prev) => ({
         ...prev,
-        skillsRequired: [...prev.skillsRequired, prev.newSkill.trim()],
+        skillsRequired: [...prev.skillsRequired, trimmedSkill],
         newSkill: "",
       }));
     }
@@ -66,6 +81,7 @@ const PostJob = () => {
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    setValidationErrors([]);
     
     if (!user) {
       toast({
@@ -77,14 +93,29 @@ const PostJob = () => {
       return;
     }
 
-    if (!formData.title || !formData.description || !formData.contractType) {
+    // Validate form data
+    const validation = validateWithSchema(jobPostingSchema, {
+      title: formData.title,
+      description: formData.description,
+      location: formData.location,
+      contractType: formData.contractType,
+      salaryMin: formData.salaryMin,
+      salaryMax: formData.salaryMax,
+      experienceRequired: formData.experienceRequired,
+      skillsRequired: formData.skillsRequired,
+    });
+
+    if (!validation.success) {
+      setValidationErrors(validation.errors);
       toast({
-        title: "Champs requis",
-        description: "Veuillez remplir tous les champs obligatoires",
+        title: "Erreur de validation",
+        description: validation.errors[0],
         variant: "destructive",
       });
       return;
     }
+
+    const validatedData = validation.data;
 
     setIsSubmitting(true);
 
