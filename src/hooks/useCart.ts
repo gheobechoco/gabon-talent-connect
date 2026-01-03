@@ -2,6 +2,7 @@ import { useState, useEffect } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/contexts/AuthContext";
 import { useToast } from "@/hooks/use-toast";
+import { cartItemSchema, validateWithSchema } from "@/lib/validations";
 
 interface CartItem {
   id: string;
@@ -57,6 +58,25 @@ export const useCart = () => {
       return false;
     }
 
+    // Validate input data
+    const validation = validateWithSchema(cartItemSchema, {
+      itemType,
+      itemName,
+      unitPrice,
+      quantity,
+    });
+
+    if (!validation.success) {
+      toast({
+        title: "Erreur de validation",
+        description: validation.errors[0],
+        variant: "destructive",
+      });
+      return false;
+    }
+
+    const validatedData = validation.data;
+
     try {
       // Check if item already exists in cart
       const existingItem = items.find(
@@ -64,9 +84,21 @@ export const useCart = () => {
       );
 
       if (existingItem) {
+        const newQuantity = existingItem.quantity + quantity;
+        
+        // Validate new quantity
+        if (newQuantity > 100) {
+          toast({
+            title: "Limite atteinte",
+            description: "La quantité maximale est 100",
+            variant: "destructive",
+          });
+          return false;
+        }
+
         const { error } = await supabase
           .from("cart_items")
-          .update({ quantity: existingItem.quantity + quantity })
+          .update({ quantity: newQuantity })
           .eq("id", existingItem.id);
 
         if (error) throw error;
@@ -75,10 +107,10 @@ export const useCart = () => {
           .from("cart_items")
           .insert({
             user_id: user.id,
-            item_type: itemType,
-            item_name: itemName,
-            unit_price: unitPrice,
-            quantity,
+            item_type: validatedData.itemType,
+            item_name: validatedData.itemName,
+            unit_price: validatedData.unitPrice,
+            quantity: validatedData.quantity,
           });
 
         if (error) throw error;
@@ -122,6 +154,16 @@ export const useCart = () => {
   const updateQuantity = async (itemId: string, quantity: number) => {
     if (quantity < 1) {
       return removeFromCart(itemId);
+    }
+
+    // Validate quantity
+    if (!Number.isInteger(quantity) || quantity > 100) {
+      toast({
+        title: "Erreur de validation",
+        description: "La quantité doit être un nombre entier entre 1 et 100",
+        variant: "destructive",
+      });
+      return;
     }
 
     try {
