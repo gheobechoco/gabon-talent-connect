@@ -10,22 +10,22 @@ import { ChevronLeft, ChevronRight, Save, Rocket, Monitor, Smartphone } from "lu
 
 import StepProgress from "@/components/portecv/StepProgress";
 import PorteCVPreview from "@/components/portecv/PorteCVPreview";
-import PersonalInfoStep from "@/components/portecv/steps/PersonalInfoStep";
-import ProfessionalIdentityStep from "@/components/portecv/steps/ProfessionalIdentityStep";
-import EducationStep from "@/components/portecv/steps/EducationStep";
-import SkillsStep from "@/components/portecv/steps/SkillsStep";
-import ExperienceStep from "@/components/portecv/steps/ExperienceStep";
-import DocumentsStep from "@/components/portecv/steps/DocumentsStep";
-import FinalizationStep from "@/components/portecv/steps/FinalizationStep";
+import HeroStep from "@/components/portecv/steps/HeroStep";
+import VideoLanguageStep from "@/components/portecv/steps/VideoLanguageStep";
+import DigitalSkillsStep from "@/components/portecv/steps/DigitalSkillsStep";
+import DocumentsCarouselStep from "@/components/portecv/steps/DocumentsCarouselStep";
+import AppointmentStep from "@/components/portecv/steps/AppointmentStep";
+import FooterStep from "@/components/portecv/steps/FooterStep";
+import PreviewExportStep from "@/components/portecv/steps/PreviewExportStep";
 
 const steps = [
-  { id: 1, title: "Identité", icon: "👤" },
-  { id: 2, title: "Profil Pro", icon: "🎯" },
-  { id: 3, title: "Formation", icon: "🎓" },
-  { id: 4, title: "Compétences", icon: "💪" },
-  { id: 5, title: "Expériences", icon: "🚀" },
-  { id: 6, title: "Documents", icon: "📄" },
-  { id: 7, title: "Finalisation", icon: "🎨" },
+  { id: 1, title: "Hero", icon: "👤" },
+  { id: 2, title: "Vidéo & Langues", icon: "🎬" },
+  { id: 3, title: "Skills", icon: "💪" },
+  { id: 4, title: "Documents", icon: "📄" },
+  { id: 5, title: "Rendez-vous", icon: "📅" },
+  { id: 6, title: "Footer", icon: "📧" },
+  { id: 7, title: "Export", icon: "🚀" },
 ];
 
 const PorteCVCreate = () => {
@@ -39,19 +39,70 @@ const PorteCVCreate = () => {
   const [viewMode, setViewMode] = useState<"mobile" | "desktop">("desktop");
 
   const [formData, setFormData] = useState({
-    firstName: "", lastName: "", email: "", phone: "", location: "", photoUrl: "",
-    professionalTitle: "", tagline: "", availability: "", availabilityDate: "",
-    school: "", educationLevel: "", diploma: "", specialization: "",
-    educationStartDate: "", educationEndDate: "", currentlyStudying: true,
-    skills: [] as Array<{ name: string; level: number }>,
-    languages: [{ name: "Français", level: "Natif" }] as Array<{ name: string; level: string }>,
-    softSkills: [] as string[],
-    experiences: [] as Array<{ type: string; title: string; company: string; location: string; startDate: string; endDate: string; current: boolean; description: string; skills: string[] }>,
-    projects: [] as Array<{ name: string; description: string; technologies: string[]; url: string }>,
-    cvDocument: null as string | null, coverLetter: null as string | null,
-    certifications: [] as Array<{ name: string; issuer: string; dateIssued: string; expirationDate: string; file: string | null }>,
-    theme: "classic", visibility: "public", contactPreference: "contact_form",
-    enableVideo: false, videoUrl: "",
+    // Hero
+    hero: {
+      name: "",
+      title: "",
+      tagline: "",
+      isFreelance: false,
+      roles: [] as string[],
+      searchTypes: [] as string[],
+      projectsCount: 0,
+      skillsCount: 0,
+      description: "",
+      photoUrl: "",
+    },
+    // Video & Languages
+    video: {
+      url: "",
+      transcript: "",
+      title: "Ma Présentation en Vidéo",
+      subtitle: "Découvrez mon parcours et mes ambitions",
+    },
+    languages: [
+      { code: "fr", name: "Français", flag: "🇫🇷", level: "Natif", audioUrl: "", isNative: true },
+    ] as Array<{ code: string; name: string; flag: string; level: string; audioUrl: string; isNative: boolean }>,
+    // Digital Skills
+    digitalSkills: {
+      officeSuite: [] as Array<{ name: string; description: string; percentage: number }>,
+      managementTools: [] as Array<{ name: string; description: string; percentage: number }>,
+    },
+    experiences: [] as Array<{
+      company: string;
+      position: string;
+      period: string;
+      imageUrl: string;
+      skills: Array<{ name: string; percentage: number }>;
+      result: string;
+    }>,
+    // Documents
+    documents: [] as Array<{
+      title: string;
+      type: string;
+      description: string;
+      size: string;
+      badge: string;
+      color: string;
+      fileUrl: string;
+    }>,
+    // Appointment
+    appointment: {
+      title: "Prêt à Me Rencontrer ?",
+      subtitle: "Planifiez un entretien directement depuis mon portfolio",
+      notificationEmail: "",
+      calendlyUrl: "",
+      showNotifications: true,
+    },
+    // Footer
+    footer: {
+      description: "",
+      email: "",
+      phone: "",
+      location: "",
+      linkedinUrl: "",
+      whatsappUrl: "",
+      developerCredit: "",
+    },
   });
 
   useEffect(() => {
@@ -62,9 +113,14 @@ const PorteCVCreate = () => {
     if (profile) {
       setFormData(prev => ({
         ...prev,
-        firstName: profile.first_name || "",
-        lastName: profile.last_name || "",
-        email: profile.email || "",
+        hero: {
+          ...prev.hero,
+          name: `${profile.first_name || ""} ${profile.last_name || ""}`.trim(),
+        },
+        footer: {
+          ...prev.footer,
+          email: profile.email || "",
+        },
       }));
     }
   }, [profile]);
@@ -90,9 +146,9 @@ const PorteCVCreate = () => {
 
       await supabase.from("portecv").upsert({
         student_id: student.id,
-        title: formData.professionalTitle,
-        summary: formData.tagline,
-        is_public: formData.visibility === "public",
+        title: formData.hero.title,
+        summary: formData.hero.tagline,
+        is_public: true,
         status: "draft",
         completion_percentage: Math.round((completedSteps.length / 7) * 100),
       }, { onConflict: "student_id" });
@@ -113,9 +169,9 @@ const PorteCVCreate = () => {
 
       await supabase.from("portecv").upsert({
         student_id: student.id,
-        title: formData.professionalTitle,
-        summary: formData.tagline,
-        is_public: formData.visibility === "public",
+        title: formData.hero.title,
+        summary: formData.hero.tagline,
+        is_public: true,
         status: "active",
         completion_percentage: 100,
       }, { onConflict: "student_id" });
@@ -131,22 +187,15 @@ const PorteCVCreate = () => {
 
   const renderStep = () => {
     switch (currentStep) {
-      case 1: return <PersonalInfoStep data={formData} onChange={updateField} profile={profile} />;
-      case 2: return <ProfessionalIdentityStep data={formData} onChange={updateField} />;
-      case 3: return <EducationStep data={formData} onChange={updateField} />;
-      case 4: return <SkillsStep data={formData} onChange={updateField} />;
-      case 5: return <ExperienceStep data={formData} onChange={updateField} />;
-      case 6: return <DocumentsStep data={formData} onChange={updateField} />;
-      case 7: return <FinalizationStep data={formData} onChange={updateField} />;
+      case 1: return <HeroStep data={formData.hero} onChange={(field, value) => updateField("hero", { ...formData.hero, [field]: value })} />;
+      case 2: return <VideoLanguageStep data={{ video: formData.video, languages: formData.languages }} onChange={updateField} />;
+      case 3: return <DigitalSkillsStep data={{ digitalSkills: formData.digitalSkills, experiences: formData.experiences }} onChange={updateField} />;
+      case 4: return <DocumentsCarouselStep data={{ documents: formData.documents }} onChange={updateField} />;
+      case 5: return <AppointmentStep data={{ appointment: formData.appointment }} onChange={updateField} />;
+      case 6: return <FooterStep data={{ footer: formData.footer }} onChange={updateField} />;
+      case 7: return <PreviewExportStep data={formData} />;
       default: return null;
     }
-  };
-
-  const previewData = {
-    ...formData,
-    skills: formData.skills,
-    languages: formData.languages,
-    experiences: formData.experiences.map(e => ({ title: e.title, company: e.company, period: `${e.startDate} - ${e.endDate}`, description: e.description })),
   };
 
   return (
@@ -212,7 +261,7 @@ const PorteCVCreate = () => {
                   <Button variant={viewMode === "mobile" ? "default" : "ghost"} size="sm" onClick={() => setViewMode("mobile")}><Smartphone className="w-4 h-4" /></Button>
                 </div>
                 <div className={viewMode === "mobile" ? "flex justify-center" : ""}>
-                  <PorteCVPreview data={previewData} viewMode={viewMode} />
+                  <PorteCVPreview data={formData} viewMode={viewMode} />
                 </div>
               </div>
             </div>
