@@ -20,6 +20,7 @@ import PorteCVCreate from "./pages/student/PorteCVCreate";
 import SchoolStudents from "./pages/school/SchoolStudents";
 import StudentImport from "./pages/school/StudentImport";
 import SchoolCertifications from "./pages/school/SchoolCertifications";
+import PorteCVPublic from "./pages/PorteCVPublic";
 import NotFound from "./pages/NotFound";
 
 const queryClient = new QueryClient();
@@ -51,6 +52,7 @@ const App = () => (
             <Route path="/school/certifications" element={<SchoolCertifications />} />
             <Route path="/school/statistics" element={<EspaceEcole />} />
             <Route path="/certifications/request" element={<Dashboard />} />
+            <Route path="/portecv/:studentId" element={<PorteCVPublic />} />
             <Route path="/settings" element={<Dashboard />} />
             <Route path="*" element={<NotFound />} />
           </Routes>
