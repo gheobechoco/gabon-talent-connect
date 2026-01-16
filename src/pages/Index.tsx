@@ -139,13 +139,15 @@ const Index = () => {
               animate={{ opacity: 1, y: 0 }}
               transition={{ delay: 0.7, duration: 0.5 }}
             >
-              <motion.div whileHover={{ scale: 1.05 }} whileTap={{ scale: 0.98 }}>
-                <Button variant="hero" size="xl" className="gap-2">
-                  <GraduationCap className="w-5 h-5" />
-                  Créer mon PorteCV
-                  <ArrowRight className="w-5 h-5" />
-                </Button>
-              </motion.div>
+              <Link to="/student/portecv/create">
+                <motion.div whileHover={{ scale: 1.05 }} whileTap={{ scale: 0.98 }}>
+                  <Button variant="hero" size="xl" className="gap-2">
+                    <GraduationCap className="w-5 h-5" />
+                    Créer mon PorteCV
+                    <ArrowRight className="w-5 h-5" />
+                  </Button>
+                </motion.div>
+              </Link>
               <Link to="/espace-recruteur">
                 <motion.div whileHover={{ scale: 1.05 }} whileTap={{ scale: 0.98 }}>
                   <Button variant="hero-outline" size="xl" className="gap-2">
@@ -461,10 +463,12 @@ const Index = () => {
             et accédé à de nouvelles opportunités professionnelles.
           </p>
           <div className="flex flex-col sm:flex-row items-center justify-center gap-4">
-            <Button variant="hero" size="xl" className="gap-2">
-              Créer mon PorteCV gratuitement
-              <ArrowRight className="w-5 h-5" />
-            </Button>
+            <Link to="/student/portecv/create">
+              <Button variant="hero" size="xl" className="gap-2">
+                Créer mon PorteCV gratuitement
+                <ArrowRight className="w-5 h-5" />
+              </Button>
+            </Link>
             <Button variant="hero-outline" size="xl">
               En savoir plus
             </Button>
