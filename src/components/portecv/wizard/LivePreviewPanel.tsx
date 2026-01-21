@@ -2,13 +2,14 @@ import { motion } from "framer-motion";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { 
-  MapPin, Mail, Phone, Briefcase, Globe, Calendar, 
-  CheckCircle2, User, Play, FileText, Linkedin, 
+  MapPin, Mail, Phone, Calendar, 
+  User, Play, FileText, Linkedin, 
   MessageCircle, Monitor, Smartphone, Download, ExternalLink,
   GraduationCap, ShoppingCart, Truck, TrendingUp, Scale, 
-  Share2, Clock
+  Share2, Clock, Volume2, Award, FileCheck, CheckCircle2
 } from "lucide-react";
-import { useState } from "react";
+import { useState, useRef, useEffect } from "react";
+import FloatingDots from "@/components/portecv/preview/FloatingDots";
 
 interface PreviewData {
   hero: {
@@ -37,8 +38,8 @@ interface PreviewData {
     isNative?: boolean;
   }>;
   digitalSkills: {
-    officeSuite: Array<{ name: string; percentage: number }>;
-    managementTools: Array<{ name: string; percentage: number }>;
+    officeSuite: Array<{ name: string; percentage: number; description?: string }>;
+    managementTools: Array<{ name: string; percentage: number; description?: string }>;
   };
   experiences: Array<{
     company: string;
@@ -47,6 +48,7 @@ interface PreviewData {
     result: string;
     skills?: Array<{ name: string; percentage: number }>;
     imageUrl?: string;
+    description?: string;
   }>;
   documents: Array<{
     title: string;
@@ -76,11 +78,11 @@ interface LivePreviewPanelProps {
 }
 
 const domainIcons: Record<string, React.ReactNode> = {
-  "Commerce & Vente": <ShoppingCart className="w-5 h-5 text-white" />,
-  "Logistique & Distribution": <Truck className="w-5 h-5 text-white" />,
-  "Marketing & Communication": <TrendingUp className="w-5 h-5 text-white" />,
-  "Informatique & Numérique": <Monitor className="w-5 h-5 text-white" />,
-  "Droit & Gestion": <Scale className="w-5 h-5 text-white" />,
+  "Commerce & Vente": <ShoppingCart className="w-4 h-4 text-white" />,
+  "Logistique & Distribution": <Truck className="w-4 h-4 text-white" />,
+  "Marketing & Communication": <TrendingUp className="w-4 h-4 text-white" />,
+  "Informatique & Numérique": <Monitor className="w-4 h-4 text-white" />,
+  "Droit & Gestion": <Scale className="w-4 h-4 text-white" />,
 };
 
 const domainColors: Record<string, string> = {
@@ -91,9 +93,41 @@ const domainColors: Record<string, string> = {
   "Droit & Gestion": "from-amber-400 to-amber-500",
 };
 
+const documentIcons: Record<string, typeof FileText> = {
+  "CV": FileText,
+  "Lettre": FileText,
+  "Diplômes": Award,
+  "Références": FileCheck,
+  "Académique": GraduationCap,
+};
+
 const LivePreviewPanel = ({ data }: LivePreviewPanelProps) => {
   const [viewMode, setViewMode] = useState<"desktop" | "mobile">("desktop");
   const [selectedLang, setSelectedLang] = useState(0);
+  const [currentRoleIndex, setCurrentRoleIndex] = useState(0);
+  const [currentSearchIndex, setCurrentSearchIndex] = useState(0);
+  const scrollRef = useRef<HTMLDivElement>(null);
+
+  // Role rotation animation
+  useEffect(() => {
+    if (data.hero.roles.length === 0) return;
+    const interval = setInterval(() => {
+      setCurrentRoleIndex((prev) => (prev + 1) % Math.max(1, data.hero.roles.length));
+    }, 3000);
+    return () => clearInterval(interval);
+  }, [data.hero.roles.length]);
+
+  // Search type rotation
+  useEffect(() => {
+    if (data.hero.searchTypes.length === 0) return;
+    const interval = setInterval(() => {
+      setCurrentSearchIndex((prev) => (prev + 1) % Math.max(1, data.hero.searchTypes.length));
+    }, 3500);
+    return () => clearInterval(interval);
+  }, [data.hero.searchTypes.length]);
+
+  const currentRole = data.hero.roles[currentRoleIndex] || data.hero.title || "Design Graphique";
+  const currentSearch = data.hero.searchTypes[currentSearchIndex] || "Alternance";
 
   return (
     <div className="sticky top-24">
@@ -123,11 +157,10 @@ const LivePreviewPanel = ({ data }: LivePreviewPanelProps) => {
       {/* Preview container */}
       <motion.div
         layout
-        className={`transition-all duration-300 ${
-          viewMode === "mobile" ? "flex justify-center" : ""
-        }`}
+        className={`transition-all duration-300 ${viewMode === "mobile" ? "flex justify-center" : ""}`}
       >
         <motion.div 
+          ref={scrollRef}
           layout
           className={`bg-white rounded-2xl shadow-xl border overflow-hidden transition-all duration-300 ${
             viewMode === "mobile" ? "w-[300px]" : "w-full"
@@ -143,80 +176,103 @@ const LivePreviewPanel = ({ data }: LivePreviewPanelProps) => {
 
           {/* ==================== HERO SECTION ==================== */}
           <div className="bg-gradient-to-br from-[hsl(215,25%,15%)] via-[hsl(215,25%,18%)] to-[hsl(215,25%,13%)] text-white relative overflow-hidden">
-            {/* Floating dots decoration */}
-            <div className="absolute inset-0 overflow-hidden pointer-events-none">
-              {[...Array(8)].map((_, i) => (
-                <motion.div
-                  key={i}
-                  className="absolute w-1.5 h-1.5 bg-primary/40 rounded-full"
-                  style={{
-                    left: `${10 + Math.random() * 80}%`,
-                    top: `${10 + Math.random() * 80}%`,
-                  }}
-                  animate={{ y: [0, -8, 0], opacity: [0.3, 0.6, 0.3] }}
-                  transition={{ duration: 3 + Math.random() * 2, repeat: Infinity, delay: Math.random() * 2 }}
-                />
-              ))}
-            </div>
+            {/* Floating dots canvas animation */}
+            <FloatingDots color="239, 68, 68" opacity={0.4} density={20} />
 
-            <div className="p-4 relative">
-              <div className="flex items-start gap-3">
-                {/* Photo */}
+            <div className="p-5 relative z-10">
+              <div className="flex items-start gap-4">
+                {/* Photo with badge */}
                 <div className="relative shrink-0">
-                  <div className="w-16 h-20 rounded-xl bg-white/10 border-2 border-white/20 overflow-hidden">
+                  <div className="w-20 h-24 rounded-xl bg-white/10 border-2 border-white/20 overflow-hidden shadow-xl">
                     {data.hero.photoUrl ? (
                       <img src={data.hero.photoUrl} alt="Photo" className="w-full h-full object-cover" />
                     ) : (
-                      <div className="w-full h-full flex items-center justify-center">
-                        <User className="w-8 h-8 text-white/40" />
+                      <div className="w-full h-full flex items-center justify-center bg-gradient-to-br from-white/5 to-white/10">
+                        <User className="w-10 h-10 text-white/30" />
                       </div>
                     )}
                   </div>
-                  {/* Stats badge on photo */}
+                  {/* Projects badge */}
                   <motion.div
                     initial={{ scale: 0 }}
                     animate={{ scale: 1 }}
-                    className="absolute -bottom-2 -right-2 bg-primary text-white rounded-lg px-2 py-1 shadow-lg"
+                    transition={{ delay: 0.2, type: "spring" }}
+                    className="absolute -bottom-2 -left-2 bg-gradient-to-r from-primary to-red-500 text-white rounded-lg px-2 py-1 shadow-lg"
                   >
-                    <p className="text-[10px] font-bold">{data.hero.skillsCount || 15}+</p>
+                    <p className="text-xs font-bold">{data.hero.projectsCount || 12}+</p>
+                    <p className="text-[7px] opacity-80">Projets</p>
+                  </motion.div>
+                  {/* Skills badge */}
+                  <motion.div
+                    initial={{ scale: 0 }}
+                    animate={{ scale: 1 }}
+                    transition={{ delay: 0.3, type: "spring" }}
+                    className="absolute -bottom-2 -right-2 bg-gradient-to-r from-primary to-red-500 text-white rounded-lg px-2 py-1 shadow-lg"
+                  >
+                    <p className="text-xs font-bold">{data.hero.skillsCount || 15}+</p>
                     <p className="text-[7px] opacity-80">Skills</p>
                   </motion.div>
                 </div>
 
                 {/* Content */}
                 <div className="flex-1 min-w-0">
-                  <h2 className="text-sm font-bold uppercase tracking-wide truncate">
-                    {data.hero.name || "VOTRE NOM COMPLET"}
+                  {/* Badge */}
+                  <Badge className="bg-white/10 text-white/90 border-white/20 text-[8px] mb-2">
+                    PortCV Étudiant Professionnel
+                  </Badge>
+                  
+                  {/* Name - UPPERCASE with prominent styling */}
+                  <h2 className="text-base font-bold uppercase tracking-wide leading-tight">
+                    {data.hero.name || "SERGENT LAZARE PRINCE"}
                   </h2>
                   
-                  <p className="text-[11px] text-white/80 mt-0.5 italic line-clamp-2">
+                  {/* Tagline with highlighted keyword */}
+                  <p className="text-[10px] text-white/80 mt-1 italic leading-relaxed">
                     {data.hero.tagline ? (
                       <>
-                        {data.hero.tagline.split("l'opportunité")[0]}
-                        <span className="text-primary">l'opportunité</span>
+                        {data.hero.tagline.includes("l'opportunité") 
+                          ? <>
+                              {data.hero.tagline.split("l'opportunité")[0]}
+                              <span className="text-primary font-semibold">l'opportunité</span>
+                              {data.hero.tagline.split("l'opportunité")[1] || ""}
+                            </>
+                          : data.hero.tagline
+                        }
                       </>
                     ) : (
-                      "De l'idée au projet, du potentiel à l'opportunité"
+                      <>De l'idée au projet, du potentiel à <span className="text-primary font-semibold">l'opportunité</span></>
                     )}
                   </p>
 
-                  <div className="mt-1.5 space-y-0.5">
+                  {/* Animated status */}
+                  <div className="mt-2 space-y-1">
                     <p className="text-[10px]">
                       Étudiant en{" "}
-                      <span className="text-primary font-semibold">
-                        {data.hero.title || "Design Graphique"}
-                      </span>
+                      <motion.span 
+                        key={currentRole}
+                        initial={{ opacity: 0, y: 5 }}
+                        animate={{ opacity: 1, y: 0 }}
+                        className="text-primary font-semibold"
+                      >
+                        {currentRole}
+                      </motion.span>
                     </p>
                     <p className="text-[10px]">
                       Recherche{" "}
-                      <span className="font-semibold">
-                        {data.hero.searchTypes[0] || "Alternance"}
-                      </span>
+                      <motion.span 
+                        key={currentSearch}
+                        initial={{ opacity: 0, y: 5 }}
+                        animate={{ opacity: 1, y: 0 }}
+                        className="font-semibold text-white"
+                      >
+                        {currentSearch}
+                      </motion.span>
                     </p>
                   </div>
 
+                  {/* Description */}
                   {data.hero.description && (
-                    <p className="text-[9px] text-white/60 mt-1.5 line-clamp-2">
+                    <p className="text-[8px] text-white/60 mt-2 line-clamp-2 leading-relaxed">
                       {data.hero.description}
                     </p>
                   )}
@@ -224,22 +280,22 @@ const LivePreviewPanel = ({ data }: LivePreviewPanelProps) => {
               </div>
 
               {/* Action buttons */}
-              <div className="flex gap-2 mt-3">
+              <div className="flex gap-2 mt-4">
                 <Button
                   variant="outline"
                   size="sm"
-                  className="h-6 text-[9px] border-white/30 text-white hover:bg-white/10 bg-transparent"
+                  className="h-7 text-[9px] border-white/30 text-white hover:bg-white/10 bg-transparent"
                 >
-                  <Share2 className="w-2.5 h-2.5 mr-1" />
+                  <Share2 className="w-3 h-3 mr-1" />
                   Partager
                 </Button>
                 <Button
                   variant="outline"
                   size="sm"
-                  className="h-6 text-[9px] border-white/30 text-white hover:bg-white/10 bg-transparent"
+                  className="h-7 text-[9px] border-white/30 text-white hover:bg-white/10 bg-transparent"
                 >
-                  <Download className="w-2.5 h-2.5 mr-1" />
-                  PDF
+                  <Download className="w-3 h-3 mr-1" />
+                  Télécharger PDF
                 </Button>
               </div>
             </div>
@@ -254,70 +310,90 @@ const LivePreviewPanel = ({ data }: LivePreviewPanelProps) => {
           </div>
 
           {/* ==================== VIDEO & LANGUAGES SECTION ==================== */}
-          <div className="p-4 bg-white">
-            <div className="grid grid-cols-2 gap-3">
+          <div className="p-4 bg-white relative">
+            {/* Decorative dots */}
+            <FloatingDots color="239, 68, 68" opacity={0.2} density={10} />
+            
+            <div className="grid grid-cols-2 gap-4 relative z-10">
               {/* Video */}
               <div>
-                <h3 className="text-[10px] font-bold text-gray-900 mb-1">Ma Présentation en Vidéo</h3>
-                <p className="text-[8px] text-gray-500 mb-2">Découvrez mon parcours</p>
-                <div className="relative bg-gradient-to-br from-pink-100 to-pink-200 rounded-lg aspect-video flex items-center justify-center">
-                  <div className="w-8 h-8 bg-white rounded-full flex items-center justify-center shadow-lg">
-                    <Play className="w-4 h-4 text-gray-700 ml-0.5" />
-                  </div>
-                  <p className="absolute bottom-2 text-[7px] text-gray-600">Cliquez pour regarder</p>
+                <h3 className="text-[11px] font-bold text-gray-900 mb-1">Ma Présentation en Vidéo</h3>
+                <p className="text-[8px] text-gray-500 mb-2">Découvrez mon parcours et mes ambitions</p>
+                
+                <div className="relative bg-gradient-to-br from-pink-50 to-pink-100 rounded-xl aspect-video flex items-center justify-center shadow-inner overflow-hidden">
+                  <div className="absolute inset-0 bg-gradient-to-t from-black/20 to-transparent" />
+                  <motion.div 
+                    whileHover={{ scale: 1.1 }}
+                    className="w-10 h-10 bg-white rounded-full flex items-center justify-center shadow-lg cursor-pointer z-10"
+                  >
+                    <Play className="w-5 h-5 text-primary ml-0.5" />
+                  </motion.div>
+                  <p className="absolute bottom-2 text-[7px] text-gray-600">Cliquez pour regarder la vidéo</p>
                 </div>
+                
                 {data.video.transcript && (
-                  <div className="mt-2 p-2 bg-gray-50 rounded-lg">
-                    <p className="text-[8px] text-gray-500 flex items-center gap-1">
-                      <FileText className="w-2.5 h-2.5" /> Transcription
+                  <div className="mt-2 p-2 bg-gray-50 rounded-lg border border-gray-100">
+                    <p className="text-[8px] text-gray-500 flex items-center gap-1 font-medium">
+                      <FileText className="w-3 h-3" /> Transcription
                     </p>
-                    <p className="text-[8px] text-gray-700 line-clamp-2 mt-0.5">{data.video.transcript}</p>
+                    <p className="text-[7px] text-gray-600 line-clamp-2 mt-0.5 leading-relaxed">{data.video.transcript}</p>
                   </div>
                 )}
               </div>
 
               {/* Languages */}
               <div>
-                <h3 className="text-[10px] font-bold text-gray-900 mb-1">Mes Compétences Linguistiques</h3>
-                <p className="text-[8px] text-gray-500 mb-2">Écoutez ma maîtrise</p>
+                <h3 className="text-[11px] font-bold text-gray-900 mb-1">Mes Compétences Linguistiques</h3>
+                <p className="text-[8px] text-gray-500 mb-2">Écoutez ma maîtrise des langues</p>
                 
                 {/* Language tabs */}
                 <div className="flex gap-1 mb-2">
-                  {data.languages.slice(0, 3).map((lang, i) => (
+                  {(data.languages.length > 0 ? data.languages : [{ code: "fr", name: "Français", flag: "🇫🇷", level: "C2 - Natif" }]).slice(0, 3).map((lang, i) => (
                     <button
                       key={i}
                       onClick={() => setSelectedLang(i)}
-                      className={`flex-1 p-1.5 rounded-lg text-center transition-all ${
+                      className={`flex-1 p-2 rounded-lg text-center transition-all ${
                         selectedLang === i 
-                          ? "bg-red-50 border-2 border-red-300" 
-                          : "bg-gray-50 border border-gray-200"
+                          ? "bg-primary/10 border-2 border-primary shadow-sm" 
+                          : "bg-gray-50 border border-gray-200 hover:border-gray-300"
                       }`}
                     >
-                      <p className="text-[10px] font-bold">{lang.code?.toUpperCase() || lang.name.slice(0, 2).toUpperCase()}</p>
-                      <p className="text-[7px] text-gray-600">{lang.name}</p>
+                      <p className="text-lg mb-0.5">{lang.flag}</p>
+                      <p className="text-[8px] font-semibold text-gray-800">{lang.name}</p>
                       <p className="text-[6px] text-gray-500">{lang.level}</p>
                     </button>
                   ))}
                 </div>
 
-                {/* Selected language audio player */}
+                {/* Audio player */}
                 {data.languages[selectedLang] && (
-                  <div className="bg-white rounded-lg border p-2">
+                  <div className="bg-white rounded-lg border p-2 shadow-sm">
                     <div className="flex items-center gap-2">
-                      <p className="text-[10px] font-bold">{data.languages[selectedLang].code?.toUpperCase() || "FR"}</p>
-                      <div>
-                        <p className="text-[9px] font-medium">{data.languages[selectedLang].name}</p>
+                      <p className="text-lg">{data.languages[selectedLang].flag}</p>
+                      <div className="flex-1">
+                        <p className="text-[9px] font-bold">{data.languages[selectedLang].name}</p>
                         <p className="text-[7px] text-primary">{data.languages[selectedLang].level}</p>
                       </div>
                     </div>
                     <div className="flex items-center gap-2 mt-2">
-                      <div className="w-5 h-5 bg-primary rounded-full flex items-center justify-center">
-                        <Play className="w-2.5 h-2.5 text-white ml-0.5" />
+                      <div className="w-6 h-6 bg-primary rounded-full flex items-center justify-center cursor-pointer hover:bg-primary/90 transition-colors">
+                        <Play className="w-3 h-3 text-white ml-0.5" />
                       </div>
-                      <div className="flex-1 h-1 bg-gray-200 rounded-full overflow-hidden">
-                        <div className="w-1/3 h-full bg-primary rounded-full" />
+                      <div className="flex-1 h-1.5 bg-gray-200 rounded-full overflow-hidden">
+                        <motion.div 
+                          className="h-full bg-primary rounded-full" 
+                          initial={{ width: "0%" }}
+                          animate={{ width: "33%" }}
+                          transition={{ duration: 1, delay: 0.5 }}
+                        />
                       </div>
                       <span className="text-[7px] text-gray-500">1:23 / 3:45</span>
+                    </div>
+                    <div className="flex items-center gap-1 mt-1">
+                      <Volume2 className="w-3 h-3 text-gray-400" />
+                      <div className="w-12 h-1 bg-gray-200 rounded-full">
+                        <div className="h-full bg-primary w-3/4 rounded-full" />
+                      </div>
                     </div>
                   </div>
                 )}
@@ -326,122 +402,156 @@ const LivePreviewPanel = ({ data }: LivePreviewPanelProps) => {
           </div>
 
           {/* ==================== SKILLS SECTION ==================== */}
-          <div className="p-4 bg-gradient-to-b from-white to-gray-50 relative">
-            {/* Decorative dots */}
-            <div className="absolute top-2 right-4 flex gap-1">
-              <div className="w-1 h-1 bg-pink-300 rounded-full" />
-              <div className="w-1 h-1 bg-blue-300 rounded-full" />
-            </div>
+          <div className="p-4 bg-gradient-to-b from-white to-gray-50 relative overflow-hidden">
+            <FloatingDots color="59, 130, 246" opacity={0.15} density={8} />
+            
+            <div className="relative z-10">
+              <h3 className="text-sm font-bold text-center text-gray-900 mb-1">Compétences Professionnelles</h3>
+              <p className="text-[9px] text-gray-500 text-center mb-4">Compétences opérationnelles validées par des preuves concrètes</p>
 
-            <h3 className="text-sm font-bold text-center text-gray-900 mb-1">Compétences Professionnelles</h3>
-            <p className="text-[9px] text-gray-500 text-center mb-3">Compétences validées par des preuves concrètes</p>
-
-            {/* Profile stats */}
-            <div className="grid grid-cols-4 gap-1 mb-3 p-2 bg-white rounded-lg shadow-sm">
-              <div className="text-center">
-                <p className="text-[7px] text-gray-400 uppercase">Profil</p>
-                <div className="flex items-center justify-center gap-0.5 mt-0.5">
-                  <GraduationCap className="w-2.5 h-2.5 text-gray-600" />
-                  <p className="text-[8px] font-medium">Étudiant</p>
-                </div>
-              </div>
-              <div className="text-center">
-                <p className="text-[7px] text-gray-400 uppercase">Disponibilité</p>
-                <p className="text-[8px] font-medium text-primary mt-0.5">Stage</p>
-              </div>
-              <div className="text-center">
-                <p className="text-[7px] text-gray-400 uppercase">Niveau</p>
-                <div className="flex items-center justify-center gap-0.5 mt-0.5">
-                  <div className="w-1.5 h-1.5 bg-green-500 rounded-full" />
-                  <p className="text-[8px] font-medium">60%</p>
-                </div>
-              </div>
-              <div className="text-center">
-                <p className="text-[7px] text-gray-400 uppercase">Expérience</p>
-                <div className="flex items-center justify-center gap-0.5 mt-0.5">
-                  <Clock className="w-2.5 h-2.5 text-gray-600" />
-                  <p className="text-[8px] font-medium">+12 mois</p>
-                </div>
-              </div>
-            </div>
-
-            {/* Domain cards */}
-            <div className="grid grid-cols-3 gap-1.5">
-              {["Commerce & Vente", "Logistique & Distribution", "Marketing & Communication", "Informatique & Numérique", "Droit & Gestion"].slice(0, 5).map((domain, i) => (
-                <motion.div
-                  key={domain}
-                  initial={{ opacity: 0, y: 10 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  transition={{ delay: i * 0.1 }}
-                  className="bg-white p-2 rounded-lg shadow-sm text-center relative"
-                >
-                  <div className={`w-8 h-8 mx-auto rounded-xl bg-gradient-to-br ${domainColors[domain]} flex items-center justify-center mb-1`}>
-                    {domainIcons[domain]}
+              {/* Profile stats */}
+              <div className="grid grid-cols-4 gap-2 mb-4 p-3 bg-white rounded-xl shadow-sm border">
+                <div className="text-center">
+                  <div className="flex items-center justify-center gap-1 mb-1">
+                    <GraduationCap className="w-3 h-3 text-gray-600" />
                   </div>
-                  <p className="text-[7px] font-medium text-gray-700 line-clamp-2">{domain}</p>
-                  <p className="text-[9px] font-bold text-primary mt-0.5">{50 + i * 5}%</p>
-                  <p className="text-[6px] text-gray-500">{2 + i} compétences</p>
-                </motion.div>
-              ))}
+                  <p className="text-[7px] text-gray-400 uppercase">Profil</p>
+                  <p className="text-[8px] font-semibold">Étudiant</p>
+                </div>
+                <div className="text-center">
+                  <div className="flex items-center justify-center gap-1 mb-1">
+                    <Calendar className="w-3 h-3 text-gray-600" />
+                  </div>
+                  <p className="text-[7px] text-gray-400 uppercase">Dispo</p>
+                  <p className="text-[8px] font-semibold text-primary">Stage</p>
+                </div>
+                <div className="text-center">
+                  <div className="flex items-center justify-center gap-1 mb-1">
+                    <div className="w-2 h-2 bg-green-500 rounded-full" />
+                  </div>
+                  <p className="text-[7px] text-gray-400 uppercase">Niveau</p>
+                  <p className="text-[8px] font-semibold">60%</p>
+                </div>
+                <div className="text-center">
+                  <div className="flex items-center justify-center gap-1 mb-1">
+                    <Clock className="w-3 h-3 text-gray-600" />
+                  </div>
+                  <p className="text-[7px] text-gray-400 uppercase">Exp.</p>
+                  <p className="text-[8px] font-semibold">+12 mois</p>
+                </div>
+              </div>
+
+              {/* Digital Skills from wizard */}
+              {(data.digitalSkills.officeSuite.length > 0 || data.digitalSkills.managementTools.length > 0) && (
+                <div className="mb-4 space-y-3">
+                  {data.digitalSkills.officeSuite.length > 0 && (
+                    <div className="bg-white rounded-lg p-2 border shadow-sm">
+                      <p className="text-[8px] font-bold text-gray-700 mb-2 flex items-center gap-1">
+                        <Monitor className="w-3 h-3" /> Suite Office
+                      </p>
+                      <div className="space-y-1.5">
+                        {data.digitalSkills.officeSuite.slice(0, 3).map((skill, i) => (
+                          <div key={i}>
+                            <div className="flex justify-between text-[7px] mb-0.5">
+                              <span className="font-medium">{skill.name}</span>
+                              <span className="text-primary font-bold">{skill.percentage}%</span>
+                            </div>
+                            <div className="h-1.5 bg-gray-100 rounded-full overflow-hidden">
+                              <motion.div 
+                                className="h-full bg-gradient-to-r from-primary to-red-400 rounded-full"
+                                initial={{ width: 0 }}
+                                animate={{ width: `${skill.percentage}%` }}
+                                transition={{ duration: 0.8, delay: i * 0.1 }}
+                              />
+                            </div>
+                          </div>
+                        ))}
+                      </div>
+                    </div>
+                  )}
+                </div>
+              )}
+
+              {/* Domain cards */}
+              <div className="grid grid-cols-3 gap-2">
+                {["Commerce & Vente", "Marketing & Communication", "Informatique & Numérique", "Logistique & Distribution", "Droit & Gestion"].slice(0, viewMode === "mobile" ? 3 : 5).map((domain, i) => (
+                  <motion.div
+                    key={domain}
+                    initial={{ opacity: 0, y: 10 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    transition={{ delay: i * 0.1 }}
+                    className="bg-white p-2 rounded-xl shadow-sm border text-center hover:shadow-md transition-shadow cursor-pointer"
+                  >
+                    <div className={`w-8 h-8 mx-auto rounded-xl bg-gradient-to-br ${domainColors[domain]} flex items-center justify-center mb-1 shadow-sm`}>
+                      {domainIcons[domain]}
+                    </div>
+                    <p className="text-[7px] font-medium text-gray-700 line-clamp-2 leading-tight">{domain}</p>
+                    <p className="text-[10px] font-bold text-primary mt-0.5">{50 + i * 6}%</p>
+                    <p className="text-[6px] text-gray-500">{2 + i} compétences</p>
+                  </motion.div>
+                ))}
+              </div>
             </div>
           </div>
 
           {/* ==================== EXPERIENCES SECTION ==================== */}
           {data.experiences.length > 0 && (
             <div className="p-4 bg-white">
-              <h3 className="text-sm font-bold text-center text-gray-900 mb-1">Expériences Professionnelles</h3>
-              <p className="text-[9px] text-gray-500 text-center mb-3">Compétences démontrées dans des contextes réels</p>
+              <h3 className="text-sm font-bold text-center text-gray-900 mb-1">Expériences Professionnelles Acquises</h3>
+              <p className="text-[9px] text-gray-500 text-center mb-4">Compétences démontrées dans des contextes réels</p>
 
-              <div className="space-y-2">
+              <div className="space-y-3">
                 {data.experiences.slice(0, 2).map((exp, i) => (
                   <motion.div
                     key={i}
                     initial={{ opacity: 0, x: -10 }}
                     animate={{ opacity: 1, x: 0 }}
                     transition={{ delay: i * 0.15 }}
-                    className="relative rounded-xl overflow-hidden"
+                    className="relative rounded-xl overflow-hidden shadow-lg"
                     style={{
-                      backgroundImage: exp.imageUrl ? `url(${exp.imageUrl})` : "linear-gradient(135deg, #1e3a5f 0%, #2d4a6f 100%)",
+                      backgroundImage: exp.imageUrl 
+                        ? `url(${exp.imageUrl})` 
+                        : "linear-gradient(135deg, hsl(215, 25%, 17%) 0%, hsl(215, 25%, 25%) 100%)",
                       backgroundSize: "cover",
                       backgroundPosition: "center",
                     }}
                   >
-                    <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/50 to-transparent" />
-                    <div className="relative p-3 text-white">
-                      <div className="flex items-center justify-between mb-1">
-                        <Badge className="bg-blue-500/80 text-white text-[7px] border-none">
+                    <div className="absolute inset-0 bg-gradient-to-t from-black/90 via-black/60 to-black/30" />
+                    <div className="relative p-4 text-white">
+                      <div className="flex items-center justify-between mb-2">
+                        <Badge className="bg-blue-500/90 text-white text-[7px] border-none shadow-sm">
                           Commerce & Vente
                         </Badge>
                         {exp.result && (
-                          <Badge className="bg-red-500/80 text-white text-[7px] border-none">
+                          <Badge className="bg-primary/90 text-white text-[7px] border-none shadow-sm">
                             2 témoignages
                           </Badge>
                         )}
                       </div>
                       
-                      <h4 className="font-bold text-[11px]">{exp.company || "Nom Entreprise"}</h4>
-                      <p className="text-[9px] text-white/80">{exp.position || "Poste occupé"}</p>
+                      <h4 className="font-bold text-[12px]">{exp.company || "Nom Entreprise"}</h4>
+                      <p className="text-[10px] text-white/80">{exp.position || "Poste occupé"}</p>
                       
-                      <div className="flex items-center gap-2 mt-1 text-[8px] text-white/70">
-                        <span className="flex items-center gap-0.5">
-                          <Calendar className="w-2.5 h-2.5" /> {exp.period || "2023"}
+                      <div className="flex items-center gap-3 mt-2 text-[8px] text-white/70">
+                        <span className="flex items-center gap-1">
+                          <Calendar className="w-3 h-3" /> {exp.period || "2023"}
                         </span>
-                        <span className="flex items-center gap-0.5">
-                          <MapPin className="w-2.5 h-2.5" /> Libreville
+                        <span className="flex items-center gap-1">
+                          <MapPin className="w-3 h-3" /> Libreville
                         </span>
                       </div>
 
                       {exp.result && (
-                        <div className="mt-2 bg-green-500/80 rounded-lg px-2 py-1 inline-flex items-center gap-1">
-                          <CheckCircle2 className="w-2.5 h-2.5" />
-                          <span className="text-[8px] font-medium">{exp.result}</span>
+                        <div className="mt-3 bg-green-500/90 rounded-lg px-3 py-1.5 inline-flex items-center gap-1.5 shadow-sm">
+                          <CheckCircle2 className="w-3 h-3" />
+                          <span className="text-[9px] font-semibold">→ Résultat : {exp.result}</span>
                         </div>
                       )}
 
                       {exp.skills && exp.skills.length > 0 && (
-                        <div className="flex flex-wrap gap-1 mt-2">
-                          {exp.skills.slice(0, 3).map((skill, j) => (
-                            <span key={j} className="text-[7px] bg-white/20 px-1.5 py-0.5 rounded-full flex items-center gap-0.5">
+                        <div className="flex flex-wrap gap-1 mt-3">
+                          {exp.skills.slice(0, 4).map((skill, j) => (
+                            <span key={j} className="text-[7px] bg-white/20 backdrop-blur-sm px-2 py-1 rounded-full flex items-center gap-1">
                               <CheckCircle2 className="w-2 h-2 text-green-400" />
                               {skill.name}
                             </span>
@@ -454,10 +564,10 @@ const LivePreviewPanel = ({ data }: LivePreviewPanelProps) => {
               </div>
 
               {/* Score legend */}
-              <div className="flex justify-center gap-3 mt-3 text-[7px] text-gray-500">
+              <div className="flex justify-center gap-4 mt-4 text-[7px] text-gray-500">
                 <span className="flex items-center gap-1"><span className="w-2 h-2 bg-green-500 rounded-full" /> Avancé (90%+)</span>
                 <span className="flex items-center gap-1"><span className="w-2 h-2 bg-blue-500 rounded-full" /> Autonome (75-89%)</span>
-                <span className="flex items-center gap-1"><span className="w-2 h-2 bg-yellow-500 rounded-full" /> Opérationnel (60-74%)</span>
+                <span className="flex items-center gap-1"><span className="w-2 h-2 bg-yellow-500 rounded-full" /> Opérationnel</span>
               </div>
             </div>
           )}
@@ -465,158 +575,167 @@ const LivePreviewPanel = ({ data }: LivePreviewPanelProps) => {
           {/* ==================== DOCUMENTS SECTION ==================== */}
           <div className="p-4 bg-gray-50">
             <h3 className="text-sm font-bold text-center text-gray-900 mb-1">Mes Documents Académiques</h3>
-            <p className="text-[9px] text-gray-500 text-center mb-3">Diplômes, attestations et certifications</p>
+            <p className="text-[9px] text-gray-500 text-center mb-4">Diplômes, attestations et certifications disponibles en téléchargement</p>
 
-            <div className="flex gap-2 overflow-x-auto pb-2">
+            <div className="flex gap-3 overflow-x-auto pb-2 scrollbar-thin">
               {(data.documents.length > 0 ? data.documents : [
                 { title: "Curriculum Vitae", type: "CV", badge: "Mis à jour", color: "primary", description: "CV complet avec parcours", size: "245 KB" },
                 { title: "Lettre de Motivation", type: "Lettre", badge: "Modèle", color: "gray", description: "Lettre personnalisable", size: "128 KB" },
-              ]).slice(0, 3).map((doc, i) => (
-                <motion.div
-                  key={i}
-                  initial={{ opacity: 0, y: 10 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  transition={{ delay: i * 0.1 }}
-                  className="bg-white rounded-xl p-3 shadow-sm min-w-[120px] flex-shrink-0"
-                >
-                  <div className="relative">
-                    <div className={`w-10 h-10 rounded-xl flex items-center justify-center mb-2 ${
-                      doc.badge === "Mis à jour" ? "bg-red-50" : "bg-gray-100"
-                    }`}>
-                      <FileText className={`w-5 h-5 ${doc.badge === "Mis à jour" ? "text-primary" : "text-gray-500"}`} />
+                { title: "Certifications", type: "Diplômes", badge: "Validé", color: "primary", description: "Certifications obtenues", size: "892 KB" },
+              ]).slice(0, 4).map((doc, i) => {
+                const IconComponent = documentIcons[doc.type] || FileText;
+                return (
+                  <motion.div
+                    key={i}
+                    initial={{ opacity: 0, y: 10 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    transition={{ delay: i * 0.1 }}
+                    className="bg-white rounded-xl p-3 shadow-sm border min-w-[130px] flex-shrink-0 hover:shadow-md transition-shadow"
+                  >
+                    <div className="relative mb-2">
+                      <div className={`w-12 h-12 rounded-xl flex items-center justify-center ${
+                        doc.badge === "Mis à jour" || doc.color === "primary" 
+                          ? "bg-gradient-to-br from-primary/10 to-primary/20" 
+                          : "bg-gray-100"
+                      }`}>
+                        <IconComponent className={`w-6 h-6 ${doc.color === "primary" ? "text-primary" : "text-gray-500"}`} />
+                      </div>
+                      <Badge className={`absolute -top-1 -right-1 text-[6px] px-1.5 py-0.5 ${
+                        doc.badge === "Mis à jour" || doc.badge === "Validé" 
+                          ? "bg-primary text-white" 
+                          : "bg-gray-500 text-white"
+                      }`}>
+                        {doc.badge}
+                      </Badge>
                     </div>
-                    <Badge className={`absolute -top-1 -right-1 text-[6px] px-1 py-0 ${
-                      doc.badge === "Mis à jour" ? "bg-primary text-white" : "bg-gray-500 text-white"
-                    }`}>
-                      {doc.badge}
-                    </Badge>
-                  </div>
-                  <h4 className="font-bold text-[9px] text-primary">{doc.title}</h4>
-                  <p className="text-[7px] text-gray-500">{doc.type}</p>
-                  <p className="text-[7px] text-gray-400 line-clamp-2 mt-0.5">{doc.description}</p>
-                  <p className="text-[7px] text-gray-400 mt-1">{doc.size}</p>
-                  <div className="flex gap-1 mt-2">
-                    <Button size="sm" className="h-5 text-[7px] px-2 bg-primary hover:bg-primary/90">
-                      <Download className="w-2 h-2 mr-0.5" /> Télécharger
-                    </Button>
-                    <Button variant="outline" size="sm" className="h-5 w-5 p-0">
-                      <ExternalLink className="w-2 h-2" />
-                    </Button>
-                  </div>
-                </motion.div>
-              ))}
+                    <h4 className="font-bold text-[9px] text-primary">{doc.title}</h4>
+                    <p className="text-[7px] text-gray-500">{doc.type}</p>
+                    <p className="text-[7px] text-gray-400 line-clamp-2 mt-0.5 leading-relaxed">{doc.description}</p>
+                    <p className="text-[7px] text-gray-400 mt-1">{doc.size}</p>
+                    <div className="flex gap-1 mt-2">
+                      <Button size="sm" className="h-6 text-[7px] px-2 bg-primary hover:bg-primary/90">
+                        <Download className="w-2.5 h-2.5 mr-0.5" /> Télécharger
+                      </Button>
+                      <Button variant="outline" size="sm" className="h-6 w-6 p-0">
+                        <ExternalLink className="w-2.5 h-2.5" />
+                      </Button>
+                    </div>
+                  </motion.div>
+                );
+              })}
             </div>
           </div>
 
           {/* ==================== CONTACT CTA SECTION ==================== */}
-          <div className="bg-gradient-to-br from-primary via-red-600 to-red-700 text-white p-4 text-center relative overflow-hidden">
-            {/* Glass overlay */}
-            <div className="absolute inset-0 bg-white/5 backdrop-blur-[1px]" />
+          <div className="bg-gradient-to-br from-[hsl(215,25%,18%)] via-primary to-red-600 text-white p-5 text-center relative overflow-hidden">
+            {/* Decorative elements */}
+            <div className="absolute top-0 left-0 w-32 h-32 bg-white/5 rounded-full -translate-x-1/2 -translate-y-1/2" />
+            <div className="absolute bottom-0 right-0 w-24 h-24 bg-white/5 rounded-full translate-x-1/2 translate-y-1/2" />
             
-            <div className="relative">
-              <Badge className="bg-white/20 text-white border-white/30 text-[8px] mb-2">
-                <Calendar className="w-2.5 h-2.5 mr-1" />
+            <div className="relative z-10">
+              <Badge className="bg-white/20 backdrop-blur-sm text-white border-white/30 text-[8px] mb-3">
+                <Calendar className="w-3 h-3 mr-1" />
                 Disponible pour entretiens
               </Badge>
               
-              <h3 className="text-base font-bold mb-1">
+              <h3 className="text-lg font-bold mb-1">
                 {data.appointment.title || "Prêt à Me Rencontrer ?"}
               </h3>
-              <p className="text-[9px] text-white/80 mb-3">
+              <p className="text-[10px] text-white/80 mb-4">
                 Planifiez un entretien directement depuis mon portfolio
               </p>
 
-              <div className="flex justify-center gap-2">
-                <Button 
-                  variant="outline" 
-                  size="sm"
-                  className="h-7 text-[9px] bg-white/10 border-white/30 text-white hover:bg-white/20"
-                >
-                  <Calendar className="w-3 h-3 mr-1" />
-                  Réserver un Appel
-                </Button>
-                <Button 
-                  variant="outline" 
-                  size="sm"
-                  className="h-7 text-[9px] bg-white/10 border-white/30 text-white hover:bg-white/20"
-                >
-                  <MessageCircle className="w-3 h-3 mr-1" />
-                  Message WhatsApp
-                </Button>
+              <div className="inline-flex bg-white/10 backdrop-blur-sm rounded-2xl p-3 border border-white/20">
+                <div className="flex gap-2">
+                  <Button 
+                    size="sm"
+                    className="h-8 text-[9px] bg-white/90 text-gray-900 hover:bg-white border-0 shadow-lg"
+                  >
+                    <Calendar className="w-3.5 h-3.5 mr-1" />
+                    Réserver un Appel
+                  </Button>
+                  <Button 
+                    variant="outline" 
+                    size="sm"
+                    className="h-8 text-[9px] bg-white/10 border-white/30 text-white hover:bg-white/20"
+                  >
+                    <MessageCircle className="w-3.5 h-3.5 mr-1" />
+                    Message WhatsApp
+                  </Button>
+                </div>
               </div>
 
               {data.appointment.notificationEmail && (
-                <p className="text-[8px] text-white/60 mt-2 flex items-center justify-center gap-1">
-                  <Mail className="w-2.5 h-2.5" />
-                  Notifications envoyées à {data.appointment.notificationEmail}
+                <p className="text-[8px] text-white/60 mt-4 flex items-center justify-center gap-1">
+                  <Mail className="w-3 h-3" />
+                  Notifications envoyées à <span className="font-semibold text-white">{data.appointment.notificationEmail}</span>
                 </p>
               )}
             </div>
           </div>
 
           {/* ==================== FOOTER SECTION ==================== */}
-          <div className="bg-[hsl(215,25%,15%)] text-white p-4">
-            <div className="grid grid-cols-2 gap-4">
+          <div className="bg-[hsl(215,25%,12%)] text-white p-5">
+            <div className="grid grid-cols-2 gap-6">
               {/* Left - Identity */}
               <div>
-                <div className="flex items-center gap-2 mb-2">
-                  <div className="w-6 h-6 bg-primary rounded-full flex items-center justify-center text-[8px] font-bold">
+                <div className="flex items-center gap-2 mb-3">
+                  <div className="w-8 h-8 bg-gradient-to-br from-primary to-red-500 rounded-full flex items-center justify-center text-[9px] font-bold shadow-lg">
                     {data.hero.name ? data.hero.name.split(" ").map(n => n[0]).join("").slice(0, 3) : "SLP"}
                   </div>
-                  <span className="text-[10px] font-semibold">{data.hero.name || "Votre Nom"}</span>
+                  <span className="text-[11px] font-semibold">{data.hero.name || "Votre Nom"}</span>
                 </div>
-                <p className="text-[8px] text-white/60 mb-2">{data.footer.description || "Étudiant passionné transformant mes compétences en opportunités."}</p>
+                <p className="text-[8px] text-white/60 mb-3 leading-relaxed">
+                  {data.footer.description || "Étudiant passionné transformant mes compétences en opportunités professionnelles."}
+                </p>
                 
-                <div className="flex gap-1.5">
-                  {data.footer.linkedinUrl && (
-                    <div className="w-5 h-5 bg-white/10 rounded-full flex items-center justify-center">
-                      <Linkedin className="w-2.5 h-2.5" />
+                {/* Social icons */}
+                <div className="flex gap-2">
+                  {[
+                    { icon: Linkedin, show: !!data.footer.linkedinUrl },
+                    { icon: Mail, show: true },
+                    { icon: MessageCircle, show: !!data.footer.whatsappUrl },
+                    { icon: MapPin, show: true },
+                  ].filter(s => s.show).map((social, i) => (
+                    <div key={i} className="w-6 h-6 bg-white/10 hover:bg-white/20 rounded-full flex items-center justify-center transition-colors cursor-pointer">
+                      <social.icon className="w-3 h-3" />
                     </div>
-                  )}
-                  <div className="w-5 h-5 bg-white/10 rounded-full flex items-center justify-center">
-                    <Mail className="w-2.5 h-2.5" />
-                  </div>
-                  {data.footer.whatsappUrl && (
-                    <div className="w-5 h-5 bg-white/10 rounded-full flex items-center justify-center">
-                      <MessageCircle className="w-2.5 h-2.5" />
-                    </div>
-                  )}
-                  <div className="w-5 h-5 bg-white/10 rounded-full flex items-center justify-center">
-                    <MapPin className="w-2.5 h-2.5" />
-                  </div>
+                  ))}
                 </div>
               </div>
 
               {/* Right - Contact */}
               <div className="text-right">
-                <h4 className="text-[9px] font-semibold mb-1.5">Contact</h4>
-                {data.footer.email && (
-                  <p className="text-[8px] text-white/70 mb-0.5">
-                    <span className="text-white/40">Email</span><br />
-                    {data.footer.email}
-                  </p>
-                )}
-                {data.footer.phone && (
-                  <p className="text-[8px] text-white/70 mb-0.5">
-                    <span className="text-white/40">Téléphone</span><br />
-                    {data.footer.phone}
-                  </p>
-                )}
-                {data.footer.location && (
-                  <p className="text-[8px] text-white/70">
-                    <span className="text-white/40">Localisation</span><br />
-                    {data.footer.location}
-                  </p>
-                )}
+                <h4 className="text-[10px] font-semibold mb-2">Contact</h4>
+                <div className="space-y-1.5">
+                  {data.footer.email && (
+                    <div className="text-[8px]">
+                      <span className="text-white/40">Email</span>
+                      <p className="text-white/80">{data.footer.email}</p>
+                    </div>
+                  )}
+                  {data.footer.phone && (
+                    <div className="text-[8px]">
+                      <span className="text-white/40">Téléphone</span>
+                      <p className="text-white/80">{data.footer.phone}</p>
+                    </div>
+                  )}
+                  {data.footer.location && (
+                    <div className="text-[8px]">
+                      <span className="text-white/40">Localisation</span>
+                      <p className="text-white/80">{data.footer.location}</p>
+                    </div>
+                  )}
+                </div>
               </div>
             </div>
 
             {/* Copyright */}
-            <div className="mt-3 pt-2 border-t border-white/10 text-center">
+            <div className="mt-4 pt-3 border-t border-white/10 text-center">
               <p className="text-[7px] text-white/40">
-                © 2026 {data.hero.name || "Votre Nom"}. Tous droits réservés.
+                © {new Date().getFullYear()} {data.hero.name || "Votre Nom"}. Tous droits réservés.
               </p>
-              <p className="text-[7px] text-white/40">
+              <p className="text-[7px] text-white/40 mt-0.5">
                 Développé par <span className="text-primary">PorteCV Premium</span>
               </p>
             </div>
@@ -632,23 +751,24 @@ const LivePreviewPanel = ({ data }: LivePreviewPanelProps) => {
       </motion.div>
 
       {/* Quick stats */}
-      <div className="grid grid-cols-4 gap-1.5 mt-3">
-        <div className="bg-muted/50 rounded-lg p-2 text-center">
-          <p className="text-sm font-bold text-primary">{data.hero.skillsCount || 0}</p>
-          <p className="text-[8px] text-muted-foreground">Skills</p>
-        </div>
-        <div className="bg-muted/50 rounded-lg p-2 text-center">
-          <p className="text-sm font-bold text-primary">{data.languages.length}</p>
-          <p className="text-[8px] text-muted-foreground">Langues</p>
-        </div>
-        <div className="bg-muted/50 rounded-lg p-2 text-center">
-          <p className="text-sm font-bold text-primary">{data.experiences.length}</p>
-          <p className="text-[8px] text-muted-foreground">Exp.</p>
-        </div>
-        <div className="bg-muted/50 rounded-lg p-2 text-center">
-          <p className="text-sm font-bold text-primary">{data.documents.length}</p>
-          <p className="text-[8px] text-muted-foreground">Docs</p>
-        </div>
+      <div className="grid grid-cols-4 gap-2 mt-4">
+        {[
+          { label: "Skills", value: data.hero.skillsCount || 0, color: "text-primary" },
+          { label: "Langues", value: data.languages.length, color: "text-blue-500" },
+          { label: "Exp.", value: data.experiences.length, color: "text-green-500" },
+          { label: "Docs", value: data.documents.length, color: "text-orange-500" },
+        ].map((stat, i) => (
+          <motion.div 
+            key={i}
+            initial={{ opacity: 0, y: 10 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ delay: i * 0.05 }}
+            className="bg-muted/50 rounded-lg p-2 text-center hover:bg-muted transition-colors"
+          >
+            <p className={`text-sm font-bold ${stat.color}`}>{stat.value}</p>
+            <p className="text-[8px] text-muted-foreground">{stat.label}</p>
+          </motion.div>
+        ))}
       </div>
     </div>
   );
