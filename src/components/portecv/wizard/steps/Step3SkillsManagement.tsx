@@ -4,14 +4,33 @@ import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Slider } from "@/components/ui/slider";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { X, Plus, Laptop, Wrench, Filter, Zap } from "lucide-react";
+import { X, Plus, Laptop, Wrench, Filter, Zap, ShoppingCart, Truck, TrendingUp, Scale, Monitor, ChevronRight } from "lucide-react";
 import { useState } from "react";
+import SkillDomainPopup from "../SkillDomainPopup";
 
 interface DigitalSkill {
   name: string;
   description: string;
   percentage: number;
+}
+
+interface SkillDomain {
+  id: string;
+  name: string;
+  icon: React.ReactNode;
+  skills: Array<{
+    name: string;
+    description: string;
+    percentage: number;
+    evidence: string[];
+    certification?: boolean;
+  }>;
+  testimonies: Array<{
+    author: string;
+    role: string;
+    company: string;
+    text: string;
+  }>;
 }
 
 interface Step3Props {
@@ -20,18 +39,17 @@ interface Step3Props {
       officeSuite: DigitalSkill[];
       managementTools: DigitalSkill[];
     };
+    professionalDomains?: SkillDomain[];
   };
   onChange: (field: string, value: unknown) => void;
 }
 
-const domains = [
-  { value: "all", label: "Tous les domaines" },
-  { value: "commerce", label: "Commerce" },
-  { value: "logistique", label: "Logistique" },
-  { value: "marketing", label: "Marketing" },
-  { value: "informatique", label: "Informatique" },
-  { value: "droit", label: "Droit" },
-  { value: "gestion", label: "Gestion" },
+const defaultDomains: SkillDomain[] = [
+  { id: "commerce", name: "Commerce & Vente", icon: <ShoppingCart className="w-5 h-5" />, skills: [], testimonies: [] },
+  { id: "logistique", name: "Logistique & Distribution", icon: <Truck className="w-5 h-5" />, skills: [], testimonies: [] },
+  { id: "marketing", name: "Marketing & Communication", icon: <TrendingUp className="w-5 h-5" />, skills: [], testimonies: [] },
+  { id: "informatique", name: "Informatique & Numérique", icon: <Monitor className="w-5 h-5" />, skills: [], testimonies: [] },
+  { id: "droit", name: "Droit & Gestion", icon: <Scale className="w-5 h-5" />, skills: [], testimonies: [] },
 ];
 
 const suggestedOfficeSkills = [
@@ -55,9 +73,13 @@ const suggestedManagementTools = [
 ];
 
 const Step3SkillsManagement = ({ data, onChange }: Step3Props) => {
-  const [selectedDomain, setSelectedDomain] = useState("all");
+  const [selectedDomain, setSelectedDomain] = useState<SkillDomain | null>(null);
   const [newSkillName, setNewSkillName] = useState("");
   const [newSkillDesc, setNewSkillDesc] = useState("");
+  const [newDomainName, setNewDomainName] = useState("");
+  const [showAddDomain, setShowAddDomain] = useState(false);
+
+  const professionalDomains = data.professionalDomains || defaultDomains;
 
   const addOfficeSkill = (skill: { name: string; description: string }) => {
     if (!data.digitalSkills.officeSuite.find(s => s.name === skill.name)) {
@@ -113,11 +135,43 @@ const Step3SkillsManagement = ({ data, onChange }: Step3Props) => {
     }
   };
 
+  const addCustomDomain = () => {
+    if (newDomainName.trim()) {
+      const newDomain: SkillDomain = {
+        id: `custom-${Date.now()}`,
+        name: newDomainName,
+        icon: <Zap className="w-5 h-5" />,
+        skills: [],
+        testimonies: [],
+      };
+      onChange("professionalDomains", [...professionalDomains, newDomain]);
+      setNewDomainName("");
+      setShowAddDomain(false);
+    }
+  };
+
+  const updateDomain = (updatedDomain: SkillDomain) => {
+    const updated = professionalDomains.map(d => 
+      d.id === updatedDomain.id ? updatedDomain : d
+    );
+    onChange("professionalDomains", updated);
+    setSelectedDomain(updatedDomain);
+  };
+
+  const removeDomain = (domainId: string) => {
+    onChange("professionalDomains", professionalDomains.filter(d => d.id !== domainId));
+  };
+
   const getSkillColor = (percentage: number) => {
     if (percentage >= 80) return "from-green-500 to-emerald-500";
     if (percentage >= 60) return "from-blue-500 to-cyan-500";
     if (percentage >= 40) return "from-yellow-500 to-orange-500";
     return "from-gray-400 to-gray-500";
+  };
+
+  const getDomainScore = (domain: SkillDomain) => {
+    if (domain.skills.length === 0) return 0;
+    return Math.round(domain.skills.reduce((acc, s) => acc + s.percentage, 0) / domain.skills.length);
   };
 
   return (
@@ -131,26 +185,82 @@ const Step3SkillsManagement = ({ data, onChange }: Step3Props) => {
           <div>
             <h3 className="font-semibold">Compétences & Domaines</h3>
             <p className="text-sm text-muted-foreground">
-              Ajoutez vos compétences avec des scores
+              Gérez vos compétences avec preuves et témoignages
             </p>
           </div>
         </div>
-        
-        <div className="flex items-center gap-2">
-          <Filter className="w-4 h-4 text-muted-foreground" />
-          <Select value={selectedDomain} onValueChange={setSelectedDomain}>
-            <SelectTrigger className="w-[160px] bg-muted/50">
-              <SelectValue placeholder="Filtrer..." />
-            </SelectTrigger>
-            <SelectContent>
-              {domains.map((domain) => (
-                <SelectItem key={domain.value} value={domain.value}>
-                  {domain.label}
-                </SelectItem>
-              ))}
-            </SelectContent>
-          </Select>
+      </div>
+
+      {/* Professional Domains Grid */}
+      <div className="space-y-4">
+        <div className="flex items-center justify-between">
+          <Label className="text-base font-semibold">Domaines Professionnels</Label>
+          <Button 
+            variant="outline" 
+            size="sm" 
+            onClick={() => setShowAddDomain(!showAddDomain)}
+            className="gap-1"
+          >
+            <Plus className="w-4 h-4" />
+            Ajouter un domaine
+          </Button>
         </div>
+
+        {showAddDomain && (
+          <Card className="p-4 bg-muted/30 border-dashed">
+            <div className="flex gap-2">
+              <Input
+                placeholder="Nom du nouveau domaine..."
+                value={newDomainName}
+                onChange={(e) => setNewDomainName(e.target.value)}
+                onKeyDown={(e) => e.key === "Enter" && (e.preventDefault(), addCustomDomain())}
+              />
+              <Button onClick={addCustomDomain}>
+                <Plus className="w-4 h-4" />
+              </Button>
+            </div>
+          </Card>
+        )}
+
+        <div className="grid grid-cols-2 gap-3">
+          {professionalDomains.map((domain) => (
+            <Card
+              key={domain.id}
+              className="p-4 cursor-pointer hover:shadow-lg transition-all hover:border-primary group relative"
+              onClick={() => setSelectedDomain(domain)}
+            >
+              <div className="flex items-center gap-3">
+                <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-primary to-accent flex items-center justify-center text-white shadow-sm">
+                  {domain.icon}
+                </div>
+                <div className="flex-1 min-w-0">
+                  <p className="font-semibold text-sm truncate">{domain.name}</p>
+                  <p className="text-xs text-muted-foreground">
+                    {domain.skills.length} compétences
+                  </p>
+                </div>
+                <div className="text-right">
+                  <p className="text-lg font-bold text-primary">{getDomainScore(domain)}%</p>
+                  <ChevronRight className="w-4 h-4 text-muted-foreground ml-auto opacity-0 group-hover:opacity-100 transition-opacity" />
+                </div>
+              </div>
+              {domain.id.startsWith("custom-") && (
+                <Button
+                  variant="ghost"
+                  size="icon"
+                  onClick={(e) => { e.stopPropagation(); removeDomain(domain.id); }}
+                  className="absolute top-2 right-2 h-6 w-6 text-muted-foreground hover:text-destructive opacity-0 group-hover:opacity-100"
+                >
+                  <X className="w-3 h-3" />
+                </Button>
+              )}
+            </Card>
+          ))}
+        </div>
+
+        <p className="text-xs text-muted-foreground text-center">
+          Cliquez sur un domaine pour gérer ses compétences, preuves et témoignages
+        </p>
       </div>
 
       {/* Office Suite */}
@@ -295,6 +405,16 @@ const Step3SkillsManagement = ({ data, onChange }: Step3Props) => {
           </Button>
         </div>
       </Card>
+
+      {/* Domain Popup */}
+      {selectedDomain && (
+        <SkillDomainPopup
+          isOpen={!!selectedDomain}
+          onClose={() => setSelectedDomain(null)}
+          domain={selectedDomain}
+          onUpdate={updateDomain}
+        />
+      )}
     </div>
   );
 };

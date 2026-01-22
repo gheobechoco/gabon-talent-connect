@@ -181,36 +181,39 @@ const LivePreviewPanel = ({ data }: LivePreviewPanelProps) => {
 
             <div className="p-5 relative z-10">
               <div className="flex items-start gap-4">
-                {/* Photo with badge */}
+                {/* Photo with glass frame design */}
                 <div className="relative shrink-0">
-                  <div className="w-20 h-24 rounded-xl bg-white/10 border-2 border-white/20 overflow-hidden shadow-xl">
-                    {data.hero.photoUrl ? (
-                      <img src={data.hero.photoUrl} alt="Photo" className="w-full h-full object-cover" />
-                    ) : (
-                      <div className="w-full h-full flex items-center justify-center bg-gradient-to-br from-white/5 to-white/10">
-                        <User className="w-10 h-10 text-white/30" />
-                      </div>
-                    )}
+                  {/* Glass-like frame */}
+                  <div className="w-24 h-28 rounded-2xl bg-gradient-to-br from-[hsl(215,25%,25%)] to-[hsl(215,25%,20%)] p-1 shadow-2xl">
+                    <div className="w-full h-full rounded-xl bg-white/10 border-2 border-white/20 overflow-hidden shadow-inner">
+                      {data.hero.photoUrl ? (
+                        <img src={data.hero.photoUrl} alt="Photo" className="w-full h-full object-cover" />
+                      ) : (
+                        <div className="w-full h-full flex items-center justify-center bg-gradient-to-br from-white/5 to-white/10">
+                          <User className="w-10 h-10 text-white/30" />
+                        </div>
+                      )}
+                    </div>
                   </div>
-                  {/* Projects badge */}
+                  {/* Projects badge - WHITE background */}
                   <motion.div
                     initial={{ scale: 0 }}
                     animate={{ scale: 1 }}
                     transition={{ delay: 0.2, type: "spring" }}
-                    className="absolute -bottom-2 -left-2 bg-gradient-to-r from-primary to-red-500 text-white rounded-lg px-2 py-1 shadow-lg"
+                    className="absolute -top-2 -right-2 bg-white text-gray-900 rounded-lg px-2 py-1 shadow-lg"
                   >
-                    <p className="text-xs font-bold">{data.hero.projectsCount || 12}+</p>
-                    <p className="text-[7px] opacity-80">Projets</p>
+                    <p className="text-xs font-bold text-primary">{data.hero.projectsCount || 12}+</p>
+                    <p className="text-[7px] text-gray-600">Projets</p>
                   </motion.div>
                   {/* Skills badge */}
                   <motion.div
                     initial={{ scale: 0 }}
                     animate={{ scale: 1 }}
                     transition={{ delay: 0.3, type: "spring" }}
-                    className="absolute -bottom-2 -right-2 bg-gradient-to-r from-primary to-red-500 text-white rounded-lg px-2 py-1 shadow-lg"
+                    className="absolute -bottom-2 left-1/2 -translate-x-1/2 bg-gradient-to-r from-primary to-red-500 text-white rounded-lg px-3 py-1 shadow-lg"
                   >
                     <p className="text-xs font-bold">{data.hero.skillsCount || 15}+</p>
-                    <p className="text-[7px] opacity-80">Skills</p>
+                    <p className="text-[7px] opacity-80 text-center">Compétences</p>
                   </motion.div>
                 </div>
 
@@ -279,25 +282,12 @@ const LivePreviewPanel = ({ data }: LivePreviewPanelProps) => {
                 </div>
               </div>
 
-              {/* Action buttons */}
-              <div className="flex gap-2 mt-4">
-                <Button
-                  variant="outline"
-                  size="sm"
-                  className="h-7 text-[9px] border-white/30 text-white hover:bg-white/10 bg-transparent"
-                >
-                  <Share2 className="w-3 h-3 mr-1" />
-                  Partager
-                </Button>
-                <Button
-                  variant="outline"
-                  size="sm"
-                  className="h-7 text-[9px] border-white/30 text-white hover:bg-white/10 bg-transparent"
-                >
-                  <Download className="w-3 h-3 mr-1" />
-                  Télécharger PDF
-                </Button>
-              </div>
+              {/* Description */}
+              {data.hero.description && (
+                <p className="text-[8px] text-white/70 mt-3 leading-relaxed line-clamp-3">
+                  {data.hero.description}
+                </p>
+              )}
             </div>
 
             {/* Wave decoration */}

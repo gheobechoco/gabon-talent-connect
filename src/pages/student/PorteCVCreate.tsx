@@ -39,7 +39,7 @@ const PorteCVCreate = () => {
   const [formData, setFormData] = useState({
     hero: { name: "", title: "", tagline: "", isFreelance: false, roles: [] as string[], searchTypes: [] as string[], projectsCount: 0, skillsCount: 0, description: "", photoUrl: "" },
     video: { url: "", transcript: "", title: "Ma Présentation en Vidéo", subtitle: "Découvrez mon parcours" },
-    languages: [{ code: "fr", name: "Français", flag: "🇫🇷", level: "Natif", audioUrl: "", isNative: true }] as Array<{ code: string; name: string; flag: string; level: string; audioUrl: string; isNative: boolean }>,
+    languages: [{ code: "fr", name: "Français", flag: "🇫🇷", level: "Natif", audioUrl: "", audioTranscript: "", isNative: true }] as Array<{ code: string; name: string; flag: string; level: string; audioUrl: string; audioTranscript: string; isNative: boolean }>,
     digitalSkills: { officeSuite: [] as Array<{ name: string; description: string; percentage: number }>, managementTools: [] as Array<{ name: string; description: string; percentage: number }> },
     experiences: [] as Array<{ company: string; position: string; period: string; imageUrl: string; skills: Array<{ name: string; percentage: number }>; result: string; description: string }>,
     documents: [] as Array<{ title: string; type: string; description: string; size: string; badge: string; color: string; fileUrl: string }>,
@@ -85,9 +85,9 @@ const PorteCVCreate = () => {
     try {
       const { data: student } = await supabase.from("students").select("id").eq("user_id", user!.id).maybeSingle();
       if (!student) throw new Error("Student not found");
-      await supabase.from("portecv").upsert({ student_id: student.id, title: formData.hero.title, summary: formData.hero.tagline, is_public: true, status: "active", completion_percentage: 100 }, { onConflict: "student_id" });
+      const { data: portecv } = await supabase.from("portecv").upsert({ student_id: student.id, title: formData.hero.title, summary: formData.hero.tagline, is_public: true, status: "active", completion_percentage: 100 }, { onConflict: "student_id" }).select().single();
       toast({ title: "🎉 PorteCV publié !", description: "Votre profil est maintenant visible" });
-      navigate("/dashboard");
+      navigate(`/portecv/${portecv?.id || student.id}`);
     } catch { toast({ title: "Erreur", description: "Impossible de publier", variant: "destructive" }); }
     finally { setIsSaving(false); }
   };

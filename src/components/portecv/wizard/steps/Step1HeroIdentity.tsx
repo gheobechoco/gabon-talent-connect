@@ -4,8 +4,8 @@ import { Textarea } from "@/components/ui/textarea";
 import { Switch } from "@/components/ui/switch";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { X, Plus, User, Camera, Sparkles } from "lucide-react";
-import { useState } from "react";
+import { X, Plus, User, Camera, Sparkles, Upload } from "lucide-react";
+import { useState, useRef } from "react";
 
 interface Step1Props {
   data: {
@@ -35,6 +35,7 @@ const suggestedSearchTypes = [
 
 const Step1HeroIdentity = ({ data, onChange }: Step1Props) => {
   const [newRole, setNewRole] = useState("");
+  const fileInputRef = useRef<HTMLInputElement>(null);
 
   const addRole = (role: string) => {
     if (role && !data.roles.includes(role)) {
@@ -55,6 +56,21 @@ const Step1HeroIdentity = ({ data, onChange }: Step1Props) => {
     }
   };
 
+  const handlePhotoUpload = (event: React.ChangeEvent<HTMLInputElement>) => {
+    const file = event.target.files?.[0];
+    if (file) {
+      const reader = new FileReader();
+      reader.onloadend = () => {
+        onChange("photoUrl", reader.result as string);
+      };
+      reader.readAsDataURL(file);
+    }
+  };
+
+  const triggerPhotoUpload = () => {
+    fileInputRef.current?.click();
+  };
+
   return (
     <div className="space-y-8">
       {/* Section Header */}
@@ -68,29 +84,42 @@ const Step1HeroIdentity = ({ data, onChange }: Step1Props) => {
         </div>
       </div>
 
-      {/* Photo Upload */}
+      {/* Photo Upload - Local file upload */}
       <div className="space-y-3">
         <Label className="text-base font-semibold">Photo de profil</Label>
         <div className="flex items-center gap-6">
-          <div className="relative group">
-            <div className="w-28 h-28 rounded-2xl bg-gradient-to-br from-muted to-muted/50 flex items-center justify-center overflow-hidden border-2 border-dashed border-muted-foreground/30 transition-all group-hover:border-primary/50">
-              {data.photoUrl ? (
-                <img src={data.photoUrl} alt="Photo" className="w-full h-full object-cover" />
-              ) : (
-                <User className="w-12 h-12 text-muted-foreground" />
-              )}
+          <div className="relative group cursor-pointer" onClick={triggerPhotoUpload}>
+            {/* Glass-like frame design inspired by reference image */}
+            <div className="w-32 h-40 rounded-2xl bg-gradient-to-br from-[hsl(215,25%,20%)] to-[hsl(215,25%,15%)] p-1 shadow-xl">
+              <div className="w-full h-full rounded-xl bg-gradient-to-br from-muted to-muted/50 flex items-center justify-center overflow-hidden border-4 border-white/10 shadow-inner transition-all group-hover:border-primary/50">
+                {data.photoUrl ? (
+                  <img src={data.photoUrl} alt="Photo" className="w-full h-full object-cover" />
+                ) : (
+                  <User className="w-12 h-12 text-muted-foreground" />
+                )}
+              </div>
             </div>
-            <div className="absolute -bottom-2 -right-2 w-8 h-8 bg-primary rounded-full flex items-center justify-center shadow-lg">
-              <Camera className="w-4 h-4 text-primary-foreground" />
+            <div className="absolute -bottom-2 -right-2 w-10 h-10 bg-primary rounded-full flex items-center justify-center shadow-lg group-hover:scale-110 transition-transform">
+              <Camera className="w-5 h-5 text-primary-foreground" />
             </div>
           </div>
+          <input
+            ref={fileInputRef}
+            type="file"
+            accept="image/*"
+            onChange={handlePhotoUpload}
+            className="hidden"
+          />
           <div className="flex-1 space-y-2">
-            <Input
-              placeholder="Collez l'URL de votre photo..."
-              value={data.photoUrl}
-              onChange={(e) => onChange("photoUrl", e.target.value)}
-              className="bg-muted/50"
-            />
+            <Button 
+              type="button" 
+              variant="outline" 
+              onClick={triggerPhotoUpload}
+              className="w-full gap-2"
+            >
+              <Upload className="w-4 h-4" />
+              Télécharger une photo
+            </Button>
             <p className="text-xs text-muted-foreground">
               Format carré recommandé • Photo professionnelle de qualité
             </p>
@@ -153,6 +182,30 @@ const Step1HeroIdentity = ({ data, onChange }: Step1Props) => {
           <span>Ex: Étudiant en Gestion / Futur Manager Polyvalent</span>
           <span>{data.title.length}/60</span>
         </div>
+      </div>
+
+      {/* Description personnelle */}
+      <div className="space-y-2">
+        <Label htmlFor="description" className="text-base font-semibold">
+          Présentation personnelle <span className="text-destructive">*</span>
+        </Label>
+        <div className="relative">
+          <Textarea
+            id="description"
+            placeholder="Étudiant passionné et déterminé, je transforme mes compétences académiques en solutions concrètes avec une vision claire : contribuer à des projets innovants et développer mon expertise professionnelle."
+            value={data.description}
+            onChange={(e) => onChange("description", e.target.value)}
+            maxLength={300}
+            rows={4}
+            className="bg-muted/50 resize-none pr-16"
+          />
+          <span className="absolute bottom-2 right-3 text-xs text-muted-foreground">
+            {data.description.length}/300
+          </span>
+        </div>
+        <p className="text-xs text-muted-foreground">
+          Décrivez-vous en quelques phrases inspirantes pour les recruteurs
+        </p>
       </div>
 
       {/* Search Types - Toggle buttons */}
