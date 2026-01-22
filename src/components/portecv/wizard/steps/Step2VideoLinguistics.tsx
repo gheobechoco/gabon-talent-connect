@@ -6,7 +6,8 @@ import { Badge } from "@/components/ui/badge";
 import { Card } from "@/components/ui/card";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Switch } from "@/components/ui/switch";
-import { X, Plus, Play, Globe, Video, Languages } from "lucide-react";
+import { X, Plus, Play, Globe, Video, Languages, Upload, Mic, FileAudio } from "lucide-react";
+import { useRef } from "react";
 
 interface Language {
   code: string;
@@ -14,6 +15,7 @@ interface Language {
   flag: string;
   level: string;
   audioUrl: string;
+  audioTranscript: string;
   isNative: boolean;
 }
 
@@ -56,6 +58,8 @@ const levelOptions = [
 ];
 
 const Step2VideoLinguistics = ({ data, onChange }: Step2Props) => {
+  const audioInputRefs = useRef<{ [key: string]: HTMLInputElement | null }>({});
+
   const addLanguage = (code: string) => {
     const langOption = languageOptions.find(l => l.code === code);
     if (langOption && !data.languages.find(l => l.code === code)) {
@@ -65,6 +69,7 @@ const Step2VideoLinguistics = ({ data, onChange }: Step2Props) => {
         flag: langOption.flag,
         level: "B1",
         audioUrl: "",
+        audioTranscript: "",
         isNative: false,
       }]);
     }
@@ -82,6 +87,21 @@ const Step2VideoLinguistics = ({ data, onChange }: Step2Props) => {
 
   const updateVideo = (field: string, value: string) => {
     onChange("video", { ...data.video, [field]: value });
+  };
+
+  const handleAudioUpload = (langCode: string, event: React.ChangeEvent<HTMLInputElement>) => {
+    const file = event.target.files?.[0];
+    if (file) {
+      const reader = new FileReader();
+      reader.onloadend = () => {
+        updateLanguage(langCode, "audioUrl", reader.result as string);
+      };
+      reader.readAsDataURL(file);
+    }
+  };
+
+  const triggerAudioUpload = (langCode: string) => {
+    audioInputRefs.current[langCode]?.click();
   };
 
   return (
@@ -130,23 +150,6 @@ const Step2VideoLinguistics = ({ data, onChange }: Step2Props) => {
               />
             </div>
           )}
-
-          <div className="space-y-2">
-            <Label htmlFor="transcript" className="text-sm font-medium">
-              Transcription de la vidéo
-            </Label>
-            <Textarea
-              id="transcript"
-              placeholder="Bonjour, je m'appelle... Je suis étudiant en gestion à Port-Gentil..."
-              value={data.video.transcript}
-              onChange={(e) => updateVideo("transcript", e.target.value)}
-              rows={4}
-              className="bg-muted/50 resize-none"
-            />
-            <p className="text-xs text-muted-foreground">
-              La transcription améliore l'accessibilité et aide les recruteurs pressés
-            </p>
-          </div>
         </div>
       </div>
 
@@ -159,7 +162,7 @@ const Step2VideoLinguistics = ({ data, onChange }: Step2Props) => {
           <div>
             <h3 className="font-semibold">Compétences Linguistiques</h3>
             <p className="text-sm text-muted-foreground">
-              Niveaux CECRL (A1-C2) pour chaque langue
+              Niveaux CECRL (A1-C2) avec enregistrement audio
             </p>
           </div>
         </div>
@@ -197,32 +200,86 @@ const Step2VideoLinguistics = ({ data, onChange }: Step2Props) => {
                 </Button>
               </div>
 
-              <div className="mt-4 grid grid-cols-1 sm:grid-cols-2 gap-4">
-                <div className="space-y-2">
-                  <Label className="text-xs">Niveau CECRL</Label>
-                  <Select
-                    value={lang.level}
-                    onValueChange={(value) => updateLanguage(lang.code, "level", value)}
-                  >
-                    <SelectTrigger className="bg-muted/50">
-                      <SelectValue />
-                    </SelectTrigger>
-                    <SelectContent>
-                      {levelOptions.map((level) => (
-                        <SelectItem key={level.value} value={level.value}>
-                          {level.label}
-                        </SelectItem>
-                      ))}
-                    </SelectContent>
-                  </Select>
+              <div className="mt-4 grid grid-cols-1 gap-4">
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                  <div className="space-y-2">
+                    <Label className="text-xs">Niveau CECRL</Label>
+                    <Select
+                      value={lang.level}
+                      onValueChange={(value) => updateLanguage(lang.code, "level", value)}
+                    >
+                      <SelectTrigger className="bg-muted/50">
+                        <SelectValue />
+                      </SelectTrigger>
+                      <SelectContent>
+                        {levelOptions.map((level) => (
+                          <SelectItem key={level.value} value={level.value}>
+                            {level.label}
+                          </SelectItem>
+                        ))}
+                      </SelectContent>
+                    </Select>
+                  </div>
+
+                  <div className="flex items-center gap-3 p-3 bg-muted/50 rounded-lg">
+                    <Switch
+                      checked={lang.isNative}
+                      onCheckedChange={(checked) => updateLanguage(lang.code, "isNative", checked)}
+                    />
+                    <Label className="text-sm cursor-pointer">Langue maternelle</Label>
+                  </div>
                 </div>
 
-                <div className="flex items-center gap-3 p-3 bg-muted/50 rounded-lg">
-                  <Switch
-                    checked={lang.isNative}
-                    onCheckedChange={(checked) => updateLanguage(lang.code, "isNative", checked)}
-                  />
-                  <Label className="text-sm cursor-pointer">Langue maternelle</Label>
+                {/* Audio Upload Section */}
+                <div className="space-y-3 p-4 bg-gradient-to-r from-blue-50 to-indigo-50 dark:from-blue-950/20 dark:to-indigo-950/20 rounded-xl border border-blue-200 dark:border-blue-800">
+                  <div className="flex items-center gap-2">
+                    <Mic className="w-4 h-4 text-blue-600" />
+                    <Label className="text-sm font-medium text-blue-800 dark:text-blue-200">
+                      Enregistrement audio
+                    </Label>
+                  </div>
+                  
+                  <div className="flex items-center gap-3">
+                    <input
+                      ref={(el) => (audioInputRefs.current[lang.code] = el)}
+                      type="file"
+                      accept="audio/*"
+                      onChange={(e) => handleAudioUpload(lang.code, e)}
+                      className="hidden"
+                    />
+                    <Button
+                      type="button"
+                      variant="outline"
+                      onClick={() => triggerAudioUpload(lang.code)}
+                      className="gap-2 bg-white dark:bg-gray-900"
+                    >
+                      <Upload className="w-4 h-4" />
+                      {lang.audioUrl ? "Remplacer l'audio" : "Télécharger un fichier audio"}
+                    </Button>
+                    {lang.audioUrl && (
+                      <div className="flex items-center gap-2 text-green-600 text-sm">
+                        <FileAudio className="w-4 h-4" />
+                        Audio téléchargé
+                      </div>
+                    )}
+                  </div>
+
+                  {/* Audio Transcription */}
+                  <div className="space-y-2">
+                    <Label className="text-xs text-blue-700 dark:text-blue-300">
+                      Transcription de l'audio
+                    </Label>
+                    <Textarea
+                      placeholder="Bonjour, je m'appelle... Je maîtrise cette langue depuis..."
+                      value={lang.audioTranscript || ""}
+                      onChange={(e) => updateLanguage(lang.code, "audioTranscript", e.target.value)}
+                      rows={2}
+                      className="bg-white dark:bg-gray-900 resize-none text-sm"
+                    />
+                    <p className="text-xs text-blue-600 dark:text-blue-400">
+                      La transcription aide les recruteurs et améliore l'accessibilité
+                    </p>
+                  </div>
                 </div>
               </div>
             </Card>

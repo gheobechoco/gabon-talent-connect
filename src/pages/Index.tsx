@@ -223,12 +223,14 @@ const Index = () => {
             viewport={{ once: true }}
             transition={{ delay: 0.5, duration: 0.5 }}
           >
-            <motion.div whileHover={{ scale: 1.05 }} whileTap={{ scale: 0.98 }}>
-              <Button variant="outline" size="lg" className="gap-2">
-                Voir tous les profils
-                <ArrowRight className="w-4 h-4" />
-              </Button>
-            </motion.div>
+            <Link to="/recruiter/cvtheque">
+              <motion.div whileHover={{ scale: 1.05 }} whileTap={{ scale: 0.98 }}>
+                <Button variant="outline" size="lg" className="gap-2">
+                  Voir tous les profils
+                  <ArrowRight className="w-4 h-4" />
+                </Button>
+              </motion.div>
+            </Link>
           </motion.div>
         </div>
       </section>
