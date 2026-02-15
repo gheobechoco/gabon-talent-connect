@@ -15,6 +15,8 @@ import Jobs from "./pages/Jobs";
 import Checkout from "./pages/Checkout";
 import PostJob from "./pages/recruiter/PostJob";
 import CVTheque from "./pages/recruiter/CVTheque";
+import JobDetail from "./pages/recruiter/JobDetail";
+import Favorites from "./pages/recruiter/Favorites";
 import PorteCVEdit from "./pages/student/PorteCVEdit";
 import PorteCVCreate from "./pages/student/PorteCVCreate";
 import SchoolStudents from "./pages/school/SchoolStudents";
@@ -46,7 +48,9 @@ const App = () => (
             <Route path="/cvtheque" element={<CVTheque />} />
             <Route path="/checkout" element={<Checkout />} />
             <Route path="/recruiter/post-job" element={<PostJob />} />
+            <Route path="/recruiter/favoris" element={<Favorites />} />
             <Route path="/recruiter/applications" element={<Dashboard />} />
+            <Route path="/jobs/:jobId" element={<JobDetail />} />
             <Route path="/school/students" element={<SchoolStudents />} />
             <Route path="/school/students/import" element={<StudentImport />} />
             <Route path="/school/certifications" element={<SchoolCertifications />} />
