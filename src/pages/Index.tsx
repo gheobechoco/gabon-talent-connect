@@ -26,34 +26,64 @@ const Index = () => {
   // Mock data for profile cards
   const profiles = [
     {
+      id: "marie-ndong",
       name: "Marie Ndong",
-      formation: "Master en Informatique",
+      formation: "Master 2 Management & Audit",
       niveau: "Bac+5",
-      competences: ["Python", "Data Science", "SQL"],
+      competences: ["Management stratégique", "Audit Interne"],
       disponibilite: "Immédiate",
       score: 92,
       region: "Libreville",
       certifie: true,
+      photoUrl: "https://images.unsplash.com/photo-1573497019940-1c28c88b4f3e?w=200",
     },
     {
+      id: "jean-pierre-mba",
       name: "Jean-Pierre Mba",
-      formation: "Licence Gestion",
-      niveau: "Bac+3",
-      competences: ["Comptabilité", "Excel", "SAP"],
-      disponibilite: "Janvier 2025",
+      formation: "Master 1 Ingénierie & Sécurité",
+      niveau: "Bac+4",
+      competences: ["Ingénierie Systèmes", "Cyber-sécurité"],
+      disponibilite: "Juin 2025",
       score: 85,
       region: "Port-Gentil",
       certifie: true,
+      photoUrl: "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=200",
     },
     {
+      id: "christelle-ondo",
       name: "Christelle Ondo",
-      formation: "BTS Commerce International",
-      niveau: "Bac+2",
-      competences: ["Négociation", "Anglais", "CRM"],
+      formation: "Licence 3 Droit & RH",
+      niveau: "Bac+3",
+      competences: ["Droit & Fiscalité", "Ressources Humaines"],
       disponibilite: "Immédiate",
       score: 78,
       region: "Franceville",
       certifie: true,
+      photoUrl: "https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=200",
+    },
+    {
+      id: "alain-akoure",
+      name: "Alain Akouré",
+      formation: "Licence 2 Gestion & Com",
+      niveau: "Bac+2",
+      competences: ["Communication", "Gestion de projet"],
+      disponibilite: "Stage",
+      score: 80,
+      region: "Libreville",
+      certifie: true,
+      photoUrl: "https://images.unsplash.com/photo-1500648767791-00dcc994a43e?w=200",
+    },
+    {
+      id: "sarah-ntoutoume",
+      name: "Sarah Ntoutoume",
+      formation: "Licence 1 Généraliste",
+      niveau: "Bac+1",
+      competences: ["Excel", "Anglais", "Négociation"],
+      disponibilite: "Alternance",
+      score: 74,
+      region: "Oyem",
+      certifie: true,
+      photoUrl: "https://images.unsplash.com/photo-1519085360753-af0119f7cbe7?w=200",
     },
   ];
 
@@ -193,26 +223,26 @@ const Index = () => {
             transition={{ duration: 0.5 }}
           >
             <motion.span 
-              className="inline-block bg-primary/10 text-primary text-sm font-semibold px-4 py-1.5 rounded-full mb-4"
+              className="inline-block bg-accent/10 text-accent text-xs font-semibold px-4 py-1.5 rounded-full mb-4 uppercase tracking-widest"
               initial={{ scale: 0.9, opacity: 0 }}
               whileInView={{ scale: 1, opacity: 1 }}
               viewport={{ once: true }}
               transition={{ delay: 0.2 }}
             >
-              Vue Recruteur Express
+              PorteCVs certifiés par niveau
             </motion.span>
-            <h2 className="font-display text-3xl lg:text-4xl font-bold text-foreground mb-4">
-              Découvrez nos talents certifiés
+            <h2 className="font-display text-3xl lg:text-4xl font-bold text-foreground mb-4 italic">
+              Découvrez les 25 meilleurs PorteCV
             </h2>
             <p className="text-muted-foreground max-w-2xl mx-auto">
-              Parcourez rapidement les profils de nos étudiants et jeunes diplômés. 
-              Chaque PorteCV est vérifié et certifié par son établissement.
+              Explorez notre sélection de talents diversifiés, du premier cycle au Master.
+              Chaque profil est rigoureusement certifié pour répondre à vos besoins spécifiques.
             </p>
           </motion.div>
 
-          <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6 mb-10">
+          <div className="grid md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5 gap-5 mb-10">
             {profiles.map((profile, index) => (
-              <ProfileCard key={index} {...profile} index={index} />
+              <ProfileCard key={profile.id} {...profile} index={index} />
             ))}
           </div>
 
@@ -223,10 +253,10 @@ const Index = () => {
             viewport={{ once: true }}
             transition={{ delay: 0.5, duration: 0.5 }}
           >
-            <Link to="/recruiter/cvtheque">
+            <Link to="/cvtheque">
               <motion.div whileHover={{ scale: 1.05 }} whileTap={{ scale: 0.98 }}>
                 <Button variant="outline" size="lg" className="gap-2">
-                  Voir tous les profils
+                  Voir les 25 profils →
                   <ArrowRight className="w-4 h-4" />
                 </Button>
               </motion.div>

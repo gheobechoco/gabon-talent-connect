@@ -46,11 +46,12 @@ const App = () => (
             <Route path="/student/portecv/create" element={<PorteCVCreate />} />
             <Route path="/jobs" element={<Jobs />} />
             <Route path="/cvtheque" element={<CVTheque />} />
+            <Route path="/cvtheque/25-meilleurs" element={<CVTheque />} />
             <Route path="/checkout" element={<Checkout />} />
             <Route path="/recruiter/post-job" element={<PostJob />} />
             <Route path="/recruiter/favoris" element={<Favorites />} />
             <Route path="/recruiter/applications" element={<Dashboard />} />
-            <Route path="/jobs/:jobId" element={<JobDetail />} />
+            <Route path="/recruiter/cvtheque" element={<CVTheque />} />
             <Route path="/school/students" element={<SchoolStudents />} />
             <Route path="/school/students/import" element={<StudentImport />} />
             <Route path="/school/certifications" element={<SchoolCertifications />} />
