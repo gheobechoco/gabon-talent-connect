@@ -1,131 +1,216 @@
 import { useState } from "react";
-import { motion } from "framer-motion";
+import { motion, AnimatePresence } from "framer-motion";
 import { Link } from "react-router-dom";
 import Header from "@/components/layout/Header";
 import Footer from "@/components/layout/Footer";
-import ProfileCard from "@/components/ProfileCard";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
-import { Search, Star, ChevronDown, ChevronUp, X } from "lucide-react";
+import { Search, Filter, MapPin, Calendar, CheckCircle2, Eye, ChevronDown, X, RotateCcw } from "lucide-react";
 
 const allProfiles = [
-  { id: "marie-ndong", name: "Marie Ndong", photoUrl: "https://images.unsplash.com/photo-1573497019940-1c28c88b4f3e?w=200", formation: "Master 2 Management & Audit", niveau: "Bac+5", region: "Libreville", disponibilite: "Immédiate", competences: ["Management stratégique", "Audit Interne"], score: 92, certifie: true, level: "Master 2" },
-  { id: "jean-pierre-mba", name: "Jean-Pierre Mba", photoUrl: "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=200", formation: "Master 1 Ingénierie & Sécurité", niveau: "Bac+4", region: "Port-Gentil", disponibilite: "Juin 2025", competences: ["Ingénierie Systèmes", "Cyber-sécurité"], score: 85, certifie: true, level: "Master 1" },
-  { id: "christelle-ondo", name: "Christelle Ondo", photoUrl: "https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=200", formation: "Licence 3 Droit & RH", niveau: "Bac+3", region: "Franceville", disponibilite: "Immédiate", competences: ["Droit & Fiscalité", "Ressources Humaines"], score: 78, certifie: true, level: "Licence 3" },
-  { id: "alain-akoure", name: "Alain Akouré", photoUrl: "https://images.unsplash.com/photo-1500648767791-00dcc994a43e?w=200", formation: "Licence 2 Gestion & Com", niveau: "Bac+2", region: "Libreville", disponibilite: "Stage", competences: ["Communication", "Gestion de projet"], score: 80, certifie: true, level: "Licence 2" },
-  { id: "sarah-ntoutoume", name: "Sarah Ntoutoume", photoUrl: "https://images.unsplash.com/photo-1519085360753-af0119f7cbe7?w=200", formation: "Licence 1 Généraliste", niveau: "Bac+1", region: "Oyem", disponibilite: "Alternance", competences: ["Excel", "Anglais", "Négociation"], score: 74, certifie: true, level: "Licence 1" },
-  { id: "geoff-mouelet", name: "Geoff Mouelet", photoUrl: "https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?w=200", formation: "Master 2 Développement Web", niveau: "Bac+5", region: "Libreville", disponibilite: "Immédiate", competences: ["React", "Node.js", "TypeScript"], score: 94, certifie: true, level: "Master 2" },
+  { id: "marie-ndong", name: "Marie Ndong", diplome: "Master 2 Management", niveau: "Bac+5", localisation: "Libreville", disponibilite: "Immédiate", domaines: ["Management stratégique", "Audit Interne"], score: 92, certifie: true, photo: "https://images.unsplash.com/photo-1580489944761-15a19d654956?w=200", filiere: "Commerce", level: "Master 2" },
+  { id: "jean-pierre-mba", name: "Jean-Pierre Mba", diplome: "Master 1 Ingénierie", niveau: "Bac+4", localisation: "Port-Gentil", disponibilite: "Juin 2025", domaines: ["Ingénierie Systèmes", "Cyber-sécurité"], score: 85, certifie: true, photo: "https://images.unsplash.com/photo-1500648767791-00dcc994a43e?w=200", filiere: "Informatique", level: "Master 1" },
+  { id: "christelle-ondo", name: "Christelle Ondo", diplome: "Licence 3 Droit & RH", niveau: "Bac+3", localisation: "Franceville", disponibilite: "Immédiate", domaines: ["Droit & Fiscalité", "Ressources Humaines"], score: 78, certifie: true, photo: "https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=200", filiere: "Droit", level: "Licence 3" },
+  { id: "alain-akoure", name: "Alain Akouré", diplome: "Licence 2 Gestion", niveau: "Bac+2", localisation: "Libreville", disponibilite: "Stage", domaines: ["Communication", "Gestion de projet"], score: 80, certifie: true, photo: "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=200", filiere: "Gestion", level: "Licence 2" },
+  { id: "sarah-ntoul", name: "Sarah Ntoul", diplome: "Licence 1 Généraliste", niveau: "Bac+1", localisation: "Oyem", disponibilite: "Alternance", domaines: ["Excel", "Anglais", "Négociation"], score: 74, certifie: true, photo: "https://images.unsplash.com/photo-1573497019940-1c28c88b4f3e?w=200", filiere: "Commerce", level: "Licence 1" },
+  { id: "sergent-lazare", name: "Sergent Lazare", diplome: "Licence Génie Civil", niveau: "Bac+3", localisation: "Libreville", disponibilite: "Stage", domaines: ["AutoCAD", "BIM", "Métré"], score: 98, certifie: true, photo: "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=200", filiere: "Informatique", level: "Licence 3" },
 ];
 
-const levels = ["Licence 1", "Licence 2", "Licence 3", "Master 1", "Master 2"];
+const niveauOptions = ["Tous", "Licence 1", "Licence 2", "Licence 3", "Master 1", "Master 2", "BTS", "DUT"];
+const filiereOptions = ["Toutes", "Informatique", "Commerce", "Gestion", "Marketing", "Droit", "Santé"];
+const dispoOptions = ["Toutes", "Immédiate", "Stage", "Alternance", "CDI", "CDD"];
+const locOptions = ["Toutes", "Libreville", "Port-Gentil", "Franceville", "Oyem", "Moanda"];
 
 const CVTheque = () => {
   const [searchQuery, setSearchQuery] = useState("");
-  const [activeTab, setActiveTab] = useState("Tous");
-  const [expandedLevels, setExpandedLevels] = useState<Record<string, boolean>>({ "Master 2": true, "Master 1": true, "Licence 3": true });
+  const [showFilters, setShowFilters] = useState(false);
+  const [niveau, setNiveau] = useState("Tous");
+  const [filiere, setFiliere] = useState("Toutes");
+  const [dispo, setDispo] = useState("Toutes");
+  const [loc, setLoc] = useState("Toutes");
 
-  const toggleLevel = (level: string) => setExpandedLevels((prev) => ({ ...prev, [level]: !prev[level] }));
+  const resetFilters = () => { setNiveau("Tous"); setFiliere("Toutes"); setDispo("Toutes"); setLoc("Toutes"); setSearchQuery(""); };
 
   const filtered = allProfiles.filter((p) => {
-    if (activeTab !== "Tous" && p.level !== activeTab) return false;
+    if (niveau !== "Tous" && p.level !== niveau) return false;
+    if (filiere !== "Toutes" && p.filiere !== filiere) return false;
+    if (dispo !== "Toutes" && p.disponibilite !== dispo) return false;
+    if (loc !== "Toutes" && p.localisation !== loc) return false;
     if (searchQuery) {
       const q = searchQuery.toLowerCase();
-      return p.name.toLowerCase().includes(q) || p.formation.toLowerCase().includes(q) || p.competences.some((c) => c.toLowerCase().includes(q));
+      return p.name.toLowerCase().includes(q) || p.diplome.toLowerCase().includes(q) || p.domaines.some((d) => d.toLowerCase().includes(q));
     }
     return true;
   });
 
-  const profilesByLevel = levels.reduce((acc, level) => {
-    acc[level] = filtered.filter((p) => p.level === level);
-    return acc;
-  }, {} as Record<string, typeof allProfiles>);
+  const getScoreColor = (s: number) => {
+    if (s >= 85) return "text-emerald-600 bg-emerald-50";
+    if (s >= 70) return "text-blue-600 bg-blue-50";
+    return "text-muted-foreground bg-muted";
+  };
 
   return (
     <div className="min-h-screen bg-muted/30 flex flex-col">
       <Header />
       <main className="flex-1">
-        {/* Hero */}
-        <section className="gradient-hero text-primary-foreground py-10 text-center">
+        {/* Header */}
+        <section className="gradient-hero text-primary-foreground py-12 text-center">
           <div className="container mx-auto px-4">
-            <p className="text-xs uppercase tracking-widest text-accent font-semibold mb-2">PorteCVs certifiés par niveau</p>
-            <h1 className="font-display text-3xl md:text-4xl font-bold italic mb-3">
-              Découvrez les 25 meilleurs PorteCV
-            </h1>
+            <span className="text-4xl mb-3 block">📚</span>
+            <h1 className="font-display text-3xl md:text-4xl font-bold mb-3">CVthèque PorteCV</h1>
             <p className="text-primary-foreground/80 max-w-xl mx-auto text-sm">
-              Explorez notre sélection de talents diversifiés, du premier cycle au Master. Chaque profil est rigoureusement certifié pour répondre à vos besoins spécifiques.
+              Accédez à une base de talents qualifiés du Gabon et d'Afrique Centrale
             </p>
           </div>
         </section>
 
         {/* Search + Filters */}
-        <div className="bg-card border-b border-border sticky top-16 lg:top-20 z-40">
-          <div className="container mx-auto px-4 py-3">
-            <div className="relative mb-3">
-              <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
-              <Input value={searchQuery} onChange={(e) => setSearchQuery(e.target.value)} placeholder="Rechercher un profil..." className="pl-9 pr-9 rounded-full bg-muted/50 border-border" />
-              {searchQuery && (
-                <button onClick={() => setSearchQuery("")} className="absolute right-3 top-1/2 -translate-y-1/2">
-                  <X className="w-4 h-4 text-muted-foreground" />
-                </button>
-              )}
+        <div className="container mx-auto px-4 -mt-6 relative z-10">
+          <div className="bg-card rounded-2xl shadow-lg border border-border p-5">
+            <div className="flex gap-3 items-center">
+              <div className="flex-1 relative">
+                <Search className="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-muted-foreground" />
+                <input
+                  value={searchQuery}
+                  onChange={(e) => setSearchQuery(e.target.value)}
+                  placeholder="Profil, école, talent..."
+                  className="w-full h-12 pl-12 pr-10 rounded-full border border-border bg-background text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-primary/30 focus:border-primary transition-all"
+                />
+                {searchQuery && (
+                  <button onClick={() => setSearchQuery("")} className="absolute right-4 top-1/2 -translate-y-1/2">
+                    <X className="w-4 h-4 text-muted-foreground" />
+                  </button>
+                )}
+              </div>
+              <button
+                onClick={() => setShowFilters(!showFilters)}
+                className="flex items-center gap-2 px-6 h-12 rounded-full border border-border bg-card text-foreground font-medium hover:bg-muted/50 transition-colors shrink-0"
+              >
+                <Filter className="w-4 h-4" />
+                Filtres
+                <ChevronDown className={`w-4 h-4 transition-transform ${showFilters ? "rotate-180" : ""}`} />
+              </button>
             </div>
-            <div className="flex gap-2 overflow-x-auto pb-1 scrollbar-hide">
-              {["Tous", ...levels].map((tab) => (
-                <button
-                  key={tab}
-                  onClick={() => setActiveTab(tab)}
-                  className={`shrink-0 px-3 py-1.5 rounded-full text-xs font-semibold transition-colors ${
-                    activeTab === tab ? "bg-accent text-accent-foreground" : "bg-muted text-muted-foreground hover:bg-muted/80"
-                  }`}
+
+            <AnimatePresence>
+              {showFilters && (
+                <motion.div
+                  initial={{ height: 0, opacity: 0 }}
+                  animate={{ height: "auto", opacity: 1 }}
+                  exit={{ height: 0, opacity: 0 }}
+                  transition={{ duration: 0.3 }}
+                  className="overflow-hidden"
                 >
-                  {tab}
-                </button>
-              ))}
-            </div>
+                  <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 mt-4 pt-4 border-t border-border">
+                    {[
+                      { label: "Niveau", value: niveau, setter: setNiveau, options: niveauOptions },
+                      { label: "Filière", value: filiere, setter: setFiliere, options: filiereOptions },
+                      { label: "Disponibilité", value: dispo, setter: setDispo, options: dispoOptions },
+                      { label: "Localisation", value: loc, setter: setLoc, options: locOptions },
+                    ].map((f) => (
+                      <div key={f.label}>
+                        <label className="text-xs font-semibold text-muted-foreground uppercase tracking-wider mb-1.5 block">{f.label}</label>
+                        <select
+                          value={f.value}
+                          onChange={(e) => f.setter(e.target.value)}
+                          className="w-full h-10 px-3 rounded-xl border border-border bg-background text-foreground text-sm focus:outline-none focus:ring-2 focus:ring-primary/30 appearance-none cursor-pointer"
+                        >
+                          {f.options.map((o) => <option key={o} value={o}>{o}</option>)}
+                        </select>
+                      </div>
+                    ))}
+                  </div>
+                  <div className="flex justify-end gap-3 mt-4">
+                    <button onClick={resetFilters} className="text-sm text-muted-foreground hover:text-foreground flex items-center gap-1.5">
+                      <RotateCcw className="w-3.5 h-3.5" /> Réinitialiser
+                    </button>
+                    <Button size="sm" className="rounded-full px-5" onClick={() => setShowFilters(false)}>Appliquer</Button>
+                  </div>
+                </motion.div>
+              )}
+            </AnimatePresence>
           </div>
         </div>
 
-        {/* Content */}
-        <div className="container mx-auto px-4 py-6">
-          {activeTab === "Tous" ? (
-            levels.map((level) => {
-              const profiles = profilesByLevel[level];
-              if (profiles.length === 0) return null;
-              return (
-                <div key={level} className="mb-6">
-                  <button
-                    onClick={() => toggleLevel(level)}
-                    className="w-full flex items-center justify-between p-3 bg-card rounded-xl border border-border mb-3 hover:bg-muted/50 transition-colors"
-                  >
-                    <span className="font-semibold text-foreground">{level} ({profiles.length} profils)</span>
-                    {expandedLevels[level] ? <ChevronUp className="w-5 h-5 text-muted-foreground" /> : <ChevronDown className="w-5 h-5 text-muted-foreground" />}
-                  </button>
-                  {expandedLevels[level] && (
-                    <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
-                      {profiles.map((p, i) => (
-                        <ProfileCard key={p.id} {...p} index={i} />
-                      ))}
-                    </div>
-                  )}
-                </div>
-              );
-            })
-          ) : (
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
-              {filtered.map((p, i) => (
-                <ProfileCard key={p.id} {...p} index={i} />
-              ))}
-            </div>
-          )}
+        {/* Stats */}
+        <div className="container mx-auto px-4 mt-6 mb-2">
+          <div className="flex items-center justify-between">
+            <p className="text-sm text-muted-foreground">
+              <span className="font-semibold text-foreground">{filtered.length}</span> profils disponibles
+            </p>
+            <Badge variant="secondary" className="text-xs gap-1">
+              <CheckCircle2 className="w-3 h-3" /> Talents vérifiés
+            </Badge>
+          </div>
         </div>
 
-        {/* Floating comparison */}
-        <div className="fixed bottom-6 left-1/2 -translate-x-1/2 z-50">
-          <Button className="bg-accent hover:bg-accent/90 text-accent-foreground rounded-full px-6 py-3 shadow-xl gap-2 font-semibold">
-            <Star className="w-4 h-4" />
-            Lancer la comparaison
-          </Button>
+        {/* Grid */}
+        <div className="container mx-auto px-4 py-4">
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+            {filtered.map((p, i) => (
+              <motion.div
+                key={p.id}
+                initial={{ opacity: 0, y: 30 }}
+                whileInView={{ opacity: 1, y: 0 }}
+                viewport={{ once: true, margin: "-40px" }}
+                transition={{ duration: 0.4, delay: i * 0.08 }}
+                whileHover={{ y: -4, transition: { duration: 0.2 } }}
+              >
+                <div className="bg-card rounded-[20px] shadow-md hover:shadow-xl transition-all border border-border p-5 text-center">
+                  {/* Photo */}
+                  <div className="w-20 h-20 rounded-full mx-auto mb-3 overflow-hidden border-[3px] border-card shadow-md">
+                    <img src={p.photo} alt={p.name} className="w-full h-full object-cover" />
+                  </div>
+
+                  {/* Certified badge */}
+                  {p.certifie && (
+                    <div className="flex justify-center mb-2">
+                      <Badge className="bg-foreground text-background border-0 text-[11px] gap-1 px-3 py-0.5 rounded-full">
+                        <CheckCircle2 className="w-3 h-3" /> Certifié
+                      </Badge>
+                    </div>
+                  )}
+
+                  {/* Name & diploma */}
+                  <h3 className="font-bold text-lg text-foreground mb-1">{p.name}</h3>
+                  <p className="text-sm text-primary mb-3">{p.diplome}</p>
+
+                  {/* Location + availability */}
+                  <div className="flex items-center justify-center gap-4 text-xs text-muted-foreground mb-4">
+                    <span className="flex items-center gap-1"><MapPin className="w-3.5 h-3.5" />{p.localisation}</span>
+                    <span className="flex items-center gap-1"><Calendar className="w-3.5 h-3.5" />{p.disponibilite}</span>
+                  </div>
+
+                  {/* Domains */}
+                  <div className="flex flex-wrap justify-center gap-1.5 mb-4">
+                    {p.domaines.slice(0, 3).map((d) => (
+                      <span key={d} className="bg-muted text-muted-foreground text-[11px] px-2.5 py-1 rounded-xl">{d}</span>
+                    ))}
+                  </div>
+
+                  {/* Score */}
+                  <div className="flex items-center justify-between mb-4 px-2">
+                    <span className="text-xs text-muted-foreground">Compatibilité</span>
+                    <span className={`text-sm font-semibold px-3 py-1 rounded-full ${getScoreColor(p.score)}`}>{p.score}%</span>
+                  </div>
+
+                  {/* CTA */}
+                  <Link to={`/portecv/${p.id}`}>
+                    <button className="w-full py-2.5 rounded-full bg-foreground text-background text-sm font-medium hover:bg-foreground/90 transition-colors flex items-center justify-center gap-2">
+                      <Eye className="w-4 h-4" /> Voir le PorteCV
+                    </button>
+                  </Link>
+                </div>
+              </motion.div>
+            ))}
+          </div>
+
+          {/* Load more */}
+          <div className="text-center mt-8 mb-12">
+            <button className="px-8 py-3 rounded-full border border-border bg-card text-foreground font-medium hover:bg-muted/50 transition-colors">
+              Charger plus de profils
+            </button>
+          </div>
         </div>
       </main>
       <Footer />
