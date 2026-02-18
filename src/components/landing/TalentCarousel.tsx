@@ -1,0 +1,153 @@
+import { useRef } from "react";
+import { motion } from "framer-motion";
+import { Link } from "react-router-dom";
+import { ChevronLeft, ChevronRight, ArrowRight, MapPin, Calendar, CheckCircle2, Eye } from "lucide-react";
+import { Badge } from "@/components/ui/badge";
+
+const talents = [
+  { id: "marie-ndong", nom: "Marie Ndong", diplome: "Master 2 Management...", niveau: "Bac+5", localisation: "Libreville", disponibilite: "Immédiat", domaines: ["Management stratégique", "Audit Interne"], score: 92, photo: "https://images.unsplash.com/photo-1580489944761-15a19d654956?w=200" },
+  { id: "jean-pierre-mba", nom: "Jean-Pierre Mba", diplome: "Master 1 Ingénierie...", niveau: "Bac+4", localisation: "Port-Gentil", disponibilite: "Juin 2025", domaines: ["Ingénierie Systèmes", "Cyber-sécurité"], score: 85, photo: "https://images.unsplash.com/photo-1500648767791-00dcc994a43e?w=200" },
+  { id: "christelle-onao", nom: "Christelle Onao", diplome: "Licence 3 Droit & RH", niveau: "Bac+3", localisation: "Franceville", disponibilite: "Immédiat", domaines: ["Droit & Fiscalité", "Ressources Humaines"], score: 78, photo: "https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=200" },
+  { id: "alain-akoure", nom: "Alain Akouré", diplome: "Licence 2 Gestion &...", niveau: "Bac+2", localisation: "Libreville", disponibilite: "Stage", domaines: ["Communication", "Gestion de projet"], score: 80, photo: "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=200" },
+  { id: "sarah-ntoul", nom: "Sarah Ntoul", diplome: "Licence 1 Généraliste", niveau: "Bac+1", localisation: "Oyem", disponibilite: "Alternance", domaines: ["Excel", "Anglais", "Négociation"], score: 74, photo: "https://images.unsplash.com/photo-1573497019940-1c28c88b4f3e?w=200" },
+  { id: "sergent-lazare", nom: "Sergent Lazare", diplome: "Licence Génie Civil", niveau: "Bac+3", localisation: "Libreville", disponibilite: "Stage", domaines: ["AutoCAD", "BIM", "Métré"], score: 98, photo: "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=200" },
+];
+
+const getScoreColor = (s: number) => {
+  if (s >= 85) return "text-emerald-600 bg-emerald-50";
+  if (s >= 70) return "text-blue-600 bg-blue-50";
+  return "text-muted-foreground bg-muted";
+};
+
+const TalentCarousel = () => {
+  const scrollRef = useRef<HTMLDivElement>(null);
+
+  const scroll = (dir: "left" | "right") => {
+    if (!scrollRef.current) return;
+    const amount = 300;
+    scrollRef.current.scrollBy({ left: dir === "left" ? -amount : amount, behavior: "smooth" });
+  };
+
+  return (
+    <section className="py-16 lg:py-24">
+      <div className="container mx-auto px-4">
+        <motion.div
+          className="text-center mb-10"
+          initial={{ opacity: 0, y: 20 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true }}
+          transition={{ duration: 0.5 }}
+        >
+          <motion.span
+            className="inline-block bg-accent/10 text-accent text-xs font-semibold px-4 py-1.5 rounded-full mb-4 uppercase tracking-widest"
+            initial={{ scale: 0.9, opacity: 0 }}
+            whileInView={{ scale: 1, opacity: 1 }}
+            viewport={{ once: true }}
+            transition={{ delay: 0.2 }}
+          >
+            PorteCVs certifiés par niveau
+          </motion.span>
+          <h2 className="font-display text-3xl lg:text-4xl font-bold text-foreground mb-4 italic">
+            Découvrez les 25 meilleurs PorteCV
+          </h2>
+          <p className="text-muted-foreground max-w-2xl mx-auto">
+            Explorez notre sélection de talents diversifiés, du premier cycle au Master.
+            Chaque profil est rigoureusement certifié pour répondre à vos besoins spécifiques.
+          </p>
+        </motion.div>
+
+        {/* Carousel */}
+        <div className="relative px-10 md:px-12">
+          {/* Left arrow */}
+          <button
+            onClick={() => scroll("left")}
+            className="absolute left-0 top-1/2 -translate-y-1/2 z-10 w-10 h-10 rounded-full bg-card border border-border shadow-md flex items-center justify-center hover:bg-muted/50 transition-colors"
+          >
+            <ChevronLeft className="w-5 h-5 text-foreground" />
+          </button>
+
+          {/* Cards container */}
+          <div
+            ref={scrollRef}
+            className="flex gap-5 overflow-x-auto scroll-smooth pb-2"
+            style={{ scrollbarWidth: "none" }}
+          >
+            {talents.map((t, i) => (
+              <motion.div
+                key={t.id}
+                initial={{ opacity: 0, y: 20 }}
+                whileInView={{ opacity: 1, y: 0 }}
+                viewport={{ once: true }}
+                transition={{ duration: 0.4, delay: i * 0.1 }}
+                whileHover={{ y: -4, transition: { duration: 0.2 } }}
+                className="flex-none w-[280px]"
+              >
+                <div className="bg-card rounded-[20px] shadow-md hover:shadow-xl transition-all border border-border p-5 text-center h-full flex flex-col">
+                  {/* Photo */}
+                  <div className="w-20 h-20 rounded-full mx-auto mb-3 overflow-hidden border-[3px] border-card shadow-md">
+                    <img src={t.photo} alt={t.nom} className="w-full h-full object-cover" />
+                  </div>
+
+                  {/* Name & diploma */}
+                  <h3 className="font-bold text-lg text-foreground mb-1">{t.nom}</h3>
+                  <p className="text-sm text-primary mb-3">{t.diplome}</p>
+
+                  {/* Location + availability */}
+                  <div className="flex items-center justify-between text-xs text-muted-foreground mb-4">
+                    <span className="flex items-center gap-1"><MapPin className="w-3.5 h-3.5" />{t.localisation}</span>
+                    <span className="flex items-center gap-1"><Calendar className="w-3.5 h-3.5" />{t.disponibilite}</span>
+                  </div>
+
+                  {/* Domains */}
+                  <div className="flex flex-wrap gap-1.5 mb-4">
+                    {t.domaines.map((d) => (
+                      <span key={d} className="bg-muted text-muted-foreground text-[11px] px-2 py-0.5 rounded-xl">{d}</span>
+                    ))}
+                  </div>
+
+                  {/* Score */}
+                  <div className="flex items-center justify-between mb-4 mt-auto">
+                    <span className="text-xs text-muted-foreground">Compatibilité</span>
+                    <span className={`text-sm font-semibold px-3 py-1 rounded-full ${getScoreColor(t.score)}`}>{t.score}%</span>
+                  </div>
+
+                  {/* CTA */}
+                  <Link to={`/portecv/${t.id}`} className="block">
+                    <button className="w-full py-2.5 rounded-full bg-foreground text-background text-sm font-medium hover:bg-foreground/90 transition-colors flex items-center justify-center gap-2">
+                      <Eye className="w-4 h-4" /> Voir le PorteCV
+                    </button>
+                  </Link>
+                </div>
+              </motion.div>
+            ))}
+          </div>
+
+          {/* Right arrow */}
+          <button
+            onClick={() => scroll("right")}
+            className="absolute right-0 top-1/2 -translate-y-1/2 z-10 w-10 h-10 rounded-full bg-card border border-border shadow-md flex items-center justify-center hover:bg-muted/50 transition-colors"
+          >
+            <ChevronRight className="w-5 h-5 text-foreground" />
+          </button>
+        </div>
+
+        {/* See all button */}
+        <motion.div
+          className="text-center mt-10"
+          initial={{ opacity: 0, y: 20 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true }}
+          transition={{ delay: 0.3 }}
+        >
+          <Link to="/cvtheque/25-meilleurs">
+            <button className="inline-flex items-center gap-2 bg-foreground text-background px-6 py-3 rounded-full font-medium hover:bg-foreground/90 transition-colors">
+              Voir les 25 profils <ArrowRight className="w-4 h-4" />
+            </button>
+          </Link>
+        </motion.div>
+      </div>
+    </section>
+  );
+};
+
+export default TalentCarousel;
