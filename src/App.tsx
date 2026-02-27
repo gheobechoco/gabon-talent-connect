@@ -15,12 +15,14 @@ import Jobs from "./pages/Jobs";
 import Checkout from "./pages/Checkout";
 import PostJob from "./pages/recruiter/PostJob";
 import CVTheque from "./pages/recruiter/CVTheque";
+import Top25 from "./pages/recruiter/Top25";
+import JobDetail from "./pages/recruiter/JobDetail";
+import Favorites from "./pages/recruiter/Favorites";
 import PorteCVEdit from "./pages/student/PorteCVEdit";
-import PortecvCreate from "./pages/student/PortecvCreate";
-import PortecvPreview from "./pages/student/PortecvPreview";
 import SchoolStudents from "./pages/school/SchoolStudents";
 import StudentImport from "./pages/school/StudentImport";
 import SchoolCertifications from "./pages/school/SchoolCertifications";
+import PorteCVPublic from "./pages/PorteCVPublic";
 import NotFound from "./pages/NotFound";
 import Welcome from "./pages/Welcome";
 import RegisterStudent from "./pages/register/RegisterStudent";
@@ -51,18 +53,19 @@ const App = () => (
             <Route path="/publier-annonce" element={<PublierAnnonce />} />
             <Route path="/creer-portecv" element={<CreerPorteCV />} />
             <Route path="/portecv/edit" element={<PorteCVEdit />} />
-            <Route path="/student/portecv/create" element={<PortecvCreate />} />
-            <Route path="/student/portecv/preview/:id" element={<RequireAuth><PortecvPreview /></RequireAuth>} />
             <Route path="/jobs" element={<Jobs />} />
-            <Route path="/cvtheque" element={<RequireAuth><RequireRole allowedRoles={["recruiter"]}><CVTheque /></RequireRole></RequireAuth>} />
+            <Route path="/cvtheque" element={<CVTheque />} />
             <Route path="/checkout" element={<Checkout />} />
             <Route path="/recruiter/post-job" element={<PostJob />} />
+            <Route path="/recruiter/favoris" element={<Favorites />} />
             <Route path="/recruiter/applications" element={<Dashboard />} />
+            <Route path="/recruiter/cvtheque" element={<CVTheque />} />
             <Route path="/school/students" element={<SchoolStudents />} />
             <Route path="/school/students/import" element={<StudentImport />} />
             <Route path="/school/certifications" element={<SchoolCertifications />} />
             <Route path="/school/statistics" element={<EspaceEcole />} />
             <Route path="/certifications/request" element={<Dashboard />} />
+            <Route path="/portecv/:studentId" element={<PorteCVPublic />} />
             <Route path="/settings" element={<Dashboard />} />
             <Route path="*" element={<NotFound />} />
           </Routes>

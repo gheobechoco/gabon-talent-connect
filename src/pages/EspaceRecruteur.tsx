@@ -136,9 +136,11 @@ const EspaceRecruteur = () => {
                   <ArrowRight className="w-5 h-5" />
                 </Link>
               </Button>
-              <Button variant="hero-outline" size="xl" className="gap-2">
-                <Search className="w-5 h-5" />
-                Explorer la CVthèque
+              <Button variant="hero-outline" size="xl" className="gap-2" asChild>
+                <Link to="/cvtheque">
+                  <Search className="w-5 h-5" />
+                  Explorer la CVthèque
+                </Link>
               </Button>
             </div>
           </div>

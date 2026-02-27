@@ -14,6 +14,14 @@ import { Progress } from "@/components/ui/progress";
 import { Badge } from "@/components/ui/badge";
 import { useToast } from "@/hooks/use-toast";
 import {
+  porteCVSchema,
+  educationItemSchema,
+  experienceItemSchema,
+  skillItemSchema,
+  projectItemSchema,
+  validateWithSchema,
+} from "@/lib/validations";
+import {
   User,
   GraduationCap,
   Briefcase,
@@ -187,6 +195,19 @@ const PorteCVEdit = () => {
 
     setIsSaving(true);
     try {
+      // Validate main PorteCV data
+      const portecvValidation = validateWithSchema(porteCVSchema, {
+        title: formData.title,
+        summary: formData.summary,
+        phone: formData.phone,
+      });
+
+      if (!portecvValidation.success) {
+        toast({ title: "Erreur de validation", description: portecvValidation.errors[0], variant: "destructive" });
+        setIsSaving(false);
+        return;
+      }
+
       let cvId = portecvId;
 
       // Create or update PorteCV
@@ -195,8 +216,8 @@ const PorteCVEdit = () => {
           .from("portecv")
           .insert({
             student_id: studentId,
-            title: formData.title,
-            summary: formData.summary,
+            title: portecvValidation.data.title || null,
+            summary: portecvValidation.data.summary || null,
             completion_percentage: calculateCompletion(),
           })
           .select()
@@ -209,23 +230,28 @@ const PorteCVEdit = () => {
         await supabase
           .from("portecv")
           .update({
-            title: formData.title,
-            summary: formData.summary,
+            title: portecvValidation.data.title || null,
+            summary: portecvValidation.data.summary || null,
             completion_percentage: calculateCompletion(),
           })
           .eq("id", cvId);
       }
 
-      // Save education
+      // Validate and save education
       await supabase.from("portecv_education").delete().eq("portecv_id", cvId);
       const validEducation = formData.education.filter(e => e.institution && e.degree);
-      if (validEducation.length > 0) {
+      const validatedEducation = validEducation.filter(e => {
+        const result = validateWithSchema(educationItemSchema, e);
+        return result.success;
+      });
+      
+      if (validatedEducation.length > 0) {
         await supabase.from("portecv_education").insert(
-          validEducation.map(e => ({
+          validatedEducation.map(e => ({
             portecv_id: cvId,
-            institution: e.institution,
-            degree: e.degree,
-            field: e.field || null,
+            institution: e.institution.trim().slice(0, 200),
+            degree: e.degree.trim().slice(0, 100),
+            field: e.field?.trim().slice(0, 100) || null,
             start_date: e.startDate || null,
             end_date: e.endDate || null,
             current: e.current,
@@ -233,48 +259,63 @@ const PorteCVEdit = () => {
         );
       }
 
-      // Save experience
+      // Validate and save experience
       await supabase.from("portecv_experience").delete().eq("portecv_id", cvId);
       const validExperience = formData.experience.filter(e => e.company && e.position);
-      if (validExperience.length > 0) {
+      const validatedExperience = validExperience.filter(e => {
+        const result = validateWithSchema(experienceItemSchema, e);
+        return result.success;
+      });
+      
+      if (validatedExperience.length > 0) {
         await supabase.from("portecv_experience").insert(
-          validExperience.map(e => ({
+          validatedExperience.map(e => ({
             portecv_id: cvId,
-            company: e.company,
-            position: e.position,
-            location: e.location || null,
+            company: e.company.trim().slice(0, 200),
+            position: e.position.trim().slice(0, 100),
+            location: e.location?.trim().slice(0, 100) || null,
             start_date: e.startDate || null,
             end_date: e.endDate || null,
             current: e.current,
-            description: e.description || null,
+            description: e.description?.trim().slice(0, 2000) || null,
           }))
         );
       }
 
-      // Save skills
+      // Validate and save skills
       await supabase.from("portecv_skills").delete().eq("portecv_id", cvId);
       const validSkills = formData.skills.filter(s => s.name);
-      if (validSkills.length > 0) {
+      const validatedSkills = validSkills.filter(s => {
+        const result = validateWithSchema(skillItemSchema, s);
+        return result.success;
+      });
+      
+      if (validatedSkills.length > 0) {
         await supabase.from("portecv_skills").insert(
-          validSkills.map(s => ({
+          validatedSkills.map(s => ({
             portecv_id: cvId,
-            name: s.name,
-            level: s.level,
+            name: s.name.trim().slice(0, 50),
+            level: s.level?.slice(0, 30) || null,
           }))
         );
       }
 
-      // Save projects
+      // Validate and save projects
       await supabase.from("portecv_projects").delete().eq("portecv_id", cvId);
       const validProjects = formData.projects.filter(p => p.title);
-      if (validProjects.length > 0) {
+      const validatedProjects = validProjects.filter(p => {
+        const result = validateWithSchema(projectItemSchema, p);
+        return result.success;
+      });
+      
+      if (validatedProjects.length > 0) {
         await supabase.from("portecv_projects").insert(
-          validProjects.map(p => ({
+          validatedProjects.map(p => ({
             portecv_id: cvId,
-            title: p.title,
-            description: p.description || null,
-            technologies: p.technologies,
-            url: p.url || null,
+            title: p.title.trim().slice(0, 100),
+            description: p.description?.trim().slice(0, 2000) || null,
+            technologies: p.technologies.slice(0, 15).map(t => t.trim().slice(0, 50)),
+            url: p.url?.trim().slice(0, 500) || null,
           }))
         );
       }

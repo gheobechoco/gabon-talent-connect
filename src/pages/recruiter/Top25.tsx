@@ -1,0 +1,267 @@
+import { useState } from "react";
+import { motion, AnimatePresence } from "framer-motion";
+import { Link } from "react-router-dom";
+import Header from "@/components/layout/Header";
+import Footer from "@/components/layout/Footer";
+import { Badge } from "@/components/ui/badge";
+import { Search, Star, ChevronDown, ChevronUp, X, CheckCircle2, MapPin, Eye, Play, Globe } from "lucide-react";
+
+interface ProfileData {
+  id: string;
+  nom: string;
+  filiere: string;
+  stats: { competences: string; projets: string };
+  score: number;
+  certifie: boolean;
+  photo: string;
+  video: boolean;
+  langues: { code: string; langue: string; niveau: string }[];
+  experiences?: { titre: string; poste: string; periode: string; resultat: string }[];
+  lien: string;
+  level: string;
+}
+
+const allProfiles: ProfileData[] = [
+  // Licence 1
+  { id: "sergent-lazare", nom: "Sergent Lazare", filiere: "Génie Civil", stats: { competences: "3+", projets: "12+" }, score: 98, certifie: true, photo: "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=200", video: true, langues: [{ code: "FR", langue: "Français", niveau: "C2 - Natif" }, { code: "GB", langue: "Anglais", niveau: "B2 - Intérim." }, { code: "ES", langue: "Espagnol", niveau: "B1 - Intérim." }], experiences: [{ titre: "Restaurant Chez Maman Gabonaise", poste: "Serveur & Gestion de Salle", periode: "Étés 2022-2023", resultat: "+15% de pourboires" }], lien: "/portecv/sergent-lazare", level: "Licence 1" },
+  { id: "jeremie-bonheur", nom: "Jérémie Bonheur", filiere: "Économie Appliquée", stats: { competences: "3+", projets: "10+" }, score: 95, certifie: true, photo: "https://images.unsplash.com/photo-1500648767791-00dcc994a43e?w=200", video: true, langues: [{ code: "FR", langue: "Français", niveau: "C2 - Natif" }, { code: "GB", langue: "Anglais", niveau: "C1 - Avancé" }], experiences: [{ titre: "Cabinet d'Audit Central", poste: "Analyste Junior (Stage)", periode: "2023", resultat: "+10% optimisation process" }], lien: "/portecv/jeremie-bonheur", level: "Licence 1" },
+  { id: "fredericka-mouelet", nom: "Fredericka MOUELET", filiere: "Marketing Digital", stats: { competences: "3+", projets: "8+" }, score: 82, certifie: true, photo: "https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=200", video: true, langues: [{ code: "FR", langue: "Français", niveau: "C2 - Natif" }, { code: "GB", langue: "Anglais", niveau: "B2 - Intérim." }], lien: "/portecv/fredericka-mouelet", level: "Licence 1" },
+  { id: "bricia-ekomi", nom: "Bricia Ekomi", filiere: "Droit des Affaires", stats: { competences: "4+", projets: "7+" }, score: 89, certifie: true, photo: "https://images.unsplash.com/photo-1573497019940-1c28c88b4f3e?w=200", video: true, langues: [{ code: "FR", langue: "Français", niveau: "C2 - Natif" }, { code: "GB", langue: "Anglais", niveau: "C1 - Avancé" }], experiences: [{ titre: "Cabinet d'Avocats", poste: "Stagiaire Juridique", periode: "Été 2023", resultat: "Rédaction de contrats" }], lien: "/portecv/bricia-ekomi", level: "Licence 1" },
+  { id: "pierre-mba", nom: "Pierre Mba", filiere: "Gestion", stats: { competences: "3+", projets: "6+" }, score: 84, certifie: true, photo: "https://images.unsplash.com/photo-1519085360753-af0119f7cbe7?w=200", video: true, langues: [{ code: "FR", langue: "Français", niveau: "C2 - Natif" }, { code: "GB", langue: "Anglais", niveau: "B1 - Intérim." }], lien: "/portecv/pierre-mba", level: "Licence 1" },
+  // Licence 2
+  { id: "ange-mboumba", nom: "Ange Mboumba", filiere: "Marketing Digital", stats: { competences: "4+", projets: "8+" }, score: 91, certifie: true, photo: "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=200", video: true, langues: [{ code: "FR", langue: "Français", niveau: "C2 - Natif" }, { code: "GB", langue: "Anglais", niveau: "B2 - Intérim." }], lien: "/portecv/ange-mboumba", level: "Licence 2" },
+  { id: "yannick-ndong", nom: "Yannick Ndong", filiere: "Réseaux & Télécoms", stats: { competences: "3+", projets: "5+" }, score: 88, certifie: true, photo: "https://images.unsplash.com/photo-1519085360753-af0119f7cbe7?w=200", video: true, langues: [{ code: "FR", langue: "Français", niveau: "C2 - Natif" }, { code: "GB", langue: "Anglais", niveau: "B1 - Intérim." }], lien: "/portecv/yannick-ndong", level: "Licence 2" },
+  { id: "prisca-obiang", nom: "Prisca Obiang", filiere: "Communication", stats: { competences: "3+", projets: "6+" }, score: 86, certifie: true, photo: "https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=200", video: true, langues: [{ code: "FR", langue: "Français", niveau: "C2 - Natif" }, { code: "GB", langue: "Anglais", niveau: "B2 - Intérim." }], lien: "/portecv/prisca-obiang", level: "Licence 2" },
+  { id: "arnaud-mba", nom: "Arnaud Mba", filiere: "Comptabilité", stats: { competences: "3+", projets: "4+" }, score: 83, certifie: true, photo: "https://images.unsplash.com/photo-1500648767791-00dcc994a43e?w=200", video: true, langues: [{ code: "FR", langue: "Français", niveau: "C2 - Natif" }, { code: "GB", langue: "Anglais", niveau: "B1 - Intérim." }], lien: "/portecv/arnaud-mba", level: "Licence 2" },
+  { id: "melanie-nguema", nom: "Mélanie Nguema", filiere: "Ressources Humaines", stats: { competences: "3+", projets: "5+" }, score: 82, certifie: true, photo: "https://images.unsplash.com/photo-1580489944761-15a19d654956?w=200", video: true, langues: [{ code: "FR", langue: "Français", niveau: "C2 - Natif" }, { code: "GB", langue: "Anglais", niveau: "B1 - Intérim." }], lien: "/portecv/melanie-nguema", level: "Licence 2" },
+  // Licence 3
+  { id: "steeve-moussavou", nom: "Steeve Moussavou", filiere: "Informatique", stats: { competences: "5+", projets: "10+" }, score: 94, certifie: true, photo: "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=200", video: true, langues: [{ code: "FR", langue: "Français", niveau: "C2 - Natif" }, { code: "GB", langue: "Anglais", niveau: "C1 - Avancé" }], experiences: [{ titre: "Startup Innovation", poste: "Développeur Junior", periode: "2024", resultat: "Création d'une application web" }], lien: "/portecv/steeve-moussavou", level: "Licence 3" },
+  { id: "sandra-moussodji", nom: "Sandra Moussodji", filiere: "Marketing", stats: { competences: "4+", projets: "8+" }, score: 90, certifie: true, photo: "https://images.unsplash.com/photo-1573497019940-1c28c88b4f3e?w=200", video: true, langues: [{ code: "FR", langue: "Français", niveau: "C2 - Natif" }, { code: "GB", langue: "Anglais", niveau: "C1 - Avancé" }, { code: "ES", langue: "Espagnol", niveau: "B2 - Intérim." }], experiences: [{ titre: "Agence Communication", poste: "Assistante Marketing", periode: "2023", resultat: "+20% engagement réseaux sociaux" }], lien: "/portecv/sandra-moussodji", level: "Licence 3" },
+  { id: "ghislain-maganga", nom: "Ghislain Maganga", filiere: "Gestion", stats: { competences: "3+", projets: "7+" }, score: 85, certifie: true, photo: "https://images.unsplash.com/photo-1500648767791-00dcc994a43e?w=200", video: true, langues: [{ code: "FR", langue: "Français", niveau: "C2 - Natif" }, { code: "GB", langue: "Anglais", niveau: "B2 - Intérim." }], lien: "/portecv/ghislain-maganga", level: "Licence 3" },
+  { id: "charlene-bourdes", nom: "Charlène Bourdes", filiere: "Droit & RH", stats: { competences: "3+", projets: "6+" }, score: 78, certifie: true, photo: "https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=200", video: true, langues: [{ code: "FR", langue: "Français", niveau: "C2 - Natif" }, { code: "GB", langue: "Anglais", niveau: "B2 - Intérim." }], experiences: [{ titre: "Cabinet Juridique", poste: "Stagiaire RH", periode: "2023", resultat: "Gestion des contrats" }], lien: "/portecv/charlene-bourdes", level: "Licence 3" },
+  { id: "franck-mihindou", nom: "Franck Mihindou", filiere: "Commerce", stats: { competences: "3+", projets: "5+" }, score: 81, certifie: true, photo: "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=200", video: true, langues: [{ code: "FR", langue: "Français", niveau: "C2 - Natif" }, { code: "GB", langue: "Anglais", niveau: "B1 - Intérim." }], lien: "/portecv/franck-mihindou", level: "Licence 3" },
+  // Master 1
+  { id: "jordan-mouity", nom: "Jordan Mouity", filiere: "Finance", stats: { competences: "4+", projets: "6+" }, score: 92, certifie: true, photo: "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=200", video: true, langues: [{ code: "FR", langue: "Français", niveau: "C2 - Natif" }, { code: "GB", langue: "Anglais", niveau: "C1 - Avancé" }], lien: "/portecv/jordan-mouity", level: "Master 1" },
+  { id: "laetitia-ngoua", nom: "Laetitia Ngoua", filiere: "Marketing", stats: { competences: "4+", projets: "7+" }, score: 89, certifie: true, photo: "https://images.unsplash.com/photo-1573497019940-1c28c88b4f3e?w=200", video: true, langues: [{ code: "FR", langue: "Français", niveau: "C2 - Natif" }, { code: "GB", langue: "Anglais", niveau: "C1 - Avancé" }, { code: "ES", langue: "Espagnol", niveau: "B2 - Intérim." }], lien: "/portecv/laetitia-ngoua", level: "Master 1" },
+  { id: "ulrich-momba", nom: "Ulrich Momba", filiere: "Logistique", stats: { competences: "3+", projets: "5+" }, score: 85, certifie: true, photo: "https://images.unsplash.com/photo-1519085360753-af0119f7cbe7?w=200", video: true, langues: [{ code: "FR", langue: "Français", niveau: "C2 - Natif" }, { code: "GB", langue: "Anglais", niveau: "B2 - Intérim." }], lien: "/portecv/ulrich-momba", level: "Master 1" },
+  { id: "dorcas-moussavou", nom: "Dorcas Moussavou", filiere: "Management", stats: { competences: "4+", projets: "8+" }, score: 94, certifie: true, photo: "https://images.unsplash.com/photo-1580489944761-15a19d654956?w=200", video: true, langues: [{ code: "FR", langue: "Français", niveau: "C2 - Natif" }, { code: "GB", langue: "Anglais", niveau: "C1 - Avancé" }], lien: "/portecv/dorcas-moussavou", level: "Master 1" },
+  { id: "kevin-meye", nom: "Kevin Meye", filiere: "Ingénierie", stats: { competences: "4+", projets: "6+" }, score: 87, certifie: true, photo: "https://images.unsplash.com/photo-1500648767791-00dcc994a43e?w=200", video: true, langues: [{ code: "FR", langue: "Français", niveau: "C2 - Natif" }, { code: "GB", langue: "Anglais", niveau: "B2 - Intérim." }], lien: "/portecv/kevin-meye", level: "Master 1" },
+  // Master 2
+  { id: "geoff-mouelet", nom: "Geoff MOUELET", filiere: "Développement Web", stats: { competences: "5+", projets: "12+" }, score: 94, certifie: true, photo: "https://images.unsplash.com/photo-1500648767791-00dcc994a43e?w=200", video: true, langues: [{ code: "FR", langue: "Français", niveau: "C2 - Natif" }, { code: "GB", langue: "Anglais", niveau: "C1 - Avancé" }], lien: "/portecv/geoff-mouelet", level: "Master 2" },
+  { id: "rilogue-barre", nom: "Rilogue Barre Innivha", filiere: "Marketing Digital", stats: { competences: "4+", projets: "10+" }, score: 92, certifie: true, photo: "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=200", video: true, langues: [{ code: "FR", langue: "Français", niveau: "C2 - Natif" }, { code: "GB", langue: "Anglais", niveau: "C1 - Avancé" }], lien: "/portecv/rilogue-barre", level: "Master 2" },
+  { id: "souvi-diponne", nom: "Souvi Diponne", filiere: "Finance", stats: { competences: "4+", projets: "8+" }, score: 91, certifie: true, photo: "https://images.unsplash.com/photo-1573497019940-1c28c88b4f3e?w=200", video: true, langues: [{ code: "FR", langue: "Français", niveau: "C2 - Natif" }, { code: "GB", langue: "Anglais", niveau: "C1 - Avancé" }], lien: "/portecv/souvi-diponne", level: "Master 2" },
+  { id: "ellang-meza", nom: "Ellang Meza Brice", filiere: "Génie Civil", stats: { competences: "3+", projets: "7+" }, score: 88, certifie: true, photo: "https://images.unsplash.com/photo-1519085360753-af0119f7cbe7?w=200", video: true, langues: [{ code: "FR", langue: "Français", niveau: "C2 - Natif" }, { code: "GB", langue: "Anglais", niveau: "B2 - Intérim." }], lien: "/portecv/ellang-meza", level: "Master 2" },
+  { id: "ogoula-malory", nom: "Ogoula Malory", filiere: "Commerce International", stats: { competences: "3+", projets: "6+" }, score: 86, certifie: true, photo: "https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=200", video: true, langues: [{ code: "FR", langue: "Français", niveau: "C2 - Natif" }, { code: "GB", langue: "Anglais", niveau: "B2 - Intérim." }, { code: "ES", langue: "Espagnol", niveau: "B1 - Intérim." }], lien: "/portecv/ogoula-malory", level: "Master 2" },
+];
+
+const levels = ["Licence 1", "Licence 2", "Licence 3", "Master 1", "Master 2"];
+
+const getFlagEmoji = (code: string) => {
+  const flags: Record<string, string> = { FR: "🇫🇷", GB: "🇬🇧", ES: "🇪🇸", DE: "🇩🇪" };
+  return flags[code] || "🌐";
+};
+
+const getScoreColor = (s: number) => {
+  if (s >= 90) return "text-emerald-600 bg-emerald-50";
+  if (s >= 80) return "text-blue-600 bg-blue-50";
+  return "text-amber-600 bg-amber-50";
+};
+
+const Top25 = () => {
+  const [searchQuery, setSearchQuery] = useState("");
+  const [activeTab, setActiveTab] = useState("Tous");
+  const [expandedLevels, setExpandedLevels] = useState<Record<string, boolean>>({ "Licence 1": true, "Licence 2": false, "Licence 3": false, "Master 1": false, "Master 2": false });
+
+  const toggleLevel = (level: string) => setExpandedLevels((p) => ({ ...p, [level]: !p[level] }));
+
+  const filtered = allProfiles.filter((p) => {
+    if (activeTab !== "Tous" && p.level !== activeTab) return false;
+    if (searchQuery) {
+      const q = searchQuery.toLowerCase();
+      return p.nom.toLowerCase().includes(q) || p.filiere.toLowerCase().includes(q);
+    }
+    return true;
+  });
+
+  const byLevel = levels.reduce((acc, l) => {
+    acc[l] = filtered.filter((p) => p.level === l);
+    return acc;
+  }, {} as Record<string, ProfileData[]>);
+
+  const tabs = [{ label: "Tous", count: 25 }, ...levels.map((l) => ({ label: l, count: 5 }))];
+
+  const renderCard = (p: ProfileData, i: number) => (
+    <motion.div
+      key={p.id}
+      initial={{ opacity: 0, y: 20 }}
+      whileInView={{ opacity: 1, y: 0 }}
+      viewport={{ once: true }}
+      transition={{ duration: 0.4, delay: i * 0.06 }}
+      whileHover={{ y: -4 }}
+      className="bg-card rounded-[20px] shadow-md hover:shadow-xl transition-all border border-border overflow-hidden"
+    >
+      {/* Top section */}
+      <div className="p-5">
+        <div className="flex items-start gap-4">
+          <div className="relative shrink-0">
+            <div className="w-16 h-16 rounded-full overflow-hidden border-[3px] border-card shadow-md">
+              <img src={p.photo} alt={p.nom} className="w-full h-full object-cover" />
+            </div>
+            {p.video && (
+              <div className="absolute -bottom-1 -right-1 w-6 h-6 rounded-full bg-primary text-primary-foreground flex items-center justify-center">
+                <Play className="w-3 h-3 fill-current" />
+              </div>
+            )}
+          </div>
+          <div className="flex-1 min-w-0">
+            <div className="flex items-start justify-between gap-2">
+              <div>
+                <h3 className="font-bold text-foreground text-base leading-tight">{p.nom}</h3>
+                <p className="text-sm text-primary">{p.filiere}</p>
+              </div>
+              {p.certifie && (
+                <Badge className="bg-foreground text-background border-0 text-[10px] gap-1 px-2 py-0.5 rounded-full shrink-0">
+                  <CheckCircle2 className="w-3 h-3" /> Certifié
+                </Badge>
+              )}
+            </div>
+            <div className="flex gap-3 mt-2 text-[11px] text-muted-foreground">
+              <span className="bg-muted px-2 py-0.5 rounded-lg">{p.stats.competences} COMPÉTENCES</span>
+              <span className="bg-muted px-2 py-0.5 rounded-lg">{p.stats.projets} PROJETS</span>
+            </div>
+          </div>
+        </div>
+
+        {/* Languages */}
+        <div className="mt-4">
+          <div className="flex items-center gap-1.5 mb-2">
+            <Globe className="w-3.5 h-3.5 text-muted-foreground" />
+            <span className="text-[11px] font-semibold text-muted-foreground uppercase tracking-wider">Langues</span>
+          </div>
+          <div className="flex flex-wrap gap-2">
+            {p.langues.map((l) => (
+              <span key={l.code} className="flex items-center gap-1.5 text-xs bg-muted px-2.5 py-1 rounded-lg">
+                <span>{getFlagEmoji(l.code)}</span>
+                <span className="text-muted-foreground">{l.niveau}</span>
+              </span>
+            ))}
+          </div>
+        </div>
+
+        {/* Experience */}
+        {p.experiences && p.experiences.length > 0 && (
+          <div className="mt-3 p-3 bg-muted/50 rounded-xl">
+            <p className="text-[11px] font-semibold text-muted-foreground uppercase tracking-wider mb-1">Expérience</p>
+            <p className="text-xs font-medium text-foreground">{p.experiences[0].titre}</p>
+            <p className="text-[11px] text-muted-foreground">{p.experiences[0].poste} • {p.experiences[0].periode}</p>
+            {p.experiences[0].resultat && (
+              <span className="text-[11px] text-emerald-600 font-medium">{p.experiences[0].resultat}</span>
+            )}
+          </div>
+        )}
+      </div>
+
+      {/* Footer */}
+      <div className="px-5 pb-4 pt-2 border-t border-border flex items-center justify-between">
+        <span className={`text-sm font-bold px-3 py-1 rounded-full ${getScoreColor(p.score)}`}>{p.score}%</span>
+        <Link to={p.lien}>
+          <button className="px-4 py-2 rounded-full bg-foreground text-background text-xs font-medium hover:bg-foreground/90 transition-colors flex items-center gap-1.5">
+            <Eye className="w-3.5 h-3.5" /> Voir le PorteCV
+          </button>
+        </Link>
+      </div>
+    </motion.div>
+  );
+
+  return (
+    <div className="min-h-screen bg-muted/30 flex flex-col">
+      <Header />
+      <main className="flex-1">
+        {/* Hero */}
+        <section className="gradient-hero text-primary-foreground py-10 text-center">
+          <div className="container mx-auto px-4">
+            <p className="text-xs uppercase tracking-widest text-accent font-semibold mb-2">PorteCVs certifiés par niveau</p>
+            <h1 className="font-display text-3xl md:text-4xl font-bold italic mb-3">Les 25 Meilleurs PorteCV</h1>
+          </div>
+        </section>
+
+        {/* Search + Tabs */}
+        <div className="bg-card border-b border-border sticky top-16 lg:top-20 z-40">
+          <div className="container mx-auto px-4 py-3">
+            <div className="relative mb-3">
+              <Search className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
+              <input value={searchQuery} onChange={(e) => setSearchQuery(e.target.value)} placeholder="Rechercher un profil..." className="w-full h-11 pl-11 pr-10 rounded-full border border-border bg-muted/30 text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-primary/30 text-sm" />
+              {searchQuery && (
+                <button onClick={() => setSearchQuery("")} className="absolute right-4 top-1/2 -translate-y-1/2"><X className="w-4 h-4 text-muted-foreground" /></button>
+              )}
+            </div>
+            <div className="flex gap-2 overflow-x-auto pb-1 scrollbar-hide">
+              {tabs.map((tab) => (
+                <button
+                  key={tab.label}
+                  onClick={() => setActiveTab(tab.label)}
+                  className={`shrink-0 px-3 py-1.5 rounded-full text-xs font-semibold transition-colors ${
+                    activeTab === tab.label ? "bg-primary text-primary-foreground" : "bg-muted text-muted-foreground hover:bg-muted/80"
+                  }`}
+                >
+                  {tab.label} ({tab.count})
+                </button>
+              ))}
+            </div>
+          </div>
+        </div>
+
+        {/* Content */}
+        <div className="container mx-auto px-4 py-6">
+          {activeTab === "Tous" ? (
+            levels.map((level) => {
+              const profiles = byLevel[level];
+              if (!profiles || profiles.length === 0) return null;
+              const isOpen = expandedLevels[level];
+              return (
+                <div key={level} className="mb-6">
+                  <button
+                    onClick={() => toggleLevel(level)}
+                    className="w-full flex items-center justify-between p-4 bg-card rounded-xl border border-border mb-3 hover:bg-muted/50 transition-colors"
+                  >
+                    <span className="font-semibold text-foreground">{level} <span className="text-muted-foreground font-normal">({profiles.length} profils)</span></span>
+                    {isOpen ? <ChevronUp className="w-5 h-5 text-muted-foreground" /> : <ChevronDown className="w-5 h-5 text-muted-foreground" />}
+                  </button>
+                  <AnimatePresence>
+                    {isOpen && (
+                      <motion.div
+                        initial={{ height: 0, opacity: 0 }}
+                        animate={{ height: "auto", opacity: 1 }}
+                        exit={{ height: 0, opacity: 0 }}
+                        transition={{ duration: 0.3 }}
+                        className="overflow-hidden"
+                      >
+                        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+                          {profiles.map((p, i) => renderCard(p, i))}
+                        </div>
+                      </motion.div>
+                    )}
+                  </AnimatePresence>
+                </div>
+              );
+            })
+          ) : (
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+              {filtered.map((p, i) => renderCard(p, i))}
+            </div>
+          )}
+        </div>
+
+        {/* Floating comparison */}
+        <div className="fixed bottom-6 left-1/2 -translate-x-1/2 z-50">
+          <button className="bg-accent hover:bg-accent/90 text-accent-foreground rounded-full px-6 py-3 shadow-xl font-semibold flex items-center gap-2 text-sm">
+            <Star className="w-4 h-4" /> Lancer la comparaison
+          </button>
+        </div>
+      </main>
+      <Footer />
+    </div>
+  );
+};
+
+export default Top25;

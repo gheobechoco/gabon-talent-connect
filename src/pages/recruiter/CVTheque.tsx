@@ -1,259 +1,218 @@
-import { useState, useEffect } from "react";
-import { motion } from "framer-motion";
-import { useAuth } from "@/contexts/AuthContext";
+import { useState } from "react";
+import { motion, AnimatePresence } from "framer-motion";
+import { Link } from "react-router-dom";
 import Header from "@/components/layout/Header";
 import Footer from "@/components/layout/Footer";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { supabase } from "@/integrations/supabase/client";
-import {
-  Search,
-  MapPin,
-  GraduationCap,
-  Eye,
-  Download,
-  Filter,
-  Users,
-  Briefcase,
-} from "lucide-react";
+import { Search, Filter, MapPin, Calendar, CheckCircle2, Eye, ChevronDown, X, RotateCcw } from "lucide-react";
 
-interface PorteCV {
-  id: string;
-  title: string;
-  summary: string;
-  completion_percentage: number;
-  student: {
-    id: string;
-    level: string;
-    field_of_study: string;
-    user_id: string;
-  };
-  profile: {
-    first_name: string;
-    last_name: string;
-  };
-}
+const allProfiles = [
+  { id: "marie-ndong", name: "Marie Ndong", diplome: "Master 2 Management", niveau: "Bac+5", localisation: "Libreville", disponibilite: "Immédiate", domaines: ["Management stratégique", "Audit Interne"], score: 92, certifie: true, photo: "https://images.unsplash.com/photo-1580489944761-15a19d654956?w=200", filiere: "Commerce", level: "Master 2" },
+  { id: "jean-pierre-mba", name: "Jean-Pierre Mba", diplome: "Master 1 Ingénierie", niveau: "Bac+4", localisation: "Port-Gentil", disponibilite: "Juin 2025", domaines: ["Ingénierie Systèmes", "Cyber-sécurité"], score: 85, certifie: true, photo: "https://images.unsplash.com/photo-1500648767791-00dcc994a43e?w=200", filiere: "Informatique", level: "Master 1" },
+  { id: "christelle-ondo", name: "Christelle Ondo", diplome: "Licence 3 Droit & RH", niveau: "Bac+3", localisation: "Franceville", disponibilite: "Immédiate", domaines: ["Droit & Fiscalité", "Ressources Humaines"], score: 78, certifie: true, photo: "https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=200", filiere: "Droit", level: "Licence 3" },
+  { id: "alain-akoure", name: "Alain Akouré", diplome: "Licence 2 Gestion", niveau: "Bac+2", localisation: "Libreville", disponibilite: "Stage", domaines: ["Communication", "Gestion de projet"], score: 80, certifie: true, photo: "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=200", filiere: "Gestion", level: "Licence 2" },
+  { id: "sarah-ntoul", name: "Sarah Ntoul", diplome: "Licence 1 Généraliste", niveau: "Bac+1", localisation: "Oyem", disponibilite: "Alternance", domaines: ["Excel", "Anglais", "Négociation"], score: 74, certifie: true, photo: "https://images.unsplash.com/photo-1573497019940-1c28c88b4f3e?w=200", filiere: "Commerce", level: "Licence 1" },
+  { id: "sergent-lazare", name: "Sergent Lazare", diplome: "Licence Génie Civil", niveau: "Bac+3", localisation: "Libreville", disponibilite: "Stage", domaines: ["AutoCAD", "BIM", "Métré"], score: 98, certifie: true, photo: "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=200", filiere: "Informatique", level: "Licence 3" },
+];
+
+const niveauOptions = ["Tous", "Licence 1", "Licence 2", "Licence 3", "Master 1", "Master 2", "BTS", "DUT"];
+const filiereOptions = ["Toutes", "Informatique", "Commerce", "Gestion", "Marketing", "Droit", "Santé"];
+const dispoOptions = ["Toutes", "Immédiate", "Stage", "Alternance", "CDI", "CDD"];
+const locOptions = ["Toutes", "Libreville", "Port-Gentil", "Franceville", "Oyem", "Moanda"];
 
 const CVTheque = () => {
-  const { user } = useAuth();
-  const [portecvs, setPortecvs] = useState<PorteCV[]>([]);
-  const [isLoading, setIsLoading] = useState(true);
   const [searchQuery, setSearchQuery] = useState("");
-  const [levelFilter, setLevelFilter] = useState("all");
-  const [fieldFilter, setFieldFilter] = useState("all");
+  const [showFilters, setShowFilters] = useState(false);
+  const [niveau, setNiveau] = useState("Tous");
+  const [filiere, setFiliere] = useState("Toutes");
+  const [dispo, setDispo] = useState("Toutes");
+  const [loc, setLoc] = useState("Toutes");
 
-  useEffect(() => {
-    fetchPorteCVs();
-  }, []);
+  const resetFilters = () => { setNiveau("Tous"); setFiliere("Toutes"); setDispo("Toutes"); setLoc("Toutes"); setSearchQuery(""); };
 
-  const fetchPorteCVs = async () => {
-    setIsLoading(true);
-    try {
-      // Fetch public PorteCVs with student and profile info
-      const { data, error } = await supabase
-        .from("portecv")
-        .select(`
-          id,
-          title,
-          summary,
-          completion_percentage,
-          student_id
-        `)
-        .eq("is_public", true)
-        .eq("status", "complete")
-        .order("updated_at", { ascending: false });
-
-      if (error) throw error;
-
-      // For demo purposes, create mock data if no real data exists
-      if (!data || data.length === 0) {
-        setPortecvs([]);
-      } else {
-        // Transform data - in real app, join with students and profiles
-        setPortecvs(data as any);
-      }
-    } catch (error) {
-      console.error("Error fetching PorteCVs:", error);
-    } finally {
-      setIsLoading(false);
+  const filtered = allProfiles.filter((p) => {
+    if (niveau !== "Tous" && p.level !== niveau) return false;
+    if (filiere !== "Toutes" && p.filiere !== filiere) return false;
+    if (dispo !== "Toutes" && p.disponibilite !== dispo) return false;
+    if (loc !== "Toutes" && p.localisation !== loc) return false;
+    if (searchQuery) {
+      const q = searchQuery.toLowerCase();
+      return p.name.toLowerCase().includes(q) || p.diplome.toLowerCase().includes(q) || p.domaines.some((d) => d.toLowerCase().includes(q));
     }
-  };
-
-  const filteredPortecvs = portecvs.filter((cv) => {
-    const matchesSearch =
-      searchQuery === "" ||
-      cv.title?.toLowerCase().includes(searchQuery.toLowerCase()) ||
-      cv.summary?.toLowerCase().includes(searchQuery.toLowerCase());
-
-    return matchesSearch;
+    return true;
   });
 
+  const getScoreColor = (s: number) => {
+    if (s >= 85) return "text-emerald-600 bg-emerald-50";
+    if (s >= 70) return "text-blue-600 bg-blue-50";
+    return "text-muted-foreground bg-muted";
+  };
+
   return (
-    <div className="min-h-screen bg-background flex flex-col">
+    <div className="min-h-screen bg-muted/30 flex flex-col">
       <Header />
-      
       <main className="flex-1">
-        {/* Hero Section */}
-        <section className="gradient-hero text-primary-foreground py-12">
+        {/* Header */}
+        <section className="gradient-hero text-primary-foreground py-12 text-center">
           <div className="container mx-auto px-4">
-            <motion.div
-              initial={{ opacity: 0, y: 20 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.5 }}
-              className="max-w-3xl mx-auto text-center"
-            >
-              <h1 className="text-3xl md:text-4xl font-display font-bold mb-4">
-                CVthèque PorteCV
-              </h1>
-              <p className="text-lg opacity-90 mb-8">
-                Accédez à une base de talents qualifiés du Gabon et d'Afrique Centrale
-              </p>
+            <span className="text-4xl mb-3 block">📚</span>
+            <h1 className="font-display text-3xl md:text-4xl font-bold mb-3">CVthèque PorteCV</h1>
+            <p className="text-primary-foreground/80 max-w-xl mx-auto text-sm">
+              Accédez à une base de talents qualifiés du Gabon et d'Afrique Centrale
+            </p>
+          </div>
+        </section>
 
-              {/* Search Bar */}
-              <div className="flex flex-col sm:flex-row gap-4 max-w-2xl mx-auto">
-                <div className="relative flex-1">
-                  <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-primary-foreground/70" />
-                  <Input
-                    value={searchQuery}
-                    onChange={(e) => setSearchQuery(e.target.value)}
-                    placeholder="Rechercher par compétence, poste..."
-                    className="pl-10 bg-primary-foreground/10 border-primary-foreground/20 text-primary-foreground placeholder:text-primary-foreground/60"
-                  />
+        {/* Search + Filters */}
+        <div className="container mx-auto px-4 -mt-6 relative z-10">
+          <div className="bg-card rounded-2xl shadow-lg border border-border p-5">
+            <div className="flex gap-3 items-center">
+              <div className="flex-1 relative">
+                <Search className="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-muted-foreground" />
+                <input
+                  value={searchQuery}
+                  onChange={(e) => setSearchQuery(e.target.value)}
+                  placeholder="Profil, école, talent..."
+                  className="w-full h-12 pl-12 pr-10 rounded-full border border-border bg-background text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-primary/30 focus:border-primary transition-all"
+                />
+                {searchQuery && (
+                  <button onClick={() => setSearchQuery("")} className="absolute right-4 top-1/2 -translate-y-1/2">
+                    <X className="w-4 h-4 text-muted-foreground" />
+                  </button>
+                )}
+              </div>
+              <button
+                onClick={() => setShowFilters(!showFilters)}
+                className="flex items-center gap-2 px-6 h-12 rounded-full border border-border bg-card text-foreground font-medium hover:bg-muted/50 transition-colors shrink-0"
+              >
+                <Filter className="w-4 h-4" />
+                Filtres
+                <ChevronDown className={`w-4 h-4 transition-transform ${showFilters ? "rotate-180" : ""}`} />
+              </button>
+            </div>
+
+            <AnimatePresence>
+              {showFilters && (
+                <motion.div
+                  initial={{ height: 0, opacity: 0 }}
+                  animate={{ height: "auto", opacity: 1 }}
+                  exit={{ height: 0, opacity: 0 }}
+                  transition={{ duration: 0.3 }}
+                  className="overflow-hidden"
+                >
+                  <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 mt-4 pt-4 border-t border-border">
+                    {[
+                      { label: "Niveau", value: niveau, setter: setNiveau, options: niveauOptions },
+                      { label: "Filière", value: filiere, setter: setFiliere, options: filiereOptions },
+                      { label: "Disponibilité", value: dispo, setter: setDispo, options: dispoOptions },
+                      { label: "Localisation", value: loc, setter: setLoc, options: locOptions },
+                    ].map((f) => (
+                      <div key={f.label}>
+                        <label className="text-xs font-semibold text-muted-foreground uppercase tracking-wider mb-1.5 block">{f.label}</label>
+                        <select
+                          value={f.value}
+                          onChange={(e) => f.setter(e.target.value)}
+                          className="w-full h-10 px-3 rounded-xl border border-border bg-background text-foreground text-sm focus:outline-none focus:ring-2 focus:ring-primary/30 appearance-none cursor-pointer"
+                        >
+                          {f.options.map((o) => <option key={o} value={o}>{o}</option>)}
+                        </select>
+                      </div>
+                    ))}
+                  </div>
+                  <div className="flex justify-end gap-3 mt-4">
+                    <button onClick={resetFilters} className="text-sm text-muted-foreground hover:text-foreground flex items-center gap-1.5">
+                      <RotateCcw className="w-3.5 h-3.5" /> Réinitialiser
+                    </button>
+                    <Button size="sm" className="rounded-full px-5" onClick={() => setShowFilters(false)}>Appliquer</Button>
+                  </div>
+                </motion.div>
+              )}
+            </AnimatePresence>
+          </div>
+        </div>
+
+        {/* Stats */}
+        <div className="container mx-auto px-4 mt-6 mb-2">
+          <div className="flex items-center justify-between">
+            <p className="text-sm text-muted-foreground">
+              <span className="font-semibold text-foreground">{filtered.length}</span> profils disponibles
+            </p>
+            <Badge variant="secondary" className="text-xs gap-1">
+              <CheckCircle2 className="w-3 h-3" /> Talents vérifiés
+            </Badge>
+          </div>
+        </div>
+
+        {/* Grid */}
+        <div className="container mx-auto px-4 py-4">
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+            {filtered.map((p, i) => (
+              <motion.div
+                key={p.id}
+                initial={{ opacity: 0, y: 30 }}
+                whileInView={{ opacity: 1, y: 0 }}
+                viewport={{ once: true, margin: "-40px" }}
+                transition={{ duration: 0.4, delay: i * 0.08 }}
+                whileHover={{ y: -4, transition: { duration: 0.2 } }}
+              >
+                <div className="bg-card rounded-[20px] shadow-md hover:shadow-xl transition-all border border-border p-5 text-center">
+                  {/* Photo */}
+                  <div className="w-20 h-20 rounded-full mx-auto mb-3 overflow-hidden border-[3px] border-card shadow-md">
+                    <img src={p.photo} alt={p.name} className="w-full h-full object-cover" />
+                  </div>
+
+                  {/* Certified badge */}
+                  {p.certifie && (
+                    <div className="flex justify-center mb-2">
+                      <Badge className="bg-foreground text-background border-0 text-[11px] gap-1 px-3 py-0.5 rounded-full">
+                        <CheckCircle2 className="w-3 h-3" /> Certifié
+                      </Badge>
+                    </div>
+                  )}
+
+                  {/* Name & diploma */}
+                  <h3 className="font-bold text-lg text-foreground mb-1">{p.name}</h3>
+                  <p className="text-sm text-primary mb-3">{p.diplome}</p>
+
+                  {/* Location + availability */}
+                  <div className="flex items-center justify-center gap-4 text-xs text-muted-foreground mb-4">
+                    <span className="flex items-center gap-1"><MapPin className="w-3.5 h-3.5" />{p.localisation}</span>
+                    <span className="flex items-center gap-1"><Calendar className="w-3.5 h-3.5" />{p.disponibilite}</span>
+                  </div>
+
+                  {/* Domains */}
+                  <div className="flex flex-wrap justify-center gap-1.5 mb-4">
+                    {p.domaines.slice(0, 3).map((d) => (
+                      <span key={d} className="bg-muted text-muted-foreground text-[11px] px-2.5 py-1 rounded-xl">{d}</span>
+                    ))}
+                  </div>
+
+                  {/* Score */}
+                  <div className="flex items-center justify-between mb-4 px-2">
+                    <span className="text-xs text-muted-foreground">Compatibilité</span>
+                    <span className={`text-sm font-semibold px-3 py-1 rounded-full ${getScoreColor(p.score)}`}>{p.score}%</span>
+                  </div>
+
+                  {/* CTA */}
+                  <Link to={`/portecv/${p.id}`}>
+                    <button className="w-full py-2.5 rounded-full bg-foreground text-background text-sm font-medium hover:bg-foreground/90 transition-colors flex items-center justify-center gap-2">
+                      <Eye className="w-4 h-4" /> Voir le PorteCV
+                    </button>
+                  </Link>
                 </div>
-                <Button variant="secondary" className="gap-2">
-                  <Filter className="w-4 h-4" />
-                  Filtres
-                </Button>
-              </div>
-            </motion.div>
+              </motion.div>
+            ))}
           </div>
-        </section>
 
-        {/* Filters */}
-        <section className="border-b border-border py-4">
-          <div className="container mx-auto px-4">
-            <div className="flex flex-wrap gap-4">
-              <Select value={levelFilter} onValueChange={setLevelFilter}>
-                <SelectTrigger className="w-[180px]">
-                  <GraduationCap className="w-4 h-4 mr-2" />
-                  <SelectValue placeholder="Niveau" />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="all">Tous les niveaux</SelectItem>
-                  <SelectItem value="L1">Licence 1</SelectItem>
-                  <SelectItem value="L2">Licence 2</SelectItem>
-                  <SelectItem value="L3">Licence 3</SelectItem>
-                  <SelectItem value="M1">Master 1</SelectItem>
-                  <SelectItem value="M2">Master 2</SelectItem>
-                </SelectContent>
-              </Select>
-
-              <Select value={fieldFilter} onValueChange={setFieldFilter}>
-                <SelectTrigger className="w-[200px]">
-                  <Briefcase className="w-4 h-4 mr-2" />
-                  <SelectValue placeholder="Filière" />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="all">Toutes les filières</SelectItem>
-                  <SelectItem value="informatique">Informatique</SelectItem>
-                  <SelectItem value="marketing">Marketing</SelectItem>
-                  <SelectItem value="finance">Finance</SelectItem>
-                  <SelectItem value="rh">Ressources Humaines</SelectItem>
-                </SelectContent>
-              </Select>
-            </div>
+          {/* Load more */}
+          <div className="text-center mt-8 mb-12">
+            <button className="px-8 py-3 rounded-full border border-border bg-card text-foreground font-medium hover:bg-muted/50 transition-colors">
+              Charger plus de profils
+            </button>
           </div>
-        </section>
-
-        {/* Results */}
-        <section className="py-12">
-          <div className="container mx-auto px-4">
-            <div className="flex items-center justify-between mb-8">
-              <div>
-                <h2 className="text-2xl font-display font-bold">
-                  {filteredPortecvs.length} profils disponibles
-                </h2>
-                <p className="text-muted-foreground">
-                  Talents vérifiés et qualifiés
-                </p>
-              </div>
-            </div>
-
-            {isLoading ? (
-              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-                {[1, 2, 3, 4, 5, 6].map((i) => (
-                  <Card key={i} className="animate-pulse">
-                    <CardContent className="p-6">
-                      <div className="h-4 bg-muted rounded w-3/4 mb-4" />
-                      <div className="h-3 bg-muted rounded w-1/2 mb-2" />
-                      <div className="h-3 bg-muted rounded w-full" />
-                    </CardContent>
-                  </Card>
-                ))}
-              </div>
-            ) : filteredPortecvs.length === 0 ? (
-              <Card>
-                <CardContent className="py-16 text-center">
-                  <Users className="w-16 h-16 mx-auto mb-4 text-muted-foreground/50" />
-                  <h3 className="text-xl font-semibold mb-2">Aucun profil trouvé</h3>
-                  <p className="text-muted-foreground mb-4">
-                    Les étudiants avec des PorteCV complets apparaîtront ici
-                  </p>
-                  <p className="text-sm text-muted-foreground">
-                    Astuce : Encouragez les étudiants à compléter leur PorteCV pour apparaître dans la CVthèque
-                  </p>
-                </CardContent>
-              </Card>
-            ) : (
-              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-                {filteredPortecvs.map((cv) => (
-                  <motion.div
-                    key={cv.id}
-                    initial={{ opacity: 0, y: 20 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    transition={{ duration: 0.3 }}
-                  >
-                    <Card className="hover:shadow-lg transition-shadow h-full">
-                      <CardHeader>
-                        <div className="flex items-start justify-between">
-                          <div>
-                            <CardTitle className="text-lg">{cv.title || "PorteCV"}</CardTitle>
-                            <CardDescription className="flex items-center gap-2 mt-1">
-                              <MapPin className="w-3 h-3" />
-                              Gabon
-                            </CardDescription>
-                          </div>
-                          <Badge variant="secondary">
-                            {cv.completion_percentage}%
-                          </Badge>
-                        </div>
-                      </CardHeader>
-                      <CardContent>
-                        <p className="text-sm text-muted-foreground mb-4 line-clamp-3">
-                          {cv.summary || "Aucune description disponible"}
-                        </p>
-                        <div className="flex gap-2">
-                          <Button size="sm" className="flex-1 gap-2">
-                            <Eye className="w-4 h-4" />
-                            Voir
-                          </Button>
-                          <Button size="sm" variant="outline">
-                            <Download className="w-4 h-4" />
-                          </Button>
-                        </div>
-                      </CardContent>
-                    </Card>
-                  </motion.div>
-                ))}
-              </div>
-            )}
-          </div>
-        </section>
+        </div>
       </main>
-
       <Footer />
     </div>
   );

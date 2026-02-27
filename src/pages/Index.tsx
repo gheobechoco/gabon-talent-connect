@@ -3,7 +3,7 @@ import { motion } from "framer-motion";
 import Header from "@/components/layout/Header";
 import Footer from "@/components/layout/Footer";
 import SearchBar from "@/components/SearchBar";
-import ProfileCard from "@/components/ProfileCard";
+import TalentCarousel from "@/components/landing/TalentCarousel";
 import CompanyCarousel from "@/components/CompanyCarousel";
 import ValueCard from "@/components/ValueCard";
 import StatCard from "@/components/StatCard";
@@ -23,40 +23,6 @@ import {
 } from "lucide-react";
 
 const Index = () => {
-  // Mock data for profile cards
-  const profiles = [
-    {
-      name: "Marie Ndong",
-      formation: "Master en Informatique",
-      niveau: "Bac+5",
-      competences: ["Python", "Data Science", "SQL"],
-      disponibilite: "Immédiate",
-      score: 92,
-      region: "Libreville",
-      certifie: true,
-    },
-    {
-      name: "Jean-Pierre Mba",
-      formation: "Licence Gestion",
-      niveau: "Bac+3",
-      competences: ["Comptabilité", "Excel", "SAP"],
-      disponibilite: "Janvier 2025",
-      score: 85,
-      region: "Port-Gentil",
-      certifie: true,
-    },
-    {
-      name: "Christelle Ondo",
-      formation: "BTS Commerce International",
-      niveau: "Bac+2",
-      competences: ["Négociation", "Anglais", "CRM"],
-      disponibilite: "Immédiate",
-      score: 78,
-      region: "Franceville",
-      certifie: true,
-    },
-  ];
-
   const stats = [
     { value: "2,500+", label: "PorteCV certifiés", sublabel: "Profils vérifiés par nos écoles" },
     { value: "150+", label: "Entreprises partenaires", sublabel: "Qui recrutent activement" },
@@ -174,56 +140,8 @@ const Index = () => {
         </div>
       </section>
 
-      {/* Vue Recruteur Express */}
-      <section className="py-16 lg:py-24">
-        <div className="container mx-auto px-4">
-          <motion.div 
-            className="text-center mb-12"
-            initial={{ opacity: 0, y: 20 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true }}
-            transition={{ duration: 0.5 }}
-          >
-            <motion.span 
-              className="inline-block bg-primary/10 text-primary text-sm font-semibold px-4 py-1.5 rounded-full mb-4"
-              initial={{ scale: 0.9, opacity: 0 }}
-              whileInView={{ scale: 1, opacity: 1 }}
-              viewport={{ once: true }}
-              transition={{ delay: 0.2 }}
-            >
-              Vue Recruteur Express
-            </motion.span>
-            <h2 className="font-display text-3xl lg:text-4xl font-bold text-foreground mb-4">
-              Découvrez nos talents certifiés
-            </h2>
-            <p className="text-muted-foreground max-w-2xl mx-auto">
-              Parcourez rapidement les profils de nos étudiants et jeunes diplômés. 
-              Chaque PorteCV est vérifié et certifié par son établissement.
-            </p>
-          </motion.div>
-
-          <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6 mb-10">
-            {profiles.map((profile, index) => (
-              <ProfileCard key={index} {...profile} index={index} />
-            ))}
-          </div>
-
-          <motion.div 
-            className="text-center"
-            initial={{ opacity: 0, y: 20 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true }}
-            transition={{ delay: 0.5, duration: 0.5 }}
-          >
-            <motion.div whileHover={{ scale: 1.05 }} whileTap={{ scale: 0.98 }}>
-              <Button variant="outline" size="lg" className="gap-2">
-                Voir tous les profils
-                <ArrowRight className="w-4 h-4" />
-              </Button>
-            </motion.div>
-          </motion.div>
-        </div>
-      </section>
+      {/* Talent Carousel */}
+      <TalentCarousel />
 
       {/* Companies Section */}
       <section className="py-16 lg:py-20 bg-muted">
@@ -455,10 +373,12 @@ const Index = () => {
             et accédé à de nouvelles opportunités professionnelles.
           </p>
           <div className="flex flex-col sm:flex-row items-center justify-center gap-4">
-            <Button variant="hero" size="xl" className="gap-2">
-              Créer mon PorteCV gratuitement
-              <ArrowRight className="w-5 h-5" />
-            </Button>
+            <Link to="/student/portecv/create">
+              <Button variant="hero" size="xl" className="gap-2">
+                Créer mon PorteCV gratuitement
+                <ArrowRight className="w-5 h-5" />
+              </Button>
+            </Link>
             <Button variant="hero-outline" size="xl">
               En savoir plus
             </Button>
