@@ -6,30 +6,32 @@ import { BrowserRouter, Routes, Route } from "react-router-dom";
 import { AuthProvider } from "@/contexts/AuthContext";
 import Index from "./pages/Index";
 import Auth from "./pages/Auth";
+import About from "./pages/About";
+import Contact from "./pages/Contact";
+import DevenirPartenaire from "./pages/DevenirPartenaire";
 import Dashboard from "./pages/Dashboard";
 import EspaceRecruteur from "./pages/EspaceRecruteur";
 import EspaceEcole from "./pages/EspaceEcole";
+import EcolesPartenaires from "./pages/EcolesPartenaires";
+import EcoleDetail from "./pages/EcoleDetail";
 import PublierAnnonce from "./pages/PublierAnnonce";
 import CreerPorteCV from "./pages/CreerPorteCV";
 import Jobs from "./pages/Jobs";
+import JobDetail from "./pages/recruiter/JobDetail";
 import Checkout from "./pages/Checkout";
 import PostJob from "./pages/recruiter/PostJob";
 import CVTheque from "./pages/recruiter/CVTheque";
+import News from "./pages/News";
 import Top25 from "./pages/recruiter/Top25";
-import JobDetail from "./pages/recruiter/JobDetail";
 import Favorites from "./pages/recruiter/Favorites";
+
 import PorteCVEdit from "./pages/student/PorteCVEdit";
+import PorteCVCreate from "./pages/student/PorteCVCreate";
 import SchoolStudents from "./pages/school/SchoolStudents";
 import StudentImport from "./pages/school/StudentImport";
 import SchoolCertifications from "./pages/school/SchoolCertifications";
 import PorteCVPublic from "./pages/PorteCVPublic";
 import NotFound from "./pages/NotFound";
-import Welcome from "./pages/Welcome";
-import RegisterStudent from "./pages/register/RegisterStudent";
-import RegisterRecruiter from "./pages/register/RegisterRecruiter";
-import RegisterSchool from "./pages/register/RegisterSchool";
-import RequireAuth from "./components/auth/RequireAuth";
-import RequireRole from "./components/auth/RequireRole";
 
 const queryClient = new QueryClient();
 
@@ -39,34 +41,61 @@ const App = () => (
       <TooltipProvider>
         <Toaster />
         <Sonner />
-        <BrowserRouter>
+        <BrowserRouter
+          future={{
+            v7_startTransition: true,
+            v7_relativeSplatPath: true,
+          }}
+        >
           <Routes>
+            {/* Routes publiques */}
             <Route path="/" element={<Index />} />
-            <Route path="/welcome" element={<Welcome />} />
             <Route path="/auth" element={<Auth />} />
-            <Route path="/register/student" element={<RegisterStudent />} />
-            <Route path="/register/recruiter" element={<RegisterRecruiter />} />
-            <Route path="/register/school" element={<RegisterSchool />} />
-            <Route path="/dashboard" element={<RequireAuth><Dashboard /></RequireAuth>} />
+            <Route path="/about" element={<About />} />
+            <Route path="/contact" element={<Contact />} />
+            <Route path="/devenir-partenaire" element={<DevenirPartenaire />} />
+            <Route path="/jobs" element={<Jobs />} />
+            <Route path="/jobs/:jobId" element={<JobDetail />} />
+            <Route path="/cvtheque" element={<CVTheque />} />
+            <Route path="/ecoles-partenaires" element={<EcolesPartenaires />} />
+            <Route path="/ecole/:id" element={<EcoleDetail />} />
+            <Route path="/portecv/:studentId" element={<PorteCVPublic />} />
+            <Route path="/cvtheque/25-meilleurs" element={<Top25 />} />
+
+            {/* Dashboard */}
+            <Route path="/dashboard" element={<Dashboard />} />
+
+            {/* Espaces privés */}
             <Route path="/espace-recruteur" element={<EspaceRecruteur />} />
             <Route path="/espace-ecole" element={<EspaceEcole />} />
-            <Route path="/publier-annonce" element={<PublierAnnonce />} />
-            <Route path="/creer-portecv" element={<CreerPorteCV />} />
-            <Route path="/portecv/edit" element={<PorteCVEdit />} />
-            <Route path="/jobs" element={<Jobs />} />
-            <Route path="/cvtheque" element={<CVTheque />} />
-            <Route path="/checkout" element={<Checkout />} />
+            
+            {/* Routes recruteur */}
+            <Route path="/recruiter/top25" element={<Top25 />} />
+            
+            <Route path="/recruiter/actualites" element={<News />} />
             <Route path="/recruiter/post-job" element={<PostJob />} />
             <Route path="/recruiter/favoris" element={<Favorites />} />
             <Route path="/recruiter/applications" element={<Dashboard />} />
             <Route path="/recruiter/cvtheque" element={<CVTheque />} />
+
+            {/* Routes étudiant */}
+            <Route path="/publier-annonce" element={<PublierAnnonce />} />
+            <Route path="/creer-portecv" element={<CreerPorteCV />} />
+            <Route path="/portecv/edit" element={<PorteCVEdit />} />
+            <Route path="/student/portecv/create" element={<PorteCVCreate />} />
+
+            {/* Routes école */}
             <Route path="/school/students" element={<SchoolStudents />} />
             <Route path="/school/students/import" element={<StudentImport />} />
             <Route path="/school/certifications" element={<SchoolCertifications />} />
             <Route path="/school/statistics" element={<EspaceEcole />} />
+
+            {/* Routes diverses */}
+            <Route path="/checkout" element={<Checkout />} />
             <Route path="/certifications/request" element={<Dashboard />} />
-            <Route path="/portecv/:studentId" element={<PorteCVPublic />} />
             <Route path="/settings" element={<Dashboard />} />
+
+            {/* Route 404 */}
             <Route path="*" element={<NotFound />} />
           </Routes>
         </BrowserRouter>

@@ -16,7 +16,7 @@ const Header = () => {
     { label: "Accueil", href: "/" },
     { label: "Offres d'emploi", href: "/jobs" },
     { label: "CVthèque", href: "/cvtheque" },
-    { label: "Écoles partenaires", href: "/espace-ecole" },
+    { label: "Écoles partenaires", href: "/espace-recruteur" },
   ];
 
   const handleSignOut = async () => {

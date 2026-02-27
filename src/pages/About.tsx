@@ -1,0 +1,335 @@
+import { motion } from "framer-motion";
+import { Link } from "react-router-dom";
+import Header from "@/components/layout/Header";
+import Footer from "@/components/layout/Footer";
+import { Button } from "@/components/ui/button";
+import { Card } from "@/components/ui/card";
+import { 
+  ArrowLeft, 
+  Sparkles, 
+  Target, 
+  Users, 
+  Award, 
+  Shield, 
+  Zap,
+  Heart,
+  Globe,
+  CheckCircle2,
+  GraduationCap,
+  Building2,
+  School,
+  ArrowRight
+} from "lucide-react";
+
+const About = () => {
+  const values = [
+    {
+      icon: Shield,
+      title: "Confiance",
+      description: "Tous les profils sont certifiés par les établissements d'enseignement pour garantir l'authenticité des informations."
+    },
+    {
+      icon: Target,
+      title: "Pertinence",
+      description: "Un matching intelligent entre les compétences des talents et les besoins des recruteurs."
+    },
+    {
+      icon: Heart,
+      title: "Engagement",
+      description: "Notre mission : contribuer à réduire le chômage des jeunes diplômés au Gabon."
+    },
+    {
+      icon: Globe,
+      title: "Rayonnement",
+      description: "Valoriser les talents gabonais à l'échelle nationale et internationale."
+    }
+  ];
+
+  const stats = [
+    { value: "2 500+", label: "PorteCV créés", color: "from-primary to-primary/80" },
+    { value: "45", label: "Écoles partenaires", color: "from-accent to-accent/80" },
+    { value: "150+", label: "Entreprises", color: "from-green-500 to-emerald-500" },
+    { value: "89%", label: "Taux de placement", color: "from-purple-500 to-pink-500" }
+  ];
+
+  const team = [
+    {
+      name: "Geoff MOUELET",
+      role: "Fondateur & CEO",
+      bio: "Passionné par l'innovation et l'employabilité des jeunes au Gabon.",
+      avatar: "GM"
+    },
+    {
+      name: "Marie OBIANG",
+      role: "Directrice Partenariats",
+      bio: "Experte en relations écoles-entreprises avec 10 ans d'expérience.",
+      avatar: "MO"
+    },
+    {
+      name: "Jean MBA",
+      role: "CTO",
+      bio: "Architecte de solutions innovantes pour la plateforme.",
+      avatar: "JM"
+    }
+  ];
+
+  return (
+    <div className="min-h-screen bg-background flex flex-col">
+      <Header />
+
+      {/* Hero Section */}
+      <section className="bg-gradient-to-br from-primary to-primary/90 text-primary-foreground py-20">
+        <div className="container mx-auto px-4">
+          <Link to="/" className="inline-flex items-center gap-2 text-primary-foreground/80 hover:text-primary-foreground mb-8 transition-colors">
+            <ArrowLeft className="w-4 h-4" />
+            Retour à l'accueil
+          </Link>
+
+          <motion.div
+            initial={{ opacity: 0, y: 20 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.5 }}
+            className="max-w-3xl mx-auto text-center"
+          >
+            <h1 className="text-4xl md:text-5xl lg:text-6xl font-display font-bold mb-6">
+              Notre mission : connecter les talents gabonais aux opportunités
+            </h1>
+            <p className="text-xl text-primary-foreground/90 mb-8">
+              PorteCV est né d'un constat simple : trop de jeunes diplômés peinent à trouver leur premier emploi, 
+              tandis que les entreprises cherchent des profils certifiés et qualifiés.
+            </p>
+          </motion.div>
+        </div>
+      </section>
+
+      {/* Story Section */}
+      <section className="py-16 lg:py-24">
+        <div className="container mx-auto px-4">
+          <div className="grid lg:grid-cols-2 gap-12 items-center">
+            <div>
+              <span className="inline-block bg-accent/10 text-accent-foreground text-sm font-semibold px-4 py-1.5 rounded-full mb-4">
+                Notre histoire
+              </span>
+              <h2 className="text-3xl lg:text-4xl font-display font-bold mb-6">
+                Du CV papier au PorteCV certifié
+              </h2>
+              <div className="space-y-4 text-muted-foreground">
+                <p>
+                  En 2023, nous avons constaté que de nombreux étudiants gabonais sortaient des écoles avec 
+                  des compétences solides mais manquaient de visibilité auprès des recruteurs.
+                </p>
+                <p>
+                  Les CV traditionnels ne permettaient pas de valoriser correctement le parcours académique 
+                  et les certifications obtenues. Pire encore, les recruteurs perdaient un temps précieux 
+                  à vérifier l'authenticité des diplômes.
+                </p>
+                <p>
+                  C'est ainsi qu'est né PorteCV : une plateforme qui permet aux écoles de certifier 
+                  officiellement les compétences de leurs étudiants, et aux recruteurs d'accéder à 
+                  des profils 100% vérifiés.
+                </p>
+              </div>
+
+              <div className="mt-8 p-6 bg-muted/30 rounded-xl border border-border">
+                <div className="flex items-start gap-4">
+                  <div className="w-12 h-12 rounded-full bg-primary/10 flex items-center justify-center shrink-0">
+                    <Award className="w-6 h-6 text-primary" />
+                  </div>
+                  <div>
+                    <p className="font-semibold mb-1">Notre impact en chiffres</p>
+                    <p className="text-sm text-muted-foreground">
+                      Depuis notre lancement, nous avons certifié plus de 2 500 profils et accompagné 
+                      150 entreprises dans leurs recrutements.
+                    </p>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div className="grid grid-cols-2 gap-4">
+              {stats.map((stat, index) => (
+                <motion.div
+                  key={index}
+                  initial={{ opacity: 0, scale: 0.9 }}
+                  whileInView={{ opacity: 1, scale: 1 }}
+                  viewport={{ once: true }}
+                  transition={{ delay: index * 0.1 }}
+                >
+                  <Card className={`p-6 text-center bg-gradient-to-br ${stat.color} text-white border-none`}>
+                    <p className="text-3xl font-bold mb-1">{stat.value}</p>
+                    <p className="text-sm opacity-90">{stat.label}</p>
+                  </Card>
+                </motion.div>
+              ))}
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* Values Section */}
+      <section className="py-16 lg:py-24 bg-muted/50">
+        <div className="container mx-auto px-4">
+          <div className="text-center max-w-2xl mx-auto mb-12">
+            <span className="inline-block bg-primary/10 text-primary text-sm font-semibold px-4 py-1.5 rounded-full mb-4">
+              Nos valeurs
+            </span>
+            <h2 className="text-3xl lg:text-4xl font-display font-bold mb-4">
+              Ce qui nous guide
+            </h2>
+            <p className="text-muted-foreground">
+              Des principes forts qui animent notre équipe au quotidien
+            </p>
+          </div>
+
+          <div className="grid md:grid-cols-2 lg:grid-cols-4 gap-6">
+            {values.map((value, index) => (
+              <motion.div
+                key={index}
+                initial={{ opacity: 0, y: 20 }}
+                whileInView={{ opacity: 1, y: 0 }}
+                viewport={{ once: true }}
+                transition={{ delay: index * 0.1 }}
+              >
+                <Card className="p-6 text-center h-full hover:shadow-lg transition-shadow">
+                  <div className="w-14 h-14 rounded-full bg-primary/10 flex items-center justify-center mx-auto mb-4">
+                    <value.icon className="w-7 h-7 text-primary" />
+                  </div>
+                  <h3 className="font-semibold text-lg mb-2">{value.title}</h3>
+                  <p className="text-sm text-muted-foreground">{value.description}</p>
+                </Card>
+              </motion.div>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* Team Section */}
+      <section className="py-16 lg:py-24">
+        <div className="container mx-auto px-4">
+          <div className="text-center max-w-2xl mx-auto mb-12">
+            <span className="inline-block bg-accent/10 text-accent-foreground text-sm font-semibold px-4 py-1.5 rounded-full mb-4">
+              L'équipe
+            </span>
+            <h2 className="text-3xl lg:text-4xl font-display font-bold mb-4">
+              Des passionnés à votre service
+            </h2>
+            <p className="text-muted-foreground">
+              Une équipe pluridisciplinaire engagée pour l'emploi des jeunes
+            </p>
+          </div>
+
+          <div className="grid md:grid-cols-3 gap-6">
+            {team.map((member, index) => (
+              <motion.div
+                key={index}
+                initial={{ opacity: 0, y: 20 }}
+                whileInView={{ opacity: 1, y: 0 }}
+                viewport={{ once: true }}
+                transition={{ delay: index * 0.1 }}
+              >
+                <Card className="p-6 text-center hover:shadow-lg transition-shadow">
+                  <div className="w-24 h-24 rounded-full bg-gradient-to-br from-primary to-accent mx-auto mb-4 flex items-center justify-center text-white text-2xl font-bold">
+                    {member.avatar}
+                  </div>
+                  <h3 className="font-semibold text-lg">{member.name}</h3>
+                  <p className="text-sm text-primary mb-2">{member.role}</p>
+                  <p className="text-sm text-muted-foreground">{member.bio}</p>
+                </Card>
+              </motion.div>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* For Schools Section */}
+      <section className="py-16 lg:py-24 bg-gradient-to-r from-secondary to-secondary/80 text-secondary-foreground">
+        <div className="container mx-auto px-4">
+          <div className="grid lg:grid-cols-2 gap-12 items-center">
+            <div>
+              <span className="inline-block bg-secondary-foreground/10 text-secondary-foreground text-sm font-semibold px-4 py-1.5 rounded-full mb-4">
+                Pour les écoles
+              </span>
+              <h2 className="text-3xl lg:text-4xl font-display font-bold mb-6">
+                Devenez partenaire et certifiez vos étudiants
+              </h2>
+              <p className="text-secondary-foreground/90 mb-6">
+                Rejoignez notre réseau d'écoles partenaires et offrez à vos étudiants une plateforme 
+                unique pour valoriser leur parcours et booster leur employabilité.
+              </p>
+              <ul className="space-y-3 mb-8">
+                {[
+                  "Certification officielle des PorteCV",
+                  "Dashboard de suivi par promotion",
+                  "Statistiques d'insertion détaillées",
+                  "Connexion directe avec les recruteurs"
+                ].map((item, index) => (
+                  <li key={index} className="flex items-center gap-3">
+                    <CheckCircle2 className="w-5 h-5 text-secondary-foreground flex-shrink-0" />
+                    <span>{item}</span>
+                  </li>
+                ))}
+              </ul>
+              <Link to="/ecoles-partenaires">
+                <Button variant="secondary" size="lg" className="gap-2 bg-secondary-foreground text-secondary hover:bg-secondary-foreground/90">
+                  <School className="w-5 h-5" />
+                  Voir les écoles partenaires
+                  <ArrowRight className="w-5 h-5" />
+                </Button>
+              </Link>
+            </div>
+
+            <div className="relative">
+              <Card className="p-8 bg-secondary-foreground/5 border-secondary-foreground/20">
+                <div className="text-center space-y-4">
+                  <div className="w-20 h-20 rounded-full bg-secondary-foreground/10 mx-auto flex items-center justify-center">
+                    <GraduationCap className="w-10 h-10 text-secondary-foreground" />
+                  </div>
+                  <p className="text-xl font-semibold">Vous représentez une école ?</p>
+                  <p className="text-sm text-secondary-foreground/80">
+                    Contactez-nous pour rejoindre notre réseau et offrir à vos étudiants 
+                    une visibilité unique auprès des recruteurs.
+                  </p>
+                  <Link to="/devenir-partenaire">
+                    <Button variant="outline" size="lg" className="border-secondary-foreground/20 hover:bg-secondary-foreground/10">
+                      Devenir partenaire
+                    </Button>
+                  </Link>
+                </div>
+              </Card>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* CTA Section */}
+      <section className="py-16 lg:py-24 bg-gradient-to-br from-primary to-accent text-white">
+        <div className="container mx-auto px-4 text-center">
+          <h2 className="text-3xl lg:text-4xl font-display font-bold mb-6">
+            Prêt à rejoindre l'aventure ?
+          </h2>
+          <p className="text-white/90 text-lg mb-8 max-w-2xl mx-auto">
+            Que vous soyez étudiant, école ou entreprise, il y a une place pour vous sur PorteCV.
+          </p>
+          <div className="flex flex-col sm:flex-row items-center justify-center gap-4">
+            <Link to="/student/portecv/create">
+              <Button variant="hero" size="xl" className="gap-2 bg-white text-primary hover:bg-white/90">
+                <GraduationCap className="w-5 h-5" />
+                Créer mon PorteCV
+              </Button>
+            </Link>
+            <Link to="/espace-recruteur">
+              <Button variant="hero-outline" size="xl" className="gap-2 border-white text-white hover:bg-white/10">
+                <Building2 className="w-5 h-5" />
+                Espace Recruteur
+              </Button>
+            </Link>
+          </div>
+        </div>
+      </section>
+
+      <Footer />
+    </div>
+  );
+};
+
+export default About;
