@@ -16,10 +16,18 @@ import Checkout from "./pages/Checkout";
 import PostJob from "./pages/recruiter/PostJob";
 import CVTheque from "./pages/recruiter/CVTheque";
 import PorteCVEdit from "./pages/student/PorteCVEdit";
+import PortecvCreate from "./pages/student/PortecvCreate";
+import PortecvPreview from "./pages/student/PortecvPreview";
 import SchoolStudents from "./pages/school/SchoolStudents";
 import StudentImport from "./pages/school/StudentImport";
 import SchoolCertifications from "./pages/school/SchoolCertifications";
 import NotFound from "./pages/NotFound";
+import Welcome from "./pages/Welcome";
+import RegisterStudent from "./pages/register/RegisterStudent";
+import RegisterRecruiter from "./pages/register/RegisterRecruiter";
+import RegisterSchool from "./pages/register/RegisterSchool";
+import RequireAuth from "./components/auth/RequireAuth";
+import RequireRole from "./components/auth/RequireRole";
 
 const queryClient = new QueryClient();
 
@@ -32,15 +40,21 @@ const App = () => (
         <BrowserRouter>
           <Routes>
             <Route path="/" element={<Index />} />
+            <Route path="/welcome" element={<Welcome />} />
             <Route path="/auth" element={<Auth />} />
-            <Route path="/dashboard" element={<Dashboard />} />
+            <Route path="/register/student" element={<RegisterStudent />} />
+            <Route path="/register/recruiter" element={<RegisterRecruiter />} />
+            <Route path="/register/school" element={<RegisterSchool />} />
+            <Route path="/dashboard" element={<RequireAuth><Dashboard /></RequireAuth>} />
             <Route path="/espace-recruteur" element={<EspaceRecruteur />} />
             <Route path="/espace-ecole" element={<EspaceEcole />} />
             <Route path="/publier-annonce" element={<PublierAnnonce />} />
             <Route path="/creer-portecv" element={<CreerPorteCV />} />
             <Route path="/portecv/edit" element={<PorteCVEdit />} />
+            <Route path="/student/portecv/create" element={<PortecvCreate />} />
+            <Route path="/student/portecv/preview/:id" element={<RequireAuth><PortecvPreview /></RequireAuth>} />
             <Route path="/jobs" element={<Jobs />} />
-            <Route path="/cvtheque" element={<CVTheque />} />
+            <Route path="/cvtheque" element={<RequireAuth><RequireRole allowedRoles={["recruiter"]}><CVTheque /></RequireRole></RequireAuth>} />
             <Route path="/checkout" element={<Checkout />} />
             <Route path="/recruiter/post-job" element={<PostJob />} />
             <Route path="/recruiter/applications" element={<Dashboard />} />

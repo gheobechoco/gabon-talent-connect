@@ -100,7 +100,7 @@ const Header = () => {
                     Se connecter
                   </Button>
                 </Link>
-                <Link to="/auth?mode=signup&role=student">
+                <Link to="/student/portecv/create">
                   <Button variant="default" size="sm">
                     Créer mon PorteCV
                   </Button>
@@ -154,7 +154,7 @@ const Header = () => {
                       Se connecter
                     </Button>
                   </Link>
-                  <Link to="/auth?mode=signup&role=student" onClick={() => setIsMenuOpen(false)}>
+                  <Link to="/student/portecv/create" onClick={() => setIsMenuOpen(false)}>
                     <Button variant="default" className="w-full justify-center">
                       Créer mon PorteCV
                     </Button>

@@ -79,14 +79,6 @@ const Index = () => {
         
         {/* Decorative elements */}
         <motion.div 
-          className="absolute top-20 right-10 w-64 h-64 bg-accent/20 rounded-full blur-3xl"
-          animate={{ 
-            scale: [1, 1.2, 1],
-            opacity: [0.2, 0.3, 0.2]
-          }}
-          transition={{ duration: 4, repeat: Infinity, ease: "easeInOut" }}
-        />
-        <motion.div 
           className="absolute bottom-10 left-10 w-48 h-48 bg-primary-foreground/10 rounded-full blur-2xl"
           animate={{ 
             scale: [1, 1.3, 1],
@@ -113,7 +105,7 @@ const Index = () => {
             </motion.div>
             
             <motion.h1 
-              className="font-display text-4xl md:text-5xl lg:text-6xl font-bold text-primary-foreground mb-6 leading-tight"
+                    ctaHref="/student/portecv/create"
               initial={{ opacity: 0, y: 20 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ delay: 0.3, duration: 0.8 }}
@@ -139,13 +131,15 @@ const Index = () => {
               animate={{ opacity: 1, y: 0 }}
               transition={{ delay: 0.7, duration: 0.5 }}
             >
-              <motion.div whileHover={{ scale: 1.05 }} whileTap={{ scale: 0.98 }}>
-                <Button variant="hero" size="xl" className="gap-2">
-                  <GraduationCap className="w-5 h-5" />
-                  Créer mon PorteCV
-                  <ArrowRight className="w-5 h-5" />
-                </Button>
-              </motion.div>
+              <Link to="/student/portecv/create">
+                <motion.div whileHover={{ scale: 1.05 }} whileTap={{ scale: 0.98 }}>
+                  <Button variant="hero" size="xl" className="gap-2">
+                    <GraduationCap className="w-5 h-5" />
+                    Créer mon PorteCV
+                    <ArrowRight className="w-5 h-5" />
+                  </Button>
+                </motion.div>
+              </Link>
               <Link to="/espace-recruteur">
                 <motion.div whileHover={{ scale: 1.05 }} whileTap={{ scale: 0.98 }}>
                   <Button variant="hero-outline" size="xl" className="gap-2">
