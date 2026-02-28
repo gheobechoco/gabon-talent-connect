@@ -1,0 +1,12 @@
+{
+  "rewrites": [
+    { "source": "/(.*)", "destination": "/" }
+  ],
+  "redirects": [
+    {
+      "source": "/cvtheque/25-meilleurs",
+      "destination": "/recruiter/top25",
+      "permanent": true
+    }
+  ]
+}
