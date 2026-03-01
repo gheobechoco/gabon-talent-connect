@@ -33,15 +33,20 @@ const Auth = () => {
   const [isLoading, setIsLoading] = useState(false);
   const [errors, setErrors] = useState<{ email?: string; password?: string }>({});
 
-  const { signIn, signUp, user } = useAuth();
+  const { signIn, signUp, user, primaryRole, isLoading: authLoading } = useAuth();
   const navigate = useNavigate();
   const { toast } = useToast();
 
   useEffect(() => {
-    if (user) {
-      navigate("/dashboard");
+    if (user && !authLoading) {
+      const dashboardRoute = primaryRole === "recruiter" 
+        ? "/recruiter/dashboard" 
+        : primaryRole === "school" 
+          ? "/school/dashboard" 
+          : "/student/dashboard";
+      navigate(dashboardRoute);
     }
-  }, [user, navigate]);
+  }, [user, primaryRole, authLoading, navigate]);
 
   const validateForm = () => {
     const newErrors: { email?: string; password?: string } = {};
@@ -87,7 +92,7 @@ const Auth = () => {
         title: "Connexion réussie",
         description: "Bienvenue sur PorteCV !",
       });
-      navigate("/dashboard");
+      // Redirect will happen via useEffect when primaryRole is set
     }
   };
 
@@ -116,7 +121,7 @@ const Auth = () => {
         title: "Inscription réussie",
         description: "Votre compte a été créé avec succès !",
       });
-      navigate("/dashboard");
+      // Redirect will happen via useEffect when primaryRole is set
     }
   };
 
