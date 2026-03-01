@@ -36,13 +36,11 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
   const [isLoading, setIsLoading] = useState(true);
 
   useEffect(() => {
-    // Set up auth state listener FIRST
     const { data: { subscription } } = supabase.auth.onAuthStateChange(
       (event, session) => {
         setSession(session);
         setUser(session?.user ?? null);
-        
-        // Defer profile and role fetching
+
         if (session?.user) {
           setTimeout(() => {
             fetchUserData(session.user.id);
@@ -55,7 +53,6 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
       }
     );
 
-    // THEN check for existing session
     supabase.auth.getSession().then(({ data: { session } }) => {
       setSession(session);
       setUser(session?.user ?? null);
@@ -83,13 +80,37 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
       }
 
       // Fetch roles
-      const { data: rolesData } = await supabase
+      const { data: rolesData, error: rolesError } = await supabase
         .from("user_roles")
         .select("role")
         .eq("user_id", userId);
 
-      if (rolesData) {
+      if (rolesError) {
+        console.error("Error fetching roles:", rolesError);
+      }
+
+      if (rolesData && rolesData.length > 0) {
         setRoles(rolesData.map((r) => r.role as AppRole));
+      } else {
+        // Role not found — the trigger may not have fired yet. 
+        // Retry once after a short delay.
+        console.warn("No roles found, retrying in 1s...");
+        await new Promise(resolve => setTimeout(resolve, 1000));
+        
+        const { data: retryRoles } = await supabase
+          .from("user_roles")
+          .select("role")
+          .eq("user_id", userId);
+
+        if (retryRoles && retryRoles.length > 0) {
+          setRoles(retryRoles.map((r) => r.role as AppRole));
+        } else {
+          // Fallback: read role from user metadata
+          const metaRole = (await supabase.auth.getUser()).data.user?.user_metadata?.role;
+          if (metaRole && ["student", "recruiter", "school"].includes(metaRole)) {
+            setRoles([metaRole as AppRole]);
+          }
+        }
       }
     } catch (error) {
       console.error("Error fetching user data:", error);
@@ -104,24 +125,19 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
     metadata?: { first_name?: string; last_name?: string; role?: AppRole }
   ) => {
     try {
-      const redirectUrl = `${window.location.origin}/`;
-      
-      // Pass role in metadata - the database trigger will handle role assignment
       const { error } = await supabase.auth.signUp({
         email,
         password,
         options: {
-          emailRedirectTo: redirectUrl,
+          emailRedirectTo: `${window.location.origin}/`,
           data: {
             first_name: metadata?.first_name,
             last_name: metadata?.last_name,
-            role: metadata?.role || 'student',
+            role: metadata?.role || "student",
           },
         },
       });
-
       if (error) throw error;
-
       return { error: null };
     } catch (error) {
       return { error: error as Error };
@@ -130,11 +146,7 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
 
   const signIn = async (email: string, password: string) => {
     try {
-      const { error } = await supabase.auth.signInWithPassword({
-        email,
-        password,
-      });
-
+      const { error } = await supabase.auth.signInWithPassword({ email, password });
       if (error) throw error;
       return { error: null };
     } catch (error) {
@@ -151,24 +163,10 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
   };
 
   const hasRole = (role: AppRole) => roles.includes(role);
-
   const primaryRole = roles.length > 0 ? roles[0] : null;
 
   return (
-    <AuthContext.Provider
-      value={{
-        user,
-        session,
-        profile,
-        roles,
-        isLoading,
-        signUp,
-        signIn,
-        signOut,
-        hasRole,
-        primaryRole,
-      }}
-    >
+    <AuthContext.Provider value={{ user, session, profile, roles, isLoading, signUp, signIn, signOut, hasRole, primaryRole }}>
       {children}
     </AuthContext.Provider>
   );
