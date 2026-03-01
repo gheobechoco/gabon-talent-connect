@@ -8,12 +8,14 @@ import Index from "./pages/Index";
 import Auth from "./pages/Auth";
 import About from "./pages/About";
 import Contact from "./pages/Contact";
+import CGU from "./pages/CGU";
 import DevenirPartenaire from "./pages/DevenirPartenaire";
 import Dashboard from "./pages/Dashboard";
 import EspaceRecruteur from "./pages/EspaceRecruteur";
 import EspaceEcole from "./pages/EspaceEcole";
 import EcolesPartenaires from "./pages/EcolesPartenaires";
 import EcoleDetail from "./pages/EcoleDetail";
+import Privacy from "./pages/Privacy";
 import PublierAnnonce from "./pages/PublierAnnonce";
 import CreerPorteCV from "./pages/CreerPorteCV";
 import Jobs from "./pages/Jobs";
@@ -24,6 +26,12 @@ import CVTheque from "./pages/recruiter/CVTheque";
 import News from "./pages/News";
 import Top25 from "./pages/recruiter/Top25";
 import Favorites from "./pages/recruiter/Favorites";
+import MentionsLegales from "./pages/MentionsLegales";
+
+// Nouvelles pages pour les candidatures
+import ApplyJob from "./pages/ApplyJob";
+import Applications from "./pages/dashboard/Applications";
+import EditJob from "./pages/recruiter/EditJob";
 
 import PorteCVEdit from "./pages/student/PorteCVEdit";
 import PorteCVCreate from "./pages/student/PorteCVCreate";
@@ -53,9 +61,11 @@ const App = () => (
             <Route path="/auth" element={<Auth />} />
             <Route path="/about" element={<About />} />
             <Route path="/contact" element={<Contact />} />
+            <Route path="/cgu" element={<CGU />} />
             <Route path="/devenir-partenaire" element={<DevenirPartenaire />} />
             <Route path="/jobs" element={<Jobs />} />
             <Route path="/jobs/:jobId" element={<JobDetail />} />
+            <Route path="/jobs/:jobId/apply" element={<ApplyJob />} />
             <Route path="/cvtheque" element={<CVTheque />} />
             <Route path="/ecoles-partenaires" element={<EcolesPartenaires />} />
             <Route path="/ecole/:id" element={<EcoleDetail />} />
@@ -64,6 +74,7 @@ const App = () => (
 
             {/* Dashboard */}
             <Route path="/dashboard" element={<Dashboard />} />
+            <Route path="/dashboard/applications" element={<Applications />} />
 
             {/* Espaces privés */}
             <Route path="/espace-recruteur" element={<EspaceRecruteur />} />
@@ -71,12 +82,12 @@ const App = () => (
             
             {/* Routes recruteur */}
             <Route path="/recruiter/top25" element={<Top25 />} />
-            
             <Route path="/recruiter/actualites" element={<News />} />
             <Route path="/recruiter/post-job" element={<PostJob />} />
             <Route path="/recruiter/favoris" element={<Favorites />} />
             <Route path="/recruiter/applications" element={<Dashboard />} />
             <Route path="/recruiter/cvtheque" element={<CVTheque />} />
+            <Route path="/recruiter/edit-job/:jobId" element={<EditJob />} />
 
             {/* Routes étudiant */}
             <Route path="/publier-annonce" element={<PublierAnnonce />} />
@@ -94,6 +105,8 @@ const App = () => (
             <Route path="/checkout" element={<Checkout />} />
             <Route path="/certifications/request" element={<Dashboard />} />
             <Route path="/settings" element={<Dashboard />} />
+            <Route path="/privacy" element={<Privacy />} />
+            <Route path="/mentions-legales" element={<MentionsLegales />} />
 
             {/* Route 404 */}
             <Route path="*" element={<NotFound />} />

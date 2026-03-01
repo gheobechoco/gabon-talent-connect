@@ -29,7 +29,7 @@ const HowItWorks = () => {
   ];
 
   return (
-    <section id="comment-ca-marche" className="py-16 lg:py-24 bg-muted">
+    <section id="comment-ca-marche" className="py-16 lg:py-24 bg-muted/50">
       <div className="container mx-auto px-4">
         <div className="text-center mb-12">
           <span className="inline-block bg-primary/10 text-primary text-sm font-semibold px-4 py-1.5 rounded-full mb-4">

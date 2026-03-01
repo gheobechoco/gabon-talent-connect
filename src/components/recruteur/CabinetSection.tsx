@@ -29,7 +29,7 @@ const CabinetSection = () => {
               Vous êtes un cabinet de recrutement ou une société d'intérim ?
             </h2>
             <p className="text-lg text-secondary-foreground/80 mb-8">
-              PorteCV-Portail est votre partenaire recrutement au Gabon. 
+              PorteCV est votre partenaire recrutement au Gabon. 
               Bénéficiez d'offres exclusives adaptées à votre activité professionnelle.
             </p>
             
@@ -43,7 +43,7 @@ const CabinetSection = () => {
             </ul>
 
             <div className="flex flex-col sm:flex-row gap-4">
-              <Button variant="gold" size="lg" className="gap-2">
+              <Button variant="default" size="lg" className="gap-2 bg-accent hover:bg-accent/90 text-accent-foreground">
                 <Phone className="w-5 h-5" />
                 Contacter notre équipe
               </Button>

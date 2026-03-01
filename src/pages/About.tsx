@@ -18,8 +18,37 @@ import {
   GraduationCap,
   Building2,
   School,
-  ArrowRight
+  ArrowRight,
+  HelpCircle
 } from "lucide-react";
+
+// Données FAQ
+const faqs = [
+  {
+    question: "Combien coûte la création d'un PorteCV ?",
+    answer: "La création d'un PorteCV est totalement gratuite pour les étudiants et diplômés. Les fonctionnalités premium (analyses avancées, mise en avant, etc.) sont disponibles via un abonnement mensuel à partir de 5000 FCFA."
+  },
+  {
+    question: "Comment fonctionne la certification par l'école ?",
+    answer: "Votre école partenaire reçoit une notification pour vérifier vos diplômes et compétences. Une fois certifié, votre profil affiche un badge officiel qui garantit l'authenticité de vos informations."
+  },
+  {
+    question: "Les entreprises peuvent-elles me contacter directement ?",
+    answer: "Oui ! Les recruteurs ayant un abonnement Entreprise peuvent vous envoyer des messages et des propositions d'entretien directement via la plateforme."
+  },
+  {
+    question: "Puis-je exporter mon CV ailleurs ?",
+    answer: "Absolument. Vous pouvez exporter votre PorteCV en format PDF standard, en Word, ou même le partager via un lien public sécurisé."
+  },
+  {
+    question: "Comment mon école peut-elle rejoindre la plateforme ?",
+    answer: "Contactez notre équipe via le formulaire dédié. Nous vous accompagnerons dans l'intégration de votre établissement et la formation de vos équipes."
+  },
+  {
+    question: "Mes données sont-elles sécurisées ?",
+    answer: "Nous utilisons un chiffrement de bout en bout et respectons les normes RGPD. Vos données personnelles ne sont jamais partagées sans votre consentement explicite."
+  }
+];
 
 const About = () => {
   const values = [
@@ -296,6 +325,47 @@ const About = () => {
                   </Link>
                 </div>
               </Card>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* FAQ Section */}
+      <section className="py-16 lg:py-24">
+        <div className="container mx-auto px-4">
+          <motion.div 
+            className="text-center max-w-2xl mx-auto mb-12"
+            initial={{ opacity: 0, y: 20 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true }}
+          >
+            <span className="inline-block bg-accent/10 text-accent-foreground text-sm font-semibold px-4 py-1.5 rounded-full mb-4">
+              <HelpCircle className="w-4 h-4 inline mr-1" />
+              Questions fréquentes
+            </span>
+            <h2 className="text-3xl lg:text-4xl font-display font-bold mb-4">
+              Vos questions, nos réponses
+            </h2>
+            <p className="text-muted-foreground">
+              Tout ce que vous devez savoir sur PorteCV
+            </p>
+          </motion.div>
+
+          <div className="max-w-3xl mx-auto">
+            <div className="space-y-4">
+              {faqs.map((faq, index) => (
+                <motion.div
+                  key={index}
+                  className="bg-card rounded-xl p-6 border border-border hover:shadow-md transition-shadow"
+                  initial={{ opacity: 0, y: 20 }}
+                  whileInView={{ opacity: 1, y: 0 }}
+                  viewport={{ once: true }}
+                  transition={{ delay: index * 0.05 }}
+                >
+                  <h3 className="text-lg font-semibold text-foreground mb-2">{faq.question}</h3>
+                  <p className="text-muted-foreground">{faq.answer}</p>
+                </motion.div>
+              ))}
             </div>
           </div>
         </div>

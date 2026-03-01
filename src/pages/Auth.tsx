@@ -1,3 +1,4 @@
+// src/pages/Auth.tsx - Version corrigée
 import { useState, useEffect } from "react";
 import { useNavigate, useSearchParams } from "react-router-dom";
 import { motion } from "framer-motion";
@@ -33,15 +34,46 @@ const Auth = () => {
   const [isLoading, setIsLoading] = useState(false);
   const [errors, setErrors] = useState<{ email?: string; password?: string }>({});
 
-  const { signIn, signUp, user } = useAuth();
+  const { signIn, signUp, user, primaryRole, isLoading: authLoading } = useAuth();
   const navigate = useNavigate();
   const { toast } = useToast();
 
+  // Redirection intelligente basée sur le rôle
   useEffect(() => {
-    if (user) {
-      navigate("/dashboard");
+    console.log("Auth State:", { user, primaryRole, authLoading });
+    
+    if (user && !authLoading) {
+      // Si le rôle est disponible, rediriger directement
+      if (primaryRole === "student") {
+        console.log("Redirection vers student dashboard");
+        navigate("/student/dashboard", { replace: true });
+      } else if (primaryRole === "recruiter") {
+        console.log("Redirection vers recruiter dashboard");
+        navigate("/recruiter/dashboard", { replace: true });
+      } else if (primaryRole === "school") {
+        console.log("Redirection vers school dashboard");
+        navigate("/school/dashboard", { replace: true });
+      } else {
+        // Si le rôle n'est pas encore disponible, attendre un peu et réessayer
+        console.log("Rôle non disponible, attente...");
+        const timer = setTimeout(() => {
+          // Re-vérifier après 1 seconde
+          if (primaryRole === "student") {
+            navigate("/student/dashboard", { replace: true });
+          } else if (primaryRole === "recruiter") {
+            navigate("/recruiter/dashboard", { replace: true });
+          } else if (primaryRole === "school") {
+            navigate("/school/dashboard", { replace: true });
+          } else {
+            // Si toujours pas de rôle, aller vers dashboard générique
+            navigate("/dashboard", { replace: true });
+          }
+        }, 1000);
+        
+        return () => clearTimeout(timer);
+      }
     }
-  }, [user, navigate]);
+  }, [user, primaryRole, authLoading, navigate]);
 
   const validateForm = () => {
     const newErrors: { email?: string; password?: string } = {};
@@ -87,7 +119,7 @@ const Auth = () => {
         title: "Connexion réussie",
         description: "Bienvenue sur PorteCV !",
       });
-      navigate("/dashboard");
+      // La redirection se fera via le useEffect
     }
   };
 
@@ -116,7 +148,7 @@ const Auth = () => {
         title: "Inscription réussie",
         description: "Votre compte a été créé avec succès !",
       });
-      navigate("/dashboard");
+      // La redirection se fera via le useEffect
     }
   };
 

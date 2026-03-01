@@ -14,7 +14,7 @@ import {
   Building2, Globe, Mail, Phone, ExternalLink, X
 } from "lucide-react";
 
-// Données mockées des écoles partenaires (inchangé)
+// Données complètes des écoles partenaires
 const partnerSchools = [
   {
     id: 1,
@@ -34,7 +34,60 @@ const partnerSchools = [
     featured: true,
     image: "https://images.unsplash.com/photo-1523050854058-8df90110c9f1?w=800"
   },
-  // ... autres écoles (inchangées)
+  {
+    id: 2,
+    name: "INSG",
+    logo: "I",
+    city: "Libreville",
+    country: "Gabon",
+    students: 2156,
+    certified: 1432,
+    completion: 68,
+    description: "Institut National des Sciences de Gestion",
+    programs: ["Gestion", "Finance", "Comptabilité", "Audit"],
+    website: "https://insg.ga",
+    email: "info@insg.ga",
+    phone: "+241 01 44 55 66",
+    verified: true,
+    featured: true,
+    image: "https://images.unsplash.com/photo-1541339907198-e08756dedf3f?w=800"
+  },
+  {
+    id: 3,
+    name: "ESTIC",
+    logo: "E",
+    city: "Franceville",
+    country: "Gabon",
+    students: 856,
+    certified: 423,
+    completion: 49,
+    description: "École Supérieure des Technologies de l'Information et de la Communication",
+    programs: ["Informatique", "Réseaux", "Développement", "Cybersécurité"],
+    website: "https://estic.ga",
+    email: "contact@estic.ga",
+    phone: "+241 07 88 99 00",
+    verified: true,
+    featured: false,
+    image: "https://images.unsplash.com/photo-1524178232363-1fb2b075b655?w=800"
+  },
+  {
+    id: 4,
+    name: "IPM",
+    logo: "P",
+    city: "Oyem",
+    country: "Gabon",
+    students: 623,
+    certified: 287,
+    completion: 46,
+    description: "Institut Polytechnique de Management",
+    programs: ["Management", "Logistique", "Transport", "Import-Export"],
+    website: "https://ipm.ga",
+    email: "info@ipm.ga",
+    phone: "+241 02 33 44 55",
+    verified: false,
+    featured: false,
+    image: "https://images.unsplash.com/photo-1492538368677-f6e0afe31dcc?w=800"
+  }
 ];
 
 const EcolesPartenaires = () => {
@@ -45,9 +98,10 @@ const EcolesPartenaires = () => {
   const cities = ["Toutes", "Libreville", "Port-Gentil", "Franceville", "Oyem", "Moanda"];
   
   const filteredSchools = partnerSchools.filter(school => {
-    const matchesSearch = school.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
-                         school.description.toLowerCase().includes(searchQuery.toLowerCase()) ||
-                         school.city.toLowerCase().includes(searchQuery.toLowerCase());
+    const matchesSearch = searchQuery === "" || 
+      school.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
+      school.description.toLowerCase().includes(searchQuery.toLowerCase()) ||
+      school.city.toLowerCase().includes(searchQuery.toLowerCase());
     const matchesCity = filterCity === "Toutes" || school.city === filterCity;
     return matchesSearch && matchesCity;
   });
@@ -58,7 +112,7 @@ const EcolesPartenaires = () => {
     <div className="min-h-screen bg-background flex flex-col">
       <Header />
       
-      {/* Hero Section (inchangée) */}
+      {/* Hero Section */}
       <section className="bg-gradient-to-r from-primary to-primary/80 text-primary-foreground py-16">
         <div className="container mx-auto px-4">
           <motion.div
@@ -78,7 +132,7 @@ const EcolesPartenaires = () => {
         </div>
       </section>
 
-      {/* Search and Filters - CORRIGÉ */}
+      {/* Search and Filters */}
       <section className="container mx-auto px-4 -mt-8 relative z-10">
         <Card className="p-4 shadow-lg">
           <div className="flex flex-col sm:flex-row gap-3">
@@ -155,7 +209,7 @@ const EcolesPartenaires = () => {
         </Card>
       </section>
 
-      {/* Schools Grid (inchangée) */}
+      {/* Schools Grid */}
       <section className="container mx-auto px-4 py-12">
         <div className="flex items-center justify-between mb-8">
           <h2 className="text-2xl font-display font-bold">
@@ -167,7 +221,7 @@ const EcolesPartenaires = () => {
           </Badge>
         </div>
 
-        {/* Grid des écoles (inchangée) */}
+        {/* Grille des écoles */}
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
           {filteredSchools.map((school, index) => (
             <motion.div
@@ -176,13 +230,120 @@ const EcolesPartenaires = () => {
               animate={{ opacity: 1, y: 0 }}
               transition={{ delay: index * 0.1 }}
             >
-              <Card className="overflow-hidden hover:shadow-lg transition-all group">
-                {/* ... contenu de la carte inchangé ... */}
+              <Card className="overflow-hidden hover:shadow-lg transition-all group h-full flex flex-col">
+                {/* Image de couverture */}
+                <div className="h-40 bg-gradient-to-r from-secondary to-secondary/80 relative overflow-hidden flex-shrink-0">
+                  <img 
+                    src={school.image} 
+                    alt={school.name}
+                    className="w-full h-full object-cover opacity-60 group-hover:scale-105 transition-transform duration-500"
+                  />
+                  <div className="absolute inset-0 bg-gradient-to-t from-black/50 to-transparent" />
+                  
+                  {/* Logo de l'école */}
+                  <div className="absolute -bottom-6 left-4 w-16 h-16 rounded-xl bg-white shadow-lg flex items-center justify-center border-4 border-white z-10">
+                    <span className="text-2xl font-bold text-primary">{school.logo}</span>
+                  </div>
+
+                  {school.featured && (
+                    <Badge className="absolute top-4 right-4 bg-accent text-white border-none z-10">
+                      <Star className="w-3 h-3 mr-1 fill-current" />
+                      Partenaire
+                    </Badge>
+                  )}
+                </div>
+
+                <div className="pt-10 p-5 flex-1 flex flex-col">
+                  <div className="flex items-start justify-between mb-2">
+                    <div>
+                      <h3 className="font-bold text-lg">{school.name}</h3>
+                      <div className="flex items-center gap-1 text-sm text-muted-foreground">
+                        <MapPin className="w-3 h-3" />
+                        {school.city}, {school.country}
+                      </div>
+                    </div>
+                    {school.verified && (
+                      <Badge variant="outline" className="bg-green-50 text-green-700 border-green-200">
+                        Vérifié
+                      </Badge>
+                    )}
+                  </div>
+
+                  <p className="text-sm text-muted-foreground line-clamp-2 mb-4">
+                    {school.description}
+                  </p>
+
+                  {/* Statistiques */}
+                  <div className="grid grid-cols-3 gap-2 mb-4">
+                    <div className="text-center p-2 bg-muted/30 rounded-lg">
+                      <Users className="w-4 h-4 mx-auto mb-1 text-primary" />
+                      <p className="text-sm font-bold">{school.students}</p>
+                      <p className="text-[10px] text-muted-foreground">Étudiants</p>
+                    </div>
+                    <div className="text-center p-2 bg-muted/30 rounded-lg">
+                      <Award className="w-4 h-4 mx-auto mb-1 text-accent" />
+                      <p className="text-sm font-bold">{school.certified}</p>
+                      <p className="text-[10px] text-muted-foreground">Certifiés</p>
+                    </div>
+                    <div className="text-center p-2 bg-muted/30 rounded-lg">
+                      <BookOpen className="w-4 h-4 mx-auto mb-1 text-green-600" />
+                      <p className="text-sm font-bold">{school.completion}%</p>
+                      <p className="text-[10px] text-muted-foreground">Complétion</p>
+                    </div>
+                  </div>
+
+                  {/* Programmes */}
+                  <div className="flex flex-wrap gap-1 mb-4">
+                    {school.programs.slice(0, 3).map((program, i) => (
+                      <Badge key={i} variant="secondary" className="text-xs">
+                        {program}
+                      </Badge>
+                    ))}
+                    {school.programs.length > 3 && (
+                      <Badge variant="secondary" className="text-xs">
+                        +{school.programs.length - 3}
+                      </Badge>
+                    )}
+                  </div>
+
+                  {/* Contact */}
+                  <div className="space-y-2 text-sm mb-4 flex-1">
+                    {school.website && (
+                      <a href={school.website} target="_blank" rel="noopener noreferrer" 
+                         className="flex items-center gap-2 text-primary hover:underline">
+                        <Globe className="w-4 h-4" />
+                        Site web
+                        <ExternalLink className="w-3 h-3 ml-auto" />
+                      </a>
+                    )}
+                    {school.email && (
+                      <div className="flex items-center gap-2 text-muted-foreground">
+                        <Mail className="w-4 h-4" />
+                        {school.email}
+                      </div>
+                    )}
+                    {school.phone && (
+                      <div className="flex items-center gap-2 text-muted-foreground">
+                        <Phone className="w-4 h-4" />
+                        {school.phone}
+                      </div>
+                    )}
+                  </div>
+
+                  {/* Bouton Voir le profil - LIEN MIS À JOUR */}
+                  <Link to={`/ecole/${school.id}`}>
+                    <Button className="w-full gap-2 mt-auto">
+                      Voir le profil
+                      <ChevronRight className="w-4 h-4" />
+                    </Button>
+                  </Link>
+                </div>
               </Card>
             </motion.div>
           ))}
         </div>
 
+        {/* Message si aucun résultat */}
         {filteredSchools.length === 0 && (
           <div className="text-center py-12">
             <Building2 className="w-16 h-16 mx-auto mb-4 text-muted-foreground/50" />
@@ -190,11 +351,21 @@ const EcolesPartenaires = () => {
             <p className="text-muted-foreground">
               Aucune école ne correspond à vos critères de recherche.
             </p>
+            <Button 
+              variant="outline" 
+              className="mt-4"
+              onClick={() => {
+                setSearchQuery("");
+                setFilterCity("Toutes");
+              }}
+            >
+              Réinitialiser les filtres
+            </Button>
           </div>
         )}
       </section>
 
-      {/* Section CTA (inchangée) */}
+      {/* Section CTA */}
       <section className="bg-gradient-to-r from-accent to-accent/80 text-accent-foreground py-16">
         <div className="container mx-auto px-4 text-center">
           <h2 className="text-3xl font-display font-bold mb-4">

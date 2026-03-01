@@ -30,7 +30,7 @@ import {
   ChevronRight
 } from "lucide-react";
 
-// Données des meilleurs profils (à remplacer par des données réelles plus tard)
+// Données des meilleurs profils (plus utilisées mais conservées au cas où)
 const topProfiles = [
   // Licence 1
   { id: "2", name: "Jérémie Bonheur", niveau: "Licence 1", filiere: "Économie", ecole: "INSG", score: 95, photo: "https://images.unsplash.com/photo-1500648767791-00dcc994a43e?w=200" },
@@ -66,13 +66,6 @@ const topProfiles = [
   { id: "24", name: "Ellang Meza", niveau: "Master 2", filiere: "Génie Civil", ecole: "IPM", score: 91, photo: "https://images.unsplash.com/photo-1519085360753-af0119f7cbe7?w=200" },
   { id: "25", name: "Ogoula Malory", niveau: "Master 2", filiere: "Commerce", ecole: "SUP DE COM", score: 89, photo: "https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=200" },
 ];
-
-// Grouper par niveau
-const niveaux = ["Licence 1", "Licence 2", "Licence 3", "Master 1", "Master 2"];
-const profilesByNiveau = niveaux.map(niveau => ({
-  niveau,
-  profiles: topProfiles.filter(p => p.niveau === niveau).slice(0, 5)
-}));
 
 const getScoreColor = (score: number) => {
   if (score >= 90) return "text-emerald-600 bg-emerald-50";
@@ -233,108 +226,6 @@ const Index = () => {
           </div>
 
           <CompanyCarousel />
-        </div>
-      </section>
-
-      {/* NOUVELLE SECTION : Les 25 Meilleurs PorteCV */}
-      <section className="py-16 lg:py-24 bg-gradient-to-b from-background to-muted/30">
-        <div className="container mx-auto px-4">
-          <motion.div 
-            className="text-center mb-12"
-            initial={{ opacity: 0, y: 20 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true }}
-            transition={{ duration: 0.5 }}
-          >
-            <Badge className="mb-4 px-4 py-1.5 bg-accent/10 text-accent border-accent/20 text-sm">
-              <Trophy className="w-4 h-4 mr-1" /> Talents d'exception
-            </Badge>
-            <h2 className="font-display text-3xl lg:text-4xl font-bold text-foreground mb-4">
-              Les 25 meilleurs PorteCV
-            </h2>
-            <p className="text-muted-foreground max-w-2xl mx-auto">
-              Découvrez les profils les plus remarquables, classés par niveau d'étude
-            </p>
-          </motion.div>
-
-          {/* Grille des niveaux */}
-          <div className="space-y-8">
-            {profilesByNiveau.map((groupe, idx) => (
-              <motion.div
-                key={groupe.niveau}
-                initial={{ opacity: 0, y: 20 }}
-                whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true }}
-                transition={{ delay: idx * 0.1 }}
-              >
-                <div className="flex items-center gap-3 mb-4">
-                  <div className="w-10 h-10 rounded-full bg-primary/10 flex items-center justify-center">
-                    <span className="font-bold text-primary">{getNiveauIcon(groupe.niveau)}</span>
-                  </div>
-                  <h3 className="text-xl font-semibold text-foreground">{groupe.niveau}</h3>
-                  <div className="flex-1 h-px bg-gradient-to-r from-border to-transparent" />
-                </div>
-
-                <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-4">
-                  {groupe.profiles.map((profile, i) => (
-                    <motion.div
-                      key={profile.id}
-                      initial={{ opacity: 0, scale: 0.9 }}
-                      whileInView={{ opacity: 1, scale: 1 }}
-                      viewport={{ once: true }}
-                      transition={{ delay: i * 0.05 }}
-                      whileHover={{ y: -4 }}
-                      className="group"
-                    >
-                      <Link to={`/portecv/${profile.id}`}>
-                        <Card className="p-4 hover:shadow-lg transition-all border-2 hover:border-accent/50">
-                          <div className="relative mb-3">
-                            <div className="w-16 h-16 rounded-full mx-auto overflow-hidden ring-2 ring-border group-hover:ring-accent transition-all">
-                              <img src={profile.photo} alt={profile.name} className="w-full h-full object-cover" />
-                            </div>
-                            {i === 0 && (
-                              <div className="absolute -top-1 -right-1 w-6 h-6 rounded-full bg-accent flex items-center justify-center">
-                                <Medal className="w-3 h-3 text-accent-foreground" />
-                              </div>
-                            )}
-                          </div>
-                          
-                          <h4 className="font-semibold text-sm text-center mb-1 truncate">{profile.name}</h4>
-                          <p className="text-xs text-muted-foreground text-center mb-2">{profile.filiere}</p>
-                          <p className="text-[10px] text-primary text-center mb-2">{profile.ecole}</p>
-                          
-                          <div className="flex items-center justify-center gap-1">
-                            <span className={`text-xs font-bold px-2 py-0.5 rounded-full ${getScoreColor(profile.score)}`}>
-                              {profile.score}%
-                            </span>
-                          </div>
-                        </Card>
-                      </Link>
-                    </motion.div>
-                  ))}
-                </div>
-              </motion.div>
-            ))}
-          </div>
-
-          {/* Bouton Voir les 25 profils */}
-          <motion.div 
-            className="text-center mt-12"
-            initial={{ opacity: 0, y: 20 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true }}
-          >
-            <Link to="/recruiter/top25">
-              <Button size="lg" className="gap-2 bg-accent hover:bg-accent/90 text-accent-foreground px-8">
-                <Eye className="w-5 h-5" />
-                Voir les 25 profils
-                <ChevronRight className="w-5 h-5" />
-              </Button>
-            </Link>
-            <p className="text-sm text-muted-foreground mt-3">
-              Explorez le classement complet des meilleurs talents certifiés
-            </p>
-          </motion.div>
         </div>
       </section>
 

@@ -82,7 +82,7 @@ const CVPackTable = ({ packs, onAddToCart }: CVPackTableProps) => {
                   <Button
                     variant="default"
                     size="sm"
-                    className="gap-2"
+                    className="gap-2 bg-accent hover:bg-accent/90 text-accent-foreground"
                     onClick={() => onAddToCart?.(pack.name)}
                   >
                     <ShoppingCart className="w-4 h-4" />

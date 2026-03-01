@@ -14,7 +14,7 @@ import {
   FileText, Briefcase, TrendingUp
 } from "lucide-react";
 
-// Données des écoles partenaires (à déplacer dans un fichier séparé plus tard)
+// Données des écoles partenaires
 const partnerSchools = [
   {
     id: 1,
@@ -167,7 +167,7 @@ const EcoleDetail = () => {
       
       <main className="flex-1">
         {/* Hero Section avec image de fond */}
-        <div className="relative h-80 overflow-hidden">
+        <div className="relative h-96 overflow-hidden mb-16">
           <img 
             src={school.image} 
             alt={school.name}
@@ -227,23 +227,55 @@ const EcoleDetail = () => {
         </div>
 
         {/* Stats Cards */}
-        <section className="container mx-auto px-4 -mt-12 relative z-10">
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-            <Card className="p-4 text-center bg-white shadow-lg">
-              <TrendingUp className="w-8 h-8 mx-auto mb-2 text-primary" />
-              <p className="text-2xl font-bold">{school.stats.insertion}%</p>
-              <p className="text-sm text-muted-foreground">Taux d'insertion</p>
-            </Card>
-            <Card className="p-4 text-center bg-white shadow-lg">
-              <Award className="w-8 h-8 mx-auto mb-2 text-accent" />
-              <p className="text-2xl font-bold">{school.stats.satisfaction}%</p>
-              <p className="text-sm text-muted-foreground">Satisfaction étudiants</p>
-            </Card>
-            <Card className="p-4 text-center bg-white shadow-lg">
-              <Building2 className="w-8 h-8 mx-auto mb-2 text-green-600" />
-              <p className="text-2xl font-bold">{school.stats.partenaires}+</p>
-              <p className="text-sm text-muted-foreground">Entreprises partenaires</p>
-            </Card>
+        <section className="container mx-auto px-4 mt-8 relative z-20">
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+            {/* Carte Taux d'insertion */}
+            <motion.div
+              initial={{ opacity: 0, y: 20 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ delay: 0.1 }}
+            >
+              <Card className="p-6 text-center bg-white/95 backdrop-blur-sm shadow-xl border-0 hover:shadow-2xl transition-all duration-300 hover:-translate-y-1">
+                <div className="w-16 h-16 rounded-full bg-gradient-to-br from-primary/20 to-primary/10 flex items-center justify-center mx-auto mb-4">
+                  <TrendingUp className="w-8 h-8 text-primary" />
+                </div>
+                <p className="text-4xl font-bold text-primary mb-2">{school.stats.insertion}%</p>
+                <p className="text-sm font-medium text-foreground mb-1">Taux d'insertion</p>
+                <p className="text-xs text-muted-foreground">à 6 mois</p>
+              </Card>
+            </motion.div>
+
+            {/* Carte Satisfaction étudiants */}
+            <motion.div
+              initial={{ opacity: 0, y: 20 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ delay: 0.2 }}
+            >
+              <Card className="p-6 text-center bg-white/95 backdrop-blur-sm shadow-xl border-0 hover:shadow-2xl transition-all duration-300 hover:-translate-y-1">
+                <div className="w-16 h-16 rounded-full bg-gradient-to-br from-accent/20 to-accent/10 flex items-center justify-center mx-auto mb-4">
+                  <Award className="w-8 h-8 text-accent" />
+                </div>
+                <p className="text-4xl font-bold text-accent mb-2">{school.stats.satisfaction}%</p>
+                <p className="text-sm font-medium text-foreground mb-1">Satisfaction</p>
+                <p className="text-xs text-muted-foreground">étudiants et diplômés</p>
+              </Card>
+            </motion.div>
+
+            {/* Carte Entreprises partenaires */}
+            <motion.div
+              initial={{ opacity: 0, y: 20 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ delay: 0.3 }}
+            >
+              <Card className="p-6 text-center bg-white/95 backdrop-blur-sm shadow-xl border-0 hover:shadow-2xl transition-all duration-300 hover:-translate-y-1">
+                <div className="w-16 h-16 rounded-full bg-gradient-to-br from-green-500/20 to-green-500/10 flex items-center justify-center mx-auto mb-4">
+                  <Building2 className="w-8 h-8 text-green-600" />
+                </div>
+                <p className="text-4xl font-bold text-green-600 mb-2">{school.stats.partenaires}+</p>
+                <p className="text-sm font-medium text-foreground mb-1">Entreprises</p>
+                <p className="text-xs text-muted-foreground">partenaires actives</p>
+              </Card>
+            </motion.div>
           </div>
         </section>
 
@@ -354,7 +386,7 @@ const EcoleDetail = () => {
                       <p className="text-muted-foreground mb-6">
                         Sur un total de {school.students} étudiants
                       </p>
-                      <Link to={`/cvtheque?ecole=${school.id}`}>
+                      <Link to={`/cvtheque?ecole=${encodeURIComponent(school.name)}`}>
                         <Button className="gap-2">
                           Voir les profils certifiés
                           <ChevronRight className="w-4 h-4" />
