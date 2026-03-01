@@ -68,7 +68,7 @@ const Header = () => {
                     </Button>
                   </Link>
                 )}
-                <Link to="/dashboard">
+                <Link to={primaryRole === "recruiter" ? "/recruiter/dashboard" : primaryRole === "school" ? "/school/dashboard" : "/student/dashboard"}>
                   <Button variant="outline" size="sm" className="gap-2">
                     {primaryRole === "student" && <User className="w-4 h-4" />}
                     {primaryRole === "recruiter" && <Building2 className="w-4 h-4" />}
@@ -137,7 +137,7 @@ const Header = () => {
             <div className="flex flex-col gap-2 px-4">
               {user ? (
                 <>
-                  <Link to="/dashboard" onClick={() => setIsMenuOpen(false)}>
+                  <Link to={primaryRole === "recruiter" ? "/recruiter/dashboard" : primaryRole === "school" ? "/school/dashboard" : "/student/dashboard"} onClick={() => setIsMenuOpen(false)}>
                     <Button variant="outline" className="w-full justify-center gap-2">
                       Mon tableau de bord
                     </Button>

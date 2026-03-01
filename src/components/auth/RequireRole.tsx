@@ -8,12 +8,13 @@ type Props = {
 };
 
 const RequireRole: React.FC<Props> = ({ allowedRoles, children }) => {
-  const { primaryRole } = useAuth();
+  const { primaryRole, isLoading } = useAuth();
 
-  if (!primaryRole) return <Navigate to="/welcome" replace />;
+  if (isLoading) return null;
+
+  if (!primaryRole) return <Navigate to="/auth" replace />;
 
   if (!allowedRoles.includes(primaryRole)) {
-    // Redirect to role-based dashboard
     switch (primaryRole) {
       case "student":
         return <Navigate to="/student/dashboard" replace />;

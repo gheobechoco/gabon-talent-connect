@@ -2,36 +2,49 @@ import { Toaster } from "@/components/ui/toaster";
 import { Toaster as Sonner } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { BrowserRouter, Routes, Route } from "react-router-dom";
+import { BrowserRouter, Routes, Route, Navigate } from "react-router-dom";
 import { AuthProvider } from "@/contexts/AuthContext";
+import RequireAuth from "@/components/auth/RequireAuth";
+import RequireRole from "@/components/auth/RequireRole";
+
+// Pages publiques
 import Index from "./pages/Index";
 import Auth from "./pages/Auth";
 import About from "./pages/About";
 import Contact from "./pages/Contact";
 import DevenirPartenaire from "./pages/DevenirPartenaire";
-import Dashboard from "./pages/Dashboard";
-import EspaceRecruteur from "./pages/EspaceRecruteur";
-import EspaceEcole from "./pages/EspaceEcole";
 import EcolesPartenaires from "./pages/EcolesPartenaires";
 import EcoleDetail from "./pages/EcoleDetail";
-import PublierAnnonce from "./pages/PublierAnnonce";
-import CreerPorteCV from "./pages/CreerPorteCV";
 import Jobs from "./pages/Jobs";
-import JobDetail from "./pages/recruiter/JobDetail";
-import Checkout from "./pages/Checkout";
+import PorteCVPublic from "./pages/PorteCVPublic";
+import News from "./pages/News";
+import NotFound from "./pages/NotFound";
+
+// Dashboard unifié (redirige selon rôle)
+import Dashboard from "./pages/Dashboard";
+
+// Pages recruteur
+import EspaceRecruteur from "./pages/EspaceRecruteur";
 import PostJob from "./pages/recruiter/PostJob";
 import CVTheque from "./pages/recruiter/CVTheque";
-import News from "./pages/News";
 import Top25 from "./pages/recruiter/Top25";
 import Favorites from "./pages/recruiter/Favorites";
+import JobDetail from "./pages/recruiter/JobDetail";
 
-import PorteCVEdit from "./pages/student/PorteCVEdit";
+// Pages étudiant
 import PorteCVCreate from "./pages/student/PorteCVCreate";
+import PorteCVEdit from "./pages/student/PorteCVEdit";
+import CreerPorteCV from "./pages/CreerPorteCV";
+import PublierAnnonce from "./pages/PublierAnnonce";
+
+// Pages école
+import EspaceEcole from "./pages/EspaceEcole";
 import SchoolStudents from "./pages/school/SchoolStudents";
 import StudentImport from "./pages/school/StudentImport";
 import SchoolCertifications from "./pages/school/SchoolCertifications";
-import PorteCVPublic from "./pages/PorteCVPublic";
-import NotFound from "./pages/NotFound";
+
+// Autres
+import Checkout from "./pages/Checkout";
 
 const queryClient = new QueryClient();
 
@@ -48,7 +61,7 @@ const App = () => (
           }}
         >
           <Routes>
-            {/* Routes publiques */}
+            {/* ═══════ Routes publiques ═══════ */}
             <Route path="/" element={<Index />} />
             <Route path="/auth" element={<Auth />} />
             <Route path="/about" element={<About />} />
@@ -57,45 +70,46 @@ const App = () => (
             <Route path="/jobs" element={<Jobs />} />
             <Route path="/jobs/:jobId" element={<JobDetail />} />
             <Route path="/cvtheque" element={<CVTheque />} />
+            <Route path="/cvtheque/25-meilleurs" element={<Top25 />} />
             <Route path="/ecoles-partenaires" element={<EcolesPartenaires />} />
             <Route path="/ecole/:id" element={<EcoleDetail />} />
             <Route path="/portecv/:studentId" element={<PorteCVPublic />} />
-            <Route path="/cvtheque/25-meilleurs" element={<Top25 />} />
-
-            {/* Dashboard */}
-            <Route path="/dashboard" element={<Dashboard />} />
-
-            {/* Espaces privés */}
             <Route path="/espace-recruteur" element={<EspaceRecruteur />} />
             <Route path="/espace-ecole" element={<EspaceEcole />} />
-            
-            {/* Routes recruteur */}
+            <Route path="/news" element={<News />} />
+
+            {/* ═══════ Dashboard unifié (redirige selon rôle interne) ═══════ */}
+            <Route path="/dashboard" element={<RequireAuth><Dashboard /></RequireAuth>} />
+            <Route path="/student/dashboard" element={<RequireAuth><RequireRole allowedRoles={["student"]}><Dashboard /></RequireRole></RequireAuth>} />
+            <Route path="/recruiter/dashboard" element={<RequireAuth><RequireRole allowedRoles={["recruiter"]}><Dashboard /></RequireRole></RequireAuth>} />
+            <Route path="/school/dashboard" element={<RequireAuth><RequireRole allowedRoles={["school"]}><Dashboard /></RequireRole></RequireAuth>} />
+
+            {/* ═══════ Routes étudiant protégées ═══════ */}
+            <Route path="/student/portecv/create" element={<RequireAuth><RequireRole allowedRoles={["student"]}><PorteCVCreate /></RequireRole></RequireAuth>} />
+            <Route path="/portecv/edit" element={<RequireAuth><RequireRole allowedRoles={["student"]}><PorteCVEdit /></RequireRole></RequireAuth>} />
+            <Route path="/creer-portecv" element={<RequireAuth><RequireRole allowedRoles={["student"]}><CreerPorteCV /></RequireRole></RequireAuth>} />
+
+            {/* ═══════ Routes recruteur protégées ═══════ */}
+            <Route path="/recruiter/post-job" element={<RequireAuth><RequireRole allowedRoles={["recruiter"]}><PostJob /></RequireRole></RequireAuth>} />
+            <Route path="/recruiter/favoris" element={<RequireAuth><RequireRole allowedRoles={["recruiter"]}><Favorites /></RequireRole></RequireAuth>} />
+            <Route path="/recruiter/applications" element={<RequireAuth><RequireRole allowedRoles={["recruiter"]}><Dashboard /></RequireRole></RequireAuth>} />
             <Route path="/recruiter/top25" element={<Top25 />} />
-            
             <Route path="/recruiter/actualites" element={<News />} />
-            <Route path="/recruiter/post-job" element={<PostJob />} />
-            <Route path="/recruiter/favoris" element={<Favorites />} />
-            <Route path="/recruiter/applications" element={<Dashboard />} />
             <Route path="/recruiter/cvtheque" element={<CVTheque />} />
+            <Route path="/checkout" element={<RequireAuth><RequireRole allowedRoles={["recruiter"]}><Checkout /></RequireRole></RequireAuth>} />
 
-            {/* Routes étudiant */}
-            <Route path="/publier-annonce" element={<PublierAnnonce />} />
-            <Route path="/creer-portecv" element={<CreerPorteCV />} />
-            <Route path="/portecv/edit" element={<PorteCVEdit />} />
-            <Route path="/student/portecv/create" element={<PorteCVCreate />} />
+            {/* ═══════ Routes école protégées ═══════ */}
+            <Route path="/school/students" element={<RequireAuth><RequireRole allowedRoles={["school"]}><SchoolStudents /></RequireRole></RequireAuth>} />
+            <Route path="/school/students/import" element={<RequireAuth><RequireRole allowedRoles={["school"]}><StudentImport /></RequireRole></RequireAuth>} />
+            <Route path="/school/certifications" element={<RequireAuth><RequireRole allowedRoles={["school"]}><SchoolCertifications /></RequireRole></RequireAuth>} />
+            <Route path="/school/statistics" element={<RequireAuth><RequireRole allowedRoles={["school"]}><EspaceEcole /></RequireRole></RequireAuth>} />
 
-            {/* Routes école */}
-            <Route path="/school/students" element={<SchoolStudents />} />
-            <Route path="/school/students/import" element={<StudentImport />} />
-            <Route path="/school/certifications" element={<SchoolCertifications />} />
-            <Route path="/school/statistics" element={<EspaceEcole />} />
+            {/* ═══════ Autres routes protégées ═══════ */}
+            <Route path="/publier-annonce" element={<RequireAuth><PublierAnnonce /></RequireAuth>} />
+            <Route path="/certifications/request" element={<RequireAuth><Dashboard /></RequireAuth>} />
+            <Route path="/settings" element={<RequireAuth><Dashboard /></RequireAuth>} />
 
-            {/* Routes diverses */}
-            <Route path="/checkout" element={<Checkout />} />
-            <Route path="/certifications/request" element={<Dashboard />} />
-            <Route path="/settings" element={<Dashboard />} />
-
-            {/* Route 404 */}
+            {/* ═══════ 404 ═══════ */}
             <Route path="*" element={<NotFound />} />
           </Routes>
         </BrowserRouter>
