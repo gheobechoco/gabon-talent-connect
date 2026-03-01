@@ -40,6 +40,7 @@ const Auth = () => {
 
   // Redirection intelligente basée sur le rôle
   useEffect(() => {
+<<<<<<< HEAD
     console.log("Auth State:", { user, primaryRole, authLoading });
     
     if (user && !authLoading) {
@@ -72,6 +73,15 @@ const Auth = () => {
         
         return () => clearTimeout(timer);
       }
+=======
+    if (user && !authLoading) {
+      const dashboardRoute = primaryRole === "recruiter" 
+        ? "/recruiter/dashboard" 
+        : primaryRole === "school" 
+          ? "/school/dashboard" 
+          : "/student/dashboard";
+      navigate(dashboardRoute);
+>>>>>>> 4b75fe353c0b086927364e0f11ad87b9a7e0b758
     }
   }, [user, primaryRole, authLoading, navigate]);
 
@@ -119,7 +129,11 @@ const Auth = () => {
         title: "Connexion réussie",
         description: "Bienvenue sur PorteCV !",
       });
+<<<<<<< HEAD
       // La redirection se fera via le useEffect
+=======
+      // Redirect will happen via useEffect when primaryRole is set
+>>>>>>> 4b75fe353c0b086927364e0f11ad87b9a7e0b758
     }
   };
 
@@ -148,7 +162,11 @@ const Auth = () => {
         title: "Inscription réussie",
         description: "Votre compte a été créé avec succès !",
       });
+<<<<<<< HEAD
       // La redirection se fera via le useEffect
+=======
+      // Redirect will happen via useEffect when primaryRole is set
+>>>>>>> 4b75fe353c0b086927364e0f11ad87b9a7e0b758
     }
   };
 
