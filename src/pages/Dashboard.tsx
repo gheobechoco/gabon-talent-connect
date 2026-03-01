@@ -28,10 +28,20 @@ const Dashboard = () => {
   const navigate = useNavigate();
 
   useEffect(() => {
-    if (!isLoading && !user) {
-      navigate("/auth");
+    if (isLoading) return;
+    if (!user) {
+      navigate("/auth", { replace: true });
+      return;
     }
-  }, [user, isLoading, navigate]);
+    // Auto-redirect to role-specific dashboard if on generic /dashboard
+    if (primaryRole && window.location.pathname === "/dashboard") {
+      const route =
+        primaryRole === "recruiter" ? "/recruiter/dashboard"
+        : primaryRole === "school" ? "/school/dashboard"
+        : "/student/dashboard";
+      navigate(route, { replace: true });
+    }
+  }, [user, primaryRole, isLoading, navigate]);
 
   if (isLoading) {
     return (
