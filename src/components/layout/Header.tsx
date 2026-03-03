@@ -12,12 +12,50 @@ const Header = () => {
   const { itemCount } = useCart();
   const navigate = useNavigate();
 
-  const navLinks = [
-    { label: "Accueil", href: "/" },
-    { label: "Offres d'emploi", href: "/jobs" },
-    { label: "CVthèque", href: "/cvtheque" },
-    { label: "Écoles partenaires", href: "/ecoles-partenaires" },
-  ];
+  const getNavLinks = () => {
+    const base = [{ label: "Accueil", href: "/" }];
+
+    if (!user) {
+      // Non connecté : tout visible
+      return [
+        ...base,
+        { label: "Offres d'emploi", href: "/jobs" },
+        { label: "CVthèque", href: "/cvtheque" },
+        { label: "Écoles partenaires", href: "/ecoles-partenaires" },
+      ];
+    }
+
+    if (primaryRole === "student") {
+      return [
+        ...base,
+        { label: "Offres d'emploi", href: "/jobs" },
+        { label: "Mon PorteCV", href: "/creer-portecv" },
+        { label: "Mes candidatures", href: "/dashboard/applications" },
+      ];
+    }
+
+    if (primaryRole === "recruiter") {
+      return [
+        ...base,
+        { label: "CVthèque", href: "/cvtheque" },
+        { label: "Top 25", href: "/recruiter/top25" },
+        { label: "Publier une offre", href: "/recruiter/post-job" },
+      ];
+    }
+
+    if (primaryRole === "school") {
+      return [
+        ...base,
+        { label: "Mes étudiants", href: "/school/students" },
+        { label: "Certifications", href: "/school/certifications" },
+        { label: "Statistiques", href: "/school/statistics" },
+      ];
+    }
+
+    return base;
+  };
+
+  const navLinks = getNavLinks();
 
   const handleSignOut = async () => {
     await signOut();
