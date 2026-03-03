@@ -259,7 +259,7 @@ const Index = () => {
                 "Assistant IA pour optimiser votre profil",
               ]}
               ctaLabel="Créer mon PorteCV"
-              ctaHref="/signup/student"
+              ctaHref="/creer-portecv"
               variant="student"
               index={0}
             />
@@ -275,7 +275,7 @@ const Index = () => {
                 "Tableau de bord de suivi candidatures",
               ]}
               ctaLabel="Découvrir nos offres"
-              ctaHref="/signup/recruiter"
+              ctaHref="/espace-recruteur"
               variant="recruiter"
               index={1}
             />
@@ -291,7 +291,7 @@ const Index = () => {
                 "Connexion directe avec les recruteurs",
               ]}
               ctaLabel="Devenir partenaire"
-              ctaHref="/signup/school"
+              ctaHref="/devenir-partenaire"
               variant="school"
               index={2}
             />
