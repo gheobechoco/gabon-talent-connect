@@ -213,19 +213,32 @@ const Index = () => {
       {/* Talent Carousel */}
       <TalentCarousel />
 
-      {/* Companies Section */}
+      {/* Companies Section - MODIFIÉE avec bouton amélioré */}
       <section className="py-16 lg:py-20 bg-muted">
         <div className="container mx-auto px-4">
           <div className="text-center mb-10">
             <h2 className="font-display text-3xl lg:text-4xl font-bold text-foreground mb-4">
               Les entreprises qui recrutent
             </h2>
-            <p className="text-muted-foreground">
+            <p className="text-muted-foreground max-w-2xl mx-auto">
               Rejoignez les entreprises leaders qui font confiance à PorteCV pour trouver leurs futurs talents
             </p>
           </div>
 
           <CompanyCarousel />
+
+          {/* Bouton unique - corrigé avec meilleur contraste au survol */}
+          <div className="flex justify-center mt-8">
+            <Link to="/espace-recruteur">
+              <Button 
+                size="lg" 
+                className="gap-2 px-8 py-3 rounded-full bg-primary text-white font-semibold shadow-md hover:bg-primary/80 transition-all duration-300"
+              >
+                Voir toutes les entreprises
+                <ArrowRight className="w-4 h-4" />
+              </Button>
+            </Link>
+          </div>
         </div>
       </section>
 

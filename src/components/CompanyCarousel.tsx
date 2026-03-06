@@ -1,7 +1,6 @@
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import { useState, useEffect } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import { Button } from "@/components/ui/button";
 import { Link } from "react-router-dom";
 import { ExternalLink } from "lucide-react";
 
@@ -114,10 +113,10 @@ const CompanyCarousel = () => {
       onMouseEnter={() => setIsAutoPlaying(false)}
       onMouseLeave={() => setIsAutoPlaying(true)}
     >
-      <div className="flex items-stretch gap-6">
-        {/* Featured Company - Air France à la une */}
+      <div className="flex items-stretch gap-4">
+        {/* Featured Company - Air France à la une - LÉGÈREMENT AGRANDIE */}
         <motion.div 
-          className="flex-shrink-0 w-56 relative"
+          className="flex-shrink-0 w-60 relative"
           initial={{ opacity: 0, x: -20 }}
           animate={{ opacity: 1, x: 0 }}
         >
@@ -131,17 +130,17 @@ const CompanyCarousel = () => {
               className="h-full pt-4 rounded-2xl border-2 border-accent bg-card shadow-lg overflow-hidden hover:shadow-xl transition-all"
               whileHover={{ scale: 1.02, y: -5 }}
             >
-              <div className="p-6 flex flex-col items-center justify-center h-full">
-                <div className="w-24 h-24 rounded-xl overflow-hidden mb-4 border-2 border-accent/20">
+              <div className="p-5 flex flex-col items-center justify-center h-full">
+                <div className="w-24 h-24 rounded-xl overflow-hidden mb-4 border-2 border-accent/20 bg-white p-2">
                   <img 
                     src={featuredCompany.logo} 
                     alt={featuredCompany.name}
-                    className="w-full h-full object-contain bg-white"
+                    className="w-full h-full object-contain"
                   />
                 </div>
                 <h3 className="font-bold text-foreground text-center text-base">{featuredCompany.name}</h3>
                 <p className="text-xs text-muted-foreground text-center mt-1">{featuredCompany.tagline}</p>
-                <div className="mt-4 flex items-center justify-between w-full">
+                <div className="mt-3 flex items-center justify-between w-full px-2">
                   <span className="text-xs text-muted-foreground">{featuredCompany.sector}</span>
                   <span className="inline-flex items-center gap-1 text-xs text-accent font-medium">
                     {featuredCompany.jobs} offres <ExternalLink className="w-3 h-3" />
@@ -160,7 +159,7 @@ const CompanyCarousel = () => {
           <ChevronLeft className="w-5 h-5 text-muted-foreground" />
         </button>
 
-        {/* Carousel des entreprises */}
+        {/* Carousel des entreprises - LÉGÈREMENT AGRANDIES */}
         <div className="flex-1 overflow-hidden">
           <div className="flex gap-4">
             <AnimatePresence mode="popLayout">
@@ -171,28 +170,28 @@ const CompanyCarousel = () => {
                   animate={{ opacity: 1, x: 0 }}
                   exit={{ opacity: 0, x: -50 }}
                   transition={{ duration: 0.3, delay: index * 0.05 }}
-                  className="flex-shrink-0 flex-1 min-w-[160px]"
+                  className="flex-shrink-0 flex-1 min-w-[170px]"
                 >
                   <Link to="/espace-recruteur">
                     <motion.div
-                      className="h-36 rounded-xl border border-border bg-card flex flex-col items-center justify-center p-4 cursor-pointer hover:border-primary/50 hover:shadow-lg transition-all"
+                      className="h-40 rounded-xl border border-border bg-card flex flex-col items-center justify-center p-4 cursor-pointer hover:border-primary/50 hover:shadow-md transition-all"
                       whileHover={{ y: -5 }}
                     >
-                      <div className="w-16 h-16 rounded-lg overflow-hidden mb-3">
+                      <div className="w-16 h-16 rounded-lg overflow-hidden mb-3 bg-white p-2">
                         <img 
                           src={company.logo} 
                           alt={company.name}
-                          className="w-full h-full object-contain bg-white"
+                          className="w-full h-full object-contain"
                         />
                       </div>
-                      <span className="text-xs font-medium text-foreground text-center truncate w-full">
+                      <span className="text-sm font-medium text-foreground text-center truncate w-full">
                         {company.name}
                       </span>
-                      <span className="text-[10px] text-muted-foreground text-center truncate w-full mt-1">
+                      <span className="text-xs text-muted-foreground text-center truncate w-full mt-1">
                         {company.tagline}
                       </span>
                       <div className="mt-2 flex items-center justify-center gap-2">
-                        <span className="text-[10px] text-primary font-medium">
+                        <span className="text-xs text-primary font-medium">
                           {company.jobs} offres
                         </span>
                       </div>
@@ -226,15 +225,6 @@ const CompanyCarousel = () => {
             }`}
           />
         ))}
-      </div>
-
-      {/* Lien vers toutes les entreprises */}
-      <div className="mt-6 text-center">
-        <Link to="/espace-recruteur">
-          <Button variant="ghost" size="sm" className="text-muted-foreground hover:text-foreground gap-1">
-            Voir toutes les entreprises <ChevronRight className="w-4 h-4" />
-          </Button>
-        </Link>
       </div>
     </div>
   );
