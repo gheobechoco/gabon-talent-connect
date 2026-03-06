@@ -9,9 +9,20 @@ import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Label } from "@/components/ui/label";
 import { 
-  ArrowLeft, Building2, CheckCircle2, Users, 
-  Award, GraduationCap, Mail, Phone, MapPin,
-  Globe, FileText, Send, ChevronRight
+  ArrowLeft, 
+  Building2, 
+  CheckCircle2, 
+  Users, 
+  Award, 
+  GraduationCap, 
+  Mail, 
+  Phone, 
+  MapPin,
+  Globe, 
+  FileText, 
+  Send, 
+  ChevronRight,
+  Sparkles
 } from "lucide-react";
 
 const DevenirPartenaire = () => {
@@ -65,24 +76,34 @@ const DevenirPartenaire = () => {
       <Header />
       
       <main className="flex-1">
-        {/* Hero Section */}
-        <section className="bg-gradient-to-r from-primary to-primary/80 text-primary-foreground py-16">
+        {/* Hero Section - Style comme la page Jobs */}
+        <section className="bg-gradient-to-b from-white to-gray-50 text-foreground py-16 border-b border-gray-100">
           <div className="container mx-auto px-4">
-            <Link to="/ecoles-partenaires" className="inline-flex items-center gap-2 text-primary-foreground/80 hover:text-primary-foreground mb-8 transition-colors">
-              <ArrowLeft className="w-4 h-4" />
-              Retour aux écoles partenaires
-            </Link>
-            
+            {/* Fil d'Ariane */}
+            <nav className="flex items-center gap-2 text-sm text-muted-foreground mb-8">
+              <Link to="/" className="hover:text-primary transition-colors">Accueil</Link>
+              <ChevronRight className="w-4 h-4" />
+              <Link to="/ecoles-partenaires" className="hover:text-primary transition-colors">Écoles partenaires</Link>
+              <ChevronRight className="w-4 h-4" />
+              <span className="text-foreground font-medium">Devenir partenaire</span>
+            </nav>
+
             <motion.div
               initial={{ opacity: 0, y: 20 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.5 }}
-              className="max-w-3xl"
+              className="max-w-3xl mx-auto text-center"
             >
+              {/* Badge */}
+              <div className="inline-flex items-center gap-2 bg-primary/10 text-primary px-4 py-2 rounded-full mb-6">
+                <Sparkles className="w-4 h-4" />
+                <span className="text-sm font-semibold">Partenariat institutionnel</span>
+              </div>
+
               <h1 className="text-4xl md:text-5xl font-display font-bold mb-4">
                 Devenez partenaire PorteCV
               </h1>
-              <p className="text-xl text-primary-foreground/90">
+              <p className="text-lg text-muted-foreground max-w-2xl mx-auto">
                 Rejoignez notre réseau et offrez à vos étudiants une plateforme unique pour valoriser leur parcours.
               </p>
             </motion.div>

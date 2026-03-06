@@ -7,7 +7,7 @@ import { Badge } from "@/components/ui/badge";
 import { Card } from "@/components/ui/card";
 import { useToast } from "@/hooks/use-toast";
 import { useAuth } from "@/contexts/AuthContext";
-import { useFavorites} from "@/hooks/useFavorites";
+import { useFavorites } from "@/hooks/useFavorites";
 
 import { 
   ArrowLeft, 
@@ -140,13 +140,13 @@ const JobDetail = () => {
       return;
     }
 
-    toggleSave(jobId!);
-    
-    toast({
-      title: isSaved(jobId!) ? "Offre retirée des favoris" : "Offre sauvegardée",
-      description: isSaved(jobId!) 
-        ? "L'offre a été retirée de vos favoris" 
-        : "L'offre a été ajoutée à vos favoris",
+    // Sauvegarder les détails de l'offre en plus de l'ID
+    toggleSave(jobId!, {
+      title: mockJob.title,
+      company: mockJob.company,
+      location: mockJob.location,
+      contractType: mockJob.contractType,
+      salary: mockJob.salary
     });
   };
 
@@ -222,61 +222,65 @@ const JobDetail = () => {
           </div>
 
           {/* Stats bar */}
-          <Card className="mt-6 bg-gradient-to-r from-primary to-primary-light text-primary-foreground rounded-xl p-4">
-            <div className="grid grid-cols-3 divide-x divide-primary-foreground/20 text-center">
+          <Card className="mt-6 bg-primary text-primary-foreground rounded-xl p-4 shadow-md">
+            <div className="grid grid-cols-3 divide-x divide-primary-foreground/30 text-center">
               <div>
                 <p className="text-xl font-bold">{mockJob.stats.talents}</p>
-                <p className="text-[10px] uppercase tracking-wider opacity-70">Talents notifiés</p>
+                <p className="text-[10px] uppercase tracking-wider opacity-80">Talents notifiés</p>
               </div>
               <div>
                 <p className="text-xl font-bold">{mockJob.stats.candidatures}</p>
-                <p className="text-[10px] uppercase tracking-wider opacity-70">Candidatures</p>
+                <p className="text-[10px] uppercase tracking-wider opacity-80">Candidatures</p>
               </div>
               <div>
                 <p className="text-xl font-bold">{mockJob.stats.vues}</p>
-                <p className="text-[10px] uppercase tracking-wider opacity-70">Vues</p>
+                <p className="text-[10px] uppercase tracking-wider opacity-80">Vues</p>
               </div>
             </div>
           </Card>
 
           {/* Score (visible seulement pour les étudiants) */}
           {isStudent && (
-            <Card className="mt-4 p-4 rounded-xl">
-              <div className="flex items-center justify-between mb-2">
+            <Card className="mt-4 p-4 rounded-xl border-2 border-primary/20 bg-gradient-to-br from-primary/5 to-primary/10">
+              <div className="flex items-center justify-between mb-3">
                 <span className="font-semibold text-foreground">Score de Compatibilité</span>
                 <Badge className="bg-emerald-100 text-emerald-700 border-0 text-xs">
-                  Excellent Match
+                  {mockJob.score}% • Excellent Match
                 </Badge>
               </div>
-              <div className="flex items-center gap-4">
-                <div className="relative w-16 h-16">
+              <div className="flex items-start gap-4">
+                <div className="relative w-16 h-16 flex-shrink-0">
                   <svg className="w-16 h-16 -rotate-90" viewBox="0 0 36 36">
                     <path 
                       d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831" 
                       fill="none" 
-                      stroke="hsl(var(--muted))" 
+                      stroke="#e2e8f0" 
                       strokeWidth="3" 
                     />
                     <path 
                       d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831" 
                       fill="none" 
-                      stroke="hsl(var(--accent))" 
+                      stroke="#f59e0b" 
                       strokeWidth="3" 
                       strokeDasharray={`${mockJob.score}, 100`} 
+                      strokeDashoffset="25"
                       strokeLinecap="round" 
                     />
                   </svg>
-                  <span className="absolute inset-0 flex items-center justify-center text-sm font-bold text-foreground">
+                  <span className="absolute inset-0 flex items-center justify-center text-sm font-bold text-amber-600">
                     {mockJob.score}%
                   </span>
                 </div>
-                <div>
+                <div className="flex-1">
                   <p className="text-sm text-muted-foreground">
                     Vos compétences correspondent presque parfaitement aux exigences de l'offre.
                   </p>
-                  <p className="text-xs text-emerald-600 font-medium mt-1 flex items-center gap-1">
-                    <CheckCircle2 className="w-3 h-3" /> PROFIL CERTIFIÉ PORTECV
-                  </p>
+                  <div className="flex items-center gap-2 mt-2">
+                    <CheckCircle2 className="w-4 h-4 text-emerald-600" />
+                    <p className="text-xs font-medium text-emerald-600">
+                      PROFIL CERTIFIÉ PORTECV
+                    </p>
+                  </div>
                 </div>
               </div>
             </Card>

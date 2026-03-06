@@ -112,29 +112,83 @@ const EcolesPartenaires = () => {
     <div className="min-h-screen bg-background flex flex-col">
       <Header />
       
-      {/* Hero Section */}
-      <section className="bg-gradient-to-r from-primary to-primary/80 text-primary-foreground py-16">
-        <div className="container mx-auto px-4">
+      {/* Hero Section - Version améliorée pour meilleure visibilité */}
+      <section className="relative overflow-hidden bg-gradient-to-br from-primary via-primary/90 to-primary/80 text-white py-20 lg:py-28">
+        {/* Éléments décoratifs */}
+        <div className="absolute inset-0 bg-grid-pattern opacity-10" />
+        <div className="absolute top-0 right-0 w-96 h-96 bg-white/5 rounded-full blur-3xl translate-x-1/2 -translate-y-1/2" />
+        <div className="absolute bottom-0 left-0 w-80 h-80 bg-accent/10 rounded-full blur-3xl -translate-x-1/2 translate-y-1/2" />
+        
+        <div className="container mx-auto px-4 relative z-10">
           <motion.div
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.5 }}
-            className="text-center"
+            className="text-center max-w-4xl mx-auto"
           >
-            <h1 className="text-4xl md:text-5xl font-display font-bold mb-4">
-              Écoles partenaires
+            {/* Badge de certification */}
+            <motion.div
+              initial={{ opacity: 0, scale: 0.9 }}
+              animate={{ opacity: 1, scale: 1 }}
+              transition={{ delay: 0.2 }}
+              className="inline-flex items-center gap-2 bg-white/20 backdrop-blur-sm border border-white/30 rounded-full px-4 py-2 mb-6"
+            >
+              <Award className="w-4 h-4 text-accent" />
+              <span className="text-sm font-medium">Établissements certifiés PorteCV</span>
+            </motion.div>
+
+            {/* Titre principal avec ombre pour meilleure lisibilité */}
+            <h1 className="text-4xl md:text-5xl lg:text-6xl font-display font-bold mb-6 text-shadow-lg">
+              Écoles <span className="text-accent">partenaires</span>
             </h1>
-            <p className="text-lg text-primary-foreground/80 max-w-2xl mx-auto">
+            
+            {/* Description avec fond semi-transparent pour meilleure lisibilité */}
+            <p className="text-lg md:text-xl text-white/90 max-w-3xl mx-auto leading-relaxed bg-black/10 backdrop-blur-sm p-4 rounded-xl">
               Découvrez les établissements d'enseignement supérieur qui font confiance à PorteCV 
               pour certifier et valoriser leurs étudiants.
             </p>
+
+            {/* Statistiques rapides */}
+            <motion.div 
+              className="flex flex-wrap justify-center gap-8 mt-10"
+              initial={{ opacity: 0, y: 20 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ delay: 0.3 }}
+            >
+              <div className="text-center">
+                <div className="text-3xl font-bold text-accent">{partnerSchools.length}</div>
+                <div className="text-sm text-white/80">Écoles partenaires</div>
+              </div>
+              <div className="text-center">
+                <div className="text-3xl font-bold text-accent">
+                  {partnerSchools.reduce((acc, s) => acc + s.students, 0).toLocaleString()}+
+                </div>
+                <div className="text-sm text-white/80">Étudiants</div>
+              </div>
+              <div className="text-center">
+                <div className="text-3xl font-bold text-accent">
+                  {partnerSchools.reduce((acc, s) => acc + s.certified, 0).toLocaleString()}+
+                </div>
+                <div className="text-sm text-white/80">Profils certifiés</div>
+              </div>
+            </motion.div>
           </motion.div>
+        </div>
+
+        {/* Vague décorative en bas */}
+        <div className="absolute bottom-0 left-0 right-0">
+          <svg viewBox="0 0 1440 120" fill="none" xmlns="http://www.w3.org/2000/svg" className="w-full h-auto">
+            <path d="M0 120L60 105C120 90 240 60 360 45C480 30 600 30 720 37.5C840 45 960 60 1080 67.5C1200 75 1320 75 1380 75L1440 75V120H1380C1320 120 1200 120 1080 120C960 120 840 120 720 120C600 120 480 120 360 120C240 120 120 120 60 120H0Z" 
+              fill="white" fillOpacity="0.1"/>
+            <path d="M0 120L60 112.5C120 105 240 90 360 82.5C480 75 600 75 720 82.5C840 90 960 105 1080 112.5C1200 120 1320 120 1380 120L1440 120V120H1380C1320 120 1200 120 1080 120C960 120 840 120 720 120C600 120 480 120 360 120C240 120 120 120 60 120H0Z" 
+              fill="white" fillOpacity="0.2"/>
+          </svg>
         </div>
       </section>
 
       {/* Search and Filters */}
-      <section className="container mx-auto px-4 -mt-8 relative z-10">
-        <Card className="p-4 shadow-lg">
+      <section className="container mx-auto px-4 -mt-8 relative z-20">
+        <Card className="p-4 shadow-lg border-2 border-primary/10">
           <div className="flex flex-col sm:flex-row gap-3">
             <div className="flex-1 relative">
               <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-muted-foreground" />
@@ -142,7 +196,7 @@ const EcolesPartenaires = () => {
                 placeholder="Rechercher une école par nom, ville ou description..."
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
-                className="pl-10 pr-10"
+                className="pl-10 pr-10 border-primary/20 focus:border-primary"
               />
               {searchQuery && (
                 <button
@@ -156,7 +210,7 @@ const EcolesPartenaires = () => {
             <Button 
               variant={activeFiltersCount > 0 ? "default" : "outline"}
               onClick={() => setShowFilters(!showFilters)}
-              className="gap-2 sm:w-auto w-full"
+              className={`gap-2 sm:w-auto w-full ${activeFiltersCount > 0 ? 'bg-primary text-white' : ''}`}
             >
               <Filter className="w-4 h-4" />
               Filtres
@@ -180,7 +234,10 @@ const EcolesPartenaires = () => {
                 <div className="mt-4 pt-4 border-t border-border">
                   <div className="flex flex-col sm:flex-row gap-4 items-end">
                     <div className="space-y-2 flex-1">
-                      <Label className="text-sm font-medium">Ville</Label>
+                      <Label className="text-sm font-medium flex items-center gap-2">
+                        <MapPin className="w-4 h-4 text-primary" />
+                        Ville
+                      </Label>
                       <select 
                         className="w-full h-10 px-3 rounded-lg border border-input bg-background focus:outline-none focus:ring-2 focus:ring-primary/30"
                         value={filterCity}
@@ -196,7 +253,7 @@ const EcolesPartenaires = () => {
                         variant="ghost" 
                         size="sm"
                         onClick={() => setFilterCity("Toutes")}
-                        className="mb-1"
+                        className="mb-1 text-primary hover:text-primary/80"
                       >
                         Réinitialiser
                       </Button>
@@ -212,10 +269,11 @@ const EcolesPartenaires = () => {
       {/* Schools Grid */}
       <section className="container mx-auto px-4 py-12">
         <div className="flex items-center justify-between mb-8">
-          <h2 className="text-2xl font-display font-bold">
+          <h2 className="text-2xl font-display font-bold flex items-center gap-2">
+            <Building2 className="w-6 h-6 text-primary" />
             {filteredSchools.length} établissement{filteredSchools.length > 1 ? 's' : ''} partenaire{filteredSchools.length > 1 ? 's' : ''}
           </h2>
-          <Badge variant="outline" className="gap-2">
+          <Badge variant="outline" className="gap-2 border-accent text-accent">
             <Award className="w-4 h-4" />
             Certifiés PorteCV
           </Badge>
@@ -230,7 +288,7 @@ const EcolesPartenaires = () => {
               animate={{ opacity: 1, y: 0 }}
               transition={{ delay: index * 0.1 }}
             >
-              <Card className="overflow-hidden hover:shadow-lg transition-all group h-full flex flex-col">
+              <Card className="overflow-hidden hover:shadow-xl transition-all group h-full flex flex-col border-2 hover:border-primary/20">
                 {/* Image de couverture */}
                 <div className="h-40 bg-gradient-to-r from-secondary to-secondary/80 relative overflow-hidden flex-shrink-0">
                   <img 
@@ -246,7 +304,7 @@ const EcolesPartenaires = () => {
                   </div>
 
                   {school.featured && (
-                    <Badge className="absolute top-4 right-4 bg-accent text-white border-none z-10">
+                    <Badge className="absolute top-4 right-4 bg-accent text-white border-none z-10 shadow-lg">
                       <Star className="w-3 h-3 mr-1 fill-current" />
                       Partenaire
                     </Badge>
@@ -256,14 +314,16 @@ const EcolesPartenaires = () => {
                 <div className="pt-10 p-5 flex-1 flex flex-col">
                   <div className="flex items-start justify-between mb-2">
                     <div>
-                      <h3 className="font-bold text-lg">{school.name}</h3>
+                      <h3 className="font-bold text-lg group-hover:text-primary transition-colors">
+                        {school.name}
+                      </h3>
                       <div className="flex items-center gap-1 text-sm text-muted-foreground">
                         <MapPin className="w-3 h-3" />
                         {school.city}, {school.country}
                       </div>
                     </div>
                     {school.verified && (
-                      <Badge variant="outline" className="bg-green-50 text-green-700 border-green-200">
+                      <Badge variant="outline" className="bg-green-50 text-green-700 border-green-200 text-xs">
                         Vérifié
                       </Badge>
                     )}
@@ -295,12 +355,12 @@ const EcolesPartenaires = () => {
                   {/* Programmes */}
                   <div className="flex flex-wrap gap-1 mb-4">
                     {school.programs.slice(0, 3).map((program, i) => (
-                      <Badge key={i} variant="secondary" className="text-xs">
+                      <Badge key={i} variant="secondary" className="text-xs bg-primary/10 text-primary">
                         {program}
                       </Badge>
                     ))}
                     {school.programs.length > 3 && (
-                      <Badge variant="secondary" className="text-xs">
+                      <Badge variant="secondary" className="text-xs bg-primary/10 text-primary">
                         +{school.programs.length - 3}
                       </Badge>
                     )}
@@ -310,16 +370,16 @@ const EcolesPartenaires = () => {
                   <div className="space-y-2 text-sm mb-4 flex-1">
                     {school.website && (
                       <a href={school.website} target="_blank" rel="noopener noreferrer" 
-                         className="flex items-center gap-2 text-primary hover:underline">
+                         className="flex items-center gap-2 text-primary hover:underline group">
                         <Globe className="w-4 h-4" />
                         Site web
-                        <ExternalLink className="w-3 h-3 ml-auto" />
+                        <ExternalLink className="w-3 h-3 ml-auto opacity-0 group-hover:opacity-100 transition-opacity" />
                       </a>
                     )}
                     {school.email && (
                       <div className="flex items-center gap-2 text-muted-foreground">
                         <Mail className="w-4 h-4" />
-                        {school.email}
+                        <span className="truncate">{school.email}</span>
                       </div>
                     )}
                     {school.phone && (
@@ -330,9 +390,9 @@ const EcolesPartenaires = () => {
                     )}
                   </div>
 
-                  {/* Bouton Voir le profil - LIEN MIS À JOUR */}
+                  {/* Bouton Voir le profil */}
                   <Link to={`/ecole/${school.id}`}>
-                    <Button className="w-full gap-2 mt-auto">
+                    <Button className="w-full gap-2 mt-auto bg-gradient-to-r from-primary to-primary/90 hover:from-primary/90 hover:to-primary text-white shadow-md hover:shadow-lg transition-all">
                       Voir le profil
                       <ChevronRight className="w-4 h-4" />
                     </Button>
@@ -345,15 +405,15 @@ const EcolesPartenaires = () => {
 
         {/* Message si aucun résultat */}
         {filteredSchools.length === 0 && (
-          <div className="text-center py-12">
+          <div className="text-center py-12 bg-muted/30 rounded-2xl border-2 border-dashed">
             <Building2 className="w-16 h-16 mx-auto mb-4 text-muted-foreground/50" />
             <h3 className="text-xl font-semibold mb-2">Aucune école trouvée</h3>
-            <p className="text-muted-foreground">
+            <p className="text-muted-foreground mb-4">
               Aucune école ne correspond à vos critères de recherche.
             </p>
             <Button 
               variant="outline" 
-              className="mt-4"
+              className="mt-2 border-primary text-primary hover:bg-primary hover:text-white"
               onClick={() => {
                 setSearchQuery("");
                 setFilterCity("Toutes");
@@ -366,9 +426,10 @@ const EcolesPartenaires = () => {
       </section>
 
       {/* Section CTA */}
-      <section className="bg-gradient-to-r from-accent to-accent/80 text-accent-foreground py-16">
-        <div className="container mx-auto px-4 text-center">
-          <h2 className="text-3xl font-display font-bold mb-4">
+      <section className="bg-gradient-to-r from-accent to-accent/90 text-accent-foreground py-16 relative overflow-hidden">
+        <div className="absolute inset-0 bg-grid-pattern opacity-10" />
+        <div className="container mx-auto px-4 text-center relative z-10">
+          <h2 className="text-3xl md:text-4xl font-display font-bold mb-4">
             Votre école n'est pas encore partenaire ?
           </h2>
           <p className="text-lg opacity-90 max-w-2xl mx-auto mb-8">
@@ -376,13 +437,13 @@ const EcolesPartenaires = () => {
           </p>
           <div className="flex flex-col sm:flex-row gap-4 justify-center">
             <Link to="/devenir-partenaire">
-              <Button size="lg" variant="secondary" className="gap-2 w-full sm:w-auto">
+              <Button size="lg" variant="secondary" className="gap-2 w-full sm:w-auto shadow-lg hover:shadow-xl transition-all">
                 <Building2 className="w-5 h-5" />
                 Devenir partenaire
               </Button>
             </Link>
             <Link to="/contact">
-              <Button size="lg" variant="outline" className="bg-white/10 border-white/20 text-white hover:bg-white/20 w-full sm:w-auto">
+              <Button size="lg" variant="outline" className="bg-white/10 border-white/30 text-white hover:bg-white/20 w-full sm:w-auto shadow-lg hover:shadow-xl transition-all">
                 <Mail className="w-5 h-5 mr-2" />
                 Nous contacter
               </Button>

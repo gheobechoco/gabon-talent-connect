@@ -29,7 +29,7 @@ const Header = () => {
       return [
         ...base,
         { label: "Offres d'emploi", href: "/jobs" },
-        { label: "Mon PorteCV", href: "/creer-portecv" },
+        { label: "Mon PorteCV", href: "/student/portecv/create" },
         { label: "Mes candidatures", href: "/dashboard/applications" },
       ];
     }

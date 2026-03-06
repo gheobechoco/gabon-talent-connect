@@ -2,6 +2,7 @@ import { useEffect } from "react";
 import { useNavigate, Link } from "react-router-dom";
 import { motion } from "framer-motion";
 import { useAuth } from "@/contexts/AuthContext";
+import { useFavorites } from "@/hooks/useFavorites";
 import Header from "@/components/layout/Header";
 import Footer from "@/components/layout/Footer";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
@@ -21,10 +22,12 @@ import {
   Eye,
   Settings,
   ChevronRight,
+  Heart
 } from "lucide-react";
 
 const Dashboard = () => {
   const { user, profile, roles, isLoading, primaryRole } = useAuth();
+  const { getFavoriteCount } = useFavorites();
   const navigate = useNavigate();
 
   useEffect(() => {
@@ -98,7 +101,7 @@ const Dashboard = () => {
           <CardContent>
             <div className="text-2xl font-bold">En cours</div>
             <p className="text-xs text-muted-foreground">45% complété</p>
-            <Link to="/portecv/edit">
+            <Link to="/student/portecv/create">
               <Button variant="link" className="px-0 mt-2">
                 Continuer <ChevronRight className="w-4 h-4 ml-1" />
               </Button>
@@ -188,117 +191,149 @@ const Dashboard = () => {
     </div>
   );
 
-  const renderRecruiterDashboard = () => (
-    <div className="space-y-6">
-      <div className="grid grid-cols-1 md:grid-cols-4 gap-6">
-        <Card className="hover:shadow-lg transition-shadow">
-          <CardHeader className="flex flex-row items-center justify-between pb-2">
-            <CardTitle className="text-sm font-medium">Annonces actives</CardTitle>
-            <FileText className="w-4 h-4 text-muted-foreground" />
-          </CardHeader>
-          <CardContent>
-            <div className="text-2xl font-bold">0</div>
-            <Link to="/recruiter/post-job">
-              <Button variant="link" className="px-0 mt-2">
-                Publier <ChevronRight className="w-4 h-4 ml-1" />
-              </Button>
-            </Link>
-          </CardContent>
-        </Card>
+  const renderRecruiterDashboard = () => {
+    const favoriteCount = getFavoriteCount();
 
-        <Card className="hover:shadow-lg transition-shadow">
-          <CardHeader className="flex flex-row items-center justify-between pb-2">
-            <CardTitle className="text-sm font-medium">Candidatures reçues</CardTitle>
-            <Users className="w-4 h-4 text-muted-foreground" />
-          </CardHeader>
-          <CardContent>
-            <div className="text-2xl font-bold">0</div>
-            <Link to="/recruiter/applications">
-              <Button variant="link" className="px-0 mt-2">
-                Voir <ChevronRight className="w-4 h-4 ml-1" />
-              </Button>
-            </Link>
-          </CardContent>
-        </Card>
+    return (
+      <div className="space-y-6">
+        <div className="grid grid-cols-1 md:grid-cols-4 gap-6">
+          <Card className="hover:shadow-lg transition-shadow">
+            <CardHeader className="flex flex-row items-center justify-between pb-2">
+              <CardTitle className="text-sm font-medium">Annonces actives</CardTitle>
+              <FileText className="w-4 h-4 text-muted-foreground" />
+            </CardHeader>
+            <CardContent>
+              <div className="text-2xl font-bold">0</div>
+              <Link to="/recruiter/post-job">
+                <Button variant="link" className="px-0 mt-2">
+                  Publier <ChevronRight className="w-4 h-4 ml-1" />
+                </Button>
+              </Link>
+            </CardContent>
+          </Card>
 
-        <Card className="hover:shadow-lg transition-shadow">
-          <CardHeader className="flex flex-row items-center justify-between pb-2">
-            <CardTitle className="text-sm font-medium">CVthèque</CardTitle>
-            <Eye className="w-4 h-4 text-muted-foreground" />
-          </CardHeader>
-          <CardContent>
-            <div className="text-2xl font-bold">∞</div>
-            <Link to="/cvtheque">
-              <Button variant="link" className="px-0 mt-2">
-                Explorer <ChevronRight className="w-4 h-4 ml-1" />
-              </Button>
-            </Link>
-          </CardContent>
-        </Card>
+          <Card className="hover:shadow-lg transition-shadow">
+            <CardHeader className="flex flex-row items-center justify-between pb-2">
+              <CardTitle className="text-sm font-medium">Candidatures reçues</CardTitle>
+              <Users className="w-4 h-4 text-muted-foreground" />
+            </CardHeader>
+            <CardContent>
+              <div className="text-2xl font-bold">0</div>
+              <Link to="/recruiter/applications">
+                <Button variant="link" className="px-0 mt-2">
+                  Voir <ChevronRight className="w-4 h-4 ml-1" />
+                </Button>
+              </Link>
+            </CardContent>
+          </Card>
 
-        <Card className="hover:shadow-lg transition-shadow">
-          <CardHeader className="flex flex-row items-center justify-between pb-2">
-            <CardTitle className="text-sm font-medium">Panier</CardTitle>
-            <TrendingUp className="w-4 h-4 text-muted-foreground" />
-          </CardHeader>
-          <CardContent>
-            <div className="text-2xl font-bold">0</div>
-            <Link to="/checkout">
-              <Button variant="link" className="px-0 mt-2">
-                Voir <ChevronRight className="w-4 h-4 ml-1" />
-              </Button>
-            </Link>
-          </CardContent>
-        </Card>
+          <Card className="hover:shadow-lg transition-shadow">
+            <CardHeader className="flex flex-row items-center justify-between pb-2">
+              <CardTitle className="text-sm font-medium">CVthèque</CardTitle>
+              <Eye className="w-4 h-4 text-muted-foreground" />
+            </CardHeader>
+            <CardContent>
+              <div className="text-2xl font-bold">∞</div>
+              <Link to="/cvtheque">
+                <Button variant="link" className="px-0 mt-2">
+                  Explorer <ChevronRight className="w-4 h-4 ml-1" />
+                </Button>
+              </Link>
+            </CardContent>
+          </Card>
+
+          <Card className="hover:shadow-lg transition-shadow">
+            <CardHeader className="flex flex-row items-center justify-between pb-2">
+              <CardTitle className="text-sm font-medium">Panier</CardTitle>
+              <TrendingUp className="w-4 h-4 text-muted-foreground" />
+            </CardHeader>
+            <CardContent>
+              <div className="text-2xl font-bold">0</div>
+              <Link to="/checkout">
+                <Button variant="link" className="px-0 mt-2">
+                  Voir <ChevronRight className="w-4 h-4 ml-1" />
+                </Button>
+              </Link>
+            </CardContent>
+          </Card>
+
+          {/* Nouvelle carte Mes favoris */}
+          <Card className="hover:shadow-lg transition-shadow">
+            <CardHeader className="flex flex-row items-center justify-between pb-2">
+              <CardTitle className="text-sm font-medium">Mes favoris</CardTitle>
+              <Heart className="w-4 h-4 text-accent fill-accent" />
+            </CardHeader>
+            <CardContent>
+              <div className="text-2xl font-bold">{favoriteCount}</div>
+              <p className="text-xs text-muted-foreground">Profils sauvegardés</p>
+              <Link to="/recruiter/favoris">
+                <Button variant="link" className="px-0 mt-2">
+                  Voir mes favoris <ChevronRight className="w-4 h-4 ml-1" />
+                </Button>
+              </Link>
+            </CardContent>
+          </Card>
+        </div>
+
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+          <Card>
+            <CardHeader>
+              <CardTitle>Actions rapides</CardTitle>
+            </CardHeader>
+            <CardContent className="space-y-3">
+              <Link to="/recruiter/post-job" className="block">
+                <Button className="w-full justify-start gap-3">
+                  <Plus className="w-4 h-4" />
+                  Publier une annonce
+                </Button>
+              </Link>
+              <Link to="/cvtheque" className="block">
+                <Button variant="outline" className="w-full justify-start gap-3">
+                  <Users className="w-4 h-4" />
+                  Parcourir la CVthèque
+                </Button>
+              </Link>
+              <Link to="/recruiter/applications" className="block">
+                <Button variant="outline" className="w-full justify-start gap-3">
+                  <FileText className="w-4 h-4" />
+                  Gérer les candidatures
+                </Button>
+              </Link>
+              <Link to="/recruiter/favoris" className="block">
+                <Button variant="outline" className="w-full justify-start gap-3">
+                  <Heart className="w-4 h-4 text-accent" />
+                  Voir mes favoris
+                  {favoriteCount > 0 && (
+                    <Badge variant="secondary" className="ml-auto bg-accent text-white">
+                      {favoriteCount}
+                    </Badge>
+                  )}
+                </Button>
+              </Link>
+              <Link to="/espace-recruteur" className="block">
+                <Button variant="outline" className="w-full justify-start gap-3">
+                  <Building2 className="w-4 h-4" />
+                  Voir les packs et tarifs
+                </Button>
+              </Link>
+            </CardContent>
+          </Card>
+
+          <Card>
+            <CardHeader>
+              <CardTitle>Dernières candidatures</CardTitle>
+            </CardHeader>
+            <CardContent>
+              <div className="text-center py-8 text-muted-foreground">
+                <Users className="w-12 h-12 mx-auto mb-4 opacity-50" />
+                <p>Aucune candidature pour le moment</p>
+              </div>
+            </CardContent>
+          </Card>
+        </div>
       </div>
-
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-        <Card>
-          <CardHeader>
-            <CardTitle>Actions rapides</CardTitle>
-          </CardHeader>
-          <CardContent className="space-y-3">
-            <Link to="/recruiter/post-job" className="block">
-              <Button className="w-full justify-start gap-3">
-                <Plus className="w-4 h-4" />
-                Publier une annonce
-              </Button>
-            </Link>
-            <Link to="/cvtheque" className="block">
-              <Button variant="outline" className="w-full justify-start gap-3">
-                <Users className="w-4 h-4" />
-                Parcourir la CVthèque
-              </Button>
-            </Link>
-            <Link to="/recruiter/applications" className="block">
-              <Button variant="outline" className="w-full justify-start gap-3">
-                <FileText className="w-4 h-4" />
-                Gérer les candidatures
-              </Button>
-            </Link>
-            <Link to="/espace-recruteur" className="block">
-              <Button variant="outline" className="w-full justify-start gap-3">
-                <Building2 className="w-4 h-4" />
-                Voir les packs et tarifs
-              </Button>
-            </Link>
-          </CardContent>
-        </Card>
-
-        <Card>
-          <CardHeader>
-            <CardTitle>Dernières candidatures</CardTitle>
-          </CardHeader>
-          <CardContent>
-            <div className="text-center py-8 text-muted-foreground">
-              <Users className="w-12 h-12 mx-auto mb-4 opacity-50" />
-              <p>Aucune candidature pour le moment</p>
-            </div>
-          </CardContent>
-        </Card>
-      </div>
-    </div>
-  );
+    );
+  };
 
   const renderSchoolDashboard = () => (
     <div className="space-y-6">

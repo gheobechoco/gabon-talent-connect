@@ -106,10 +106,10 @@ const About = () => {
     <div className="min-h-screen bg-background flex flex-col">
       <Header />
 
-      {/* Hero Section */}
-      <section className="bg-gradient-to-br from-primary to-primary/90 text-primary-foreground py-20">
+      {/* Hero Section - Couleur modifiée comme la page Jobs */}
+      <section className="bg-gradient-to-b from-white to-gray-50 text-foreground py-20 border-b border-gray-100">
         <div className="container mx-auto px-4">
-          <Link to="/" className="inline-flex items-center gap-2 text-primary-foreground/80 hover:text-primary-foreground mb-8 transition-colors">
+          <Link to="/" className="inline-flex items-center gap-2 text-muted-foreground hover:text-foreground mb-8 transition-colors">
             <ArrowLeft className="w-4 h-4" />
             Retour à l'accueil
           </Link>
@@ -120,10 +120,10 @@ const About = () => {
             transition={{ duration: 0.5 }}
             className="max-w-3xl mx-auto text-center"
           >
-            <h1 className="text-4xl md:text-5xl lg:text-6xl font-display font-bold mb-6">
+            <h1 className="text-4xl md:text-5xl lg:text-6xl font-display font-bold mb-6 text-foreground">
               Notre mission : connecter les talents gabonais aux opportunités
             </h1>
-            <p className="text-xl text-primary-foreground/90 mb-8">
+            <p className="text-xl text-muted-foreground mb-8">
               PorteCV est né d'un constat simple : trop de jeunes diplômés peinent à trouver leur premier emploi, 
               tandis que les entreprises cherchent des profils certifiés et qualifiés.
             </p>

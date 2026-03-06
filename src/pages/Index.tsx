@@ -259,7 +259,7 @@ const Index = () => {
                 "Assistant IA pour optimiser votre profil",
               ]}
               ctaLabel="Créer mon PorteCV"
-              ctaHref="/creer-portecv"
+              ctaHref="/student/portecv/create"
               variant="student"
               index={0}
             />

@@ -1,13 +1,13 @@
+@import url('https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,100..1000;1,9..40,100..1000&family=Playfair+Display:wght@400;500;600;700&display=swap');
+
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
 
-@import url('https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,100..1000;1,9..40,100..1000&family=Playfair+Display:wght@400;500;600;700&display=swap');
-
 @layer base {
   :root {
-    /* Institutional Gabonese palette */
-    --background: 210 20% 98%;
+    /* Fond bleu très clair */
+    --background: 210, 100%, 98%; /* #F5FAFF */
     --foreground: 215 25% 15%;
 
     --card: 0 0% 100%;
@@ -16,8 +16,8 @@
     --popover: 0 0% 100%;
     --popover-foreground: 215 25% 15%;
 
-    /* Bordeaux Red - Primary institutional color */
-    --primary: 345 75% 39%;
+    /* Bleu #136AD5 comme couleur primaire */
+    --primary: 213, 85%, 45%; /* #136AD5 */
     --primary-foreground: 0 0% 100%;
 
     /* Navy Blue - Secondary */
@@ -28,8 +28,8 @@
     --muted: 210 15% 95%;
     --muted-foreground: 215 15% 45%;
 
-    /* Gold accent */
-    --accent: 40 95% 55%;
+    /* Gold accent - gardé */
+    --accent: 40 95% 55%; /* #F5B01B */
     --accent-foreground: 215 25% 15%;
 
     --destructive: 0 84% 60%;
@@ -37,7 +37,7 @@
 
     --border: 210 20% 88%;
     --input: 210 20% 88%;
-    --ring: 345 75% 39%;
+    --ring: 213, 85%, 45%; /* #136AD5 */
 
     --radius: 0.5rem;
 
@@ -55,15 +55,15 @@
     --info: 200 85% 50%;
 
     /* Gradients */
-    --gradient-hero: linear-gradient(135deg, hsl(345 75% 39%) 0%, hsl(345 80% 30%) 100%);
-    --gradient-card: linear-gradient(180deg, hsl(0 0% 100%) 0%, hsl(210 20% 98%) 100%);
-    --gradient-gold: linear-gradient(135deg, hsl(40 95% 55%) 0%, hsl(35 90% 50%) 100%);
+    --gradient-hero: linear-gradient(135deg, #136AD5 0%, #0E4FA0 100%);
+    --gradient-card: linear-gradient(180deg, hsl(0 0% 100%) 0%, #F5FAFF 100%);
+    --gradient-gold: linear-gradient(135deg, #F5B01B 0%, #D48D0C 100%);
 
     /* Shadows */
-    --shadow-sm: 0 2px 8px -2px hsl(215 25% 15% / 0.08);
-    --shadow-md: 0 8px 24px -8px hsl(215 25% 15% / 0.12);
-    --shadow-lg: 0 16px 48px -16px hsl(215 25% 15% / 0.16);
-    --shadow-burgundy: 0 8px 24px -8px hsl(345 75% 39% / 0.25);
+    --shadow-sm: 0 2px 8px -2px #136AD5 / 0.08;
+    --shadow-md: 0 8px 24px -8px #136AD5 / 0.12;
+    --shadow-lg: 0 16px 48px -16px #136AD5 / 0.16;
+    --shadow-burgundy: 0 8px 24px -8px #136AD5 / 0.25;
 
     --sidebar-background: 0 0% 98%;
     --sidebar-foreground: 240 5.3% 26.1%;
@@ -85,7 +85,7 @@
     --popover: 215 25% 13%;
     --popover-foreground: 210 20% 95%;
 
-    --primary: 345 70% 50%;
+    --primary: 213, 85%, 50%;
     --primary-foreground: 0 0% 100%;
 
     --secondary: 210 45% 35%;
@@ -102,7 +102,7 @@
 
     --border: 215 20% 22%;
     --input: 215 20% 22%;
-    --ring: 345 70% 50%;
+    --ring: 213, 85%, 50%;
 
     --sidebar-background: 240 5.9% 10%;
     --sidebar-foreground: 240 4.8% 95.9%;
@@ -160,6 +160,24 @@
     @apply bg-accent text-accent-foreground font-semibold px-6 py-3 rounded-full 
            hover:opacity-90 transition-all duration-200 shadow-md;
   }
+  
+  .btn-primary {
+    @apply bg-primary text-primary-foreground font-semibold px-6 py-3 rounded-full 
+           hover:bg-primary/90 transition-all duration-200 shadow-md;
+  }
+  
+  .btn-outline-primary {
+    @apply border-2 border-primary text-primary font-semibold px-6 py-3 rounded-full 
+           hover:bg-primary/10 transition-all duration-200;
+  }
+  
+  .badge-gabon {
+    @apply bg-gradient-to-r from-green-600 via-yellow-500 to-blue-600 text-white;
+  }
+  
+  .flag-divider {
+    @apply h-1 w-full bg-gradient-to-r from-green-600 via-yellow-500 to-blue-600;
+  }
 }
 
 /* Enhanced animations */
@@ -170,10 +188,10 @@
 
 @keyframes pulse-glow {
   0%, 100% { 
-    box-shadow: 0 0 20px hsl(345 75% 39% / 0.3);
+    box-shadow: 0 0 20px #136AD5 / 0.3;
   }
   50% { 
-    box-shadow: 0 0 40px hsl(345 75% 39% / 0.5);
+    box-shadow: 0 0 40px #136AD5 / 0.5;
   }
 }
 
@@ -244,14 +262,41 @@ html {
 
 .bg-grid-pattern-primary {
   background-image: 
-    linear-gradient(to right, hsl(var(--primary) / 0.1) 1px, transparent 1px),
-    linear-gradient(to bottom, hsl(var(--primary) / 0.1) 1px, transparent 1px);
+    linear-gradient(to right, #136AD5 / 0.1 1px, transparent 1px),
+    linear-gradient(to bottom, #136AD5 / 0.1 1px, transparent 1px);
   background-size: 20px 20px;
 }
 
 .bg-grid-pattern-accent {
   background-image: 
-    linear-gradient(to right, hsl(var(--accent) / 0.1) 1px, transparent 1px),
-    linear-gradient(to bottom, hsl(var(--accent) / 0.1) 1px, transparent 1px);
+    linear-gradient(to right, #F5B01B / 0.1 1px, transparent 1px),
+    linear-gradient(to bottom, #F5B01B / 0.1 1px, transparent 1px);
   background-size: 20px 20px;
+}
+
+/* ===== GABON FLAG PATTERNS ===== */
+.bg-gabon-flag-pattern {
+  background: linear-gradient(
+    135deg,
+    #16A34A 0%,
+    #16A34A 33.33%,
+    #EAB308 33.33%,
+    #EAB308 66.66%,
+    #2563EB 66.66%,
+    #2563EB 100%
+  );
+  background-size: 100% 100%;
+}
+
+.bg-gabon-flag-stripes {
+  background: repeating-linear-gradient(
+    45deg,
+    #16A34A,
+    #16A34A 20px,
+    #EAB308 20px,
+    #EAB308 40px,
+    #2563EB 40px,
+    #2563EB 60px
+  );
+  opacity: 0.1;
 }

@@ -9,9 +9,20 @@ import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Label } from "@/components/ui/label";
 import { 
-  ArrowLeft, Mail, Phone, MapPin, Send, 
-  CheckCircle2, Clock, MessageSquare, Users,
-  Building2, GraduationCap, Briefcase
+  ArrowLeft, 
+  Mail, 
+  Phone, 
+  MapPin, 
+  Send, 
+  CheckCircle2, 
+  Clock, 
+  MessageSquare, 
+  Users,
+  Building2, 
+  GraduationCap, 
+  Briefcase,
+  Sparkles,
+  ChevronRight
 } from "lucide-react";
 
 const Contact = () => {
@@ -87,24 +98,32 @@ const Contact = () => {
       <Header />
       
       <main className="flex-1">
-        {/* Hero Section */}
-        <section className="bg-gradient-to-r from-primary to-primary/80 text-primary-foreground py-16">
+        {/* Hero Section - Style comme la page Jobs */}
+        <section className="bg-gradient-to-b from-white to-gray-50 text-foreground py-16 border-b border-gray-100">
           <div className="container mx-auto px-4">
-            <Link to="/" className="inline-flex items-center gap-2 text-primary-foreground/80 hover:text-primary-foreground mb-8 transition-colors">
-              <ArrowLeft className="w-4 h-4" />
-              Retour à l'accueil
-            </Link>
-            
+            {/* Fil d'Ariane */}
+            <nav className="flex items-center gap-2 text-sm text-muted-foreground mb-8">
+              <Link to="/" className="hover:text-primary transition-colors">Accueil</Link>
+              <ChevronRight className="w-4 h-4" />
+              <span className="text-foreground font-medium">Contact</span>
+            </nav>
+
             <motion.div
               initial={{ opacity: 0, y: 20 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.5 }}
-              className="max-w-3xl"
+              className="max-w-3xl mx-auto text-center"
             >
+              {/* Badge */}
+              <div className="inline-flex items-center gap-2 bg-primary/10 text-primary px-4 py-2 rounded-full mb-6">
+                <MessageSquare className="w-4 h-4" />
+                <span className="text-sm font-semibold">Support & Assistance</span>
+              </div>
+
               <h1 className="text-4xl md:text-5xl font-display font-bold mb-4">
                 Contactez-nous
               </h1>
-              <p className="text-xl text-primary-foreground/90">
+              <p className="text-lg text-muted-foreground max-w-2xl mx-auto">
                 Une question ? Un projet ? Notre équipe est là pour vous répondre.
               </p>
             </motion.div>

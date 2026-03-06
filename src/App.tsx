@@ -40,7 +40,6 @@ import Applications from "./pages/dashboard/Applications";
 // Pages étudiant
 import PorteCVCreate from "./pages/student/PorteCVCreate";
 import PorteCVEdit from "./pages/student/PorteCVEdit";
-import CreerPorteCV from "./pages/CreerPorteCV";
 import PublierAnnonce from "./pages/PublierAnnonce";
 
 // Pages école
@@ -97,7 +96,6 @@ const App = () => (
             {/* ═══════ Routes étudiant protégées ═══════ */}
             <Route path="/student/portecv/create" element={<RequireAuth><RequireRole allowedRoles={["student"]}><PorteCVCreate /></RequireRole></RequireAuth>} />
             <Route path="/portecv/edit" element={<RequireAuth><RequireRole allowedRoles={["student"]}><PorteCVEdit /></RequireRole></RequireAuth>} />
-            <Route path="/creer-portecv" element={<RequireAuth><RequireRole allowedRoles={["student"]}><CreerPorteCV /></RequireRole></RequireAuth>} />
             <Route path="/dashboard/applications" element={<RequireAuth><Applications /></RequireAuth>} />
 
             {/* ═══════ Routes recruteur protégées ═══════ */}

@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useCallback } from "react";
 import { useAuth } from "@/contexts/AuthContext";
 import { useToast } from "./use-toast";
 
@@ -18,14 +18,16 @@ export const useFavorites = () => {
   const [favorites, setFavorites] = useState<string[]>([]);
   const [favoriteJobs, setFavoriteJobs] = useState<FavoriteJob[]>([]);
   const [loading, setLoading] = useState(false);
+  const [initialized, setInitialized] = useState(false);
 
   // Charger les favoris depuis le localStorage au montage
   useEffect(() => {
-    if (user) {
+    if (user && !initialized) {
       loadFavorites();
-    } else {
+    } else if (!user) {
       setFavorites([]);
       setFavoriteJobs([]);
+      setInitialized(false);
     }
   }, [user]);
 
@@ -36,19 +38,17 @@ export const useFavorites = () => {
       const stored = localStorage.getItem(`favorites-${user?.id}`);
       const favoriteIds = stored ? JSON.parse(stored) : [];
       setFavorites(favoriteIds);
+      setInitialized(true);
 
-      // Si vous voulez charger les détails des offres favorites
+      // Charger les détails des offres favorites
       if (favoriteIds.length > 0) {
         // Simuler un appel API pour récupérer les détails
-        // const response = await fetch(`/api/jobs?ids=${favoriteIds.join(',')}`);
-        // const jobs = await response.json();
-        
-        // Pour l'exemple, on utilise des données mockées
+        // À remplacer par un vrai appel API plus tard
         const mockFavoriteJobs: FavoriteJob[] = favoriteIds.map((id: string, index: number) => ({
           id,
-          title: `Offre ${index + 1}`,
+          title: `Développeur Fullstack Junior ${index + 1}`,
           company: "Entreprise Partenaire",
-          location: "Libreville",
+          location: "Libreville, Gabon",
           contractType: "CDI",
           salary: "400-600k FCFA",
           savedAt: new Date().toISOString(),
@@ -69,6 +69,10 @@ export const useFavorites = () => {
     }
   };
 
+  const isSaved = useCallback((jobId: string) => {
+    return favorites.includes(jobId);
+  }, [favorites]);
+
   const toggleSave = async (jobId: string, jobDetails?: Partial<FavoriteJob>) => {
     if (!user) {
       toast({
@@ -80,11 +84,14 @@ export const useFavorites = () => {
     }
 
     try {
+      const wasSaved = favorites.includes(jobId);
       let newFavorites: string[];
       
-      if (favorites.includes(jobId)) {
+      if (wasSaved) {
         // Retirer des favoris
         newFavorites = favorites.filter(id => id !== jobId);
+        setFavoriteJobs(prev => prev.filter(job => job.id !== jobId));
+        
         toast({
           title: "Offre retirée",
           description: "L'offre a été retirée de vos favoris",
@@ -119,12 +126,6 @@ export const useFavorites = () => {
       // Sauvegarder dans le localStorage
       localStorage.setItem(`favorites-${user.id}`, JSON.stringify(newFavorites));
 
-      // Optionnel : sauvegarder sur le serveur
-      // await fetch(`/api/users/${user.id}/favorites`, {
-      //   method: 'PUT',
-      //   body: JSON.stringify({ favorites: newFavorites })
-      // });
-
       return true;
 
     } catch (error) {
@@ -136,10 +137,6 @@ export const useFavorites = () => {
       });
       return false;
     }
-  };
-
-  const isSaved = (jobId: string) => {
-    return favorites.includes(jobId);
   };
 
   const clearFavorites = async () => {
@@ -155,11 +152,6 @@ export const useFavorites = () => {
         description: "Tous vos favoris ont été supprimés",
       });
 
-      // Optionnel : sauvegarder sur le serveur
-      // await fetch(`/api/users/${user.id}/favorites`, {
-      //   method: 'DELETE'
-      // });
-
     } catch (error) {
       console.error("Erreur lors de l'effacement des favoris:", error);
       toast({
@@ -170,18 +162,19 @@ export const useFavorites = () => {
     }
   };
 
-  const getFavoriteJobs = () => {
+  const getFavoriteJobs = useCallback(() => {
     return favoriteJobs;
-  };
+  }, [favoriteJobs]);
 
-  const getFavoriteCount = () => {
+  const getFavoriteCount = useCallback(() => {
     return favorites.length;
-  };
+  }, [favorites]);
 
   return {
     favorites,
     favoriteJobs,
     loading,
+    initialized,
     toggleSave,
     isSaved,
     clearFavorites,
