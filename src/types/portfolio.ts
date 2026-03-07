@@ -13,24 +13,18 @@ export interface PortfolioData {
     skillsCount: number;
     description: string;
     photo?: string;
+    photoUrl?: string;
   };
 
   // SECTION 2: VideoAndLanguage
   video: {
     url: string;
     transcript: string;
-    title: string;        // "Ma Présentation en Vidéo"
-    subtitle: string;     // "Découvrez mon parcours et mes ambitions"
+    title: string;
+    subtitle: string;
   };
 
-  languages: Array<{
-    code: string;
-    name: string;
-    flag: string;         // "🇫🇷", "🇬🇧", etc.
-    level: string;        // "C2 - Natif", "B2 - Avancé", etc.
-    audioUrl?: string;    // URL audio optionnelle
-    isNative: boolean;
-  }>;
+  languages: Language[];
 
   // SECTION 3: Skills
   digitalSkills: {
@@ -46,42 +40,23 @@ export interface PortfolioData {
     }>;
   };
 
-  experiences: Array<{
-    company: string;      // "Restaurant Chez Maman Gabonaise"
-    position: string;     // "Serveur & Gestion de Salle"
-    period: string;       // "Étés 2022-2023"
-    imageUrl?: string;    // URL image optionnelle
-    skills: Array<{
-      name: string;       // "Gestion de Flux Clients"
-      percentage: number; // 90
-    }>;
-    result: string;       // "+15% de pourboires"
-  }>;
+  experiences: Experience[];
 
   // SECTION 4: Documents
-  documents: Array<{
-    title: string;        // "Curriculum Vitae"
-    type: string;         // "CV", "Certificat", "Diplôme"
-    description: string;  // "CV complet avec parcours académique et projets"
-    size: string;         // "245 KB"
-    badge: string;        // "Mis à jour", "Nouveau", "Premium"
-    color: string;        // Tailwind gradient: "from-accent to-accent-light"
-    file?: File;          // Fichier uploadé
-    fileUrl?: string;     // URL du fichier (si stocké)
-  }>;
+  documents: Document[];
 
   // SECTION 5: Appointment
   appointment: {
-    title: string;        // "Prêt à Me Rencontrer ?"
-    subtitle: string;     // "Planifiez un entretien directement..."
-    notificationEmail: string; // "contact@example.com"
-    calendlyUrl: string;  // Lien Calendly
+    title: string;
+    subtitle: string;
+    notificationEmail: string;
+    calendlyUrl: string;
     showNotifications: boolean;
   };
 
   // SECTION 6: Footer
   footer: {
-    description: string;  // "Étudiant passionné transformant..."
+    description: string;
     email: string;
     phone: string;
     location: string;
@@ -89,7 +64,8 @@ export interface PortfolioData {
     whatsappUrl?: string;
     twitterUrl?: string;
     githubUrl?: string;
-    developerCredit: string; // "Développé par Geoff MOUELET"
+    developerCredit: string;
+    fullName?: string;
   };
 
   // Metadata
@@ -98,6 +74,107 @@ export interface PortfolioData {
     updatedAt: string;
     version: string;
     locale: 'fr' | 'en';
+  };
+}
+
+export interface Language {
+  code: string;
+  name: string;
+  flag: string;
+  level: string;
+  audioUrl: string;
+  audioTranscript: string;
+  isNative: boolean;
+}
+
+export interface Experience {
+  company: string;
+  position: string;
+  period: string;
+  location?: string;
+  description: string;
+  imageUrl?: string;
+  imageFile?: File;
+  skills: Array<{
+    name: string;
+    percentage: number;
+    skillId?: string;
+  }>;
+  result: string;
+}
+
+export interface Document {
+  title: string;
+  type: string;
+  description: string;
+  size: string;
+  badge: string;
+  color: string;
+  file?: File;
+  fileUrl: string;
+}
+
+export interface PreviewData {
+  hero: {
+    name: string;
+    title: string;
+    tagline: string;
+    isFreelance: boolean;
+    roles: string[];
+    searchTypes: string[];
+    projectsCount: number;
+    skillsCount: number;
+    photoUrl: string;
+    description: string;
+  };
+  video: {
+    url: string;
+    transcript: string;
+    title: string;
+    subtitle: string;
+  };
+  languages: Array<{
+    code: string;
+    name: string;
+    flag: string;
+    level: string;
+    audioUrl?: string;
+    audioTranscript?: string;
+    isNative: boolean;
+  }>;
+  digitalSkills: {
+    officeSuite: Array<{ name: string; description: string; percentage: number }>;
+    managementTools: Array<{ name: string; description: string; percentage: number }>;
+  };
+  experiences: Array<{
+    company: string;
+    position: string;
+    period: string;
+    result: string;
+    skills: Array<{ name: string; percentage: number }>;
+    imageUrl?: string;
+    description?: string;
+  }>;
+  documents: Array<{
+    title: string;
+    type: string;
+    badge: string;
+    color: string;
+    description: string;
+    size: string;
+  }>;
+  appointment: {
+    title: string;
+    calendlyUrl: string;
+    notificationEmail: string;
+  };
+  footer: {
+    email: string;
+    phone: string;
+    location: string;
+    linkedinUrl: string;
+    whatsappUrl: string;
+    description: string;
   };
 }
 
@@ -126,6 +203,8 @@ export const DEFAULT_PORTFOLIO: PortfolioData = {
       name: "Français",
       flag: "🇫🇷",
       level: "C2 - Natif",
+      audioUrl: "",
+      audioTranscript: "",
       isNative: true,
     }
   ],

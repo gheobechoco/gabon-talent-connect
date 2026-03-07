@@ -66,6 +66,8 @@ export const VideoAndLanguageStep: React.FC<VideoAndLanguageStepProps> = ({
       name: "Anglais",
       flag: "🇬🇧",
       level: "B1 - Intermédiaire",
+      audioUrl: "",
+      audioTranscript: "",
       isNative: false,
     });
   };

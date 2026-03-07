@@ -44,6 +44,7 @@ export const DocumentsStep: React.FC<DocumentsStepProps> = ({ onNext, onPrev }) 
       size: "",
       badge: "Mis à jour",
       color: "from-accent to-accent-light",
+      fileUrl: "",
     });
   };
 
