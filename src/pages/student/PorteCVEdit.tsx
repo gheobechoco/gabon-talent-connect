@@ -1,96 +1,54 @@
 import { useState, useEffect } from "react";
-import { useNavigate } from "react-router-dom";
-import { motion } from "framer-motion";
+import { useNavigate, useParams } from "react-router-dom";
+import { motion, AnimatePresence } from "framer-motion";
 import { useAuth } from "@/contexts/AuthContext";
 import { supabase } from "@/integrations/supabase/client";
 import Header from "@/components/layout/Header";
 import Footer from "@/components/layout/Footer";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
-import { Textarea } from "@/components/ui/textarea";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { Progress } from "@/components/ui/progress";
+import { Card } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
+import { Progress } from "@/components/ui/progress";
 import { useToast } from "@/hooks/use-toast";
-import {
-  porteCVSchema,
-  educationItemSchema,
-  experienceItemSchema,
-  skillItemSchema,
-  projectItemSchema,
-  validateWithSchema,
-} from "@/lib/validations";
-import {
-  User,
-  GraduationCap,
-  Briefcase,
-  Code,
-  FolderOpen,
-  ChevronLeft,
-  ChevronRight,
-  Save,
-  Eye,
-  Check,
-} from "lucide-react";
+import { Save, Rocket, Sparkles, ChevronLeft, ChevronRight, ArrowLeft } from "lucide-react";
+
+// Import des types
+import { PortfolioData, PreviewData, DEFAULT_PORTFOLIO } from "@/types/portfolio";
+
+// Import des composants du wizard
+import WizardSidebar from "@/components/portecv/wizard/WizardSidebar";
+import WizardMobileProgress from "@/components/portecv/wizard/WizardMobileProgress";
+import LivePreviewPanel from "@/components/portecv/wizard/LivePreviewPanel";
+import Step1HeroIdentity from "@/components/portecv/wizard/steps/Step1HeroIdentity";
+import Step2VideoLinguistics from "@/components/portecv/wizard/steps/Step2VideoLinguistics";
+import Step3SkillsManagement from "@/components/portecv/wizard/steps/Step3SkillsManagement";
+import Step4ExperiencesPro from "@/components/portecv/wizard/steps/Step4ExperiencesPro";
+import Step5AcademicVault from "@/components/portecv/wizard/steps/Step5AcademicVault";
+import Step6ContactFooter from "@/components/portecv/wizard/steps/Step6ContactFooter";
 
 const steps = [
-  { id: 1, title: "Informations", icon: User },
-  { id: 2, title: "Formation", icon: GraduationCap },
-  { id: 3, title: "Expérience", icon: Briefcase },
-  { id: 4, title: "Compétences", icon: Code },
-  { id: 5, title: "Projets", icon: FolderOpen },
+  { id: 1, title: "En-tête Premium", icon: "✨", description: "Identité & Photo" },
+  { id: 2, title: "Présentation & Langues", icon: "🎬", description: "Vidéo & CECRL" },
+  { id: 3, title: "Compétences", icon: "💪", description: "Skills & Outils" },
+  { id: 4, title: "Expériences", icon: "🚀", description: "Stages & Projets" },
+  { id: 5, title: "Documents", icon: "📄", description: "CV & Diplômes" },
+  { id: 6, title: "Contact & RDV", icon: "📅", description: "Calendly & Infos" },
 ];
 
-interface PorteCVData {
-  title: string;
-  summary: string;
-  phone: string;
-  education: Array<{
-    institution: string;
-    degree: string;
-    field: string;
-    startDate: string;
-    endDate: string;
-    current: boolean;
-  }>;
-  experience: Array<{
-    company: string;
-    position: string;
-    location: string;
-    startDate: string;
-    endDate: string;
-    current: boolean;
-    description: string;
-  }>;
-  skills: Array<{ name: string; level: string }>;
-  projects: Array<{
-    title: string;
-    description: string;
-    technologies: string[];
-    url: string;
-  }>;
-}
-
 const PorteCVEdit = () => {
+  const { id } = useParams(); // Récupère l'ID du PorteCV à modifier
   const { user, profile, isLoading: authLoading } = useAuth();
   const navigate = useNavigate();
   const { toast } = useToast();
-  
+
   const [currentStep, setCurrentStep] = useState(1);
+  const [completedSteps, setCompletedSteps] = useState<number[]>([]);
   const [isSaving, setIsSaving] = useState(false);
+  const [isPublishing, setIsPublishing] = useState(false);
   const [portecvId, setPortecvId] = useState<string | null>(null);
   const [studentId, setStudentId] = useState<string | null>(null);
-  
-  const [formData, setFormData] = useState<PorteCVData>({
-    title: "",
-    summary: "",
-    phone: "",
-    education: [{ institution: "", degree: "", field: "", startDate: "", endDate: "", current: false }],
-    experience: [],
-    skills: [{ name: "", level: "Intermédiaire" }],
-    projects: [],
-  });
+  const [loading, setLoading] = useState(true);
+  const [formData, setFormData] = useState<PortfolioData>(DEFAULT_PORTFOLIO);
 
   useEffect(() => {
     if (!authLoading && !user) {
@@ -99,658 +57,554 @@ const PorteCVEdit = () => {
   }, [user, authLoading, navigate]);
 
   useEffect(() => {
-    if (user) {
-      fetchPorteCV();
+    if (profile) {
+      setFormData(prev => ({
+        ...prev,
+        hero: {
+          ...prev.hero,
+          name: `${profile.first_name || ""} ${profile.last_name || ""}`.trim().toUpperCase(),
+        },
+        footer: {
+          ...prev.footer,
+          email: profile.email || "",
+          fullName: `${profile.first_name || ""} ${profile.last_name || ""}`.trim(),
+        },
+      }));
     }
-  }, [user]);
+  }, [profile]);
+
+  useEffect(() => {
+    if (user && id) {
+      fetchPorteCV();
+    } else if (user && !id) {
+      // Si pas d'ID, rediriger vers la création
+      navigate("/student/portecv/create");
+    }
+  }, [user, id]);
 
   const fetchPorteCV = async () => {
     try {
-      // Get student record
-      const { data: studentData } = await supabase
-        .from("students")
-        .select("id")
-        .eq("user_id", user!.id)
-        .maybeSingle();
+      setLoading(true);
+      
+      // Récupérer le PorteCV avec l'ID fourni
+      const { data: portecv, error: portecvError } = await supabase
+        .from("portecv")
+        .select(`
+          *,
+          students!inner(user_id)
+        `)
+        .eq("id", id)
+        .single();
 
-      if (studentData) {
-        setStudentId(studentData.id);
+      if (portecvError) throw portecvError;
 
-        // Get or create PorteCV
-        const { data: portecv } = await supabase
-          .from("portecv")
-          .select("*")
-          .eq("student_id", studentData.id)
-          .maybeSingle();
-
-        if (portecv) {
-          setPortecvId(portecv.id);
-          setFormData(prev => ({
-            ...prev,
-            title: portecv.title || "",
-            summary: portecv.summary || "",
-          }));
-
-          // Fetch related data
-          const [eduRes, expRes, skillsRes, projectsRes] = await Promise.all([
-            supabase.from("portecv_education").select("*").eq("portecv_id", portecv.id),
-            supabase.from("portecv_experience").select("*").eq("portecv_id", portecv.id),
-            supabase.from("portecv_skills").select("*").eq("portecv_id", portecv.id),
-            supabase.from("portecv_projects").select("*").eq("portecv_id", portecv.id),
-          ]);
-
-          setFormData(prev => ({
-            ...prev,
-            education: eduRes.data?.length ? eduRes.data.map(e => ({
-              institution: e.institution,
-              degree: e.degree,
-              field: e.field || "",
-              startDate: e.start_date || "",
-              endDate: e.end_date || "",
-              current: e.current || false,
-            })) : prev.education,
-            experience: expRes.data?.map(e => ({
-              company: e.company,
-              position: e.position,
-              location: e.location || "",
-              startDate: e.start_date || "",
-              endDate: e.end_date || "",
-              current: e.current || false,
-              description: e.description || "",
-            })) || [],
-            skills: skillsRes.data?.length ? skillsRes.data.map(s => ({
-              name: s.name,
-              level: s.level || "Intermédiaire",
-            })) : prev.skills,
-            projects: projectsRes.data?.map(p => ({
-              title: p.title,
-              description: p.description || "",
-              technologies: p.technologies || [],
-              url: p.url || "",
-            })) || [],
-          }));
-        }
+      // Vérifier que l'utilisateur est bien le propriétaire
+      if (portecv.students.user_id !== user!.id) {
+        toast({ title: "Accès non autorisé", description: "Vous ne pouvez pas modifier ce PorteCV", variant: "destructive" });
+        navigate("/student/dashboard");
+        return;
       }
+
+      setPortecvId(portecv.id);
+      setStudentId(portecv.student_id);
+
+      // Mettre à jour les données de base
+      setFormData(prev => ({
+        ...prev,
+        hero: {
+          ...prev.hero,
+          name: portecv.title || prev.hero.name,
+          tagline: portecv.summary || prev.hero.tagline,
+        },
+      }));
+
+      // Récupérer les langues
+      const { data: languages } = await supabase
+        .from("portecv_languages")
+        .select("*")
+        .eq("portecv_id", portecv.id);
+      
+      if (languages && languages.length > 0) {
+        setFormData(prev => ({
+          ...prev,
+          languages: languages.map(l => ({
+            code: l.name.slice(0, 2).toLowerCase(),
+            name: l.name,
+            flag: getFlagForLanguage(l.name),
+            level: l.level,
+            audioUrl: "",
+            audioTranscript: "",
+            isNative: l.level === "native",
+          })),
+        }));
+        setCompletedSteps(prev => [...prev, 2]);
+      }
+
+      // Récupérer les expériences
+      const { data: experiences } = await supabase
+        .from("portecv_experience")
+        .select("*")
+        .eq("portecv_id", portecv.id);
+      
+      if (experiences && experiences.length > 0) {
+        setFormData(prev => ({
+          ...prev,
+          experiences: experiences.map(exp => ({
+            company: exp.company,
+            position: exp.position,
+            period: formatPeriod(exp.start_date, exp.end_date),
+            location: exp.location || "",
+            description: exp.description || "",
+            skills: [],
+            result: "",
+          })),
+        }));
+        setCompletedSteps(prev => [...prev, 4]);
+      }
+
+      // Récupérer les compétences
+      const { data: skills } = await supabase
+        .from("portecv_skills")
+        .select("*")
+        .eq("portecv_id", portecv.id);
+      
+      if (skills && skills.length > 0) {
+        // Distribuer les compétences entre officeSuite et managementTools
+        const officeSuite = skills.slice(0, Math.floor(skills.length / 2)).map(s => ({
+          name: s.name,
+          description: "",
+          percentage: getPercentageFromLevel(s.level),
+        }));
+        
+        const managementTools = skills.slice(Math.floor(skills.length / 2)).map(s => ({
+          name: s.name,
+          description: "",
+          percentage: getPercentageFromLevel(s.level),
+        }));
+
+        setFormData(prev => ({
+          ...prev,
+          digitalSkills: {
+            officeSuite,
+            managementTools,
+          },
+        }));
+        setCompletedSteps(prev => [...prev, 3]);
+      }
+
     } catch (error) {
       console.error("Error fetching PorteCV:", error);
+      toast({ title: "Erreur", description: "Impossible de charger le PorteCV", variant: "destructive" });
+      navigate("/student/dashboard");
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  // Fonctions utilitaires
+  const getFlagForLanguage = (language: string): string => {
+    const flags: Record<string, string> = {
+      "Français": "🇫🇷",
+      "Anglais": "🇬🇧",
+      "Espagnol": "🇪🇸",
+      "Portugais": "🇵🇹",
+      "Allemand": "🇩🇪",
+      "Chinois": "🇨🇳",
+      "Arabe": "🇸🇦",
+    };
+    return flags[language] || "🌐";
+  };
+
+  const formatPeriod = (start?: string, end?: string): string => {
+    if (!start) return "";
+    const startYear = new Date(start).getFullYear();
+    if (!end) return `${startYear} - présent`;
+    const endYear = new Date(end).getFullYear();
+    return `${startYear} - ${endYear}`;
+  };
+
+  const getPercentageFromLevel = (level?: string): number => {
+    const levels: Record<string, number> = {
+      "beginner": 40,
+      "intermediate": 60,
+      "advanced": 80,
+      "expert": 95,
+    };
+    return levels[level || "intermediate"] || 60;
+  };
+
+  const updateField = (field: string, value: unknown) => {
+    setFormData(prev => ({ ...prev, [field]: value }));
+  };
+
+  const handleNext = () => {
+    if (currentStep < 6) {
+      if (!completedSteps.includes(currentStep)) {
+        setCompletedSteps(prev => [...prev, currentStep]);
+      }
+      setCurrentStep(prev => prev + 1);
+    }
+  };
+
+  const handleBack = () => {
+    if (currentStep > 1) {
+      setCurrentStep(prev => prev - 1);
     }
   };
 
   const calculateCompletion = () => {
     let score = 0;
-    if (formData.title) score += 10;
-    if (formData.summary) score += 15;
-    if (formData.education.some(e => e.institution && e.degree)) score += 25;
-    if (formData.experience.length > 0) score += 20;
-    if (formData.skills.some(s => s.name)) score += 15;
-    if (formData.projects.length > 0) score += 15;
-    return score;
+    if (formData.hero.name) score += 10;
+    if (formData.hero.tagline) score += 10;
+    if (formData.hero.description) score += 10;
+    if (formData.hero.photoUrl) score += 5;
+    if (formData.video.url) score += 10;
+    if (formData.languages.length > 0) score += 10;
+    if (formData.digitalSkills.officeSuite.length > 0) score += 10;
+    if (formData.digitalSkills.managementTools.length > 0) score += 10;
+    if (formData.experiences.length > 0) score += 10;
+    if (formData.documents.length > 0) score += 10;
+    if (formData.appointment.calendlyUrl) score += 5;
+    return Math.min(score, 100);
   };
 
   const handleSave = async () => {
-    if (!studentId) {
-      toast({ title: "Erreur", description: "Profil étudiant non trouvé", variant: "destructive" });
+    if (!portecvId) {
+      toast({ title: "Erreur", description: "PorteCV non trouvé", variant: "destructive" });
       return;
     }
 
     setIsSaving(true);
     try {
-      // Validate main PorteCV data
-      const portecvValidation = validateWithSchema(porteCVSchema, {
-        title: formData.title,
-        summary: formData.summary,
-        phone: formData.phone,
-      });
+      // Mettre à jour le PorteCV principal
+      await supabase
+        .from("portecv")
+        .update({
+          title: formData.hero.title || formData.hero.name,
+          summary: formData.hero.tagline || null,
+          completion_percentage: calculateCompletion(),
+        })
+        .eq("id", portecvId);
 
-      if (!portecvValidation.success) {
-        toast({ title: "Erreur de validation", description: portecvValidation.errors[0], variant: "destructive" });
-        setIsSaving(false);
-        return;
-      }
-
-      let cvId = portecvId;
-
-      // Create or update PorteCV
-      if (!cvId) {
-        const { data: newPortecv, error } = await supabase
-          .from("portecv")
-          .insert({
-            student_id: studentId,
-            title: portecvValidation.data.title || null,
-            summary: portecvValidation.data.summary || null,
-            completion_percentage: calculateCompletion(),
-          })
-          .select()
-          .single();
-
-        if (error) throw error;
-        cvId = newPortecv.id;
-        setPortecvId(cvId);
-      } else {
-        await supabase
-          .from("portecv")
-          .update({
-            title: portecvValidation.data.title || null,
-            summary: portecvValidation.data.summary || null,
-            completion_percentage: calculateCompletion(),
-          })
-          .eq("id", cvId);
-      }
-
-      // Validate and save education
-      await supabase.from("portecv_education").delete().eq("portecv_id", cvId);
-      const validEducation = formData.education.filter(e => e.institution && e.degree);
-      const validatedEducation = validEducation.filter(e => {
-        const result = validateWithSchema(educationItemSchema, e);
-        return result.success;
-      });
-      
-      if (validatedEducation.length > 0) {
-        await supabase.from("portecv_education").insert(
-          validatedEducation.map(e => ({
-            portecv_id: cvId,
-            institution: e.institution.trim().slice(0, 200),
-            degree: e.degree.trim().slice(0, 100),
-            field: e.field?.trim().slice(0, 100) || null,
-            start_date: e.startDate || null,
-            end_date: e.endDate || null,
-            current: e.current,
+      // Mettre à jour les langues
+      await supabase.from("portecv_languages").delete().eq("portecv_id", portecvId);
+      if (formData.languages.length > 0) {
+        await supabase.from("portecv_languages").insert(
+          formData.languages.map(lang => ({
+            portecv_id: portecvId,
+            name: lang.name,
+            level: lang.level,
           }))
         );
       }
 
-      // Validate and save experience
-      await supabase.from("portecv_experience").delete().eq("portecv_id", cvId);
-      const validExperience = formData.experience.filter(e => e.company && e.position);
-      const validatedExperience = validExperience.filter(e => {
-        const result = validateWithSchema(experienceItemSchema, e);
-        return result.success;
-      });
-      
-      if (validatedExperience.length > 0) {
+      // Mettre à jour les expériences
+      await supabase.from("portecv_experience").delete().eq("portecv_id", portecvId);
+      if (formData.experiences.length > 0) {
         await supabase.from("portecv_experience").insert(
-          validatedExperience.map(e => ({
-            portecv_id: cvId,
-            company: e.company.trim().slice(0, 200),
-            position: e.position.trim().slice(0, 100),
-            location: e.location?.trim().slice(0, 100) || null,
-            start_date: e.startDate || null,
-            end_date: e.endDate || null,
-            current: e.current,
-            description: e.description?.trim().slice(0, 2000) || null,
+          formData.experiences.map(exp => ({
+            portecv_id: portecvId,
+            company: exp.company,
+            position: exp.position,
+            location: exp.location,
+            description: exp.description,
           }))
         );
       }
 
-      // Validate and save skills
-      await supabase.from("portecv_skills").delete().eq("portecv_id", cvId);
-      const validSkills = formData.skills.filter(s => s.name);
-      const validatedSkills = validSkills.filter(s => {
-        const result = validateWithSchema(skillItemSchema, s);
-        return result.success;
-      });
-      
-      if (validatedSkills.length > 0) {
+      // Mettre à jour les compétences
+      await supabase.from("portecv_skills").delete().eq("portecv_id", portecvId);
+      const allSkills = [
+        ...formData.digitalSkills.officeSuite,
+        ...formData.digitalSkills.managementTools,
+      ];
+      if (allSkills.length > 0) {
         await supabase.from("portecv_skills").insert(
-          validatedSkills.map(s => ({
-            portecv_id: cvId,
-            name: s.name.trim().slice(0, 50),
-            level: s.level?.slice(0, 30) || null,
+          allSkills.map(skill => ({
+            portecv_id: portecvId,
+            name: skill.name,
+            level: getLevelFromPercentage(skill.percentage),
           }))
         );
       }
 
-      // Validate and save projects
-      await supabase.from("portecv_projects").delete().eq("portecv_id", cvId);
-      const validProjects = formData.projects.filter(p => p.title);
-      const validatedProjects = validProjects.filter(p => {
-        const result = validateWithSchema(projectItemSchema, p);
-        return result.success;
-      });
-      
-      if (validatedProjects.length > 0) {
-        await supabase.from("portecv_projects").insert(
-          validatedProjects.map(p => ({
-            portecv_id: cvId,
-            title: p.title.trim().slice(0, 100),
-            description: p.description?.trim().slice(0, 2000) || null,
-            technologies: p.technologies.slice(0, 15).map(t => t.trim().slice(0, 50)),
-            url: p.url?.trim().slice(0, 500) || null,
-          }))
-        );
-      }
-
-      toast({ title: "Sauvegardé", description: "Votre PorteCV a été enregistré" });
+      toast({ title: "💾 Modifications enregistrées", description: "Votre PorteCV a été mis à jour" });
     } catch (error) {
       console.error("Error saving:", error);
-      toast({ title: "Erreur", description: "Impossible de sauvegarder", variant: "destructive" });
+      toast({ title: "Erreur", description: "Impossible d'enregistrer", variant: "destructive" });
     } finally {
       setIsSaving(false);
     }
   };
 
-  const addEducation = () => {
-    setFormData(prev => ({
-      ...prev,
-      education: [...prev.education, { institution: "", degree: "", field: "", startDate: "", endDate: "", current: false }],
-    }));
+  const getLevelFromPercentage = (percentage: number): string => {
+    if (percentage >= 80) return "expert";
+    if (percentage >= 60) return "advanced";
+    if (percentage >= 40) return "intermediate";
+    return "beginner";
   };
 
-  const addExperience = () => {
-    setFormData(prev => ({
-      ...prev,
-      experience: [...prev.experience, { company: "", position: "", location: "", startDate: "", endDate: "", current: false, description: "" }],
-    }));
-  };
+  const handlePublish = async () => {
+    setIsPublishing(true);
+    try {
+      await handleSave();
+      
+      if (portecvId) {
+        await supabase
+          .from("portecv")
+          .update({
+            status: "published",
+            is_public: true,
+            completion_percentage: 100,
+          })
+          .eq("id", portecvId);
+      }
 
-  const addSkill = () => {
-    setFormData(prev => ({
-      ...prev,
-      skills: [...prev.skills, { name: "", level: "Intermédiaire" }],
-    }));
-  };
-
-  const addProject = () => {
-    setFormData(prev => ({
-      ...prev,
-      projects: [...prev.projects, { title: "", description: "", technologies: [], url: "" }],
-    }));
+      toast({ title: "🎉 PorteCV publié !", description: "Votre profil est maintenant visible" });
+      navigate(`/portecv/preview/${portecvId}`);
+    } catch (error) {
+      console.error("Error publishing:", error);
+      toast({ title: "Erreur", description: "Impossible de publier", variant: "destructive" });
+    } finally {
+      setIsPublishing(false);
+    }
   };
 
   const renderStep = () => {
     switch (currentStep) {
       case 1:
         return (
-          <div className="space-y-6">
-            <div className="space-y-2">
-              <Label htmlFor="title">Titre professionnel</Label>
-              <Input
-                id="title"
-                placeholder="Ex: Développeur Full Stack Junior"
-                value={formData.title}
-                onChange={(e) => setFormData(prev => ({ ...prev, title: e.target.value }))}
-              />
-            </div>
-            <div className="space-y-2">
-              <Label htmlFor="summary">Résumé / À propos de moi</Label>
-              <Textarea
-                id="summary"
-                placeholder="Décrivez-vous en quelques lignes..."
-                value={formData.summary}
-                onChange={(e) => setFormData(prev => ({ ...prev, summary: e.target.value }))}
-                rows={5}
-              />
-            </div>
-            <div className="grid grid-cols-2 gap-4">
-              <div className="space-y-2">
-                <Label>Prénom</Label>
-                <Input value={profile?.first_name || ""} disabled className="bg-muted" />
-              </div>
-              <div className="space-y-2">
-                <Label>Nom</Label>
-                <Input value={profile?.last_name || ""} disabled className="bg-muted" />
-              </div>
-            </div>
-            <div className="space-y-2">
-              <Label>Email</Label>
-              <Input value={profile?.email || ""} disabled className="bg-muted" />
-            </div>
-          </div>
+          <Step1HeroIdentity
+            data={{ ...formData.hero, photoUrl: formData.hero.photoUrl || "" }}
+            onChange={(field, value) => setFormData(prev => ({ ...prev, hero: { ...prev.hero, [field]: value } }))}
+          />
         );
-
       case 2:
         return (
-          <div className="space-y-6">
-            {formData.education.map((edu, index) => (
-              <Card key={index}>
-                <CardContent className="pt-6 space-y-4">
-                  <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                    <div className="space-y-2">
-                      <Label>Établissement</Label>
-                      <Input
-                        placeholder="Nom de l'école ou université"
-                        value={edu.institution}
-                        onChange={(e) => {
-                          const newEdu = [...formData.education];
-                          newEdu[index].institution = e.target.value;
-                          setFormData(prev => ({ ...prev, education: newEdu }));
-                        }}
-                      />
-                    </div>
-                    <div className="space-y-2">
-                      <Label>Diplôme</Label>
-                      <Input
-                        placeholder="Ex: Licence, Master, BTS..."
-                        value={edu.degree}
-                        onChange={(e) => {
-                          const newEdu = [...formData.education];
-                          newEdu[index].degree = e.target.value;
-                          setFormData(prev => ({ ...prev, education: newEdu }));
-                        }}
-                      />
-                    </div>
-                  </div>
-                  <div className="space-y-2">
-                    <Label>Domaine d'études</Label>
-                    <Input
-                      placeholder="Ex: Informatique, Commerce..."
-                      value={edu.field}
-                      onChange={(e) => {
-                        const newEdu = [...formData.education];
-                        newEdu[index].field = e.target.value;
-                        setFormData(prev => ({ ...prev, education: newEdu }));
-                      }}
-                    />
-                  </div>
-                  <div className="grid grid-cols-2 gap-4">
-                    <div className="space-y-2">
-                      <Label>Date de début</Label>
-                      <Input
-                        type="date"
-                        value={edu.startDate}
-                        onChange={(e) => {
-                          const newEdu = [...formData.education];
-                          newEdu[index].startDate = e.target.value;
-                          setFormData(prev => ({ ...prev, education: newEdu }));
-                        }}
-                      />
-                    </div>
-                    <div className="space-y-2">
-                      <Label>Date de fin</Label>
-                      <Input
-                        type="date"
-                        value={edu.endDate}
-                        disabled={edu.current}
-                        onChange={(e) => {
-                          const newEdu = [...formData.education];
-                          newEdu[index].endDate = e.target.value;
-                          setFormData(prev => ({ ...prev, education: newEdu }));
-                        }}
-                      />
-                    </div>
-                  </div>
-                </CardContent>
-              </Card>
-            ))}
-            <Button variant="outline" onClick={addEducation} className="w-full">
-              + Ajouter une formation
-            </Button>
-          </div>
+          <Step2VideoLinguistics
+            data={{ video: formData.video, languages: formData.languages }}
+            onChange={updateField}
+          />
         );
-
       case 3:
         return (
-          <div className="space-y-6">
-            {formData.experience.length === 0 && (
-              <p className="text-muted-foreground text-center py-8">
-                Aucune expérience ajoutée. Ajoutez vos stages, emplois ou projets professionnels.
-              </p>
-            )}
-            {formData.experience.map((exp, index) => (
-              <Card key={index}>
-                <CardContent className="pt-6 space-y-4">
-                  <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                    <div className="space-y-2">
-                      <Label>Entreprise</Label>
-                      <Input
-                        placeholder="Nom de l'entreprise"
-                        value={exp.company}
-                        onChange={(e) => {
-                          const newExp = [...formData.experience];
-                          newExp[index].company = e.target.value;
-                          setFormData(prev => ({ ...prev, experience: newExp }));
-                        }}
-                      />
-                    </div>
-                    <div className="space-y-2">
-                      <Label>Poste</Label>
-                      <Input
-                        placeholder="Titre du poste"
-                        value={exp.position}
-                        onChange={(e) => {
-                          const newExp = [...formData.experience];
-                          newExp[index].position = e.target.value;
-                          setFormData(prev => ({ ...prev, experience: newExp }));
-                        }}
-                      />
-                    </div>
-                  </div>
-                  <div className="space-y-2">
-                    <Label>Description</Label>
-                    <Textarea
-                      placeholder="Décrivez vos missions et réalisations..."
-                      value={exp.description}
-                      onChange={(e) => {
-                        const newExp = [...formData.experience];
-                        newExp[index].description = e.target.value;
-                        setFormData(prev => ({ ...prev, experience: newExp }));
-                      }}
-                      rows={3}
-                    />
-                  </div>
-                </CardContent>
-              </Card>
-            ))}
-            <Button variant="outline" onClick={addExperience} className="w-full">
-              + Ajouter une expérience
-            </Button>
-          </div>
+          <Step3SkillsManagement
+            data={{ digitalSkills: formData.digitalSkills, professionalDomains: [] }}
+            onChange={updateField}
+          />
         );
-
       case 4:
         return (
-          <div className="space-y-6">
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-              {formData.skills.map((skill, index) => (
-                <div key={index} className="flex gap-2">
-                  <Input
-                    placeholder="Compétence"
-                    value={skill.name}
-                    onChange={(e) => {
-                      const newSkills = [...formData.skills];
-                      newSkills[index].name = e.target.value;
-                      setFormData(prev => ({ ...prev, skills: newSkills }));
-                    }}
-                    className="flex-1"
-                  />
-                  <select
-                    value={skill.level}
-                    onChange={(e) => {
-                      const newSkills = [...formData.skills];
-                      newSkills[index].level = e.target.value;
-                      setFormData(prev => ({ ...prev, skills: newSkills }));
-                    }}
-                    className="px-3 py-2 border rounded-md bg-background"
-                  >
-                    <option value="Débutant">Débutant</option>
-                    <option value="Intermédiaire">Intermédiaire</option>
-                    <option value="Avancé">Avancé</option>
-                    <option value="Expert">Expert</option>
-                  </select>
-                </div>
-              ))}
-            </div>
-            <Button variant="outline" onClick={addSkill} className="w-full">
-              + Ajouter une compétence
-            </Button>
-          </div>
+          <Step4ExperiencesPro
+            data={{ experiences: formData.experiences }}
+            onChange={updateField}
+          />
         );
-
       case 5:
         return (
-          <div className="space-y-6">
-            {formData.projects.length === 0 && (
-              <p className="text-muted-foreground text-center py-8">
-                Aucun projet ajouté. Mettez en avant vos réalisations personnelles ou académiques.
-              </p>
-            )}
-            {formData.projects.map((project, index) => (
-              <Card key={index}>
-                <CardContent className="pt-6 space-y-4">
-                  <div className="space-y-2">
-                    <Label>Titre du projet</Label>
-                    <Input
-                      placeholder="Nom du projet"
-                      value={project.title}
-                      onChange={(e) => {
-                        const newProjects = [...formData.projects];
-                        newProjects[index].title = e.target.value;
-                        setFormData(prev => ({ ...prev, projects: newProjects }));
-                      }}
-                    />
-                  </div>
-                  <div className="space-y-2">
-                    <Label>Description</Label>
-                    <Textarea
-                      placeholder="Décrivez le projet..."
-                      value={project.description}
-                      onChange={(e) => {
-                        const newProjects = [...formData.projects];
-                        newProjects[index].description = e.target.value;
-                        setFormData(prev => ({ ...prev, projects: newProjects }));
-                      }}
-                      rows={3}
-                    />
-                  </div>
-                  <div className="space-y-2">
-                    <Label>Lien (optionnel)</Label>
-                    <Input
-                      placeholder="https://..."
-                      value={project.url}
-                      onChange={(e) => {
-                        const newProjects = [...formData.projects];
-                        newProjects[index].url = e.target.value;
-                        setFormData(prev => ({ ...prev, projects: newProjects }));
-                      }}
-                    />
-                  </div>
-                </CardContent>
-              </Card>
-            ))}
-            <Button variant="outline" onClick={addProject} className="w-full">
-              + Ajouter un projet
-            </Button>
-          </div>
+          <Step5AcademicVault
+            data={{ documents: formData.documents }}
+            onChange={updateField}
+          />
         );
-
+      case 6:
+        return (
+          <Step6ContactFooter
+            data={{
+              appointment: formData.appointment,
+              footer: {
+                ...formData.footer,
+                linkedinUrl: formData.footer.linkedinUrl || "",
+                whatsappUrl: formData.footer.whatsappUrl || "",
+              },
+            }}
+            onChange={updateField}
+          />
+        );
       default:
         return null;
     }
   };
 
-  if (authLoading) {
-    return null;
+  // Conversion pour le LivePreviewPanel
+  const previewData: PreviewData = {
+    hero: {
+      name: formData.hero.name,
+      title: formData.hero.title,
+      tagline: formData.hero.tagline,
+      isFreelance: formData.hero.isFreelance,
+      roles: formData.hero.roles,
+      searchTypes: formData.hero.searchTypes,
+      projectsCount: formData.hero.projectsCount,
+      skillsCount: formData.hero.skillsCount,
+      photoUrl: formData.hero.photoUrl || "",
+      description: formData.hero.description,
+    },
+    video: formData.video,
+    languages: formData.languages,
+    digitalSkills: formData.digitalSkills,
+    experiences: formData.experiences.map(exp => ({
+      company: exp.company,
+      position: exp.position,
+      period: exp.period,
+      result: exp.result || "En cours",
+      skills: exp.skills,
+      imageUrl: exp.imageUrl,
+      description: exp.description,
+    })),
+    documents: formData.documents.map(doc => ({
+      title: doc.title,
+      type: doc.type,
+      badge: doc.badge,
+      color: doc.color,
+      description: doc.description,
+      size: doc.size,
+    })),
+    appointment: {
+      title: formData.appointment.title,
+      calendlyUrl: formData.appointment.calendlyUrl,
+      notificationEmail: formData.appointment.notificationEmail,
+    },
+    footer: {
+      email: formData.footer.email,
+      phone: formData.footer.phone,
+      location: formData.footer.location,
+      linkedinUrl: formData.footer.linkedinUrl || "",
+      whatsappUrl: formData.footer.whatsappUrl || "",
+      description: formData.footer.description,
+    },
+  };
+
+  const completionPercentage = calculateCompletion();
+
+  if (authLoading || loading) {
+    return (
+      <div className="min-h-screen bg-background flex items-center justify-center">
+        <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-primary"></div>
+      </div>
+    );
   }
 
   return (
     <div className="min-h-screen bg-background flex flex-col">
       <Header />
-
       <main className="flex-1 container mx-auto px-4 py-8">
+        {/* Bouton retour */}
+        <div className="mb-4">
+          <Button variant="ghost" onClick={() => navigate(-1)} className="gap-2">
+            <ArrowLeft className="w-4 h-4" /> Retour
+          </Button>
+        </div>
+
         <motion.div
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.5 }}
         >
-          {/* Header */}
-          <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-8">
+          {/* Header avec progression - CORRIGÉ pour l'édition */}
+          <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-6">
             <div>
-              <h1 className="text-3xl font-display font-bold">Créer mon PorteCV</h1>
-              <p className="text-muted-foreground">Complétez votre profil pour augmenter votre visibilité</p>
+              <h1 className="text-3xl font-display font-bold flex items-center gap-2">
+                Modifier mon PorteCV Premium <Sparkles className="w-6 h-6 text-accent" />
+              </h1>
+              <p className="text-muted-foreground">
+                Mettez à jour votre profil en 6 étapes
+              </p>
             </div>
             <div className="flex items-center gap-3">
               <Badge variant="secondary" className="text-lg px-4 py-2">
-                {calculateCompletion()}% complété
+                {completionPercentage}% complété
               </Badge>
-              <Button onClick={handleSave} disabled={isSaving} className="gap-2">
+              <Button
+                variant="outline"
+                onClick={handleSave}
+                disabled={isSaving}
+                className="gap-2"
+              >
                 <Save className="w-4 h-4" />
-                {isSaving ? "Sauvegarde..." : "Sauvegarder"}
+                {isSaving ? "Sauvegarde..." : "Enregistrer"}
               </Button>
             </div>
           </div>
 
-          {/* Progress */}
-          <div className="mb-8">
-            <Progress value={calculateCompletion()} className="h-2 mb-4" />
-            <div className="flex justify-between">
-              {steps.map((step) => (
-                <button
-                  key={step.id}
-                  onClick={() => setCurrentStep(step.id)}
-                  className={`flex flex-col items-center gap-2 transition-colors ${
-                    currentStep === step.id
-                      ? "text-primary"
-                      : currentStep > step.id
-                      ? "text-muted-foreground"
-                      : "text-muted-foreground/50"
-                  }`}
-                >
-                  <div
-                    className={`w-10 h-10 rounded-full flex items-center justify-center ${
-                      currentStep === step.id
-                        ? "bg-primary text-primary-foreground"
-                        : currentStep > step.id
-                        ? "bg-primary/20 text-primary"
-                        : "bg-muted"
-                    }`}
+          {/* Barre de progression */}
+          <div className="mb-6">
+            <Progress value={completionPercentage} className="h-2" />
+          </div>
+
+          {/* Progress mobile */}
+          <WizardMobileProgress
+            steps={steps}
+            currentStep={currentStep}
+            completedSteps={completedSteps}
+            onStepClick={setCurrentStep}
+          />
+
+          {/* Layout principal */}
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
+            {/* Sidebar - cachée sur mobile */}
+            <div className="hidden lg:block lg:col-span-3">
+              <WizardSidebar
+                steps={steps}
+                currentStep={currentStep}
+                completedSteps={completedSteps}
+                onStepClick={setCurrentStep}
+              />
+            </div>
+
+            {/* Formulaire */}
+            <div className="lg:col-span-5">
+              <Card className="p-6 shadow-lg border-2 border-primary/10">
+                <AnimatePresence mode="wait">
+                  <motion.div
+                    key={currentStep}
+                    initial={{ opacity: 0, x: 20 }}
+                    animate={{ opacity: 1, x: 0 }}
+                    exit={{ opacity: 0, x: -20 }}
+                    transition={{ duration: 0.3 }}
                   >
-                    {currentStep > step.id ? (
-                      <Check className="w-5 h-5" />
-                    ) : (
-                      <step.icon className="w-5 h-5" />
-                    )}
-                  </div>
-                  <span className="text-xs hidden md:block">{step.title}</span>
-                </button>
-              ))}
+                    {renderStep()}
+                  </motion.div>
+                </AnimatePresence>
+
+                {/* Navigation */}
+                <div className="flex justify-between mt-8 pt-6 border-t">
+                  <Button
+                    variant="outline"
+                    onClick={handleBack}
+                    disabled={currentStep === 1}
+                    className="gap-2"
+                  >
+                    <ChevronLeft className="w-4 h-4" />
+                    Retour
+                  </Button>
+
+                  {currentStep === steps.length ? (
+                    <Button
+                      onClick={handlePublish}
+                      disabled={isPublishing}
+                      className="gap-2 bg-gradient-to-r from-primary to-accent"
+                    >
+                      <Rocket className="w-4 h-4" />
+                      {isPublishing ? "Publication..." : "Publier les modifications"}
+                    </Button>
+                  ) : (
+                    <Button onClick={handleNext} className="gap-2">
+                      Continuer
+                      <ChevronRight className="w-4 h-4" />
+                    </Button>
+                  )}
+                </div>
+              </Card>
             </div>
-          </div>
 
-          {/* Form */}
-          <Card>
-            <CardHeader>
-              <CardTitle className="flex items-center gap-2">
-                {(() => {
-                  const StepIcon = steps[currentStep - 1].icon;
-                  return <StepIcon className="w-5 h-5" />;
-                })()}
-                {steps[currentStep - 1].title}
-              </CardTitle>
-              <CardDescription>
-                Étape {currentStep} sur {steps.length}
-              </CardDescription>
-            </CardHeader>
-            <CardContent>
-              {renderStep()}
-            </CardContent>
-          </Card>
-
-          {/* Navigation */}
-          <div className="flex justify-between mt-6">
-            <Button
-              variant="outline"
-              onClick={() => setCurrentStep(prev => Math.max(1, prev - 1))}
-              disabled={currentStep === 1}
-              className="gap-2"
-            >
-              <ChevronLeft className="w-4 h-4" />
-              Précédent
-            </Button>
-            {currentStep === steps.length ? (
-              <Button onClick={handleSave} disabled={isSaving} className="gap-2">
-                <Save className="w-4 h-4" />
-                Terminer et sauvegarder
-              </Button>
-            ) : (
-              <Button onClick={() => setCurrentStep(prev => Math.min(steps.length, prev + 1))} className="gap-2">
-                Suivant
-                <ChevronRight className="w-4 h-4" />
-              </Button>
-            )}
+            {/* Live Preview - caché sur mobile/tablette */}
+            <div className="hidden lg:block lg:col-span-4">
+              <LivePreviewPanel data={previewData} />
+            </div>
           </div>
         </motion.div>
       </main>
-
       <Footer />
     </div>
   );

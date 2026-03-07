@@ -153,11 +153,11 @@ const CVTheque = () => {
           </div>
         </section>
 
-        {/* Barre d'actions */}
+        {/* Barre d'actions - DÉPLACÉE PLUS HAUT POUR ÊTRE VISIBLE */}
         <div className="container mx-auto px-4 mt-4">
-          <div className="flex items-center justify-between bg-card rounded-xl p-3 shadow-sm border border-border">
+          <div className="flex items-center justify-between bg-card rounded-xl p-4 shadow-sm border border-border">
             <div className="flex items-center gap-2">
-              <Bookmark className="w-5 h-5 text-accent" />
+              <Heart className={`w-5 h-5 ${favoriteCount > 0 ? 'fill-accent text-accent' : 'text-muted-foreground'}`} />
               <span className="text-sm font-medium">Mes favoris</span>
             </div>
             <Link to="/recruiter/favoris">
@@ -166,7 +166,6 @@ const CVTheque = () => {
                 size="sm" 
                 className="gap-2 rounded-full"
               >
-                <Heart className={`w-4 h-4 ${favoriteCount > 0 ? 'fill-accent text-accent' : ''}`} />
                 Voir mes favoris
                 {favoriteCount > 0 && (
                   <Badge variant="secondary" className="ml-1 bg-accent text-white">
@@ -178,8 +177,8 @@ const CVTheque = () => {
           </div>
         </div>
 
-        {/* Search + Filters (inchangé) */}
-        <div className="container mx-auto px-4 -mt-6 relative z-10">
+        {/* Search + Filters - DÉPLACÉ PLUS BAS AVEC UN ESPACEMENT */}
+        <div className="container mx-auto px-4 mt-6 relative z-10">
           <div className="bg-card rounded-2xl shadow-lg border border-border p-5">
             <div className="flex gap-3 items-center">
               <div className="flex-1 relative">
@@ -287,11 +286,11 @@ const CVTheque = () => {
                     whileHover={{ y: -4, transition: { duration: 0.2 } }}
                     className="relative group"
                   >
-                    {/* Bouton favoris pour les recruteurs */}
+                    {/* Bouton favoris pour les recruteurs - TOUJOURS VISIBLE */}
                     {isRecruiter && (
                       <button
                         onClick={(e) => handleToggleFavorite(p, e)}
-                        className="absolute top-3 right-3 z-10 p-2 rounded-full bg-white/80 backdrop-blur-sm shadow-md hover:bg-white transition-all opacity-0 group-hover:opacity-100"
+                        className="absolute top-3 right-3 z-10 p-2 rounded-full bg-white/90 backdrop-blur-sm shadow-md hover:bg-white transition-all border border-gray-200"
                         title={isSaved(p.id) ? "Retirer des favoris" : "Ajouter aux favoris"}
                       >
                         <Heart 

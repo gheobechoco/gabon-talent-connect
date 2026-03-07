@@ -213,7 +213,7 @@ const Index = () => {
       {/* Talent Carousel */}
       <TalentCarousel />
 
-      {/* Companies Section - MODIFIÉE avec bouton amélioré */}
+      {/* Companies Section - CORRIGÉE */}
       <section className="py-16 lg:py-20 bg-muted">
         <div className="container mx-auto px-4">
           <div className="text-center mb-10">
@@ -227,12 +227,12 @@ const Index = () => {
 
           <CompanyCarousel />
 
-          {/* Bouton unique - corrigé avec meilleur contraste au survol */}
+          {/* Bouton unique */}
           <div className="flex justify-center mt-8">
             <Link to="/espace-recruteur">
               <Button 
                 size="lg" 
-                className="gap-2 px-8 py-3 rounded-full bg-primary text-white font-semibold shadow-md hover:bg-primary/80 transition-all duration-300"
+                className="gap-2 px-8 py-3 rounded-full bg-primary text-white font-semibold shadow-md hover:bg-primary/90 transition-all duration-300"
               >
                 Voir toutes les entreprises
                 <ArrowRight className="w-4 h-4" />

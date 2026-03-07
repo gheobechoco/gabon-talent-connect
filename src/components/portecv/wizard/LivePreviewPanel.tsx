@@ -6,72 +6,13 @@ import {
   User, Play, FileText, Linkedin, 
   MessageCircle, Monitor, Smartphone, Download, ExternalLink,
   GraduationCap, ShoppingCart, Truck, TrendingUp, Scale, 
-  Share2, Clock, Volume2, Award, FileCheck, CheckCircle2
+  Clock, Volume2, Award, FileCheck, CheckCircle2
 } from "lucide-react";
 import { useState, useRef, useEffect } from "react";
 import FloatingDots from "@/components/portecv/preview/FloatingDots";
 
-interface PreviewData {
-  hero: {
-    name: string;
-    title: string;
-    tagline: string;
-    isFreelance: boolean;
-    roles: string[];
-    searchTypes: string[];
-    projectsCount: number;
-    skillsCount: number;
-    photoUrl: string;
-    description?: string;
-  };
-  video: {
-    url: string;
-    title: string;
-    subtitle?: string;
-    transcript?: string;
-  };
-  languages: Array<{
-    code?: string;
-    name: string;
-    flag: string;
-    level: string;
-    isNative?: boolean;
-  }>;
-  digitalSkills: {
-    officeSuite: Array<{ name: string; percentage: number; description?: string }>;
-    managementTools: Array<{ name: string; percentage: number; description?: string }>;
-  };
-  experiences: Array<{
-    company: string;
-    position: string;
-    period: string;
-    result: string;
-    skills?: Array<{ name: string; percentage: number }>;
-    imageUrl?: string;
-    description?: string;
-  }>;
-  documents: Array<{
-    title: string;
-    type: string;
-    badge: string;
-    color: string;
-    description?: string;
-    size?: string;
-  }>;
-  appointment: {
-    title: string;
-    calendlyUrl: string;
-    notificationEmail?: string;
-  };
-  footer: {
-    email: string;
-    phone: string;
-    location: string;
-    linkedinUrl: string;
-    whatsappUrl: string;
-    description?: string;
-  };
-}
+// Import du type depuis portfolio.ts
+import { PreviewData } from "@/types/portfolio";
 
 interface LivePreviewPanelProps {
   data: PreviewData;
@@ -110,24 +51,24 @@ const LivePreviewPanel = ({ data }: LivePreviewPanelProps) => {
 
   // Role rotation animation
   useEffect(() => {
-    if (data.hero.roles.length === 0) return;
+    if (!data.hero?.roles || data.hero.roles.length === 0) return;
     const interval = setInterval(() => {
       setCurrentRoleIndex((prev) => (prev + 1) % Math.max(1, data.hero.roles.length));
     }, 3000);
     return () => clearInterval(interval);
-  }, [data.hero.roles.length]);
+  }, [data.hero?.roles]);
 
   // Search type rotation
   useEffect(() => {
-    if (data.hero.searchTypes.length === 0) return;
+    if (!data.hero?.searchTypes || data.hero.searchTypes.length === 0) return;
     const interval = setInterval(() => {
       setCurrentSearchIndex((prev) => (prev + 1) % Math.max(1, data.hero.searchTypes.length));
     }, 3500);
     return () => clearInterval(interval);
-  }, [data.hero.searchTypes.length]);
+  }, [data.hero?.searchTypes]);
 
-  const currentRole = data.hero.roles[currentRoleIndex] || data.hero.title || "Design Graphique";
-  const currentSearch = data.hero.searchTypes[currentSearchIndex] || "Alternance";
+  const currentRole = data.hero?.roles?.[currentRoleIndex] || data.hero?.title || "Design Graphique";
+  const currentSearch = data.hero?.searchTypes?.[currentSearchIndex] || "Alternance";
 
   return (
     <div className="sticky top-24">
@@ -186,7 +127,7 @@ const LivePreviewPanel = ({ data }: LivePreviewPanelProps) => {
                   {/* Glass-like frame */}
                   <div className="w-24 h-28 rounded-2xl bg-gradient-to-br from-[hsl(215,25%,25%)] to-[hsl(215,25%,20%)] p-1 shadow-2xl">
                     <div className="w-full h-full rounded-xl bg-white/10 border-2 border-white/20 overflow-hidden shadow-inner">
-                      {data.hero.photoUrl ? (
+                      {data.hero?.photoUrl ? (
                         <img src={data.hero.photoUrl} alt="Photo" className="w-full h-full object-cover" />
                       ) : (
                         <div className="w-full h-full flex items-center justify-center bg-gradient-to-br from-white/5 to-white/10">
@@ -202,7 +143,7 @@ const LivePreviewPanel = ({ data }: LivePreviewPanelProps) => {
                     transition={{ delay: 0.2, type: "spring" }}
                     className="absolute -top-2 -right-2 bg-white text-gray-900 rounded-lg px-2 py-1 shadow-lg"
                   >
-                    <p className="text-xs font-bold text-primary">{data.hero.projectsCount || 12}+</p>
+                    <p className="text-xs font-bold text-primary">{data.hero?.projectsCount || 12}+</p>
                     <p className="text-[7px] text-gray-600">Projets</p>
                   </motion.div>
                   {/* Skills badge */}
@@ -212,7 +153,7 @@ const LivePreviewPanel = ({ data }: LivePreviewPanelProps) => {
                     transition={{ delay: 0.3, type: "spring" }}
                     className="absolute -bottom-2 left-1/2 -translate-x-1/2 bg-gradient-to-r from-primary to-red-500 text-white rounded-lg px-3 py-1 shadow-lg"
                   >
-                    <p className="text-xs font-bold">{data.hero.skillsCount || 15}+</p>
+                    <p className="text-xs font-bold">{data.hero?.skillsCount || 15}+</p>
                     <p className="text-[7px] opacity-80 text-center">Compétences</p>
                   </motion.div>
                 </div>
@@ -226,12 +167,12 @@ const LivePreviewPanel = ({ data }: LivePreviewPanelProps) => {
                   
                   {/* Name - UPPERCASE with prominent styling */}
                   <h2 className="text-base font-bold uppercase tracking-wide leading-tight">
-                    {data.hero.name || "SERGENT LAZARE PRINCE"}
+                    {data.hero?.name || "SERGENT LAZARE PRINCE"}
                   </h2>
                   
                   {/* Tagline with highlighted keyword */}
                   <p className="text-[10px] text-white/80 mt-1 italic leading-relaxed">
-                    {data.hero.tagline ? (
+                    {data.hero?.tagline ? (
                       <>
                         {data.hero.tagline.includes("l'opportunité") 
                           ? <>
@@ -274,20 +215,13 @@ const LivePreviewPanel = ({ data }: LivePreviewPanelProps) => {
                   </div>
 
                   {/* Description */}
-                  {data.hero.description && (
+                  {data.hero?.description && (
                     <p className="text-[8px] text-white/60 mt-2 line-clamp-2 leading-relaxed">
                       {data.hero.description}
                     </p>
                   )}
                 </div>
               </div>
-
-              {/* Description */}
-              {data.hero.description && (
-                <p className="text-[8px] text-white/70 mt-3 leading-relaxed line-clamp-3">
-                  {data.hero.description}
-                </p>
-              )}
             </div>
 
             {/* Wave decoration */}
@@ -321,7 +255,7 @@ const LivePreviewPanel = ({ data }: LivePreviewPanelProps) => {
                   <p className="absolute bottom-2 text-[7px] text-gray-600">Cliquez pour regarder la vidéo</p>
                 </div>
                 
-                {data.video.transcript && (
+                {data.video?.transcript && (
                   <div className="mt-2 p-2 bg-gray-50 rounded-lg border border-gray-100">
                     <p className="text-[8px] text-gray-500 flex items-center gap-1 font-medium">
                       <FileText className="w-3 h-3" /> Transcription
@@ -338,7 +272,7 @@ const LivePreviewPanel = ({ data }: LivePreviewPanelProps) => {
                 
                 {/* Language tabs */}
                 <div className="flex gap-1 mb-2">
-                  {(data.languages.length > 0 ? data.languages : [{ code: "fr", name: "Français", flag: "🇫🇷", level: "C2 - Natif" }]).slice(0, 3).map((lang, i) => (
+                  {(data.languages?.length > 0 ? data.languages : [{ code: "fr", name: "Français", flag: "🇫🇷", level: "C2 - Natif" }]).slice(0, 3).map((lang, i) => (
                     <button
                       key={i}
                       onClick={() => setSelectedLang(i)}
@@ -356,7 +290,7 @@ const LivePreviewPanel = ({ data }: LivePreviewPanelProps) => {
                 </div>
 
                 {/* Audio player */}
-                {data.languages[selectedLang] && (
+                {data.languages?.[selectedLang] && (
                   <div className="bg-white rounded-lg border p-2 shadow-sm">
                     <div className="flex items-center gap-2">
                       <p className="text-lg">{data.languages[selectedLang].flag}</p>
@@ -432,9 +366,9 @@ const LivePreviewPanel = ({ data }: LivePreviewPanelProps) => {
               </div>
 
               {/* Digital Skills from wizard */}
-              {(data.digitalSkills.officeSuite.length > 0 || data.digitalSkills.managementTools.length > 0) && (
+              {(data.digitalSkills?.officeSuite?.length > 0 || data.digitalSkills?.managementTools?.length > 0) && (
                 <div className="mb-4 space-y-3">
-                  {data.digitalSkills.officeSuite.length > 0 && (
+                  {data.digitalSkills.officeSuite?.length > 0 && (
                     <div className="bg-white rounded-lg p-2 border shadow-sm">
                       <p className="text-[8px] font-bold text-gray-700 mb-2 flex items-center gap-1">
                         <Monitor className="w-3 h-3" /> Suite Office
@@ -485,7 +419,7 @@ const LivePreviewPanel = ({ data }: LivePreviewPanelProps) => {
           </div>
 
           {/* ==================== EXPERIENCES SECTION ==================== */}
-          {data.experiences.length > 0 && (
+          {data.experiences && data.experiences.length > 0 && (
             <div className="p-4 bg-white">
               <h3 className="text-sm font-bold text-center text-gray-900 mb-1">Expériences Professionnelles Acquises</h3>
               <p className="text-[9px] text-gray-500 text-center mb-4">Compétences démontrées dans des contextes réels</p>
@@ -568,7 +502,7 @@ const LivePreviewPanel = ({ data }: LivePreviewPanelProps) => {
             <p className="text-[9px] text-gray-500 text-center mb-4">Diplômes, attestations et certifications disponibles en téléchargement</p>
 
             <div className="flex gap-3 overflow-x-auto pb-2 scrollbar-thin">
-              {(data.documents.length > 0 ? data.documents : [
+              {(data.documents && data.documents.length > 0 ? data.documents : [
                 { title: "Curriculum Vitae", type: "CV", badge: "Mis à jour", color: "primary", description: "CV complet avec parcours", size: "245 KB" },
                 { title: "Lettre de Motivation", type: "Lettre", badge: "Modèle", color: "gray", description: "Lettre personnalisable", size: "128 KB" },
                 { title: "Certifications", type: "Diplômes", badge: "Validé", color: "primary", description: "Certifications obtenues", size: "892 KB" },
@@ -629,7 +563,7 @@ const LivePreviewPanel = ({ data }: LivePreviewPanelProps) => {
               </Badge>
               
               <h3 className="text-lg font-bold mb-1">
-                {data.appointment.title || "Prêt à Me Rencontrer ?"}
+                {data.appointment?.title || "Prêt à Me Rencontrer ?"}
               </h3>
               <p className="text-[10px] text-white/80 mb-4">
                 Planifiez un entretien directement depuis mon portfolio
@@ -655,7 +589,7 @@ const LivePreviewPanel = ({ data }: LivePreviewPanelProps) => {
                 </div>
               </div>
 
-              {data.appointment.notificationEmail && (
+              {data.appointment?.notificationEmail && (
                 <p className="text-[8px] text-white/60 mt-4 flex items-center justify-center gap-1">
                   <Mail className="w-3 h-3" />
                   Notifications envoyées à <span className="font-semibold text-white">{data.appointment.notificationEmail}</span>
@@ -671,20 +605,20 @@ const LivePreviewPanel = ({ data }: LivePreviewPanelProps) => {
               <div>
                 <div className="flex items-center gap-2 mb-3">
                   <div className="w-8 h-8 bg-gradient-to-br from-primary to-red-500 rounded-full flex items-center justify-center text-[9px] font-bold shadow-lg">
-                    {data.hero.name ? data.hero.name.split(" ").map(n => n[0]).join("").slice(0, 3) : "SLP"}
+                    {data.hero?.name ? data.hero.name.split(" ").map(n => n[0]).join("").slice(0, 3) : "SLP"}
                   </div>
-                  <span className="text-[11px] font-semibold">{data.hero.name || "Votre Nom"}</span>
+                  <span className="text-[11px] font-semibold">{data.hero?.name || "Votre Nom"}</span>
                 </div>
                 <p className="text-[8px] text-white/60 mb-3 leading-relaxed">
-                  {data.footer.description || "Étudiant passionné transformant mes compétences en opportunités professionnelles."}
+                  {data.footer?.description || "Étudiant passionné transformant mes compétences en opportunités professionnelles."}
                 </p>
                 
                 {/* Social icons */}
                 <div className="flex gap-2">
                   {[
-                    { icon: Linkedin, show: !!data.footer.linkedinUrl },
+                    { icon: Linkedin, show: !!data.footer?.linkedinUrl },
                     { icon: Mail, show: true },
-                    { icon: MessageCircle, show: !!data.footer.whatsappUrl },
+                    { icon: MessageCircle, show: !!data.footer?.whatsappUrl },
                     { icon: MapPin, show: true },
                   ].filter(s => s.show).map((social, i) => (
                     <div key={i} className="w-6 h-6 bg-white/10 hover:bg-white/20 rounded-full flex items-center justify-center transition-colors cursor-pointer">
@@ -698,19 +632,19 @@ const LivePreviewPanel = ({ data }: LivePreviewPanelProps) => {
               <div className="text-right">
                 <h4 className="text-[10px] font-semibold mb-2">Contact</h4>
                 <div className="space-y-1.5">
-                  {data.footer.email && (
+                  {data.footer?.email && (
                     <div className="text-[8px]">
                       <span className="text-white/40">Email</span>
                       <p className="text-white/80">{data.footer.email}</p>
                     </div>
                   )}
-                  {data.footer.phone && (
+                  {data.footer?.phone && (
                     <div className="text-[8px]">
                       <span className="text-white/40">Téléphone</span>
                       <p className="text-white/80">{data.footer.phone}</p>
                     </div>
                   )}
-                  {data.footer.location && (
+                  {data.footer?.location && (
                     <div className="text-[8px]">
                       <span className="text-white/40">Localisation</span>
                       <p className="text-white/80">{data.footer.location}</p>
@@ -723,7 +657,7 @@ const LivePreviewPanel = ({ data }: LivePreviewPanelProps) => {
             {/* Copyright */}
             <div className="mt-4 pt-3 border-t border-white/10 text-center">
               <p className="text-[7px] text-white/40">
-                © {new Date().getFullYear()} {data.hero.name || "Votre Nom"}. Tous droits réservés.
+                © {new Date().getFullYear()} {data.hero?.name || "Votre Nom"}. Tous droits réservés.
               </p>
               <p className="text-[7px] text-white/40 mt-0.5">
                 Développé par <span className="text-primary">PorteCV Premium</span>
@@ -743,10 +677,10 @@ const LivePreviewPanel = ({ data }: LivePreviewPanelProps) => {
       {/* Quick stats */}
       <div className="grid grid-cols-4 gap-2 mt-4">
         {[
-          { label: "Skills", value: data.hero.skillsCount || 0, color: "text-primary" },
-          { label: "Langues", value: data.languages.length, color: "text-blue-500" },
-          { label: "Exp.", value: data.experiences.length, color: "text-green-500" },
-          { label: "Docs", value: data.documents.length, color: "text-orange-500" },
+          { label: "Skills", value: data.hero?.skillsCount || 0, color: "text-primary" },
+          { label: "Langues", value: data.languages?.length || 0, color: "text-blue-500" },
+          { label: "Exp.", value: data.experiences?.length || 0, color: "text-green-500" },
+          { label: "Docs", value: data.documents?.length || 0, color: "text-orange-500" },
         ].map((stat, i) => (
           <motion.div 
             key={i}
