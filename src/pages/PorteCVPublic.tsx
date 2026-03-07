@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
-import { useParams, Link } from "react-router-dom";
+import { useParams, Link, useNavigate } from "react-router-dom";
 import { motion } from "framer-motion";
-import { ArrowLeft, Share2, Printer, MoreVertical, Star, Flag, Download } from "lucide-react";
+import { ArrowLeft, Share2, Printer, MoreVertical, Star, Flag, Download, Edit } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import {
@@ -12,6 +12,7 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { supabase } from "@/integrations/supabase/client";
 import { useToast } from "@/hooks/use-toast";
+import { useAuth } from "@/contexts/AuthContext";
 
 import HeroSection from "@/components/portecv/public/HeroSection";
 import VideoLanguagesSection from "@/components/portecv/public/VideoLanguagesSection";
@@ -119,74 +120,15 @@ interface PorteCVData {
   };
 }
 
-// Default data for demonstration
-const defaultData: PorteCVData = {
-  hero: {
-    name: "SERGENT LAZARE PRINCE",
-    tagline: "De l'idée au projet, du potentiel à l'opportunité",
-    title: "Graphique de conception",
-    status: "Emploi étudiant",
-    description:
-      "Étudiant passionné et déterminé, je transforme mes compétences académiques en solutions concrètes avec une vision claire : contribuer à des projets innovants et développer mon expertise professionnelle.",
-    stats: {
-      skills: 15,
-      projects: 12,
-      experience: "12+ mois",
-    },
-  },
-  video: {
-    videoTitle: "Ma présentation en vidéo",
-    videoSubtitle: "Découvrez mon parcours et mes ambitions",
-    transcript:
-      "Bonjour, je m'appelle Jean Louis Nguema. Passionné par le digital et l'innovation...",
-    languages: [
-      { code: "fr", name: "Français", flag: "🇫🇷", level: "C2 - Natif" },
-      { code: "en", name: "Anglais", flag: "🇬🇧", level: "B2 - Intermédiaire Supérieur" },
-      { code: "es", name: "Espagnol", flag: "🇪🇸", level: "B1 - Intermédiaire" },
-    ],
-  },
-  skills: {
-    profile: {
-      type: "Étudiant",
-      field: "Commerce",
-      availability: "Stage / Contrat junior",
-      level: 60,
-      experience: "+12 mois cumulés",
-    },
-    domains: [],
-  },
-  experiences: {
-    experiences: [],
-  },
-  documents: {
-    documents: [],
-  },
-  contact: {
-    title: "Prêt à Me Rencontrer ?",
-    subtitle: "Planifiez un entretien directement depuis mon portfolio",
-    notificationEmail: "moueletgeoff@gmail.com",
-  },
-  footer: {
-    name: "Sergent Lazare Prince",
-    initials: "SLP",
-    description:
-      "Étudiant passionné transformant mes compétences en opportunités professionnelles.",
-    email: "contact@example.com",
-    phone: "+241 077657635",
-    location: "Port Gentil, GABON",
-    developerCredit: "Geoff MOUELET",
-  },
-  schoolCertification: {
-    schoolName: "Université Omar Bongo",
-    verified: true,
-  },
-};
-
 const PorteCVPublic = () => {
   const { studentId } = useParams();
   const { toast } = useToast();
-  const [data, setData] = useState<PorteCVData>(defaultData);
+  const { user } = useAuth();
+  const navigate = useNavigate();
+  const [data, setData] = useState<PorteCVData | null>(null);
   const [loading, setLoading] = useState(true);
+  const [isOwner, setIsOwner] = useState(false);
+  const [portecvId, setPortecvId] = useState<string | null>(null);
 
   useEffect(() => {
     const fetchPorteCV = async () => {
@@ -196,50 +138,185 @@ const PorteCVPublic = () => {
       }
 
       try {
-        // Fetch PorteCV data from database
+        // Try fetching by portecv ID first
         const { data: portecvData, error } = await supabase
           .from("portecv")
-          .select("*")
+          .select(`
+            *,
+            students!inner(id, user_id, field_of_study, level)
+          `)
           .eq("id", studentId)
+          .eq("is_public", true)
           .single();
 
-        if (error) {
-          console.error("Error fetching PorteCV:", error);
-          // Use default data if not found
-          setLoading(false);
+        if (error || !portecvData) {
+          // Try by student_id
+          const { data: byStudent, error: err2 } = await supabase
+            .from("portecv")
+            .select(`
+              *,
+              students!inner(id, user_id, field_of_study, level)
+            `)
+            .eq("student_id", studentId)
+            .eq("is_public", true)
+            .single();
+
+          if (err2 || !byStudent) {
+            setLoading(false);
+            return;
+          }
+          await buildData(byStudent);
           return;
         }
 
-        // Transform database data to component format
-        // For now, we'll use default data as the database might not have all fields
-        setData(defaultData);
+        await buildData(portecvData);
       } catch (error) {
         console.error("Error:", error);
-      } finally {
         setLoading(false);
       }
     };
 
+    const buildData = async (portecvData: any) => {
+      setPortecvId(portecvData.id);
+      
+      // Check ownership
+      if (user && portecvData.students?.user_id === user.id) {
+        setIsOwner(true);
+      }
+
+      // Fetch profile info
+      const { data: profileData } = await supabase
+        .from("profiles")
+        .select("*")
+        .eq("id", portecvData.students.user_id)
+        .single();
+
+      // Fetch related data in parallel
+      const [languagesRes, experiencesRes, skillsRes] = await Promise.all([
+        supabase.from("portecv_languages").select("*").eq("portecv_id", portecvData.id),
+        supabase.from("portecv_experience").select("*").eq("portecv_id", portecvData.id),
+        supabase.from("portecv_skills").select("*").eq("portecv_id", portecvData.id),
+      ]);
+
+      // Fetch certification
+      const { data: certData } = await supabase
+        .from("certifications")
+        .select("*, schools(name)")
+        .eq("portecv_id", portecvData.id)
+        .eq("status", "certified")
+        .limit(1);
+
+      const fullName = `${profileData?.first_name || ""} ${profileData?.last_name || ""}`.trim();
+      const initials = `${(profileData?.first_name || "")[0] || ""}${(profileData?.last_name || "")[0] || ""}`.toUpperCase();
+
+      const languages = (languagesRes.data || []).map((l: any) => ({
+        code: l.name.slice(0, 2).toLowerCase(),
+        name: l.name,
+        flag: getFlagForLanguage(l.name),
+        level: l.level,
+      }));
+
+      const experiences = (experiencesRes.data || []).map((exp: any, i: number) => ({
+        id: exp.id,
+        company: exp.company,
+        role: exp.position,
+        period: formatPeriod(exp.start_date, exp.end_date, exp.current),
+        location: exp.location || "",
+        category: "Professionnel",
+        categoryColor: "bg-blue-100 text-blue-800",
+        testimonialCount: 0,
+        highlight: exp.description?.slice(0, 50) || "",
+        achievements: exp.description ? [{ icon: "✅", text: exp.description }] : [],
+      }));
+
+      const skills = (skillsRes.data || []);
+      const skillCount = skills.length;
+
+      const portecvResult: PorteCVData = {
+        hero: {
+          name: fullName.toUpperCase() || portecvData.title || "Étudiant",
+          tagline: portecvData.summary || "De l'idée au projet, du potentiel à l'opportunité",
+          title: portecvData.students?.field_of_study || portecvData.title || "",
+          status: portecvData.students?.level || "Étudiant",
+          description: portecvData.summary || "",
+          photoUrl: profileData?.avatar_url || undefined,
+          stats: {
+            skills: skillCount,
+            projects: Math.max(skillCount, 1),
+            experience: `${experiences.length}+ mois`,
+          },
+        },
+        video: {
+          videoTitle: "Ma présentation en vidéo",
+          videoSubtitle: "Découvrez mon parcours et mes ambitions",
+          languages: languages.length > 0 ? languages : [
+            { code: "fr", name: "Français", flag: "🇫🇷", level: "C2 - Natif" },
+          ],
+        },
+        skills: {
+          profile: {
+            type: "Étudiant",
+            field: portecvData.students?.field_of_study || "Général",
+            availability: "Stage / Alternance",
+            level: portecvData.completion_percentage || 60,
+            experience: `${experiences.length}+ mois cumulés`,
+          },
+          domains: [],
+        },
+        experiences: { experiences },
+        documents: { documents: [] },
+        contact: {
+          title: "Prêt à Me Rencontrer ?",
+          subtitle: "Planifiez un entretien directement depuis mon portfolio",
+          notificationEmail: profileData?.email || "",
+        },
+        footer: {
+          name: fullName,
+          initials,
+          description: portecvData.summary || "Étudiant passionné transformant mes compétences en opportunités.",
+          email: profileData?.email || "",
+          phone: profileData?.phone || "",
+          location: "Gabon",
+          developerCredit: "Gabon Talent Connect",
+        },
+      };
+
+      if (certData && certData.length > 0) {
+        portecvResult.schoolCertification = {
+          schoolName: (certData[0] as any).schools?.name || "École",
+          verified: true,
+        };
+      }
+
+      setData(portecvResult);
+      setLoading(false);
+    };
+
     fetchPorteCV();
-  }, [studentId]);
+  }, [studentId, user]);
+
+  const getFlagForLanguage = (name: string) => {
+    const flags: Record<string, string> = {
+      "Français": "🇫🇷", "Anglais": "🇬🇧", "Espagnol": "🇪🇸",
+      "Portugais": "🇵🇹", "Allemand": "🇩🇪", "Chinois": "🇨🇳", "Arabe": "🇸🇦",
+    };
+    return flags[name] || "🌐";
+  };
+
+  const formatPeriod = (start?: string | null, end?: string | null, current?: boolean | null) => {
+    if (!start) return "";
+    const s = new Date(start).getFullYear();
+    if (current || !end) return `${s} - présent`;
+    return `${s} - ${new Date(end).getFullYear()}`;
+  };
 
   const handleShare = () => {
     if (navigator.share) {
-      navigator.share({
-        title: `PorteCV de ${data.hero.name}`,
-        url: window.location.href,
-      });
+      navigator.share({ title: `PorteCV de ${data?.hero.name}`, url: window.location.href });
     } else {
       navigator.clipboard.writeText(window.location.href);
-      toast({
-        title: "Lien copié !",
-        description: "Le lien a été copié dans le presse-papier.",
-      });
+      toast({ title: "Lien copié !", description: "Le lien a été copié dans le presse-papier." });
     }
-  };
-
-  const handlePrint = () => {
-    window.print();
   };
 
   if (loading) {
@@ -254,55 +331,50 @@ const PorteCVPublic = () => {
     );
   }
 
+  if (!data) {
+    return (
+      <div className="min-h-screen flex items-center justify-center bg-background">
+        <div className="text-center space-y-4">
+          <h1 className="text-2xl font-bold">PorteCV introuvable</h1>
+          <p className="text-muted-foreground">Ce profil n'existe pas ou n'est pas public.</p>
+          <Link to="/">
+            <Button>Retour à l'accueil</Button>
+          </Link>
+        </div>
+      </div>
+    );
+  }
+
   return (
     <div className="min-h-screen bg-background">
-      {/* Sticky Header */}
       <header className="sticky top-0 z-50 bg-white/95 backdrop-blur-sm border-b border-border">
         <div className="container mx-auto px-4 py-3">
           <div className="flex items-center justify-between">
-            {/* Left */}
-            <Link
-              to="/dashboard"
-              className="flex items-center gap-2 text-muted-foreground hover:text-foreground transition-colors"
-            >
+            <Link to="/dashboard" className="flex items-center gap-2 text-muted-foreground hover:text-foreground transition-colors">
               <ArrowLeft className="w-5 h-5" />
               <span className="hidden sm:inline">Retour</span>
             </Link>
-
-            {/* Center */}
+            <Badge variant="outline" className="font-semibold">PorteCV Premium</Badge>
             <div className="flex items-center gap-2">
-              <Badge variant="outline" className="font-semibold">
-                PorteCV Premium
-              </Badge>
-            </div>
-
-            {/* Right */}
-            <div className="flex items-center gap-2">
+              {isOwner && (
+                <Button variant="outline" size="sm" onClick={() => navigate(`/portecv/edit/${portecvId}`)} className="gap-2">
+                  <Edit className="w-4 h-4" /> Modifier
+                </Button>
+              )}
               <Button variant="ghost" size="icon" onClick={handleShare}>
                 <Share2 className="w-5 h-5" />
               </Button>
-              <Button variant="ghost" size="icon" onClick={handlePrint}>
+              <Button variant="ghost" size="icon" onClick={() => window.print()}>
                 <Printer className="w-5 h-5" />
               </Button>
               <DropdownMenu>
                 <DropdownMenuTrigger asChild>
-                  <Button variant="ghost" size="icon">
-                    <MoreVertical className="w-5 h-5" />
-                  </Button>
+                  <Button variant="ghost" size="icon"><MoreVertical className="w-5 h-5" /></Button>
                 </DropdownMenuTrigger>
                 <DropdownMenuContent align="end">
-                  <DropdownMenuItem>
-                    <Flag className="w-4 h-4 mr-2" />
-                    Signaler
-                  </DropdownMenuItem>
-                  <DropdownMenuItem>
-                    <Star className="w-4 h-4 mr-2" />
-                    Ajouter aux favoris
-                  </DropdownMenuItem>
-                  <DropdownMenuItem>
-                    <Download className="w-4 h-4 mr-2" />
-                    Exporter PDF
-                  </DropdownMenuItem>
+                  <DropdownMenuItem><Flag className="w-4 h-4 mr-2" />Signaler</DropdownMenuItem>
+                  <DropdownMenuItem><Star className="w-4 h-4 mr-2" />Ajouter aux favoris</DropdownMenuItem>
+                  <DropdownMenuItem><Download className="w-4 h-4 mr-2" />Exporter PDF</DropdownMenuItem>
                 </DropdownMenuContent>
               </DropdownMenu>
             </div>
@@ -310,37 +382,17 @@ const PorteCVPublic = () => {
         </div>
       </header>
 
-      {/* Main Content */}
       <main>
-        <section id="hero">
-          <HeroSection data={data.hero} />
-        </section>
-
-        <section id="video">
-          <VideoLanguagesSection data={data.video} />
-        </section>
-
-        <section id="skills">
-          <SkillsSection data={data.skills} />
-        </section>
-
-        <section id="experiences">
-          <ExperiencesSection data={data.experiences} />
-        </section>
-
-        <section id="documents">
-          <DocumentsSection data={data.documents} />
-        </section>
-
-        <section id="contact">
-          <ContactCTASection data={data.contact} />
-        </section>
+        <section id="hero"><HeroSection data={data.hero} /></section>
+        <section id="video"><VideoLanguagesSection data={data.video} /></section>
+        <section id="skills"><SkillsSection data={data.skills} /></section>
+        <section id="experiences"><ExperiencesSection data={data.experiences} /></section>
+        <section id="documents"><DocumentsSection data={data.documents} /></section>
+        <section id="contact"><ContactCTASection data={data.contact} /></section>
       </main>
 
-      {/* Footer */}
       <PorteCVFooter data={data.footer} />
 
-      {/* Certification badge */}
       {data.schoolCertification?.verified && (
         <div className="fixed bottom-4 left-4 z-50">
           <Badge className="bg-green-600 text-white shadow-lg px-4 py-2">
