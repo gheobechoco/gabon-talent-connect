@@ -203,6 +203,8 @@ export const DEFAULT_PORTFOLIO: PortfolioData = {
       name: "Français",
       flag: "🇫🇷",
       level: "C2 - Natif",
+      audioUrl: "",
+      audioTranscript: "",
       isNative: true,
     }
   ],
