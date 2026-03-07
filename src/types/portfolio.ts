@@ -111,7 +111,7 @@ export interface Document {
   badge: string;
   color: string;
   file?: File;
-  fileUrl?: string;
+  fileUrl: string;
 }
 
 export interface PreviewData {
