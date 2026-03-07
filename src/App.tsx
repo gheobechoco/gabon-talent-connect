@@ -121,8 +121,6 @@ const App = () => (
 
             {/* ═══════ Autres routes protégées ═══════ */}
             <Route path="/publier-annonce" element={<RequireAuth><PublierAnnonce /></RequireAuth>} />
-            <Route path="/certifications/request" element={<RequireAuth><Dashboard /></RequireAuth>} />
-            <Route path="/settings" element={<RequireAuth><Dashboard /></RequireAuth>} />
 
             {/* ═══════ 404 ═══════ */}
             <Route path="*" element={<NotFound />} />
