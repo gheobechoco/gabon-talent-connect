@@ -40,6 +40,8 @@ import Applications from "./pages/dashboard/Applications";
 // Pages étudiant
 import PorteCVCreate from "./pages/student/PorteCVCreate";
 import PorteCVEdit from "./pages/student/PorteCVEdit";
+import CertificationRequest from "./pages/student/CertificationRequest";
+import StudentSettings from "./pages/student/StudentSettings";
 import PublierAnnonce from "./pages/PublierAnnonce";
 
 // Pages école
@@ -96,7 +98,10 @@ const App = () => (
             {/* ═══════ Routes étudiant protégées ═══════ */}
             <Route path="/student/portecv/create" element={<RequireAuth><RequireRole allowedRoles={["student"]}><PorteCVCreate /></RequireRole></RequireAuth>} />
             <Route path="/portecv/edit" element={<RequireAuth><RequireRole allowedRoles={["student"]}><PorteCVEdit /></RequireRole></RequireAuth>} />
+            <Route path="/portecv/edit/:id" element={<RequireAuth><RequireRole allowedRoles={["student"]}><PorteCVEdit /></RequireRole></RequireAuth>} />
             <Route path="/dashboard/applications" element={<RequireAuth><Applications /></RequireAuth>} />
+            <Route path="/certifications/request" element={<RequireAuth><RequireRole allowedRoles={["student"]}><CertificationRequest /></RequireRole></RequireAuth>} />
+            <Route path="/settings" element={<RequireAuth><StudentSettings /></RequireAuth>} />
 
             {/* ═══════ Routes recruteur protégées ═══════ */}
             <Route path="/recruiter/post-job" element={<RequireAuth><RequireRole allowedRoles={["recruiter"]}><PostJob /></RequireRole></RequireAuth>} />
