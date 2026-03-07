@@ -82,8 +82,8 @@ export interface Language {
   name: string;
   flag: string;
   level: string;
-  audioUrl?: string;
-  audioTranscript?: string;
+  audioUrl: string;
+  audioTranscript: string;
   isNative: boolean;
 }
 
@@ -92,11 +92,13 @@ export interface Experience {
   position: string;
   period: string;
   location?: string;
-  description?: string;
+  description: string;
   imageUrl?: string;
+  imageFile?: File;
   skills: Array<{
     name: string;
     percentage: number;
+    skillId?: string;
   }>;
   result: string;
 }
@@ -109,7 +111,7 @@ export interface Document {
   badge: string;
   color: string;
   file?: File;
-  fileUrl: string;
+  fileUrl?: string;
 }
 
 export interface PreviewData {
