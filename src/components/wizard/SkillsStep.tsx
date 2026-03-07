@@ -72,6 +72,7 @@ export const SkillsStep: React.FC<SkillsStepProps> = ({ onNext, onPrev }) => {
       company: "",
       position: "",
       period: "",
+      description: "",
       skills: [
         { name: "", percentage: 75 },
         { name: "", percentage: 75 },
