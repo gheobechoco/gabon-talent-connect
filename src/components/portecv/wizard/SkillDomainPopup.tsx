@@ -7,8 +7,14 @@ import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Card } from "@/components/ui/card";
 import { Slider } from "@/components/ui/slider";
-import { X, Plus, CheckCircle2, Award, MessageSquare, FileText, Building2, TrendingUp } from "lucide-react";
-import { useState } from "react";
+import { 
+  X, Plus, CheckCircle2, Award, MessageSquare, FileText, 
+  Building2, TrendingUp, Upload, Download, Eye, Send, Mail,
+  Briefcase, File, Image, Sheet
+} from "lucide-react";
+import { useRef, useState } from "react";
+import { useToast } from "@/hooks/use-toast";
+import { supabase } from "@/integrations/supabase/client";
 
 interface Skill {
   name: string;
@@ -40,6 +46,7 @@ interface SkillDomainPopupProps {
 }
 
 const SkillDomainPopup = ({ isOpen, onClose, domain, onUpdate }: SkillDomainPopupProps) => {
+  const { toast } = useToast();
   const [newSkillName, setNewSkillName] = useState("");
   const [newEvidence, setNewEvidence] = useState<{ [key: number]: string }>({});
   const [newTestimony, setNewTestimony] = useState<Testimony>({
@@ -47,6 +54,21 @@ const SkillDomainPopup = ({ isOpen, onClose, domain, onUpdate }: SkillDomainPopu
     role: "",
     company: "",
     text: "",
+  });
+  
+  // États pour l'upload de fichiers
+  const [uploadingForSkill, setUploadingForSkill] = useState<number | null>(null);
+  const [previewFile, setPreviewFile] = useState<{ name: string; url: string; type: string } | null>(null);
+  const fileInputRefs = useRef<{ [key: number]: HTMLInputElement | null }>({});
+  
+  // États pour les demandes de témoignage
+  const [showRequestForm, setShowRequestForm] = useState(false);
+  const [requestForm, setRequestForm] = useState({
+    name: "",
+    email: "",
+    role: "",
+    company: "",
+    message: ""
   });
 
   const addSkill = () => {
@@ -77,6 +99,7 @@ const SkillDomainPopup = ({ isOpen, onClose, domain, onUpdate }: SkillDomainPopu
     onUpdate({ ...domain, skills: domain.skills.filter((_, i) => i !== index) });
   };
 
+  // Gestion des preuves textuelles
   const addEvidence = (skillIndex: number) => {
     const evidence = newEvidence[skillIndex]?.trim();
     if (evidence) {
@@ -95,6 +118,75 @@ const SkillDomainPopup = ({ isOpen, onClose, domain, onUpdate }: SkillDomainPopu
     onUpdate({ ...domain, skills: updatedSkills });
   };
 
+  // Upload de fichiers
+  const handleFileUpload = async (skillIndex: number, file: File) => {
+    if (!file) return;
+
+    // Vérifications
+    const maxSize = 10 * 1024 * 1024; // 10MB
+    if (file.size > maxSize) {
+      toast({
+        title: "Fichier trop volumineux",
+        description: "Taille maximum : 10MB",
+        variant: "destructive"
+      });
+      return;
+    }
+
+    // Types de fichiers autorisés
+    const allowedTypes = ['pdf', 'doc', 'docx', 'jpg', 'jpeg', 'png', 'xls', 'xlsx', 'ppt', 'pptx'];
+    const fileExt = file.name.split('.').pop()?.toLowerCase();
+    if (!fileExt || !allowedTypes.includes(fileExt)) {
+      toast({
+        title: "Type de fichier non autorisé",
+        description: "Formats acceptés : PDF, DOC, DOCX, JPG, PNG, XLS, XLSX, PPT, PPTX",
+        variant: "destructive"
+      });
+      return;
+    }
+
+    setUploadingForSkill(skillIndex);
+    try {
+      const fileName = `${Date.now()}_${file.name}`;
+      const { error } = await supabase.storage
+        .from('evidence')
+        .upload(fileName, file);
+
+      if (error) throw error;
+
+      const { data: urlData } = supabase.storage
+        .from('evidence')
+        .getPublicUrl(fileName);
+
+      // Ajouter la preuve à la compétence
+      const evidenceText = `📄 ${file.name} (${(file.size / 1024).toFixed(1)} KB)`;
+      const updatedSkills = domain.skills.map((skill, i) =>
+        i === skillIndex 
+          ? { ...skill, evidence: [...skill.evidence, evidenceText] } 
+          : skill
+      );
+      onUpdate({ ...domain, skills: updatedSkills });
+
+      toast({
+        title: "Fichier uploadé",
+        description: "Votre preuve a été ajoutée",
+      });
+    } catch (error) {
+      console.error('Upload error:', error);
+      toast({
+        title: "Erreur",
+        description: "Impossible d'uploader le fichier",
+        variant: "destructive"
+      });
+    } finally {
+      setUploadingForSkill(null);
+      if (fileInputRefs.current[skillIndex]) {
+        fileInputRefs.current[skillIndex]!.value = '';
+      }
+    }
+  };
+
+  // Gestion des témoignages
   const addTestimony = () => {
     if (newTestimony.author.trim() && newTestimony.text.trim()) {
       onUpdate({ ...domain, testimonies: [...domain.testimonies, newTestimony] });
@@ -106,11 +198,56 @@ const SkillDomainPopup = ({ isOpen, onClose, domain, onUpdate }: SkillDomainPopu
     onUpdate({ ...domain, testimonies: domain.testimonies.filter((_, i) => i !== index) });
   };
 
+  // Demande de témoignage
+  const sendTestimonyRequest = () => {
+    if (!requestForm.name || !requestForm.email || !requestForm.role) {
+      toast({
+        title: "Champs requis",
+        description: "Veuillez remplir tous les champs obligatoires",
+        variant: "destructive"
+      });
+      return;
+    }
+
+    // Simulation d'envoi d'email (à connecter avec votre API)
+    console.log("Demande de témoignage envoyée :", requestForm);
+    
+    toast({
+      title: "Demande envoyée",
+      description: "Un email a été envoyé pour solliciter un témoignage",
+    });
+    
+    setShowRequestForm(false);
+    setRequestForm({ name: "", email: "", role: "", company: "", message: "" });
+  };
+
+  // Prévisualisation de fichier
+  const handlePreview = (evidenceText: string) => {
+    // Extraire le nom du fichier de la chaîne evidenceText
+    const fileName = evidenceText.replace(/^📄\s/, '').split(' (')[0];
+    
+    // Ici vous devriez récupérer l'URL réelle du fichier depuis votre storage
+    setPreviewFile({
+      name: fileName,
+      url: "#", // URL réelle à récupérer
+      type: fileName.split('.').pop() || 'pdf'
+    });
+  };
+
   const getScoreColor = (percentage: number) => {
     if (percentage >= 80) return "text-green-600";
     if (percentage >= 60) return "text-blue-600";
     if (percentage >= 40) return "text-yellow-600";
     return "text-gray-500";
+  };
+
+  const getFileIcon = (fileName: string) => {
+    const ext = fileName.split('.').pop()?.toLowerCase();
+    if (ext === 'pdf') return <FileText className="w-4 h-4 text-red-500" />;
+    if (['jpg', 'jpeg', 'png', 'gif'].includes(ext || '')) return <Image className="w-4 h-4 text-blue-500" />;
+    if (['xls', 'xlsx'].includes(ext || '')) return <Sheet className="w-4 h-4 text-green-500" />;
+    if (['doc', 'docx'].includes(ext || '')) return <FileText className="w-4 h-4 text-blue-600" />;
+    return <File className="w-4 h-4 text-gray-500" />;
   };
 
   const averageScore = domain.skills.length > 0
@@ -121,7 +258,7 @@ const SkillDomainPopup = ({ isOpen, onClose, domain, onUpdate }: SkillDomainPopu
 
   return (
     <Dialog open={isOpen} onOpenChange={onClose}>
-      <DialogContent className="max-w-3xl max-h-[90vh] overflow-y-auto">
+      <DialogContent className="max-w-4xl max-h-[90vh] overflow-y-auto">
         <DialogHeader>
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-3">
@@ -245,24 +382,79 @@ const SkillDomainPopup = ({ isOpen, onClose, domain, onUpdate }: SkillDomainPopu
                   </span>
                 </h4>
                 
+                {/* Liste des preuves existantes */}
                 {skill.evidence.length > 0 && (
-                  <div className="flex flex-wrap gap-2 mb-3">
+                  <div className="space-y-2 mb-4">
                     {skill.evidence.map((ev, evIndex) => (
-                      <Badge key={evIndex} variant="secondary" className="gap-1.5 py-1.5">
-                        <CheckCircle2 className="w-3 h-3 text-green-600" />
-                        {ev}
-                        <button
-                          onClick={() => removeEvidence(skillIndex, evIndex)}
-                          className="ml-1 hover:text-destructive"
-                        >
-                          <X className="w-3 h-3" />
-                        </button>
-                      </Badge>
+                      <div key={evIndex} className="flex items-center justify-between p-2 bg-muted/50 rounded-lg">
+                        <div className="flex items-center gap-2">
+                          {ev.startsWith('📄') ? getFileIcon(ev) : <FileText className="w-4 h-4 text-blue-500" />}
+                          <span className="text-sm truncate max-w-[200px]">{ev}</span>
+                        </div>
+                        <div className="flex items-center gap-1">
+                          {ev.startsWith('📄') && (
+                            <>
+                              <Button 
+                                variant="ghost" 
+                                size="icon" 
+                                className="h-7 w-7"
+                                onClick={() => handlePreview(ev)}
+                              >
+                                <Eye className="w-3 h-3" />
+                              </Button>
+                              <Button variant="ghost" size="icon" className="h-7 w-7">
+                                <Download className="w-3 h-3" />
+                              </Button>
+                            </>
+                          )}
+                          <Button 
+                            variant="ghost" 
+                            size="icon" 
+                            className="h-7 w-7 text-destructive"
+                            onClick={() => removeEvidence(skillIndex, evIndex)}
+                          >
+                            <X className="w-3 h-3" />
+                          </Button>
+                        </div>
+                      </div>
                     ))}
                   </div>
                 )}
 
-                <div className="flex gap-2">
+                {/* Zone d'upload de fichiers */}
+                <div className="border-2 border-dashed rounded-lg p-4 text-center mb-3">
+                  <input
+                    ref={el => fileInputRefs.current[skillIndex] = el}
+                    type="file"
+                    className="hidden"
+                    onChange={(e) => {
+                      const file = e.target.files?.[0];
+                      if (file) handleFileUpload(skillIndex, file);
+                    }}
+                    accept=".pdf,.doc,.docx,.jpg,.jpeg,.png,.xls,.xlsx,.ppt,.pptx"
+                  />
+                  <Button
+                    variant="outline"
+                    onClick={() => fileInputRefs.current[skillIndex]?.click()}
+                    disabled={uploadingForSkill === skillIndex}
+                    className="w-full"
+                  >
+                    {uploadingForSkill === skillIndex ? (
+                      <>Upload en cours...</>
+                    ) : (
+                      <>
+                        <Upload className="w-4 h-4 mr-2" />
+                        Téléverser un document
+                      </>
+                    )}
+                  </Button>
+                  <p className="text-xs text-muted-foreground mt-2">
+                    PDF, DOC, Images, XLS • Max 10MB
+                  </p>
+                </div>
+
+                {/* Saisie de preuve textuelle */}
+                <div className="flex gap-2 mb-3">
                   <Input
                     placeholder="Formation, Stage, Projet..."
                     value={newEvidence[skillIndex] || ""}
@@ -275,8 +467,9 @@ const SkillDomainPopup = ({ isOpen, onClose, domain, onUpdate }: SkillDomainPopu
                   </Button>
                 </div>
                 
-                <div className="flex flex-wrap gap-1.5 mt-3">
-                  {["Formation", "Stage", "1 projet", "2 projets", "Certifié"].map((suggestion) => (
+                {/* Suggestions rapides */}
+                <div className="flex flex-wrap gap-1.5 mt-2">
+                  {["Formation", "Stage", "Projet académique", "Certificat", "Recommandation"].map((suggestion) => (
                     <Badge
                       key={suggestion}
                       variant="outline"
@@ -301,6 +494,7 @@ const SkillDomainPopup = ({ isOpen, onClose, domain, onUpdate }: SkillDomainPopu
 
           {/* Témoignages Tab */}
           <TabsContent value="temoignages" className="space-y-4 mt-4">
+            {/* Témoignages existants */}
             {domain.testimonies.map((testimony, index) => (
               <Card key={index} className="p-4">
                 <div className="flex items-start justify-between gap-4">
@@ -326,10 +520,11 @@ const SkillDomainPopup = ({ isOpen, onClose, domain, onUpdate }: SkillDomainPopu
               </Card>
             ))}
 
+            {/* Formulaire d'ajout manuel de témoignage */}
             <Card className="p-4 bg-muted/30 border-dashed">
               <h4 className="font-medium mb-3 flex items-center gap-2">
                 <Plus className="w-4 h-4" />
-                Ajouter un témoignage
+                Ajouter un témoignage manuellement
               </h4>
               <div className="grid grid-cols-2 gap-3 mb-3">
                 <Input
@@ -356,11 +551,97 @@ const SkillDomainPopup = ({ isOpen, onClose, domain, onUpdate }: SkillDomainPopu
                 rows={3}
                 className="mb-3"
               />
-              <Button onClick={addTestimony} className="w-full">
+              <Button onClick={addTestimony} className="w-full" variant="outline">
                 <Plus className="w-4 h-4 mr-2" />
-                Ajouter le témoignage
+                Ajouter ce témoignage
               </Button>
             </Card>
+
+            {/* Section demande de témoignage */}
+            {!showRequestForm ? (
+              <Button 
+                className="w-full"
+                onClick={() => setShowRequestForm(true)}
+              >
+                <Send className="w-4 h-4 mr-2" />
+                Demander un témoignage
+              </Button>
+            ) : (
+              <Card className="p-4 border-2 border-primary/20">
+                <h4 className="font-medium mb-3 flex items-center gap-2">
+                  <Mail className="w-4 h-4" />
+                  Nouvelle demande de témoignage
+                </h4>
+                
+                <div className="space-y-3">
+                  <div className="grid grid-cols-2 gap-3">
+                    <div>
+                      <Label>Nom du témoin *</Label>
+                      <Input
+                        placeholder="Ex: Pr. Jean MBOULE"
+                        value={requestForm.name}
+                        onChange={(e) => setRequestForm({ ...requestForm, name: e.target.value })}
+                      />
+                    </div>
+                    <div>
+                      <Label>Email *</Label>
+                      <Input
+                        type="email"
+                        placeholder="email@exemple.com"
+                        value={requestForm.email}
+                        onChange={(e) => setRequestForm({ ...requestForm, email: e.target.value })}
+                      />
+                    </div>
+                  </div>
+
+                  <div className="grid grid-cols-2 gap-3">
+                    <div>
+                      <Label>Rôle/Qualité *</Label>
+                      <Input
+                        placeholder="Ex: Professeur, Employeur..."
+                        value={requestForm.role}
+                        onChange={(e) => setRequestForm({ ...requestForm, role: e.target.value })}
+                      />
+                    </div>
+                    <div>
+                      <Label>Entreprise/École</Label>
+                      <Input
+                        placeholder="Ex: Université Omar Bongo"
+                        value={requestForm.company}
+                        onChange={(e) => setRequestForm({ ...requestForm, company: e.target.value })}
+                      />
+                    </div>
+                  </div>
+
+                  <div>
+                    <Label>Message personnalisé</Label>
+                    <Textarea
+                      placeholder="Bonjour, je sollicite votre témoignage concernant..."
+                      value={requestForm.message}
+                      onChange={(e) => setRequestForm({ ...requestForm, message: e.target.value })}
+                      rows={3}
+                    />
+                  </div>
+
+                  <div className="flex gap-2">
+                    <Button 
+                      variant="outline" 
+                      className="flex-1"
+                      onClick={() => setShowRequestForm(false)}
+                    >
+                      Annuler
+                    </Button>
+                    <Button 
+                      className="flex-1"
+                      onClick={sendTestimonyRequest}
+                    >
+                      <Send className="w-4 h-4 mr-2" />
+                      Envoyer la demande
+                    </Button>
+                  </div>
+                </div>
+              </Card>
+            )}
           </TabsContent>
         </Tabs>
 
@@ -374,6 +655,38 @@ const SkillDomainPopup = ({ isOpen, onClose, domain, onUpdate }: SkillDomainPopu
           </Button>
         </div>
       </DialogContent>
+
+      {/* Modal de prévisualisation */}
+      {previewFile && (
+        <Dialog open={!!previewFile} onOpenChange={() => setPreviewFile(null)}>
+          <DialogContent className="max-w-4xl">
+            <DialogHeader>
+              <DialogTitle className="flex items-center gap-2">
+                {getFileIcon(previewFile.name)}
+                {previewFile.name}
+              </DialogTitle>
+            </DialogHeader>
+            <div className="mt-4 overflow-auto max-h-[70vh]">
+              {previewFile.type === 'pdf' ? (
+                <iframe src={previewFile.url} className="w-full h-[70vh]" />
+              ) : ['jpg', 'jpeg', 'png', 'gif'].includes(previewFile.type) ? (
+                <img src={previewFile.url} alt={previewFile.name} className="max-w-full mx-auto" />
+              ) : (
+                <div className="text-center py-12">
+                  <File className="w-16 h-16 mx-auto mb-4 text-muted-foreground" />
+                  <p className="mb-4">Ce type de fichier ne peut pas être prévisualisé</p>
+                  <Button asChild>
+                    <a href={previewFile.url} download={previewFile.name}>
+                      <Download className="w-4 h-4 mr-2" />
+                      Télécharger
+                    </a>
+                  </Button>
+                </div>
+              )}
+            </div>
+          </DialogContent>
+        </Dialog>
+      )}
     </Dialog>
   );
 };

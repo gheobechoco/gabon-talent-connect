@@ -29,7 +29,8 @@ const Header = () => {
       return [
         ...base,
         { label: "Offres d'emploi", href: "/jobs" },
-        { label: "Mon PorteCV", href: "/student/portecv/create" },
+        // Redirige vers la page de chargement
+        { label: "Mon PorteCV", href: "/student/portecv" },
         { label: "Mes candidatures", href: "/dashboard/applications" },
       ];
     }
@@ -138,7 +139,8 @@ const Header = () => {
                     Se connecter
                   </Button>
                 </Link>
-                <Link to="/student/portecv/create">
+                {/* Redirige vers la page de chargement */}
+                <Link to="/student/portecv">
                   <Button variant="default" size="sm">
                     Créer mon PorteCV
                   </Button>
@@ -192,7 +194,8 @@ const Header = () => {
                       Se connecter
                     </Button>
                   </Link>
-                  <Link to="/student/portecv/create" onClick={() => setIsMenuOpen(false)}>
+                  {/* Redirige vers la page de chargement */}
+                  <Link to="/student/portecv" onClick={() => setIsMenuOpen(false)}>
                     <Button variant="default" className="w-full justify-center">
                       Créer mon PorteCV
                     </Button>

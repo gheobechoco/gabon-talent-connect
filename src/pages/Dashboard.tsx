@@ -93,6 +93,7 @@ const Dashboard = () => {
   const renderStudentDashboard = () => (
     <div className="space-y-6">
       <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+        {/* Carte Mon PorteCV - le lien "Continuer" pointe vers /student/portecv */}
         <Card className="hover:shadow-lg transition-shadow">
           <CardHeader className="flex flex-row items-center justify-between pb-2">
             <CardTitle className="text-sm font-medium">Mon PorteCV</CardTitle>
@@ -101,7 +102,7 @@ const Dashboard = () => {
           <CardContent>
             <div className="text-2xl font-bold">En cours</div>
             <p className="text-xs text-muted-foreground">45% complété</p>
-            <Link to="/student/portecv/create">
+            <Link to="/student/portecv">
               <Button variant="link" className="px-0 mt-2">
                 Continuer <ChevronRight className="w-4 h-4 ml-1" />
               </Button>
@@ -148,7 +149,8 @@ const Dashboard = () => {
             <CardTitle>Actions rapides</CardTitle>
           </CardHeader>
           <CardContent className="space-y-3">
-            <Link to="/portecv/edit" className="block">
+            {/* Le lien "Modifier mon PorteCV" pointe vers /student/portecv */}
+            <Link to="/student/portecv" className="block">
               <Button variant="outline" className="w-full justify-start gap-3">
                 <FileText className="w-4 h-4" />
                 Modifier mon PorteCV
