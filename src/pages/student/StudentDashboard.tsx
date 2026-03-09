@@ -345,7 +345,7 @@ const StudentDashboard = () => {
               <CardHeader>
                 <CardTitle className="flex items-center gap-2">
                   <Briefcase className="h-5 w-5" />
-                  Mes candidatures récentes
+                  {t("dashboard.recentapplications")}
                 </CardTitle>
               </CardHeader>
               <CardContent>
