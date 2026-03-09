@@ -202,16 +202,16 @@ const StudentDashboard = () => {
               </Avatar>
               <div>
                 <h1 className="text-3xl font-bold text-foreground">
-                  Bonjour, {profile?.first_name || "Étudiant"} 👋
+                  {t("dashboard.hello")}, {profile?.first_name || "Étudiant"} 👋
                 </h1>
                 <p className="text-muted-foreground mt-1">
-                  Bienvenue sur votre tableau de bord
+                  {t("dashboard.welcome")}
                 </p>
               </div>
             </div>
             <Button onClick={() => navigate("/portecv/create")} size="lg" className="gap-2">
               <Plus className="h-5 w-5" />
-              Créer mon PorteCV
+              {t("cta.createportecv")}
             </Button>
           </div>
         </motion.div>
