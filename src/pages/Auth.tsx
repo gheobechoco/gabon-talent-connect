@@ -244,7 +244,7 @@ const Auth = () => {
                       {errors.password && <p className="text-sm text-red-300">{errors.password}</p>}
                     </div>
                     <Button type="submit" className="w-full bg-white/20 hover:bg-white/30 text-primary-foreground border border-white/20 backdrop-blur-sm shadow-lg transition-all rounded-xl h-12 text-base font-semibold" disabled={isLoading}>
-                      {isLoading ? "Connexion..." : "Se connecter"}
+                      {isLoading ? t("auth.login.loading") : t("auth.login.button")}
                     </Button>
                   </form>
                 </TabsContent>
