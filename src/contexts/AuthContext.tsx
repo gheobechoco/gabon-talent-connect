@@ -19,7 +19,7 @@ interface AuthContextType {
   profile: UserProfile | null;
   roles: AppRole[];
   isLoading: boolean;
-  signUp: (email: string, password: string, metadata?: { first_name?: string; last_name?: string; role?: AppRole }) => Promise<{ error: Error | null }>;
+  signUp: (email: string, password: string, metadata?: { first_name?: string; last_name?: string; role?: AppRole; avatar_url?: string; avatar_file?: File | null }) => Promise<{ error: Error | null }>;
   signIn: (email: string, password: string) => Promise<{ error: Error | null }>;
   signOut: () => Promise<void>;
   hasRole: (role: AppRole) => boolean;
