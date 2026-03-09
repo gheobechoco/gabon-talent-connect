@@ -13,6 +13,7 @@ import {
 import { supabase } from "@/integrations/supabase/client";
 import { useToast } from "@/hooks/use-toast";
 import { useAuth } from "@/contexts/AuthContext";
+import { getDemoProfileById, isUUID } from "@/data/demoProfiles";
 
 import HeroSection from "@/components/portecv/public/HeroSection";
 import VideoLanguagesSection from "@/components/portecv/public/VideoLanguagesSection";
