@@ -49,19 +49,20 @@ const StatCard = ({ value, label, sublabel, index = 0, preview }: StatCardProps)
       {/* Animated gradient overlay */}
       <div className="absolute inset-0 bg-gradient-to-br from-primary/5 via-transparent to-accent/5 rounded-2xl" />
       {/* Main value */}
-      <div className="font-display text-4xl lg:text-5xl font-bold text-primary mb-1">
-        <AnimatedCounter value={value} />
-      </div>
+      <div className="relative z-10 text-center">
+        <div className="font-display text-5xl lg:text-6xl font-bold bg-gradient-to-r from-primary via-primary to-accent bg-clip-text text-transparent mb-3">
+          <AnimatedCounter value={value} />
+        </div>
 
-      <motion.div
-        className="text-foreground font-medium"
-        initial={{ opacity: 0 }}
-        whileInView={{ opacity: 1 }}
-        viewport={{ once: true }}
-        transition={{ delay: 0.3 + index * 0.1 }}
-      >
-        {label}
-      </motion.div>
+        <motion.div
+          className="text-foreground font-semibold text-lg tracking-wide"
+          initial={{ opacity: 0 }}
+          whileInView={{ opacity: 1 }}
+          viewport={{ once: true }}
+          transition={{ delay: 0.3 + index * 0.1 }}
+        >
+          {label}
+        </motion.div>
 
       {sublabel && (
         <motion.div
