@@ -138,6 +138,108 @@ const PorteCVPublic = () => {
         return;
       }
 
+      // Check if this is a demo profile (non-UUID ID)
+      if (!isUUID(studentId)) {
+        const demoProfile = getDemoProfileById(studentId);
+        if (demoProfile) {
+          const flagMap: Record<string, string> = {
+            "FR": "🇫🇷", "GB": "🇬🇧", "ES": "🇪🇸", "DE": "🇩🇪", "PT": "🇵🇹", "CN": "🇨🇳", "SA": "🇸🇦"
+          };
+          const demoData: PorteCVData = {
+            hero: {
+              name: demoProfile.name.toUpperCase(),
+              tagline: demoProfile.description || "De l'idée au projet, du potentiel à l'opportunité",
+              title: demoProfile.diplome,
+              status: demoProfile.level,
+              description: demoProfile.description || "",
+              photoUrl: demoProfile.photo,
+              stats: {
+                skills: demoProfile.skills?.length || demoProfile.domaines.length,
+                projects: demoProfile.experiences.length + 1,
+                experience: `${demoProfile.experiences.length * 6}+ mois`,
+              },
+            },
+            video: {
+              videoTitle: "Ma présentation en vidéo",
+              videoSubtitle: "Découvrez mon parcours et mes ambitions",
+              languages: demoProfile.languages.map(l => ({
+                code: l.code.toLowerCase(),
+                name: l.name,
+                flag: flagMap[l.code] || "🌐",
+                level: l.level,
+              })),
+            },
+            skills: {
+              profile: {
+                type: "Étudiant",
+                field: demoProfile.filiere,
+                availability: demoProfile.disponibilite,
+                level: demoProfile.score,
+                experience: `${demoProfile.experiences.length * 6}+ mois cumulés`,
+              },
+              domains: (demoProfile.skills || []).map((s, i) => ({
+                id: `skill-${i}`,
+                name: s.name,
+                percentage: s.percentage,
+                count: 1,
+                color: ["bg-blue-500", "bg-green-500", "bg-purple-500", "bg-orange-500", "bg-pink-500"][i % 5],
+                icon: null,
+              })),
+            },
+            experiences: {
+              experiences: demoProfile.experiences.map((exp, i) => ({
+                id: `exp-${i}`,
+                company: exp.company,
+                role: exp.role,
+                period: exp.period,
+                location: demoProfile.localisation,
+                category: "Professionnel",
+                categoryColor: "bg-blue-100 text-blue-800",
+                testimonialCount: 0,
+                highlight: exp.result,
+                achievements: [{ icon: "🏆", text: exp.result }],
+              })),
+            },
+            documents: {
+              documents: (demoProfile.documents || []).map((doc, i) => ({
+                id: `doc-${i}`,
+                title: doc.title,
+                type: doc.type,
+                description: doc.description,
+                size: "1.2 MB",
+                badge: doc.badge,
+                badgeColor: doc.badge === "Certifié" ? "bg-green-100 text-green-800" : "bg-blue-100 text-blue-800",
+                icon: null,
+                iconBg: "bg-primary/10",
+              })),
+            },
+            contact: {
+              title: "Prêt à Me Rencontrer ?",
+              subtitle: "Planifiez un entretien directement depuis mon portfolio",
+              notificationEmail: demoProfile.email || "",
+            },
+            footer: {
+              name: demoProfile.name,
+              initials: demoProfile.name.split(" ").map(n => n[0]).join("").toUpperCase(),
+              description: demoProfile.description || "Étudiant passionné transformant ses compétences en opportunités.",
+              email: demoProfile.email || "",
+              phone: demoProfile.phone || "",
+              location: demoProfile.localisation + ", Gabon",
+              developerCredit: "Gabon Talent Connect",
+            },
+            schoolCertification: demoProfile.certifie ? {
+              schoolName: "Université Omar Bongo",
+              verified: true,
+            } : undefined,
+          };
+          setData(demoData);
+          setLoading(false);
+          return;
+        }
+        setLoading(false);
+        return;
+      }
+
       try {
         // Try fetching by portecv ID first
         const { data: portecvData, error } = await supabase
