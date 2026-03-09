@@ -56,6 +56,7 @@ interface ApplicationData {
 
 const StudentDashboard = () => {
   const navigate = useNavigate();
+  const { t } = useLanguage();
   const [loading, setLoading] = useState(true);
   const [profile, setProfile] = useState<ProfileData | null>(null);
   const [portecv, setPortecv] = useState<PorteCVData | null>(null);
