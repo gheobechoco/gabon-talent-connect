@@ -203,11 +203,13 @@ const Index = () => {
       </section>
 
       {/* Stats Section */}
-      <section className="py-12 lg:py-16 bg-muted">
+      <section className="py-12 lg:py-16 bg-muted gsap-stats-section">
         <div className="container mx-auto px-4">
           <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 lg:gap-6">
             {stats.map((stat, index) => (
-              <StatCard key={index} {...stat} index={index} />
+              <div key={index} className="gsap-stat-card">
+                <StatCard {...stat} index={index} />
+              </div>
             ))}
           </div>
         </div>
