@@ -6,7 +6,6 @@ import { Button } from "@/components/ui/button";
 import { Progress } from "@/components/ui/progress";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { 
   FileText, 
   Briefcase, 
@@ -18,7 +17,12 @@ import {
   Send,
   CheckCircle2,
   Clock,
-  XCircle
+  XCircle,
+  Globe,
+  ArrowRight,
+  Search,
+  Settings,
+  ExternalLink
 } from "lucide-react";
 import { motion } from "framer-motion";
 import { ChartContainer, ChartTooltip, ChartTooltipContent } from "@/components/ui/chart";
@@ -61,6 +65,7 @@ const StudentDashboard = () => {
   const [loading, setLoading] = useState(true);
   const [profile, setProfile] = useState<ProfileData | null>(null);
   const [portecv, setPortecv] = useState<PorteCVData | null>(null);
+  const [studentId, setStudentId] = useState<string | null>(null);
   const [applications, setApplications] = useState<ApplicationData[]>([]);
   const [stats, setStats] = useState({
     totalApplications: 0,
@@ -98,6 +103,7 @@ const StudentDashboard = () => {
         .single();
 
       if (studentData) {
+        setStudentId(studentData.id);
         // Fetch PorteCV
         const { data: portecvData } = await supabase
           .from("portecv")
@@ -468,25 +474,118 @@ const StudentDashboard = () => {
             </Card>
 
             {/* Quick Actions */}
-            <Card className="border-0 shadow-md">
-              <CardHeader className="pb-3">
-                <CardTitle className="text-lg">{t("dashboard.quickactions")}</CardTitle>
-              </CardHeader>
-              <CardContent className="space-y-2">
-                <Button onClick={() => navigate("/jobs")} variant="ghost" className="w-full justify-start gap-3 h-auto py-3 hover:bg-primary/5">
-                  <div className="h-9 w-9 rounded-lg bg-primary/10 flex items-center justify-center">
-                    <Briefcase className="h-4 w-4 text-primary" />
-                  </div>
-                  <span className="text-sm font-medium">{t("dashboard.browsejobs")}</span>
-                </Button>
-                <Button onClick={() => navigate("/student/certifications")} variant="ghost" className="w-full justify-start gap-3 h-auto py-3 hover:bg-green-500/5">
-                  <div className="h-9 w-9 rounded-lg bg-green-500/10 flex items-center justify-center">
-                    <Award className="h-4 w-4 text-green-600" />
-                  </div>
-                  <span className="text-sm font-medium">Demander une certification</span>
-                </Button>
-              </CardContent>
-            </Card>
+            <div className="space-y-3">
+              <h3 className="text-base font-semibold text-foreground px-1">{t("dashboard.quickactions")}</h3>
+
+              {/* Modifier mon PorteCV */}
+              <motion.div whileHover={{ scale: 1.02 }} whileTap={{ scale: 0.98 }}>
+                <Card
+                  className="border-0 shadow-sm cursor-pointer overflow-hidden group hover:shadow-md transition-all duration-200"
+                  onClick={() => portecv ? navigate(`/portecv/edit/${portecv.id}`) : navigate("/student/portecv/create")}
+                >
+                  <CardContent className="p-0">
+                    <div className="flex items-center gap-4 p-4 bg-gradient-to-r from-primary/5 to-primary/10 group-hover:from-primary/10 group-hover:to-primary/15 transition-colors">
+                      <div className="h-12 w-12 rounded-2xl bg-primary/15 flex items-center justify-center flex-shrink-0 shadow-sm">
+                        <Edit className="h-5 w-5 text-primary" />
+                      </div>
+                      <div className="flex-1 min-w-0">
+                        <p className="font-semibold text-sm text-foreground">Modifier mon PorteCV</p>
+                        <p className="text-xs text-muted-foreground mt-0.5 truncate">
+                          {portecv ? "Continuer la rédaction" : "Créer votre profil"}
+                        </p>
+                      </div>
+                      <ArrowRight className="h-4 w-4 text-muted-foreground group-hover:text-primary group-hover:translate-x-1 transition-all" />
+                    </div>
+                  </CardContent>
+                </Card>
+              </motion.div>
+
+              {/* Voir le PorteCV publié */}
+              <motion.div whileHover={{ scale: 1.02 }} whileTap={{ scale: 0.98 }}>
+                <Card
+                  className={`border-0 shadow-sm overflow-hidden group transition-all duration-200 ${portecv?.is_public && studentId ? "cursor-pointer hover:shadow-md" : "opacity-60 cursor-not-allowed"}`}
+                  onClick={() => portecv?.is_public && studentId && window.open(`/portecv/${studentId}`, "_blank")}
+                >
+                  <CardContent className="p-0">
+                    <div className="flex items-center gap-4 p-4 bg-gradient-to-r from-emerald-500/5 to-emerald-500/10 group-hover:from-emerald-500/10 group-hover:to-emerald-500/15 transition-colors">
+                      <div className="h-12 w-12 rounded-2xl bg-emerald-500/15 flex items-center justify-center flex-shrink-0 shadow-sm">
+                        <Globe className="h-5 w-5 text-emerald-600" />
+                      </div>
+                      <div className="flex-1 min-w-0">
+                        <p className="font-semibold text-sm text-foreground">Voir le PorteCV publié</p>
+                        <p className="text-xs text-muted-foreground mt-0.5 truncate">
+                          {portecv?.is_public ? "Vue publique · Partageable" : "Publiez d'abord votre PorteCV"}
+                        </p>
+                      </div>
+                      <ExternalLink className="h-4 w-4 text-muted-foreground group-hover:text-emerald-600 transition-colors" />
+                    </div>
+                  </CardContent>
+                </Card>
+              </motion.div>
+
+              {/* Offres d'emploi */}
+              <motion.div whileHover={{ scale: 1.02 }} whileTap={{ scale: 0.98 }}>
+                <Card
+                  className="border-0 shadow-sm cursor-pointer overflow-hidden group hover:shadow-md transition-all duration-200"
+                  onClick={() => navigate("/jobs")}
+                >
+                  <CardContent className="p-0">
+                    <div className="flex items-center gap-4 p-4 bg-gradient-to-r from-blue-500/5 to-blue-500/10 group-hover:from-blue-500/10 group-hover:to-blue-500/15 transition-colors">
+                      <div className="h-12 w-12 rounded-2xl bg-blue-500/15 flex items-center justify-center flex-shrink-0 shadow-sm">
+                        <Search className="h-5 w-5 text-blue-600" />
+                      </div>
+                      <div className="flex-1 min-w-0">
+                        <p className="font-semibold text-sm text-foreground">{t("dashboard.browsejobs")}</p>
+                        <p className="text-xs text-muted-foreground mt-0.5">Explorer les opportunités</p>
+                      </div>
+                      <ArrowRight className="h-4 w-4 text-muted-foreground group-hover:text-blue-600 group-hover:translate-x-1 transition-all" />
+                    </div>
+                  </CardContent>
+                </Card>
+              </motion.div>
+
+              {/* Certification */}
+              <motion.div whileHover={{ scale: 1.02 }} whileTap={{ scale: 0.98 }}>
+                <Card
+                  className="border-0 shadow-sm cursor-pointer overflow-hidden group hover:shadow-md transition-all duration-200"
+                  onClick={() => navigate("/student/certifications")}
+                >
+                  <CardContent className="p-0">
+                    <div className="flex items-center gap-4 p-4 bg-gradient-to-r from-amber-500/5 to-amber-500/10 group-hover:from-amber-500/10 group-hover:to-amber-500/15 transition-colors">
+                      <div className="h-12 w-12 rounded-2xl bg-amber-500/15 flex items-center justify-center flex-shrink-0 shadow-sm">
+                        <Award className="h-5 w-5 text-amber-600" />
+                      </div>
+                      <div className="flex-1 min-w-0">
+                        <p className="font-semibold text-sm text-foreground">Demander une certification</p>
+                        <p className="text-xs text-muted-foreground mt-0.5">Valider votre parcours</p>
+                      </div>
+                      <ArrowRight className="h-4 w-4 text-muted-foreground group-hover:text-amber-600 group-hover:translate-x-1 transition-all" />
+                    </div>
+                  </CardContent>
+                </Card>
+              </motion.div>
+
+              {/* Paramètres */}
+              <motion.div whileHover={{ scale: 1.02 }} whileTap={{ scale: 0.98 }}>
+                <Card
+                  className="border-0 shadow-sm cursor-pointer overflow-hidden group hover:shadow-md transition-all duration-200"
+                  onClick={() => navigate("/settings")}
+                >
+                  <CardContent className="p-0">
+                    <div className="flex items-center gap-4 p-4 bg-gradient-to-r from-muted/30 to-muted/50 group-hover:from-muted/50 group-hover:to-muted/70 transition-colors">
+                      <div className="h-12 w-12 rounded-2xl bg-muted flex items-center justify-center flex-shrink-0 shadow-sm">
+                        <Settings className="h-5 w-5 text-muted-foreground" />
+                      </div>
+                      <div className="flex-1 min-w-0">
+                        <p className="font-semibold text-sm text-foreground">Paramètres</p>
+                        <p className="text-xs text-muted-foreground mt-0.5">Gérer mon compte</p>
+                      </div>
+                      <ArrowRight className="h-4 w-4 text-muted-foreground group-hover:translate-x-1 transition-all" />
+                    </div>
+                  </CardContent>
+                </Card>
+              </motion.div>
+            </div>
           </motion.div>
         </div>
       </div>
