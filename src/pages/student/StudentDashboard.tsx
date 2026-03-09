@@ -433,20 +433,20 @@ const StudentDashboard = () => {
             {/* Quick Actions */}
             <Card>
               <CardHeader>
-                <CardTitle>Actions rapides</CardTitle>
+                <CardTitle>{t("dashboard.quickactions")}</CardTitle>
               </CardHeader>
               <CardContent className="space-y-2">
                 <Button onClick={() => navigate("/jobs")} variant="outline" className="w-full justify-start gap-2">
                   <Briefcase className="h-4 w-4" />
-                  Parcourir les offres
+                  {t("dashboard.browsejobs")}
                 </Button>
                 <Button onClick={() => navigate("/portecv/create")} variant="outline" className="w-full justify-start gap-2">
                   <FileText className="h-4 w-4" />
-                  Gérer mon PorteCV
+                  {t("dashboard.manageportecv")}
                 </Button>
                 <Button onClick={() => navigate("/certifications")} variant="outline" className="w-full justify-start gap-2">
                   <Award className="h-4 w-4" />
-                  Mes certifications
+                  {t("dashboard.mycertifications")}
                 </Button>
               </CardContent>
             </Card>
