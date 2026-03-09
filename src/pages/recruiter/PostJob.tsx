@@ -465,28 +465,63 @@ const PostJob = () => {
                 </div>
               </div>
             )}
+
+            {currentStep === 4 && (
+              <div className="space-y-5">
+                {/* Selected tier recap */}
+                <Card className="p-4 rounded-xl bg-gradient-to-r from-accent/10 to-primary/10 border-accent/30">
+                  <div className="flex items-center gap-3">
+                    <div className="w-12 h-12 rounded-full bg-accent/20 flex items-center justify-center">
+                      <Crown className="w-6 h-6 text-accent" />
+                    </div>
+                    <div className="flex-1">
+                      <p className="font-bold text-foreground">
+                        Annonce {visibility === "premium" ? "Premium" : "VIP"}
+                      </p>
+                      <p className="text-sm text-muted-foreground">{formData.title || "Votre annonce"}</p>
+                    </div>
+                    <span className="text-lg font-bold text-foreground">
+                      {new Intl.NumberFormat("fr-FR").format(visibilityPrices[visibility])} FCFA
+                    </span>
+                  </div>
+                </Card>
+
+                {/* Payment methods */}
+                <PaymentMethods
+                  onPaymentSelect={(method, phone) => handlePublish(method, phone)}
+                  isProcessing={isSubmitting}
+                  totalAmount={visibilityPrices[visibility]}
+                />
+              </div>
+            )}
           </motion.div>
         </AnimatePresence>
 
         {/* Navigation */}
-        <div className="flex items-center justify-between mt-8 pb-8">
-          <Button
-            variant="ghost"
-            onClick={() => currentStep > 1 ? setCurrentStep((p) => p - 1) : navigate(-1)}
-            className="gap-1"
-          >
-            <ChevronLeft className="w-4 h-4" /> Précédent
-          </Button>
-          {currentStep < 3 ? (
-            <Button onClick={() => setCurrentStep((p) => p + 1)} className="bg-accent hover:bg-accent/90 text-accent-foreground rounded-xl px-8 gap-1 font-semibold">
-              Continuer <ChevronRight className="w-4 h-4" />
+        {!publishSuccess && (
+          <div className="flex items-center justify-between mt-8 pb-8">
+            <Button
+              variant="ghost"
+              onClick={() => currentStep > 1 ? setCurrentStep((p) => p - 1) : navigate(-1)}
+              className="gap-1"
+            >
+              <ChevronLeft className="w-4 h-4" /> Précédent
             </Button>
-          ) : (
-            <Button onClick={handlePublish} disabled={isSubmitting} className="bg-accent hover:bg-accent/90 text-accent-foreground rounded-xl px-8 gap-2 font-semibold">
-              <Send className="w-4 h-4" /> Publier l'Annonce
-            </Button>
-          )}
-        </div>
+            {currentStep < 3 ? (
+              <Button onClick={() => setCurrentStep((p) => p + 1)} className="bg-accent hover:bg-accent/90 text-accent-foreground rounded-xl px-8 gap-1 font-semibold">
+                Continuer <ChevronRight className="w-4 h-4" />
+              </Button>
+            ) : currentStep === 3 ? (
+              <Button onClick={handleNextFromStep3} disabled={isSubmitting} className="bg-accent hover:bg-accent/90 text-accent-foreground rounded-xl px-8 gap-2 font-semibold">
+                {visibility === "standard" ? (
+                  <><Send className="w-4 h-4" /> Publier l'Annonce</>
+                ) : (
+                  <>Continuer vers le paiement <ChevronRight className="w-4 h-4" /></>
+                )}
+              </Button>
+            ) : null}
+          </div>
+        )}
       </main>
       <Footer />
     </div>
