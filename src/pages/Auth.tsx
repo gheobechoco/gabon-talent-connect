@@ -132,9 +132,9 @@ const Auth = () => {
   };
 
   const roleOptions = [
-    { value: "student", label: "Étudiant", description: "Créez votre PorteCV et trouvez un emploi", icon: User },
-    { value: "recruiter", label: "Recruteur", description: "Publiez des annonces et trouvez des talents", icon: Building2 },
-    { value: "school", label: "École", description: "Gérez et certifiez vos étudiants", icon: GraduationCap },
+    { value: "student", label: t("auth.role.student"), description: t("auth.role.student.desc"), icon: User },
+    { value: "recruiter", label: t("auth.role.recruiter"), description: t("auth.role.recruiter.desc"), icon: Building2 },
+    { value: "school", label: t("auth.role.school"), description: t("auth.role.school.desc"), icon: GraduationCap },
   ];
 
   return (
