@@ -6,7 +6,6 @@ import { Button } from "@/components/ui/button";
 import { Progress } from "@/components/ui/progress";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { 
   FileText, 
   Briefcase, 
@@ -18,7 +17,12 @@ import {
   Send,
   CheckCircle2,
   Clock,
-  XCircle
+  XCircle,
+  Globe,
+  ArrowRight,
+  Search,
+  Settings,
+  ExternalLink
 } from "lucide-react";
 import { motion } from "framer-motion";
 import { ChartContainer, ChartTooltip, ChartTooltipContent } from "@/components/ui/chart";
