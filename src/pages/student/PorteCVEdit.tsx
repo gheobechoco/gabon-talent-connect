@@ -108,15 +108,21 @@ const PorteCVEdit = () => {
       setPortecvId(portecv.id);
       setStudentId(portecv.student_id);
 
-      // Mettre à jour les données de base
+      // Mettre à jour les données de base avec toutes les infos du PorteCV
       setFormData(prev => ({
         ...prev,
         hero: {
           ...prev.hero,
           name: portecv.title || prev.hero.name,
+          title: portecv.title || prev.hero.title,
           tagline: portecv.summary || prev.hero.tagline,
         },
       }));
+
+      // Marquer l'étape 1 comme complétée si on a des données
+      if (portecv.title || portecv.summary) {
+        setCompletedSteps(prev => [...prev, 1]);
+      }
 
       // Récupérer les langues
       const { data: languages } = await supabase
