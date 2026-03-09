@@ -13,6 +13,8 @@ import {
   ArrowRight,
   Loader2
 } from "lucide-react";
+import airtelMoneyLogo from "@/assets/payments/airtel-money.png";
+import moovMoneyLogo from "@/assets/payments/moov-money.png";
 
 interface PaymentMethodsProps {
   onPaymentSelect: (method: string, phoneNumber?: string) => void;
