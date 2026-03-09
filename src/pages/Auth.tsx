@@ -355,7 +355,7 @@ const Auth = () => {
                       </RadioGroup>
                     </div>
                     <Button type="submit" className="w-full bg-white/20 hover:bg-white/30 text-primary-foreground border border-white/20 backdrop-blur-sm shadow-lg transition-all rounded-xl h-12 text-base font-semibold" disabled={isLoading}>
-                      {isLoading ? "Création..." : "Créer mon compte"}
+                      {isLoading ? t("auth.signup.loading") : t("auth.signup.button")}
                     </Button>
                   </form>
                 </TabsContent>
