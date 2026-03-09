@@ -421,9 +421,9 @@ const StudentDashboard = () => {
             className="space-y-6"
           >
             {/* Stats Chart */}
-            <Card>
-              <CardHeader>
-                <CardTitle className="flex items-center gap-2">
+            <Card className="border-0 shadow-md">
+              <CardHeader className="pb-3">
+                <CardTitle className="flex items-center gap-2 text-lg">
                   <TrendingUp className="h-5 w-5" />
                   {t("dashboard.statistics")}
                 </CardTitle>
@@ -435,13 +435,13 @@ const StudentDashboard = () => {
                       label: "Nombre",
                     },
                   }}
-                  className="h-[250px]"
+                  className="h-[220px]"
                 >
                   <ResponsiveContainer width="100%" height="100%">
                     <BarChart data={chartData}>
                       <XAxis
                         dataKey="name"
-                        tick={{ fontSize: 12 }}
+                        tick={{ fontSize: 11 }}
                         tickLine={false}
                         axisLine={false}
                       />
@@ -459,22 +459,22 @@ const StudentDashboard = () => {
             </Card>
 
             {/* Quick Actions */}
-            <Card>
-              <CardHeader>
-                <CardTitle>{t("dashboard.quickactions")}</CardTitle>
+            <Card className="border-0 shadow-md">
+              <CardHeader className="pb-3">
+                <CardTitle className="text-lg">{t("dashboard.quickactions")}</CardTitle>
               </CardHeader>
               <CardContent className="space-y-2">
-                <Button onClick={() => navigate("/jobs")} variant="outline" className="w-full justify-start gap-2">
-                  <Briefcase className="h-4 w-4" />
-                  {t("dashboard.browsejobs")}
+                <Button onClick={() => navigate("/jobs")} variant="ghost" className="w-full justify-start gap-3 h-auto py-3 hover:bg-primary/5">
+                  <div className="h-9 w-9 rounded-lg bg-primary/10 flex items-center justify-center">
+                    <Briefcase className="h-4 w-4 text-primary" />
+                  </div>
+                  <span className="text-sm font-medium">{t("dashboard.browsejobs")}</span>
                 </Button>
-                <Button onClick={() => navigate("/portecv/create")} variant="outline" className="w-full justify-start gap-2">
-                  <FileText className="h-4 w-4" />
-                  {t("dashboard.manageportecv")}
-                </Button>
-                <Button onClick={() => navigate("/certifications")} variant="outline" className="w-full justify-start gap-2">
-                  <Award className="h-4 w-4" />
-                  {t("dashboard.mycertifications")}
+                <Button onClick={() => navigate("/student/certifications")} variant="ghost" className="w-full justify-start gap-3 h-auto py-3 hover:bg-green-500/5">
+                  <div className="h-9 w-9 rounded-lg bg-green-500/10 flex items-center justify-center">
+                    <Award className="h-4 w-4 text-green-600" />
+                  </div>
+                  <span className="text-sm font-medium">Demander une certification</span>
                 </Button>
               </CardContent>
             </Card>
