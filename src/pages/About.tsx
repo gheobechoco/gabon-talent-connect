@@ -231,9 +231,11 @@ const About = () => {
                   viewport={{ once: true }}
                   transition={{ delay: index * 0.1 }}
                 >
-                  <Card className={`p-6 text-center bg-gradient-to-br ${stat.color} text-white border-none`}>
-                    <p className="text-3xl font-bold mb-1">{stat.value}</p>
-                    <p className="text-sm opacity-90">{stat.label}</p>
+                  <Card className="p-6 text-center bg-card border-2 border-primary/20 hover:border-primary/40 transition-all hover:shadow-lg">
+                    <div className={`inline-block px-3 py-1 rounded-full bg-gradient-to-r ${stat.color} mb-3`}>
+                      <span className="text-xs font-semibold text-white">{stat.label}</span>
+                    </div>
+                    <p className="text-4xl font-bold text-foreground">{stat.value}</p>
                   </Card>
                 </motion.div>
               ))}
