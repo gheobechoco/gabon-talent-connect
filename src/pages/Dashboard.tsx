@@ -372,9 +372,9 @@ const Dashboard = () => {
               </CardTitle>
             </CardHeader>
             <CardContent className="space-y-1">
-              <QuickAction icon={<FileText />} color="blue" label="Modifier mon PorteCV" link="/student/portecv" primary />
+              <QuickAction icon={<FileText />} color="blue" label="Modifier mon PorteCV" link={studentStats.portecvId ? `/portecv/edit/${studentStats.portecvId}` : "/student/portecv/create"} primary />
               <QuickAction icon={<Search />} color="purple" label="Parcourir les offres" link="/jobs" />
-              <QuickAction icon={<Award />} color="green" label="Demander une certification" link="/certifications/request" />
+              <QuickAction icon={<Award />} color="green" label="Mes certifications" link="/student/certifications" />
               <QuickAction icon={<Settings />} color="teal" label="Paramètres du compte" link="/settings" />
             </CardContent>
           </Card>
