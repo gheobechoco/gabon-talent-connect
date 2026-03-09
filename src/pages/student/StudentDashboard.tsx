@@ -24,6 +24,7 @@ import { motion } from "framer-motion";
 import { ChartContainer, ChartTooltip, ChartTooltipContent } from "@/components/ui/chart";
 import { BarChart, Bar, XAxis, YAxis, ResponsiveContainer, Cell } from "recharts";
 import { toast } from "sonner";
+import { useLanguage } from "@/contexts/LanguageContext";
 
 interface ProfileData {
   first_name: string;
@@ -55,6 +56,7 @@ interface ApplicationData {
 
 const StudentDashboard = () => {
   const navigate = useNavigate();
+  const { t } = useLanguage();
   const [loading, setLoading] = useState(true);
   const [profile, setProfile] = useState<ProfileData | null>(null);
   const [portecv, setPortecv] = useState<PorteCVData | null>(null);
@@ -137,7 +139,7 @@ const StudentDashboard = () => {
       }
     } catch (error) {
       console.error("Error fetching dashboard data:", error);
-      toast.error("Erreur lors du chargement des données");
+      toast.error(t("dashboard.error"));
     } finally {
       setLoading(false);
     }
@@ -167,10 +169,10 @@ const StudentDashboard = () => {
   };
 
   const chartData = [
-    { name: "Candidatures", value: stats.totalApplications, color: "hsl(var(--primary))" },
-    { name: "En attente", value: stats.pending, color: "hsl(var(--accent))" },
-    { name: "Entretiens", value: stats.interviews, color: "hsl(var(--chart-2))" },
-    { name: "Offres", value: stats.offers, color: "hsl(var(--chart-3))" },
+    { name: t("dashboard.applications"), value: stats.totalApplications, color: "hsl(var(--primary))" },
+    { name: t("dashboard.pending"), value: stats.pending, color: "hsl(var(--accent))" },
+    { name: t("dashboard.interviews"), value: stats.interviews, color: "hsl(var(--chart-2))" },
+    { name: t("dashboard.offers"), value: stats.offers, color: "hsl(var(--chart-3))" },
   ];
 
   if (loading) {
@@ -200,16 +202,16 @@ const StudentDashboard = () => {
               </Avatar>
               <div>
                 <h1 className="text-3xl font-bold text-foreground">
-                  Bonjour, {profile?.first_name || "Étudiant"} 👋
+                  {t("dashboard.hello")}, {profile?.first_name || "Étudiant"} 👋
                 </h1>
                 <p className="text-muted-foreground mt-1">
-                  Bienvenue sur votre tableau de bord
+                  {t("dashboard.welcome")}
                 </p>
               </div>
             </div>
             <Button onClick={() => navigate("/portecv/create")} size="lg" className="gap-2">
               <Plus className="h-5 w-5" />
-              Créer mon PorteCV
+              {t("cta.createportecv")}
             </Button>
           </div>
         </motion.div>
@@ -225,7 +227,7 @@ const StudentDashboard = () => {
             <CardContent className="p-6">
               <div className="flex items-center justify-between">
                 <div>
-                  <p className="text-sm font-medium text-muted-foreground">Candidatures</p>
+                  <p className="text-sm font-medium text-muted-foreground">{t("dashboard.applications")}</p>
                   <h3 className="text-3xl font-bold text-foreground mt-2">{stats.totalApplications}</h3>
                 </div>
                 <div className="h-12 w-12 rounded-full bg-primary/10 flex items-center justify-center">
@@ -239,7 +241,7 @@ const StudentDashboard = () => {
             <CardContent className="p-6">
               <div className="flex items-center justify-between">
                 <div>
-                  <p className="text-sm font-medium text-muted-foreground">En attente</p>
+                  <p className="text-sm font-medium text-muted-foreground">{t("dashboard.pending")}</p>
                   <h3 className="text-3xl font-bold text-foreground mt-2">{stats.pending}</h3>
                 </div>
                 <div className="h-12 w-12 rounded-full bg-accent/10 flex items-center justify-center">
@@ -253,7 +255,7 @@ const StudentDashboard = () => {
             <CardContent className="p-6">
               <div className="flex items-center justify-between">
                 <div>
-                  <p className="text-sm font-medium text-muted-foreground">Entretiens</p>
+                  <p className="text-sm font-medium text-muted-foreground">{t("dashboard.interviews")}</p>
                   <h3 className="text-3xl font-bold text-foreground mt-2">{stats.interviews}</h3>
                 </div>
                 <div className="h-12 w-12 rounded-full bg-chart-2/10 flex items-center justify-center">
@@ -267,7 +269,7 @@ const StudentDashboard = () => {
             <CardContent className="p-6">
               <div className="flex items-center justify-between">
                 <div>
-                  <p className="text-sm font-medium text-muted-foreground">Offres</p>
+                  <p className="text-sm font-medium text-muted-foreground">{t("dashboard.offers")}</p>
                   <h3 className="text-3xl font-bold text-foreground mt-2">{stats.offers}</h3>
                 </div>
                 <div className="h-12 w-12 rounded-full bg-chart-3/10 flex items-center justify-center">
@@ -292,46 +294,46 @@ const StudentDashboard = () => {
               <CardHeader className="bg-gradient-to-r from-primary/10 to-accent/10">
                 <CardTitle className="flex items-center gap-2">
                   <FileText className="h-5 w-5" />
-                  Mon PorteCV
+                  {t("dashboard.myportecv")}
                 </CardTitle>
-                <CardDescription>Gérez votre portfolio professionnel</CardDescription>
+                <CardDescription>{t("dashboard.manage")}</CardDescription>
               </CardHeader>
               <CardContent className="p-6">
                 {portecv ? (
                   <div className="space-y-4">
                     <div className="flex items-center justify-between">
                       <div>
-                        <h4 className="font-semibold text-lg">{portecv.title || "Mon PorteCV"}</h4>
+                        <h4 className="font-semibold text-lg">{portecv.title || t("dashboard.myportecv")}</h4>
                         <p className="text-sm text-muted-foreground">
-                          {portecv.is_public ? "✅ Publié" : "📝 Brouillon"}
+                          {portecv.is_public ? `✅ ${t("dashboard.published")}` : `📝 ${t("dashboard.draft")}`}
                         </p>
                       </div>
                       <Badge variant={portecv.completion_percentage === 100 ? "default" : "secondary"}>
-                        {portecv.completion_percentage || 0}% complété
+                        {portecv.completion_percentage || 0}% {t("dashboard.completed")}
                       </Badge>
                     </div>
                     <Progress value={portecv.completion_percentage || 0} className="h-2" />
                     <div className="flex gap-2">
                       <Button onClick={() => navigate(`/portecv/edit/${portecv.id}`)} variant="outline" className="gap-2">
                         <Edit className="h-4 w-4" />
-                        Modifier
+                        {t("dashboard.edit")}
                       </Button>
                       <Button onClick={() => navigate(`/portecv/${portecv.id}`)} variant="outline" className="gap-2">
                         <Eye className="h-4 w-4" />
-                        Voir
+                        {t("dashboard.view")}
                       </Button>
                     </div>
                   </div>
                 ) : (
                   <div className="text-center py-8">
                     <FileText className="h-16 w-16 mx-auto text-muted-foreground/50 mb-4" />
-                    <h4 className="font-semibold mb-2">Vous n'avez pas encore de PorteCV</h4>
+                    <h4 className="font-semibold mb-2">{t("dashboard.noportecv")}</h4>
                     <p className="text-sm text-muted-foreground mb-4">
-                      Créez votre portfolio numérique pour vous démarquer
+                      {t("dashboard.createportecv.desc")}
                     </p>
                     <Button onClick={() => navigate("/portecv/create")} className="gap-2">
                       <Plus className="h-4 w-4" />
-                      Créer mon PorteCV
+                      {t("cta.createportecv")}
                     </Button>
                   </div>
                 )}
@@ -343,7 +345,7 @@ const StudentDashboard = () => {
               <CardHeader>
                 <CardTitle className="flex items-center gap-2">
                   <Briefcase className="h-5 w-5" />
-                  Mes candidatures récentes
+                  {t("dashboard.recentapplications")}
                 </CardTitle>
               </CardHeader>
               <CardContent>
@@ -376,7 +378,7 @@ const StudentDashboard = () => {
                 ) : (
                   <div className="text-center py-8 text-muted-foreground">
                     <Briefcase className="h-12 w-12 mx-auto mb-3 opacity-50" />
-                    <p>Aucune candidature pour le moment</p>
+                    <p>{t("dashboard.noapplications")}</p>
                   </div>
                 )}
               </CardContent>
@@ -395,7 +397,7 @@ const StudentDashboard = () => {
               <CardHeader>
                 <CardTitle className="flex items-center gap-2">
                   <TrendingUp className="h-5 w-5" />
-                  Statistiques
+                  {t("dashboard.statistics")}
                 </CardTitle>
               </CardHeader>
               <CardContent>
@@ -431,20 +433,20 @@ const StudentDashboard = () => {
             {/* Quick Actions */}
             <Card>
               <CardHeader>
-                <CardTitle>Actions rapides</CardTitle>
+                <CardTitle>{t("dashboard.quickactions")}</CardTitle>
               </CardHeader>
               <CardContent className="space-y-2">
                 <Button onClick={() => navigate("/jobs")} variant="outline" className="w-full justify-start gap-2">
                   <Briefcase className="h-4 w-4" />
-                  Parcourir les offres
+                  {t("dashboard.browsejobs")}
                 </Button>
                 <Button onClick={() => navigate("/portecv/create")} variant="outline" className="w-full justify-start gap-2">
                   <FileText className="h-4 w-4" />
-                  Gérer mon PorteCV
+                  {t("dashboard.manageportecv")}
                 </Button>
                 <Button onClick={() => navigate("/certifications")} variant="outline" className="w-full justify-start gap-2">
                   <Award className="h-4 w-4" />
-                  Mes certifications
+                  {t("dashboard.mycertifications")}
                 </Button>
               </CardContent>
             </Card>

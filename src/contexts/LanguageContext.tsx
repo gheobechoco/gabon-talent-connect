@@ -12,9 +12,10 @@ interface LanguageContextType {
 
 const LanguageContext = createContext<LanguageContextType | undefined>(undefined);
 
-// Traductions basiques
+// Traductions complètes pour toute la plateforme
 const translations: Record<Language, Record<string, string>> = {
   fr: {
+    // Navigation
     "nav.home": "Accueil",
     "nav.jobs": "Offres d'emploi",
     "nav.cvtheque": "CVthèque",
@@ -26,14 +27,100 @@ const translations: Record<Language, Record<string, string>> = {
     "nav.students": "Mes étudiants",
     "nav.certifications": "Certifications",
     "nav.statistics": "Statistiques",
+    "nav.about": "À propos",
+    "nav.contact": "Contact",
+    
+    // Auth
     "auth.signin": "Se connecter",
     "auth.signout": "Déconnexion",
     "auth.myspace": "Mon espace",
+    "auth.signup": "S'inscrire",
+    "auth.email": "Email",
+    "auth.password": "Mot de passe",
+    "auth.forgotpassword": "Mot de passe oublié ?",
+    
+    // Dashboard
+    "dashboard.welcome": "Bienvenue sur votre tableau de bord",
+    "dashboard.hello": "Bonjour",
+    "dashboard.applications": "Candidatures",
+    "dashboard.pending": "En attente",
+    "dashboard.interviews": "Entretiens",
+    "dashboard.offers": "Offres",
+    "dashboard.myportecv": "Mon PorteCV",
+    "dashboard.manage": "Gérez votre portfolio professionnel",
+    "dashboard.published": "Publié",
+    "dashboard.draft": "Brouillon",
+    "dashboard.completed": "complété",
+    "dashboard.edit": "Modifier",
+    "dashboard.view": "Voir",
+    "dashboard.noportecv": "Vous n'avez pas encore de PorteCV",
+    "dashboard.createportecv.desc": "Créez votre portfolio numérique pour vous démarquer",
+    "dashboard.recentapplications": "Mes candidatures récentes",
+    "dashboard.noapplications": "Aucune candidature pour le moment",
+    "dashboard.statistics": "Statistiques",
+    "dashboard.quickactions": "Actions rapides",
+    "dashboard.browsejobs": "Parcourir les offres",
+    "dashboard.manageportecv": "Gérer mon PorteCV",
+    "dashboard.mycertifications": "Mes certifications",
+    "dashboard.error": "Erreur lors du chargement des données",
+    
+    // CTA
     "cta.createportecv": "Créer mon PorteCV",
+    "cta.learn more": "En savoir plus",
+    "cta.getstarted": "Commencer",
+    "cta.apply": "Postuler",
+    "cta.save": "Enregistrer",
+    "cta.cancel": "Annuler",
+    "cta.delete": "Supprimer",
+    "cta.add": "Ajouter",
+    
+    // Spaces
     "space.school": "Espace École",
     "space.recruiter": "Espace Recruteur",
+    "space.student": "Espace Étudiant",
+    
+    // Status
+    "status.pending": "En attente",
+    "status.interview": "Entretien",
+    "status.accepted": "Accepté",
+    "status.rejected": "Rejeté",
+    
+    // Common
+    "common.loading": "Chargement...",
+    "common.search": "Rechercher",
+    "common.filter": "Filtrer",
+    "common.sort": "Trier",
+    "common.all": "Tous",
+    "common.name": "Nom",
+    "common.description": "Description",
+    "common.date": "Date",
+    "common.location": "Localisation",
+    "common.company": "Entreprise",
+    "common.position": "Poste",
+    "common.salary": "Salaire",
+    "common.type": "Type",
+    "common.level": "Niveau",
+    "common.skills": "Compétences",
+    "common.experience": "Expérience",
+    "common.education": "Formation",
+    "common.languages": "Langues",
+    "common.projects": "Projets",
+    "common.contact": "Contact",
+    "common.phone": "Téléphone",
+    "common.address": "Adresse",
+    "common.website": "Site web",
+    "common.social": "Réseaux sociaux",
+    
+    // Footer
+    "footer.about": "À propos",
+    "footer.terms": "CGU",
+    "footer.privacy": "Confidentialité",
+    "footer.legal": "Mentions légales",
+    "footer.contact": "Nous contacter",
+    "footer.rights": "Tous droits réservés",
   },
   en: {
+    // Navigation
     "nav.home": "Home",
     "nav.jobs": "Job Offers",
     "nav.cvtheque": "CV Library",
@@ -45,12 +132,97 @@ const translations: Record<Language, Record<string, string>> = {
     "nav.students": "My Students",
     "nav.certifications": "Certifications",
     "nav.statistics": "Statistics",
+    "nav.about": "About",
+    "nav.contact": "Contact",
+    
+    // Auth
     "auth.signin": "Sign In",
     "auth.signout": "Sign Out",
     "auth.myspace": "My Space",
+    "auth.signup": "Sign Up",
+    "auth.email": "Email",
+    "auth.password": "Password",
+    "auth.forgotpassword": "Forgot password?",
+    
+    // Dashboard
+    "dashboard.welcome": "Welcome to your dashboard",
+    "dashboard.hello": "Hello",
+    "dashboard.applications": "Applications",
+    "dashboard.pending": "Pending",
+    "dashboard.interviews": "Interviews",
+    "dashboard.offers": "Offers",
+    "dashboard.myportecv": "My PorteCV",
+    "dashboard.manage": "Manage your professional portfolio",
+    "dashboard.published": "Published",
+    "dashboard.draft": "Draft",
+    "dashboard.completed": "completed",
+    "dashboard.edit": "Edit",
+    "dashboard.view": "View",
+    "dashboard.noportecv": "You don't have a PorteCV yet",
+    "dashboard.createportecv.desc": "Create your digital portfolio to stand out",
+    "dashboard.recentapplications": "My recent applications",
+    "dashboard.noapplications": "No applications yet",
+    "dashboard.statistics": "Statistics",
+    "dashboard.quickactions": "Quick actions",
+    "dashboard.browsejobs": "Browse jobs",
+    "dashboard.manageportecv": "Manage my PorteCV",
+    "dashboard.mycertifications": "My certifications",
+    "dashboard.error": "Error loading data",
+    
+    // CTA
     "cta.createportecv": "Create my PorteCV",
+    "cta.learn more": "Learn more",
+    "cta.getstarted": "Get started",
+    "cta.apply": "Apply",
+    "cta.save": "Save",
+    "cta.cancel": "Cancel",
+    "cta.delete": "Delete",
+    "cta.add": "Add",
+    
+    // Spaces
     "space.school": "School Space",
     "space.recruiter": "Recruiter Space",
+    "space.student": "Student Space",
+    
+    // Status
+    "status.pending": "Pending",
+    "status.interview": "Interview",
+    "status.accepted": "Accepted",
+    "status.rejected": "Rejected",
+    
+    // Common
+    "common.loading": "Loading...",
+    "common.search": "Search",
+    "common.filter": "Filter",
+    "common.sort": "Sort",
+    "common.all": "All",
+    "common.name": "Name",
+    "common.description": "Description",
+    "common.date": "Date",
+    "common.location": "Location",
+    "common.company": "Company",
+    "common.position": "Position",
+    "common.salary": "Salary",
+    "common.type": "Type",
+    "common.level": "Level",
+    "common.skills": "Skills",
+    "common.experience": "Experience",
+    "common.education": "Education",
+    "common.languages": "Languages",
+    "common.projects": "Projects",
+    "common.contact": "Contact",
+    "common.phone": "Phone",
+    "common.address": "Address",
+    "common.website": "Website",
+    "common.social": "Social networks",
+    
+    // Footer
+    "footer.about": "About",
+    "footer.terms": "Terms",
+    "footer.privacy": "Privacy",
+    "footer.legal": "Legal",
+    "footer.contact": "Contact us",
+    "footer.rights": "All rights reserved",
   },
 };
 
