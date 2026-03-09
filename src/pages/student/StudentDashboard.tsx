@@ -378,7 +378,7 @@ const StudentDashboard = () => {
                 ) : (
                   <div className="text-center py-8 text-muted-foreground">
                     <Briefcase className="h-12 w-12 mx-auto mb-3 opacity-50" />
-                    <p>Aucune candidature pour le moment</p>
+                    <p>{t("dashboard.noapplications")}</p>
                   </div>
                 )}
               </CardContent>
