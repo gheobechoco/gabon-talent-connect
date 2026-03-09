@@ -457,7 +457,7 @@ const Index = () => {
       </section>
 
       {/* CTA Section */}
-      <section className="py-16 lg:py-24 gradient-hero">
+      <section className="py-16 lg:py-24 gradient-hero gsap-cta">
         <div className="container mx-auto px-4 text-center">
           <h2 className="font-display text-3xl lg:text-4xl font-bold text-primary-foreground mb-6">
             Prêt à lancer votre carrière ?
