@@ -168,8 +168,8 @@ const HeroSection = ({ data }: HeroSectionProps) => {
             className="flex justify-center lg:justify-end"
           >
             <div className="relative">
-              {/* Photo container with glass frame */}
-              <div className="relative w-56 h-72 md:w-72 md:h-[380px]">
+              {/* Photo container - larger, matching reference */}
+              <div className="relative w-72 h-80 md:w-[340px] md:h-[420px] lg:w-[380px] lg:h-[460px]">
                 <div className="absolute inset-0 bg-gradient-to-br from-[hsl(215,25%,25%)] to-[hsl(215,25%,18%)] rounded-2xl p-1.5 shadow-2xl">
                   <div className="w-full h-full rounded-xl bg-white/5 border-2 border-white/20 overflow-hidden shadow-inner">
                     {data.photoUrl ? (
@@ -180,35 +180,43 @@ const HeroSection = ({ data }: HeroSectionProps) => {
                       />
                     ) : (
                       <div className="w-full h-full bg-gradient-to-br from-white/5 to-white/10 flex items-center justify-center">
-                        <User className="w-20 h-20 text-white/15" />
+                        <User className="w-24 h-24 text-white/15" />
                       </div>
                     )}
                   </div>
                 </div>
 
-                {/* Floating badge - Projects (WHITE) */}
+                {/* Floating badge - Projects (WHITE) - top right outside photo */}
                 <motion.div
                   initial={{ opacity: 0, y: -20, scale: 0.7 }}
                   animate={{ opacity: 1, y: 0, scale: 1 }}
                   transition={{ delay: 0.5, type: "spring", stiffness: 200 }}
-                  className="absolute -top-5 -right-5 bg-white text-foreground rounded-xl px-5 py-3 shadow-xl z-20"
+                  className="absolute -top-4 -right-8 md:-right-12 bg-white text-foreground rounded-xl px-5 py-3 shadow-xl z-20"
                 >
-                  <p className="text-2xl md:text-3xl font-black text-foreground">
-                    {data.stats?.projects || 12}<span className="text-accent">+</span>
-                  </p>
+                  <motion.p
+                    className="text-2xl md:text-3xl font-black text-foreground text-center"
+                    animate={{ scale: [1, 1.05, 1] }}
+                    transition={{ duration: 2, repeat: Infinity, repeatDelay: 3 }}
+                  >
+                    {data.stats?.projects || 12} <span className="text-sm font-semibold">ans et plus</span>
+                  </motion.p>
                   <p className="text-xs text-muted-foreground text-center font-medium">Projets</p>
                 </motion.div>
 
-                {/* Floating badge - Skills (GRADIENT) */}
+                {/* Floating badge - Skills (GRADIENT) - bottom center overlapping photo */}
                 <motion.div
                   initial={{ opacity: 0, y: 20, scale: 0.7 }}
                   animate={{ opacity: 1, y: 0, scale: 1 }}
                   transition={{ delay: 0.6, type: "spring", stiffness: 200 }}
-                  className="absolute -bottom-5 left-1/2 -translate-x-1/2 bg-gradient-to-r from-[hsl(215,28%,17%)] to-accent text-white rounded-xl px-7 py-3 shadow-xl z-20"
+                  className="absolute -bottom-4 left-1/2 -translate-x-1/3 bg-gradient-to-r from-accent to-accent/80 text-white rounded-xl px-7 py-3 shadow-xl z-20"
                 >
-                  <p className="text-2xl md:text-3xl font-black text-center">
-                    {data.stats?.skills || 15}<span className="text-white/80">+</span>
-                  </p>
+                  <motion.p
+                    className="text-2xl md:text-3xl font-black text-center"
+                    animate={{ scale: [1, 1.05, 1] }}
+                    transition={{ duration: 2, repeat: Infinity, repeatDelay: 4, delay: 1 }}
+                  >
+                    {data.stats?.skills || 15} <span className="text-sm font-semibold">ans et plus</span>
+                  </motion.p>
                   <p className="text-xs text-center opacity-80 font-medium">Compétences</p>
                 </motion.div>
               </div>
