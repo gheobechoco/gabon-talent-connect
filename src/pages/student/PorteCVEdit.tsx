@@ -345,6 +345,16 @@ const PorteCVEdit = () => {
   };
 
   const handlePublish = async () => {
+    // Validation des champs obligatoires
+    if (!formData.hero.name || !formData.hero.title) {
+      toast({ 
+        title: "⚠️ Informations manquantes", 
+        description: "Veuillez renseigner votre nom et votre titre avant de publier",
+        variant: "destructive" 
+      });
+      return;
+    }
+
     setIsPublishing(true);
     try {
       await handleSave();
@@ -360,8 +370,8 @@ const PorteCVEdit = () => {
           .eq("id", portecvId);
       }
 
-      toast({ title: "🎉 PorteCV publié !", description: "Votre profil est maintenant visible" });
-      navigate(`/portecv/preview/${portecvId}`);
+      toast({ title: "🎉 PorteCV publié !", description: "Votre profil est maintenant visible publiquement" });
+      navigate(`/portecv/${studentId}`);
     } catch (error) {
       console.error("Error publishing:", error);
       toast({ title: "Erreur", description: "Impossible de publier", variant: "destructive" });
