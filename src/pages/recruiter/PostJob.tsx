@@ -175,7 +175,7 @@ const PostJob = () => {
             initial={{ opacity: 0, scale: 0.8 }}
             animate={{ opacity: 1, scale: 1 }}
             transition={{ type: "spring", duration: 0.6 }}
-            className="text-center max-w-md"
+            className="text-center max-w-lg"
           >
             <motion.div
               initial={{ scale: 0 }}
@@ -188,12 +188,37 @@ const PostJob = () => {
             <h1 className="text-3xl font-bold text-foreground mb-3 flex items-center justify-center gap-2">
               <PartyPopper className="w-8 h-8 text-accent" /> Félicitations !
             </h1>
-            <p className="text-lg text-muted-foreground mb-6">
+            <p className="text-lg text-muted-foreground mb-4">
               Votre annonce {visibility !== "standard" ? `${visibility === "premium" ? "Premium" : "VIP"} ` : ""}a été publiée avec succès !
             </p>
+            
+            {/* CTAs - Prochaines étapes */}
+            <div className="bg-card/50 backdrop-blur rounded-xl p-4 mb-6 border">
+              <p className="text-sm font-medium text-foreground mb-3">🚀 Et maintenant ?</p>
+              <div className="flex flex-col sm:flex-row gap-3 justify-center">
+                <Button
+                  variant="default"
+                  size="lg"
+                  onClick={() => navigate("/cvtheque")}
+                  className="gap-2"
+                >
+                  <Users className="w-4 h-4" />
+                  Explorer la CVthèque
+                </Button>
+                <Button
+                  variant="outline"
+                  onClick={() => navigate("/jobs")}
+                  className="gap-2"
+                >
+                  <Eye className="w-4 h-4" />
+                  Voir mes annonces
+                </Button>
+              </div>
+            </div>
+
             <div className="flex items-center justify-center gap-2 text-sm text-muted-foreground">
               <Loader2 className="w-4 h-4 animate-spin" />
-              Redirection en cours...
+              Redirection vers vos annonces...
             </div>
           </motion.div>
         </main>

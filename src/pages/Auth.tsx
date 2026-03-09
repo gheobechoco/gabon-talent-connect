@@ -9,6 +9,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { useAuth } from "@/contexts/AuthContext";
 import { useToast } from "@/hooks/use-toast";
+import { useConfetti } from "@/hooks/useConfetti";
 import Header from "@/components/layout/Header";
 import Footer from "@/components/layout/Footer";
 import AvatarPicker3D from "@/components/auth/AvatarPicker3D";
@@ -39,6 +40,7 @@ const Auth = () => {
   const { signIn, signUp, user, primaryRole, isLoading: authLoading } = useAuth();
   const navigate = useNavigate();
   const { toast } = useToast();
+  const { fireSuccess } = useConfetti();
 
   // Redirection basée sur le rôle
   useEffect(() => {
@@ -78,7 +80,8 @@ const Auth = () => {
         variant: "destructive",
       });
     } else {
-      toast({ title: "Connexion réussie", description: "Bienvenue sur PorteCV !" });
+      fireSuccess();
+      toast({ title: "🎉 Connexion réussie", description: "Bienvenue sur PorteCV !" });
     }
   };
 
@@ -113,7 +116,15 @@ const Auth = () => {
         variant: "destructive",
       });
     } else {
-      toast({ title: "Inscription réussie", description: "Votre compte a été créé avec succès !" });
+      fireSuccess();
+      toast({ 
+        title: "🎉 Inscription réussie !", 
+        description: selectedRole === "student" 
+          ? "Créez maintenant votre PorteCV Premium !"
+          : selectedRole === "recruiter"
+          ? "Publiez votre première offre d'emploi !"
+          : "Ajoutez vos étudiants et certifiez-les !"
+      });
     }
   };
 

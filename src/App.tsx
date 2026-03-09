@@ -41,6 +41,7 @@ import Applications from "./pages/dashboard/Applications";
 // Pages étudiant
 import PorteCVEntryScreen from "./pages/student/PorteCVEntryScreen";
 import PorteCVCreate from "./pages/student/PorteCVCreate";
+import PorteCVSuccess from "./pages/student/PorteCVSuccess";
 import PorteCVEdit from "./pages/student/PorteCVEdit";
 import PortecvPreview from "./pages/student/PortecvPreview";
 import CertificationRequest from "./pages/student/CertificationRequest";
@@ -106,6 +107,7 @@ const App = () => (
             
             {/* Création et modification du PorteCV */}
             <Route path="/student/portecv/create" element={<RequireAuth><RequireRole allowedRoles={["student"]}><PorteCVCreate /></RequireRole></RequireAuth>} />
+            <Route path="/student/portecv/success/:id" element={<RequireAuth><RequireRole allowedRoles={["student"]}><PorteCVSuccess /></RequireRole></RequireAuth>} />
             <Route path="/portecv/edit" element={<RequireAuth><RequireRole allowedRoles={["student"]}><PorteCVEdit /></RequireRole></RequireAuth>} />
             <Route path="/portecv/edit/:id" element={<RequireAuth><RequireRole allowedRoles={["student"]}><PorteCVEdit /></RequireRole></RequireAuth>} />
             
