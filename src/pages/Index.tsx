@@ -219,7 +219,7 @@ const Index = () => {
       <TalentCarousel />
 
       {/* Companies Section - CORRIGÉE */}
-      <section className="py-16 lg:py-20 bg-muted">
+      <section className="py-16 lg:py-20 bg-muted gsap-company-section">
         <div className="container mx-auto px-4">
           <div className="text-center mb-10">
             <h2 className="font-display text-3xl lg:text-4xl font-bold text-foreground mb-4">
