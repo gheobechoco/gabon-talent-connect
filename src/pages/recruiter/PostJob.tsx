@@ -4,6 +4,7 @@ import { motion, AnimatePresence } from "framer-motion";
 import { useAuth } from "@/contexts/AuthContext";
 import Header from "@/components/layout/Header";
 import Footer from "@/components/layout/Footer";
+import PaymentMethods from "@/components/checkout/PaymentMethods";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
@@ -14,6 +15,7 @@ import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { supabase } from "@/integrations/supabase/client";
 import { useToast } from "@/hooks/use-toast";
+import { useConfetti } from "@/hooks/useConfetti";
 import {
   Briefcase,
   MapPin,
@@ -29,12 +31,16 @@ import {
   Crown,
   Pencil,
   UserCheck,
+  CheckCircle2,
+  PartyPopper,
+  Loader2,
 } from "lucide-react";
 
 const steps = [
   { id: 1, label: "INFORMATIONS", icon: Info },
   { id: 2, label: "PROFIL", icon: UserCheck },
   { id: 3, label: "VALIDATION", icon: Check },
+  { id: 4, label: "PAIEMENT", icon: CheckCircle2 },
 ];
 
 const contractTypes = ["Stage", "Alternance", "CDI", "CDD", "Freelance", "Job étudiant"];
@@ -55,9 +61,11 @@ const PostJob = () => {
   const { user } = useAuth();
   const navigate = useNavigate();
   const { toast } = useToast();
+  const { fireConfetti, fireSideConfetti } = useConfetti();
   const [currentStep, setCurrentStep] = useState(1);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [visibility, setVisibility] = useState("standard");
+  const [publishSuccess, setPublishSuccess] = useState(false);
 
   const [formData, setFormData] = useState({
     title: "",
@@ -85,7 +93,13 @@ const PostJob = () => {
     }
   };
 
-  const handlePublish = async () => {
+  const visibilityPrices: Record<string, number> = {
+    standard: 0,
+    premium: 15000,
+    vip: 35000,
+  };
+
+  const handlePublish = async (paymentMethod?: string, phoneNumber?: string) => {
     if (!user) { navigate("/auth"); return; }
     setIsSubmitting(true);
     try {
@@ -107,14 +121,86 @@ const PostJob = () => {
         skills_required: formData.skills,
         status: "active",
       });
+
+      // If paid tier, create an order
+      const price = visibilityPrices[visibility];
+      if (price > 0 && user) {
+        const { data: order } = await supabase.from("orders").insert({
+          user_id: user.id,
+          total_amount: price,
+          currency: "XAF",
+          status: "pending",
+          payment_method: paymentMethod || "card",
+        }).select("id").single();
+
+        if (order) {
+          await supabase.from("order_items").insert({
+            order_id: order.id,
+            item_type: "job_posting",
+            item_name: `Annonce ${visibility.charAt(0).toUpperCase() + visibility.slice(1)}`,
+            quantity: 1,
+            unit_price: price,
+          });
+        }
+      }
+
+      // Celebrate!
+      setPublishSuccess(true);
+      fireConfetti();
+      setTimeout(() => fireSideConfetti(), 400);
+
       toast({ title: "🎉 Annonce publiée !", description: "Votre offre est maintenant visible" });
-      navigate("/jobs");
+      setTimeout(() => navigate("/jobs"), 3000);
     } catch {
       toast({ title: "Erreur", description: "Impossible de publier", variant: "destructive" });
     } finally {
       setIsSubmitting(false);
     }
   };
+
+  const handleNextFromStep3 = () => {
+    if (visibility === "standard") {
+      handlePublish();
+    } else {
+      setCurrentStep(4);
+    }
+  };
+
+  if (publishSuccess) {
+    return (
+      <div className="min-h-screen bg-muted/30 flex flex-col">
+        <Header />
+        <main className="flex-1 container mx-auto px-4 py-16 flex items-center justify-center">
+          <motion.div
+            initial={{ opacity: 0, scale: 0.8 }}
+            animate={{ opacity: 1, scale: 1 }}
+            transition={{ type: "spring", duration: 0.6 }}
+            className="text-center max-w-md"
+          >
+            <motion.div
+              initial={{ scale: 0 }}
+              animate={{ scale: 1 }}
+              transition={{ delay: 0.2, type: "spring", stiffness: 200 }}
+              className="w-24 h-24 mx-auto mb-6 bg-gradient-to-br from-accent to-accent/80 rounded-full flex items-center justify-center shadow-lg"
+            >
+              <CheckCircle2 className="w-14 h-14 text-accent-foreground" />
+            </motion.div>
+            <h1 className="text-3xl font-bold text-foreground mb-3 flex items-center justify-center gap-2">
+              <PartyPopper className="w-8 h-8 text-accent" /> Félicitations !
+            </h1>
+            <p className="text-lg text-muted-foreground mb-6">
+              Votre annonce {visibility !== "standard" ? `${visibility === "premium" ? "Premium" : "VIP"} ` : ""}a été publiée avec succès !
+            </p>
+            <div className="flex items-center justify-center gap-2 text-sm text-muted-foreground">
+              <Loader2 className="w-4 h-4 animate-spin" />
+              Redirection en cours...
+            </div>
+          </motion.div>
+        </main>
+        <Footer />
+      </div>
+    );
+  }
 
   return (
     <div className="min-h-screen bg-muted/30 flex flex-col">
@@ -123,16 +209,16 @@ const PostJob = () => {
         {/* Title */}
         <div className="mb-6">
           <h1 className="text-2xl font-bold text-foreground">
-            {currentStep === 3 ? "Récapitulatif & Validation" : currentStep === 2 ? "Profil du Candidat" : "Nouvelle Annonce"}
+            {currentStep === 4 ? "Paiement" : currentStep === 3 ? "Récapitulatif & Validation" : currentStep === 2 ? "Profil du Candidat" : "Nouvelle Annonce"}
           </h1>
           <p className="text-muted-foreground text-sm">
-            {currentStep === 3 ? "Vérifiez les détails avant la mise en ligne." : currentStep === 2 ? "Définissez le profil idéal pour ce poste." : "Complétez les informations pour attirer les meilleurs talents."}
+            {currentStep === 4 ? `Finalisez le paiement de votre annonce ${visibility === "premium" ? "Premium" : "VIP"}.` : currentStep === 3 ? "Vérifiez les détails avant la mise en ligne." : currentStep === 2 ? "Définissez le profil idéal pour ce poste." : "Complétez les informations pour attirer les meilleurs talents."}
           </p>
         </div>
 
         {/* Steps indicator */}
-        <div className="flex items-center justify-center gap-8 mb-8">
-          {steps.map((step, i) => {
+        <div className="flex items-center justify-center gap-4 sm:gap-8 mb-8">
+          {steps.filter(s => visibility === "standard" ? s.id <= 3 : true).map((step) => {
             const StepIcon = step.icon;
             const isCompleted = currentStep > step.id;
             const isActive = currentStep === step.id;
@@ -415,28 +501,63 @@ const PostJob = () => {
                 </div>
               </div>
             )}
+
+            {currentStep === 4 && (
+              <div className="space-y-5">
+                {/* Selected tier recap */}
+                <Card className="p-4 rounded-xl bg-gradient-to-r from-accent/10 to-primary/10 border-accent/30">
+                  <div className="flex items-center gap-3">
+                    <div className="w-12 h-12 rounded-full bg-accent/20 flex items-center justify-center">
+                      <Crown className="w-6 h-6 text-accent" />
+                    </div>
+                    <div className="flex-1">
+                      <p className="font-bold text-foreground">
+                        Annonce {visibility === "premium" ? "Premium" : "VIP"}
+                      </p>
+                      <p className="text-sm text-muted-foreground">{formData.title || "Votre annonce"}</p>
+                    </div>
+                    <span className="text-lg font-bold text-foreground">
+                      {new Intl.NumberFormat("fr-FR").format(visibilityPrices[visibility])} FCFA
+                    </span>
+                  </div>
+                </Card>
+
+                {/* Payment methods */}
+                <PaymentMethods
+                  onPaymentSelect={(method, phone) => handlePublish(method, phone)}
+                  isProcessing={isSubmitting}
+                  totalAmount={visibilityPrices[visibility]}
+                />
+              </div>
+            )}
           </motion.div>
         </AnimatePresence>
 
         {/* Navigation */}
-        <div className="flex items-center justify-between mt-8 pb-8">
-          <Button
-            variant="ghost"
-            onClick={() => currentStep > 1 ? setCurrentStep((p) => p - 1) : navigate(-1)}
-            className="gap-1"
-          >
-            <ChevronLeft className="w-4 h-4" /> Précédent
-          </Button>
-          {currentStep < 3 ? (
-            <Button onClick={() => setCurrentStep((p) => p + 1)} className="bg-accent hover:bg-accent/90 text-accent-foreground rounded-xl px-8 gap-1 font-semibold">
-              Continuer <ChevronRight className="w-4 h-4" />
+        {!publishSuccess && (
+          <div className="flex items-center justify-between mt-8 pb-8">
+            <Button
+              variant="ghost"
+              onClick={() => currentStep > 1 ? setCurrentStep((p) => p - 1) : navigate(-1)}
+              className="gap-1"
+            >
+              <ChevronLeft className="w-4 h-4" /> Précédent
             </Button>
-          ) : (
-            <Button onClick={handlePublish} disabled={isSubmitting} className="bg-accent hover:bg-accent/90 text-accent-foreground rounded-xl px-8 gap-2 font-semibold">
-              <Send className="w-4 h-4" /> Publier l'Annonce
-            </Button>
-          )}
-        </div>
+            {currentStep < 3 ? (
+              <Button onClick={() => setCurrentStep((p) => p + 1)} className="bg-accent hover:bg-accent/90 text-accent-foreground rounded-xl px-8 gap-1 font-semibold">
+                Continuer <ChevronRight className="w-4 h-4" />
+              </Button>
+            ) : currentStep === 3 ? (
+              <Button onClick={handleNextFromStep3} disabled={isSubmitting} className="bg-accent hover:bg-accent/90 text-accent-foreground rounded-xl px-8 gap-2 font-semibold">
+                {visibility === "standard" ? (
+                  <><Send className="w-4 h-4" /> Publier l'Annonce</>
+                ) : (
+                  <>Continuer vers le paiement <ChevronRight className="w-4 h-4" /></>
+                )}
+              </Button>
+            ) : null}
+          </div>
+        )}
       </main>
       <Footer />
     </div>
