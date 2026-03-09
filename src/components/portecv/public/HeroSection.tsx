@@ -68,28 +68,8 @@ const HeroSection = ({ data }: HeroSectionProps) => {
 
   return (
     <section className="relative bg-gradient-to-br from-[hsl(215,25%,13%)] via-[hsl(215,25%,18%)] to-[hsl(215,25%,13%)] text-white overflow-hidden">
-      {/* Floating dots decoration */}
-      <div className="absolute inset-0 overflow-hidden pointer-events-none">
-        {[...Array(40)].map((_, i) => (
-          <motion.div
-            key={i}
-            className="absolute w-1.5 h-1.5 bg-accent/30 rounded-full"
-            style={{
-              left: `${Math.random() * 100}%`,
-              top: `${Math.random() * 100}%`,
-            }}
-            animate={{
-              y: [0, -15, 0],
-              opacity: [0.15, 0.4, 0.15],
-            }}
-            transition={{
-              duration: 3 + Math.random() * 2,
-              repeat: Infinity,
-              delay: Math.random() * 2,
-            }}
-          />
-        ))}
-      </div>
+      {/* Canvas particle effect */}
+      <FloatingDots color="239, 68, 68" opacity={0.5} density={40} />
 
       {/* Top navigation bar */}
       <div className="border-b border-white/10 relative z-10">
