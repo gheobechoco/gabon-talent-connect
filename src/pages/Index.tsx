@@ -248,7 +248,7 @@ const Index = () => {
       </section>
 
       {/* Value Propositions */}
-      <section className="py-16 lg:py-24">
+      <section className="py-16 lg:py-24 gsap-value-section">
         <div className="container mx-auto px-4">
           <motion.div 
             className="text-center mb-12"
@@ -266,7 +266,8 @@ const Index = () => {
           </motion.div>
 
           <div className="grid md:grid-cols-3 gap-6 lg:gap-8">
-            <ValueCard
+            <div className="gsap-value-card">
+              <ValueCard
               icon={GraduationCap}
               title="Étudiants & Diplômés"
               subtitle="Votre premier emploi commence ici"
