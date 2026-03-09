@@ -11,6 +11,7 @@ import { useAuth } from "@/contexts/AuthContext";
 import { useToast } from "@/hooks/use-toast";
 import Header from "@/components/layout/Header";
 import Footer from "@/components/layout/Footer";
+import AvatarPicker3D from "@/components/auth/AvatarPicker3D";
 import { User, Building2, GraduationCap, Mail, Lock, UserPlus, LogIn } from "lucide-react";
 import { z } from "zod";
 
@@ -30,6 +31,8 @@ const Auth = () => {
   const [firstName, setFirstName] = useState("");
   const [lastName, setLastName] = useState("");
   const [selectedRole, setSelectedRole] = useState<RoleType>(defaultRole);
+  const [avatarUrl, setAvatarUrl] = useState<string>("");
+  const [avatarFile, setAvatarFile] = useState<File | null>(null);
   const [isLoading, setIsLoading] = useState(false);
   const [errors, setErrors] = useState<{ email?: string; password?: string }>({});
 
@@ -82,11 +85,23 @@ const Auth = () => {
   const handleSignup = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!validateForm()) return;
+    
+    if (!avatarUrl && !avatarFile) {
+      toast({
+        title: "Avatar requis",
+        description: "Veuillez choisir un avatar ou importer une photo",
+        variant: "destructive",
+      });
+      return;
+    }
+
     setIsLoading(true);
     const { error } = await signUp(email, password, {
       first_name: firstName,
       last_name: lastName,
       role: selectedRole,
+      avatar_url: avatarUrl,
+      avatar_file: avatarFile,
     });
     setIsLoading(false);
     if (error) {
@@ -183,6 +198,12 @@ const Auth = () => {
                         <Input id="signup-password" type="password" placeholder="••••••••" value={password} onChange={(e) => setPassword(e.target.value)} className="pl-10" />
                       </div>
                       {errors.password && <p className="text-sm text-destructive">{errors.password}</p>}
+                    </div>
+                    <div className="space-y-3">
+                      <AvatarPicker3D
+                        onAvatarSelect={setAvatarUrl}
+                        onFileSelect={setAvatarFile}
+                      />
                     </div>
                     <div className="space-y-3">
                       <Label>Je suis un(e)</Label>
