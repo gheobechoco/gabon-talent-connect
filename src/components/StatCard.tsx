@@ -39,9 +39,15 @@ const StatCard = ({ value, label, sublabel, index = 0, preview }: StatCardProps)
       whileInView={{ opacity: 1, y: 0 }}
       viewport={{ once: true, margin: "-50px" }}
       transition={{ duration: 0.5, delay: index * 0.1, ease: "easeOut" }}
-      whileHover={{ scale: 1.03, boxShadow: "0 20px 40px -20px hsl(345 75% 39% / 0.2)" }}
-      className="text-center p-6 bg-card rounded-xl border border-border cursor-default group"
+      whileHover={{ scale: 1.05, boxShadow: "0 20px 60px -10px hsl(var(--primary) / 0.3)" }}
+      className="relative p-8 rounded-2xl cursor-default group overflow-hidden backdrop-blur-xl border border-white/20 shadow-2xl"
+      style={{
+        background: "linear-gradient(135deg, rgba(255,255,255,0.1) 0%, rgba(255,255,255,0.05) 100%)",
+        boxShadow: "0 8px 32px 0 rgba(31, 38, 135, 0.15), inset 0 1px 1px rgba(255,255,255,0.2)"
+      }}
     >
+      {/* Animated gradient overlay */}
+      <div className="absolute inset-0 bg-gradient-to-br from-primary/5 via-transparent to-accent/5 rounded-2xl" />
       {/* Main value */}
       <div className="font-display text-4xl lg:text-5xl font-bold text-primary mb-1">
         <AnimatedCounter value={value} />
