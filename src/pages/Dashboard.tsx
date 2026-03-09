@@ -1,8 +1,9 @@
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import { useNavigate, Link } from "react-router-dom";
 import { motion, AnimatePresence } from "framer-motion";
 import { useAuth } from "@/contexts/AuthContext";
 import { useFavorites } from "@/hooks/useFavorites";
+import { supabase } from "@/integrations/supabase/client";
 import Header from "@/components/layout/Header";
 import Footer from "@/components/layout/Footer";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
@@ -55,6 +56,47 @@ const Dashboard = () => {
   const { user, profile, roles, isLoading, primaryRole } = useAuth();
   const { getFavoriteCount } = useFavorites();
   const navigate = useNavigate();
+
+  // School-specific data
+  const [schoolStats, setSchoolStats] = useState({ students: 0, certifications: 0, pendingCerts: 0, completionRate: 0 });
+
+  useEffect(() => {
+    if (!isLoading && user && primaryRole === "school") {
+      fetchSchoolStats();
+    }
+  }, [user, isLoading, primaryRole]);
+
+  const fetchSchoolStats = async () => {
+    try {
+      const { data: adminData } = await supabase
+        .from("school_admins")
+        .select("school_id")
+        .eq("user_id", user!.id)
+        .maybeSingle();
+
+      if (!adminData?.school_id) return;
+
+      const [studentsRes, certsRes] = await Promise.all([
+        supabase.from("students").select("id", { count: "exact", head: true }).eq("school_id", adminData.school_id).eq("consent_given", true),
+        supabase.from("certifications").select("id, status", { count: "exact" }).eq("school_id", adminData.school_id),
+      ]);
+
+      const totalStudents = studentsRes.count || 0;
+      const allCerts = certsRes.data || [];
+      const validatedCerts = allCerts.filter(c => c.status === "validated").length;
+      const pendingCerts = allCerts.filter(c => c.status === "pending").length;
+      const completionRate = totalStudents > 0 ? Math.round((validatedCerts / totalStudents) * 100) : 0;
+
+      setSchoolStats({
+        students: totalStudents,
+        certifications: validatedCerts,
+        pendingCerts,
+        completionRate,
+      });
+    } catch (error) {
+      console.error("Error fetching school stats:", error);
+    }
+  };
 
   useEffect(() => {
     if (isLoading) return;
@@ -422,10 +464,10 @@ const Dashboard = () => {
     <motion.div variants={container} initial="hidden" animate="show" className="space-y-6">
       {/* Stats Grid */}
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
-        <StatCard icon={<Users />} color="blue" title="Étudiants" value={0} link="/school/students" linkLabel="Gérer" delay={0} />
-        <StatCard icon={<Award />} color="green" title="Certifications" value={0} link="/school/certifications" linkLabel="Valider" delay={0.1} />
-        <StatCard icon={<TrendingUp />} color="purple" title="Taux complétion" value="0%" link="/school/statistics" linkLabel="Statistiques" delay={0.2} />
-        <StatCard icon={<Briefcase />} color="orange" title="Insertion" value="0%" subtitle="Taux d'insertion" delay={0.3} />
+        <StatCard icon={<Users />} color="blue" title="Étudiants" value={schoolStats.students} link="/school/students" linkLabel="Gérer" delay={0} />
+        <StatCard icon={<Award />} color="green" title="Certifications" value={schoolStats.certifications} link="/school/certifications" linkLabel="Valider" delay={0.1} subtitle={schoolStats.pendingCerts > 0 ? `${schoolStats.pendingCerts} en attente` : undefined} />
+        <StatCard icon={<TrendingUp />} color="purple" title="Taux complétion" value={`${schoolStats.completionRate}%`} link="/school/statistics" linkLabel="Statistiques" delay={0.2} />
+        <StatCard icon={<Briefcase />} color="orange" title="Insertion" value="—" subtitle="Consultez les stats" link="/school/statistics" linkLabel="Voir" delay={0.3} />
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">

@@ -53,8 +53,8 @@ import PublierAnnonce from "./pages/PublierAnnonce";
 import EspaceEcole from "./pages/EspaceEcole";
 import SchoolStudents from "./pages/school/SchoolStudents";
 import StudentImport from "./pages/school/StudentImport";
+import SchoolStatistics from "./pages/school/SchoolStatistics";
 import SchoolCertifications from "./pages/school/SchoolCertifications";
-
 // Autres
 import Checkout from "./pages/Checkout";
 
@@ -134,7 +134,7 @@ const App = () => (
             <Route path="/school/students" element={<RequireAuth><RequireRole allowedRoles={["school"]}><SchoolStudents /></RequireRole></RequireAuth>} />
             <Route path="/school/students/import" element={<RequireAuth><RequireRole allowedRoles={["school"]}><StudentImport /></RequireRole></RequireAuth>} />
             <Route path="/school/certifications" element={<RequireAuth><RequireRole allowedRoles={["school"]}><SchoolCertifications /></RequireRole></RequireAuth>} />
-            <Route path="/school/statistics" element={<RequireAuth><RequireRole allowedRoles={["school"]}><EspaceEcole /></RequireRole></RequireAuth>} />
+            <Route path="/school/statistics" element={<RequireAuth><RequireRole allowedRoles={["school"]}><SchoolStatistics /></RequireRole></RequireAuth>} />
 
             {/* ═══════ Autres routes protégées ═══════ */}
             <Route path="/publier-annonce" element={<RequireAuth><PublierAnnonce /></RequireAuth>} />
