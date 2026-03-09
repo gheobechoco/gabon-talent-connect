@@ -65,6 +65,7 @@ const StudentDashboard = () => {
   const [loading, setLoading] = useState(true);
   const [profile, setProfile] = useState<ProfileData | null>(null);
   const [portecv, setPortecv] = useState<PorteCVData | null>(null);
+  const [studentId, setStudentId] = useState<string | null>(null);
   const [applications, setApplications] = useState<ApplicationData[]>([]);
   const [stats, setStats] = useState({
     totalApplications: 0,
