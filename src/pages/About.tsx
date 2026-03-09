@@ -106,28 +106,75 @@ const About = () => {
     <div className="min-h-screen bg-background flex flex-col">
       <Header />
 
-      {/* Hero Section - Couleur modifiée comme la page Jobs */}
-      <section className="bg-gradient-to-b from-white to-gray-50 text-foreground py-20 border-b border-gray-100">
-        <div className="container mx-auto px-4">
-          <Link to="/" className="inline-flex items-center gap-2 text-muted-foreground hover:text-foreground mb-8 transition-colors">
+      {/* Hero Section - Design moderne et impactant */}
+      <section className="relative bg-gradient-to-br from-primary via-primary/95 to-accent text-white py-24 lg:py-32 overflow-hidden">
+        {/* Background decorative elements */}
+        <div className="absolute inset-0 opacity-10">
+          <div className="absolute top-0 right-0 w-96 h-96 bg-white rounded-full blur-3xl" />
+          <div className="absolute bottom-0 left-0 w-96 h-96 bg-accent rounded-full blur-3xl" />
+        </div>
+
+        <div className="container mx-auto px-4 relative z-10">
+          <Link to="/" className="inline-flex items-center gap-2 text-white/80 hover:text-white mb-8 transition-colors backdrop-blur-sm">
             <ArrowLeft className="w-4 h-4" />
             Retour à l'accueil
           </Link>
 
           <motion.div
-            initial={{ opacity: 0, y: 20 }}
+            initial={{ opacity: 0, y: 30 }}
             animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.5 }}
-            className="max-w-3xl mx-auto text-center"
+            transition={{ duration: 0.7 }}
+            className="max-w-4xl mx-auto text-center"
           >
-            <h1 className="text-4xl md:text-5xl lg:text-6xl font-display font-bold mb-6 text-foreground">
-              Notre mission : connecter les talents gabonais aux opportunités
+            <motion.div
+              initial={{ opacity: 0, scale: 0.9 }}
+              animate={{ opacity: 1, scale: 1 }}
+              transition={{ delay: 0.2, duration: 0.5 }}
+              className="inline-flex items-center gap-2 bg-white/10 backdrop-blur-sm border border-white/20 rounded-full px-6 py-2 mb-8"
+            >
+              <Sparkles className="w-4 h-4" />
+              <span className="text-sm font-semibold">Qui sommes-nous ?</span>
+            </motion.div>
+
+            <h1 className="text-4xl md:text-5xl lg:text-6xl xl:text-7xl font-display font-bold mb-6 leading-tight">
+              Connecter les talents gabonais aux{" "}
+              <span className="bg-gradient-to-r from-accent to-accent/70 bg-clip-text text-transparent">
+                opportunités
+              </span>
             </h1>
-            <p className="text-xl text-muted-foreground mb-8">
+            
+            <p className="text-lg md:text-xl lg:text-2xl text-white/90 mb-8 max-w-3xl mx-auto leading-relaxed">
               PorteCV est né d'un constat simple : trop de jeunes diplômés peinent à trouver leur premier emploi, 
               tandis que les entreprises cherchent des profils certifiés et qualifiés.
             </p>
+
+            <motion.div
+              initial={{ opacity: 0, y: 20 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ delay: 0.4, duration: 0.5 }}
+              className="flex flex-col sm:flex-row items-center justify-center gap-4"
+            >
+              <Link to="/student/portecv/create">
+                <Button variant="hero" size="xl" className="gap-2 bg-white text-primary hover:bg-white/90 shadow-xl">
+                  <GraduationCap className="w-5 h-5" />
+                  Créer mon PorteCV
+                </Button>
+              </Link>
+              <Link to="/contact">
+                <Button variant="hero-outline" size="xl" className="gap-2 border-2 border-white text-white hover:bg-white/10">
+                  Nous contacter
+                  <ArrowRight className="w-5 h-5" />
+                </Button>
+              </Link>
+            </motion.div>
           </motion.div>
+        </div>
+
+        {/* Bottom wave divider */}
+        <div className="absolute bottom-0 left-0 right-0">
+          <svg viewBox="0 0 1440 120" fill="none" xmlns="http://www.w3.org/2000/svg" className="w-full">
+            <path d="M0 120L60 110C120 100 240 80 360 70C480 60 600 60 720 65C840 70 960 80 1080 80C1200 80 1320 70 1380 65L1440 60V120H1380C1320 120 1200 120 1080 120C960 120 840 120 720 120C600 120 480 120 360 120C240 120 120 120 60 120H0Z" fill="currentColor" className="text-background"/>
+          </svg>
         </div>
       </section>
 
@@ -184,9 +231,11 @@ const About = () => {
                   viewport={{ once: true }}
                   transition={{ delay: index * 0.1 }}
                 >
-                  <Card className={`p-6 text-center bg-gradient-to-br ${stat.color} text-white border-none`}>
-                    <p className="text-3xl font-bold mb-1">{stat.value}</p>
-                    <p className="text-sm opacity-90">{stat.label}</p>
+                  <Card className="p-6 text-center bg-card border-2 border-primary/20 hover:border-primary/40 transition-all hover:shadow-lg">
+                    <div className={`inline-block px-3 py-1 rounded-full bg-gradient-to-r ${stat.color} mb-3`}>
+                      <span className="text-xs font-semibold text-white">{stat.label}</span>
+                    </div>
+                    <p className="text-4xl font-bold text-foreground">{stat.value}</p>
                   </Card>
                 </motion.div>
               ))}
@@ -271,17 +320,17 @@ const About = () => {
       </section>
 
       {/* For Schools Section */}
-      <section className="py-16 lg:py-24 bg-gradient-to-r from-secondary to-secondary/80 text-secondary-foreground">
+      <section className="py-16 lg:py-24 bg-gradient-to-br from-secondary/5 via-secondary/10 to-accent/5">
         <div className="container mx-auto px-4">
           <div className="grid lg:grid-cols-2 gap-12 items-center">
             <div>
-              <span className="inline-block bg-secondary-foreground/10 text-secondary-foreground text-sm font-semibold px-4 py-1.5 rounded-full mb-4">
+              <span className="inline-block bg-secondary/10 text-secondary-foreground text-sm font-semibold px-4 py-1.5 rounded-full mb-4 border border-secondary/20">
                 Pour les écoles
               </span>
-              <h2 className="text-3xl lg:text-4xl font-display font-bold mb-6">
+              <h2 className="text-3xl lg:text-4xl font-display font-bold mb-6 text-foreground">
                 Devenez partenaire et certifiez vos étudiants
               </h2>
-              <p className="text-secondary-foreground/90 mb-6">
+              <p className="text-muted-foreground mb-6">
                 Rejoignez notre réseau d'écoles partenaires et offrez à vos étudiants une plateforme 
                 unique pour valoriser leur parcours et booster leur employabilité.
               </p>
@@ -293,13 +342,15 @@ const About = () => {
                   "Connexion directe avec les recruteurs"
                 ].map((item, index) => (
                   <li key={index} className="flex items-center gap-3">
-                    <CheckCircle2 className="w-5 h-5 text-secondary-foreground flex-shrink-0" />
-                    <span>{item}</span>
+                    <div className="w-6 h-6 rounded-full bg-primary/10 flex items-center justify-center flex-shrink-0">
+                      <CheckCircle2 className="w-4 h-4 text-primary" />
+                    </div>
+                    <span className="text-foreground">{item}</span>
                   </li>
                 ))}
               </ul>
               <Link to="/ecoles-partenaires">
-                <Button variant="secondary" size="lg" className="gap-2 bg-secondary-foreground text-secondary hover:bg-secondary-foreground/90">
+                <Button size="lg" className="gap-2">
                   <School className="w-5 h-5" />
                   Voir les écoles partenaires
                   <ArrowRight className="w-5 h-5" />
@@ -308,18 +359,18 @@ const About = () => {
             </div>
 
             <div className="relative">
-              <Card className="p-8 bg-secondary-foreground/5 border-secondary-foreground/20">
+              <Card className="p-8 bg-card border-2 border-primary/20 shadow-xl hover:shadow-2xl transition-shadow">
                 <div className="text-center space-y-4">
-                  <div className="w-20 h-20 rounded-full bg-secondary-foreground/10 mx-auto flex items-center justify-center">
-                    <GraduationCap className="w-10 h-10 text-secondary-foreground" />
+                  <div className="w-20 h-20 rounded-full bg-primary/10 mx-auto flex items-center justify-center">
+                    <GraduationCap className="w-10 h-10 text-primary" />
                   </div>
-                  <p className="text-xl font-semibold">Vous représentez une école ?</p>
-                  <p className="text-sm text-secondary-foreground/80">
+                  <p className="text-xl font-semibold text-foreground">Vous représentez une école ?</p>
+                  <p className="text-sm text-muted-foreground">
                     Contactez-nous pour rejoindre notre réseau et offrir à vos étudiants 
                     une visibilité unique auprès des recruteurs.
                   </p>
                   <Link to="/devenir-partenaire">
-                    <Button variant="outline" size="lg" className="border-secondary-foreground/20 hover:bg-secondary-foreground/10">
+                    <Button variant="outline" size="lg" className="border-2">
                       Devenir partenaire
                     </Button>
                   </Link>
