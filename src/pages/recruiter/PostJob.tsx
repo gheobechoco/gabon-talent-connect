@@ -93,7 +93,13 @@ const PostJob = () => {
     }
   };
 
-  const handlePublish = async () => {
+  const visibilityPrices: Record<string, number> = {
+    standard: 0,
+    premium: 15000,
+    vip: 35000,
+  };
+
+  const handlePublish = async (paymentMethod?: string, phoneNumber?: string) => {
     if (!user) { navigate("/auth"); return; }
     setIsSubmitting(true);
     try {
@@ -115,12 +121,48 @@ const PostJob = () => {
         skills_required: formData.skills,
         status: "active",
       });
+
+      // If paid tier, create an order
+      const price = visibilityPrices[visibility];
+      if (price > 0 && user) {
+        const { data: order } = await supabase.from("orders").insert({
+          user_id: user.id,
+          total_amount: price,
+          currency: "XAF",
+          status: "pending",
+          payment_method: paymentMethod || "card",
+        }).select("id").single();
+
+        if (order) {
+          await supabase.from("order_items").insert({
+            order_id: order.id,
+            item_type: "job_posting",
+            item_name: `Annonce ${visibility.charAt(0).toUpperCase() + visibility.slice(1)}`,
+            quantity: 1,
+            unit_price: price,
+          });
+        }
+      }
+
+      // Celebrate!
+      setPublishSuccess(true);
+      fireConfetti();
+      setTimeout(() => fireSideConfetti(), 400);
+
       toast({ title: "🎉 Annonce publiée !", description: "Votre offre est maintenant visible" });
-      navigate("/jobs");
+      setTimeout(() => navigate("/jobs"), 3000);
     } catch {
       toast({ title: "Erreur", description: "Impossible de publier", variant: "destructive" });
     } finally {
       setIsSubmitting(false);
+    }
+  };
+
+  const handleNextFromStep3 = () => {
+    if (visibility === "standard") {
+      handlePublish();
+    } else {
+      setCurrentStep(4);
     }
   };
 
