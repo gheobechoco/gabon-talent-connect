@@ -72,24 +72,239 @@ const PorteCVCreate = () => {
   const handleSave = async () => {
     setIsSaving(true);
     try {
-      const { data: student } = await supabase.from("students").select("id").eq("user_id", user!.id).maybeSingle();
-      if (!student) throw new Error("Student not found");
-      await supabase.from("portecv").upsert({ student_id: student.id, title: formData.hero.title, summary: formData.hero.tagline, is_public: true, status: "draft", completion_percentage: Math.round((completedSteps.length / 6) * 100) }, { onConflict: "student_id" });
-      toast({ title: "💾 Brouillon enregistré", description: "Votre PorteCV a été sauvegardé" });
-    } catch { toast({ title: "Erreur", description: "Impossible de sauvegarder", variant: "destructive" }); }
-    finally { setIsSaving(false); }
+      // Get student ID
+      const { data: student } = await supabase
+        .from("students")
+        .select("id")
+        .eq("user_id", user!.id)
+        .maybeSingle();
+      
+      if (!student) throw new Error("Profil étudiant introuvable");
+
+      // Upsert main portecv record (draft)
+      const { data: portecv, error: portecvError } = await supabase
+        .from("portecv")
+        .upsert({
+          student_id: student.id,
+          title: formData.hero.title || "Mon PorteCV",
+          summary: formData.hero.tagline,
+          is_public: false,
+          status: "draft",
+          completion_percentage: Math.round((completedSteps.length / 6) * 100)
+        }, { onConflict: "student_id" })
+        .select()
+        .single();
+
+      if (portecvError) throw portecvError;
+      if (!portecv) throw new Error("Erreur lors de la création du PorteCV");
+
+      // Save languages
+      if (formData.languages.length > 0) {
+        const { error: langError } = await supabase
+          .from("portecv_languages")
+          .delete()
+          .eq("portecv_id", portecv.id);
+
+        const languagesToInsert = formData.languages
+          .filter(lang => lang.name && lang.level)
+          .map(lang => ({
+            portecv_id: portecv.id,
+            name: lang.name,
+            level: lang.level
+          }));
+
+        if (languagesToInsert.length > 0) {
+          await supabase.from("portecv_languages").insert(languagesToInsert);
+        }
+      }
+
+      // Save experiences
+      if (formData.experiences.length > 0) {
+        await supabase
+          .from("portecv_experience")
+          .delete()
+          .eq("portecv_id", portecv.id);
+
+        const experiencesToInsert = formData.experiences
+          .filter(exp => exp.company && exp.position)
+          .map(exp => ({
+            portecv_id: portecv.id,
+            company: exp.company,
+            position: exp.position,
+            description: exp.description || exp.result,
+            current: false
+          }));
+
+        if (experiencesToInsert.length > 0) {
+          await supabase.from("portecv_experience").insert(experiencesToInsert);
+        }
+      }
+
+      // Save digital skills
+      const allSkills = [
+        ...formData.digitalSkills.officeSuite,
+        ...formData.digitalSkills.managementTools
+      ];
+
+      if (allSkills.length > 0) {
+        await supabase
+          .from("portecv_skills")
+          .delete()
+          .eq("portecv_id", portecv.id);
+
+        const skillsToInsert = allSkills
+          .filter(skill => skill.name)
+          .map(skill => ({
+            portecv_id: portecv.id,
+            name: skill.name,
+            level: `${skill.percentage}%`
+          }));
+
+        if (skillsToInsert.length > 0) {
+          await supabase.from("portecv_skills").insert(skillsToInsert);
+        }
+      }
+
+      toast({ 
+        title: "💾 Brouillon enregistré", 
+        description: "Votre PorteCV a été sauvegardé avec succès" 
+      });
+    } catch (error: any) {
+      console.error("Save error:", error);
+      toast({ 
+        title: "Erreur de sauvegarde", 
+        description: error.message || "Impossible de sauvegarder le PorteCV", 
+        variant: "destructive" 
+      });
+    } finally {
+      setIsSaving(false);
+    }
   };
 
   const handlePublish = async () => {
+    // Validate required fields
+    if (!formData.hero.name || !formData.hero.title) {
+      toast({
+        title: "Informations manquantes",
+        description: "Veuillez remplir au moins votre nom et votre titre",
+        variant: "destructive"
+      });
+      return;
+    }
+
     setIsSaving(true);
     try {
-      const { data: student } = await supabase.from("students").select("id").eq("user_id", user!.id).maybeSingle();
-      if (!student) throw new Error("Student not found");
-      const { data: portecv } = await supabase.from("portecv").upsert({ student_id: student.id, title: formData.hero.title, summary: formData.hero.tagline, is_public: true, status: "active", completion_percentage: 100 }, { onConflict: "student_id" }).select().single();
-      toast({ title: "🎉 PorteCV publié !", description: "Votre profil est maintenant visible" });
-      navigate(`/portecv/${portecv?.id || student.id}`);
-    } catch { toast({ title: "Erreur", description: "Impossible de publier", variant: "destructive" }); }
-    finally { setIsSaving(false); }
+      // Get student ID
+      const { data: student } = await supabase
+        .from("students")
+        .select("id")
+        .eq("user_id", user!.id)
+        .maybeSingle();
+      
+      if (!student) throw new Error("Profil étudiant introuvable");
+
+      // Upsert main portecv record (published)
+      const { data: portecv, error: portecvError } = await supabase
+        .from("portecv")
+        .upsert({
+          student_id: student.id,
+          title: formData.hero.title,
+          summary: formData.hero.tagline,
+          is_public: true,
+          status: "active",
+          completion_percentage: 100
+        }, { onConflict: "student_id" })
+        .select()
+        .single();
+
+      if (portecvError) throw portecvError;
+      if (!portecv) throw new Error("Erreur lors de la publication du PorteCV");
+
+      // Save all data (same as handleSave)
+      // Save languages
+      if (formData.languages.length > 0) {
+        await supabase
+          .from("portecv_languages")
+          .delete()
+          .eq("portecv_id", portecv.id);
+
+        const languagesToInsert = formData.languages
+          .filter(lang => lang.name && lang.level)
+          .map(lang => ({
+            portecv_id: portecv.id,
+            name: lang.name,
+            level: lang.level
+          }));
+
+        if (languagesToInsert.length > 0) {
+          await supabase.from("portecv_languages").insert(languagesToInsert);
+        }
+      }
+
+      // Save experiences
+      if (formData.experiences.length > 0) {
+        await supabase
+          .from("portecv_experience")
+          .delete()
+          .eq("portecv_id", portecv.id);
+
+        const experiencesToInsert = formData.experiences
+          .filter(exp => exp.company && exp.position)
+          .map(exp => ({
+            portecv_id: portecv.id,
+            company: exp.company,
+            position: exp.position,
+            description: exp.description || exp.result,
+            current: false
+          }));
+
+        if (experiencesToInsert.length > 0) {
+          await supabase.from("portecv_experience").insert(experiencesToInsert);
+        }
+      }
+
+      // Save digital skills
+      const allSkills = [
+        ...formData.digitalSkills.officeSuite,
+        ...formData.digitalSkills.managementTools
+      ];
+
+      if (allSkills.length > 0) {
+        await supabase
+          .from("portecv_skills")
+          .delete()
+          .eq("portecv_id", portecv.id);
+
+        const skillsToInsert = allSkills
+          .filter(skill => skill.name)
+          .map(skill => ({
+            portecv_id: portecv.id,
+            name: skill.name,
+            level: `${skill.percentage}%`
+          }));
+
+        if (skillsToInsert.length > 0) {
+          await supabase.from("portecv_skills").insert(skillsToInsert);
+        }
+      }
+
+      toast({ 
+        title: "🎉 PorteCV publié !", 
+        description: "Votre profil est maintenant visible par les recruteurs" 
+      });
+
+      // Redirect to public preview page
+      navigate(`/portecv/${portecv.id}`);
+    } catch (error: any) {
+      console.error("Publish error:", error);
+      toast({ 
+        title: "Erreur de publication", 
+        description: error.message || "Impossible de publier le PorteCV", 
+        variant: "destructive" 
+      });
+    } finally {
+      setIsSaving(false);
+    }
   };
 
   const renderStep = () => {
