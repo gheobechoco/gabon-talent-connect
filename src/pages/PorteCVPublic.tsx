@@ -1,7 +1,8 @@
-import { useEffect, useState } from "react";
+import { useEffect, useState, useCallback } from "react";
 import { useParams, Link, useNavigate } from "react-router-dom";
-import { motion } from "framer-motion";
+import { motion, AnimatePresence } from "framer-motion";
 import { ArrowLeft, Share2, Printer, MoreVertical, Star, Flag, Download, Edit } from "lucide-react";
+import LoadingScreen from "@/components/portecv/public/LoadingScreen";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import {
@@ -128,6 +129,7 @@ const PorteCVPublic = () => {
   const navigate = useNavigate();
   const [data, setData] = useState<PorteCVData | null>(null);
   const [loading, setLoading] = useState(true);
+  const [showLoading, setShowLoading] = useState(true);
   const [isOwner, setIsOwner] = useState(false);
   const [portecvId, setPortecvId] = useState<string | null>(null);
 
@@ -422,16 +424,12 @@ const PorteCVPublic = () => {
     }
   };
 
+  const handleLoadingComplete = useCallback(() => {
+    setShowLoading(false);
+  }, []);
+
   if (loading) {
-    return (
-      <div className="min-h-screen flex items-center justify-center bg-background">
-        <motion.div
-          animate={{ rotate: 360 }}
-          transition={{ duration: 1, repeat: Infinity, ease: "linear" }}
-          className="w-12 h-12 border-4 border-primary border-t-transparent rounded-full"
-        />
-      </div>
-    );
+    return <LoadingScreen onLoadingComplete={() => {}} />;
   }
 
   if (!data) {
@@ -450,6 +448,17 @@ const PorteCVPublic = () => {
 
   return (
     <div className="min-h-screen bg-background">
+      <AnimatePresence>
+        {showLoading && (
+          <motion.div
+            key="loading"
+            exit={{ opacity: 0 }}
+            transition={{ duration: 0.5 }}
+          >
+            <LoadingScreen onLoadingComplete={handleLoadingComplete} />
+          </motion.div>
+        )}
+      </AnimatePresence>
       <header className="sticky top-0 z-50 bg-white/95 backdrop-blur-sm border-b border-border">
         <div className="container mx-auto px-4 py-3">
           <div className="flex items-center justify-between">

@@ -28,43 +28,28 @@ const VideoLanguagesSection = ({ data }: VideoLanguagesSectionProps) => {
   );
   const [isPlaying, setIsPlaying] = useState(false);
 
-  // Map language code to country code for display
   const getLanguageCode = (lang: Language) => {
     const codeMap: Record<string, string> = {
-      fr: "FR",
-      français: "FR",
-      en: "GB",
-      anglais: "GB",
-      es: "ES",
-      espagnol: "ES",
-      de: "DE",
-      allemand: "DE",
-      pt: "PT",
-      portugais: "PT",
+      fr: "FR", français: "FR",
+      en: "GB", anglais: "GB",
+      es: "ES", espagnol: "ES",
+      de: "DE", allemand: "DE",
+      pt: "PT", portugais: "PT",
     };
     return codeMap[lang.code?.toLowerCase()] || codeMap[lang.name?.toLowerCase()] || lang.code?.toUpperCase() || "FR";
   };
 
   return (
-    <section className="py-16 bg-white relative overflow-hidden">
+    <section className="py-16 bg-background relative overflow-hidden">
       {/* Decorative dots */}
       <div className="absolute inset-0 pointer-events-none">
         {[...Array(15)].map((_, i) => (
           <motion.div
             key={i}
-            className="absolute w-1 h-1 bg-primary/30 rounded-full"
-            style={{
-              left: `${Math.random() * 100}%`,
-              top: `${Math.random() * 100}%`,
-            }}
-            animate={{
-              opacity: [0.2, 0.4, 0.2],
-            }}
-            transition={{
-              duration: 2 + Math.random() * 2,
-              repeat: Infinity,
-              delay: Math.random() * 2,
-            }}
+            className="absolute w-1 h-1 bg-accent/20 rounded-full"
+            style={{ left: `${Math.random() * 100}%`, top: `${Math.random() * 100}%` }}
+            animate={{ opacity: [0.15, 0.35, 0.15] }}
+            transition={{ duration: 2 + Math.random() * 2, repeat: Infinity, delay: Math.random() * 2 }}
           />
         ))}
       </div>
@@ -84,8 +69,7 @@ const VideoLanguagesSection = ({ data }: VideoLanguagesSectionProps) => {
               {data.videoSubtitle || "Découvrez mon parcours et mes ambitions"}
             </p>
 
-            {/* Video player - matching pink gradient reference */}
-            <Card className="relative aspect-video bg-gradient-to-br from-pink-100 via-pink-50 to-rose-100 rounded-2xl overflow-hidden group cursor-pointer border-0 shadow-lg">
+            <Card className="relative aspect-video bg-gradient-to-br from-pink-200 via-pink-100 to-rose-200 rounded-2xl overflow-hidden group cursor-pointer border-0 shadow-lg">
               {data.videoUrl ? (
                 <iframe
                   src={data.videoUrl}
@@ -95,16 +79,15 @@ const VideoLanguagesSection = ({ data }: VideoLanguagesSectionProps) => {
                 />
               ) : (
                 <div className="absolute inset-0 flex flex-col items-center justify-center">
-                  {/* Gradient overlay */}
                   <div className="absolute inset-0 bg-gradient-to-t from-black/10 to-transparent" />
-                  
                   <motion.div
                     whileHover={{ scale: 1.1 }}
                     whileTap={{ scale: 0.95 }}
-                    className="w-16 h-16 md:w-20 md:h-20 bg-white rounded-full flex items-center justify-center shadow-xl z-10"
+                    className="w-20 h-20 bg-white rounded-full flex items-center justify-center shadow-2xl z-10"
                   >
-                    <Play className="w-6 h-6 md:w-8 md:h-8 text-gray-700 ml-1" />
+                    <Play className="w-8 h-8 text-foreground ml-1" />
                   </motion.div>
+                  <p className="mt-4 text-sm text-foreground/60">Cliquez pour regarder la vidéo</p>
                 </div>
               )}
             </Card>
@@ -120,11 +103,11 @@ const VideoLanguagesSection = ({ data }: VideoLanguagesSectionProps) => {
             <h2 className="text-2xl md:text-3xl font-bold text-foreground mb-2">
               Mes Compétences Linguistiques
             </h2>
-            <p className="text-primary mb-6">
+            <p className="text-accent mb-6 font-medium">
               Écoutez ma maîtrise des langues étrangères
             </p>
 
-            {/* Language tabs - matching reference design */}
+            {/* Language tabs */}
             <div className="flex gap-3 mb-6">
               {(data.languages?.length > 0 ? data.languages : [
                 { code: "fr", name: "Français", flag: "🇫🇷", level: "C2 - Natif" }
@@ -134,11 +117,12 @@ const VideoLanguagesSection = ({ data }: VideoLanguagesSectionProps) => {
                   onClick={() => setSelectedLanguage(lang)}
                   className={`flex-1 p-4 rounded-xl border-2 transition-all text-center ${
                     selectedLanguage?.code === lang.code
-                      ? "border-primary bg-primary/5 shadow-sm"
-                      : "border-border hover:border-primary/50 bg-white"
+                      ? "border-accent bg-accent/5 shadow-sm"
+                      : "border-border hover:border-accent/50 bg-card"
                   }`}
                 >
-                  <p className="text-2xl font-bold text-foreground mb-1">
+                  <p className="text-3xl mb-1">{lang.flag || "🌐"}</p>
+                  <p className="text-2xl font-bold text-foreground mb-0.5">
                     {getLanguageCode(lang)}
                   </p>
                   <p className="text-sm font-medium text-foreground">{lang.name}</p>
@@ -147,35 +131,33 @@ const VideoLanguagesSection = ({ data }: VideoLanguagesSectionProps) => {
               ))}
             </div>
 
-            {/* Selected language details */}
+            {/* Selected language details with audio player */}
             {selectedLanguage && (
-              <Card className="p-5 rounded-xl border shadow-sm bg-white">
+              <Card className="p-5 rounded-xl border shadow-sm bg-card">
                 <div className="flex items-center gap-4 mb-4">
-                  <span className="text-2xl font-bold text-foreground">
-                    {getLanguageCode(selectedLanguage)}
-                  </span>
+                  <span className="text-3xl">{selectedLanguage.flag || "🌐"}</span>
                   <div>
-                    <p className="font-semibold text-lg text-foreground">
+                    <p className="font-bold text-lg text-foreground">
                       {selectedLanguage.name}
                     </p>
-                    <p className="text-sm text-primary">
+                    <p className="text-sm text-accent font-medium">
                       {selectedLanguage.level}
                     </p>
                   </div>
                 </div>
 
-                {/* Audio player */}
+                {/* Audio player mock */}
                 <div className="flex items-center gap-3 mb-3">
                   <Button
                     size="icon"
-                    className="bg-primary hover:bg-primary/90 w-10 h-10 rounded-full"
+                    className="bg-accent hover:bg-accent/90 w-10 h-10 rounded-full"
                     onClick={() => setIsPlaying(!isPlaying)}
                   >
                     <Play className="w-4 h-4 ml-0.5" />
                   </Button>
                   <div className="flex-1 h-2 bg-muted rounded-full overflow-hidden">
                     <motion.div
-                      className="h-full bg-primary rounded-full"
+                      className="h-full bg-accent rounded-full"
                       initial={{ width: "0%" }}
                       animate={{ width: isPlaying ? "45%" : "0%" }}
                       transition={{ duration: 0.5 }}
@@ -186,15 +168,13 @@ const VideoLanguagesSection = ({ data }: VideoLanguagesSectionProps) => {
                   </span>
                 </div>
 
-                {/* Volume control */}
                 <div className="flex items-center gap-2">
                   <Volume2 className="w-4 h-4 text-muted-foreground" />
-                  <div className="w-24 h-1 bg-muted rounded-full">
-                    <div className="w-3/4 h-full bg-primary rounded-full" />
+                  <div className="w-24 h-1.5 bg-muted rounded-full">
+                    <div className="w-3/4 h-full bg-accent rounded-full" />
                   </div>
                 </div>
 
-                {/* Transcript */}
                 {data.transcript && (
                   <div className="mt-4 p-3 bg-muted/50 rounded-lg">
                     <div className="flex items-center gap-2 mb-1">
