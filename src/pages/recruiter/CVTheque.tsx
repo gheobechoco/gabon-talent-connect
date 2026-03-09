@@ -21,6 +21,7 @@ import {
   Heart,
   Play,
 } from "lucide-react";
+import { demoProfiles } from "@/data/demoProfiles";
 
 // Cover images for the cards
 const coverImages = [
@@ -32,57 +33,7 @@ const coverImages = [
   "https://images.unsplash.com/photo-1472214103451-9374bd1c798e?w=600&h=300&fit=crop",
 ];
 
-// Profils avec langues et expériences
-const allProfiles = [
-  { id: "marie-ndong", name: "Marie Ndong", diplome: "Master 2 Management", niveau: "Bac+5", localisation: "Libreville", disponibilite: "Immédiate", domaines: ["Management stratégique", "Audit Interne"], score: 92, certifie: true, photo: "https://images.unsplash.com/photo-1580489944761-15a19d654956?w=200", filiere: "Commerce", level: "Master 2",
-    languages: [{ code: "FR", name: "Français", level: "C2 · Natif" }, { code: "GB", name: "Anglais", level: "C1 · Avancé" }, { code: "DE", name: "Allemand", level: "A2 · Élém." }],
-    experiences: [{ company: "Cabinet d'Audit Central", role: "Analyste Junior (Stage)", period: "2023", result: "+10% optimisation process" }],
-  },
-  { id: "jean-pierre-mba", name: "Jean-Pierre Mba", diplome: "Master 1 Ingénierie", niveau: "Bac+4", localisation: "Port-Gentil", disponibilite: "Juin 2025", domaines: ["Ingénierie Systèmes", "Cyber-sécurité"], score: 85, certifie: true, photo: "https://images.unsplash.com/photo-1500648767791-00dcc994a43e?w=200", filiere: "Informatique", level: "Master 1",
-    languages: [{ code: "FR", name: "Français", level: "C2 · Natif" }, { code: "GB", name: "Anglais", level: "B2 · Interm." }],
-    experiences: [{ company: "TechGabon SARL", role: "Développeur Systèmes", period: "2022-2023", result: "Architecture sécurisée déployée" }],
-  },
-  { id: "christelle-ondo", name: "Christelle Ondo", diplome: "Licence 3 Droit & RH", niveau: "Bac+3", localisation: "Franceville", disponibilite: "Immédiate", domaines: ["Droit & Fiscalité", "Ressources Humaines"], score: 78, certifie: true, photo: "https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=200", filiere: "Droit", level: "Licence 3",
-    languages: [{ code: "FR", name: "Français", level: "C2 · Natif" }, { code: "GB", name: "Anglais", level: "B1 · Interm." }, { code: "ES", name: "Espagnol", level: "A2 · Élém." }],
-    experiences: [{ company: "Cabinet Juridique Mbeng", role: "Assistante Juridique (Stage)", period: "Été 2023", result: "Rédaction de 15 actes" }],
-  },
-  { id: "alain-akoure", name: "Alain Akouré", diplome: "Licence 2 Gestion", niveau: "Bac+2", localisation: "Libreville", disponibilite: "Stage", domaines: ["Communication", "Gestion de projet"], score: 80, certifie: true, photo: "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=200", filiere: "Gestion", level: "Licence 2",
-    languages: [{ code: "FR", name: "Français", level: "C2 · Natif" }, { code: "GB", name: "Anglais", level: "B1 · Interm." }],
-    experiences: [{ company: "Association Jeunesse Active", role: "Chargé de Communication", period: "2023", result: "+200 abonnés réseaux" }],
-  },
-  { id: "sarah-ntoul", name: "Sarah Ntoul", diplome: "Licence 1 Généraliste", niveau: "Bac+1", localisation: "Oyem", disponibilite: "Alternance", domaines: ["Excel", "Anglais", "Négociation"], score: 74, certifie: true, photo: "https://images.unsplash.com/photo-1573497019940-1c28c88b4f3e?w=200", filiere: "Commerce", level: "Licence 1",
-    languages: [{ code: "FR", name: "Français", level: "C2 · Natif" }, { code: "GB", name: "Anglais", level: "B2 · Interm." }, { code: "ES", name: "Espagnol", level: "B1 · Interm." }],
-    experiences: [{ company: "Restaurant Chez Maman Gabonaise", role: "Serveur & Gestion de Salle", period: "Étés 2022-2023", result: "+15% de pourboires" }],
-  },
-  { id: "sergent-lazare", name: "Sergent Lazare", diplome: "Licence Génie Civil", niveau: "Bac+3", localisation: "Libreville", disponibilite: "Stage", domaines: ["AutoCAD", "BIM", "Métré"], score: 98, certifie: true, photo: "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=200", filiere: "Informatique", level: "Licence 3",
-    languages: [{ code: "FR", name: "Français", level: "C2 · Natif" }, { code: "GB", name: "Anglais", level: "B2 · Interm." }, { code: "ES", name: "Espagnol", level: "A1 · Déb." }],
-    experiences: [{ company: "BTP Gabon Construction", role: "Assistant Chef de Chantier", period: "2023", result: "Suivi de 3 chantiers" }],
-  },
-  { id: "ange-mboumba", name: "Ange Mboumba", diplome: "Master 1 Marketing", niveau: "Bac+4", localisation: "Libreville", disponibilite: "Immédiate", domaines: ["Marketing Digital", "Community Management"], score: 88, certifie: true, photo: "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=200", filiere: "Marketing", level: "Master 1",
-    languages: [{ code: "FR", name: "Français", level: "C2 · Natif" }, { code: "GB", name: "Anglais", level: "C1 · Avancé" }],
-    experiences: [{ company: "Digital Agency LBV", role: "Community Manager Junior", period: "2023-2024", result: "+45% engagement" }],
-  },
-  { id: "prisca-obiang", name: "Prisca Obiang", diplome: "Licence 3 Communication", niveau: "Bac+3", localisation: "Port-Gentil", disponibilite: "Stage", domaines: ["Communication", "Relations Publiques"], score: 82, certifie: true, photo: "https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=200", filiere: "Communication", level: "Licence 3",
-    languages: [{ code: "FR", name: "Français", level: "C2 · Natif" }, { code: "GB", name: "Anglais", level: "B1 · Interm." }],
-    experiences: [{ company: "Radio Gabon", role: "Stagiaire Communication", period: "2023", result: "Rédaction de 20 communiqués" }],
-  },
-  { id: "franck-mihindou", name: "Franck Mihindou", diplome: "Master 2 Finance", niveau: "Bac+5", localisation: "Franceville", disponibilite: "CDI", domaines: ["Finance", "Comptabilité", "Audit"], score: 91, certifie: true, photo: "https://images.unsplash.com/photo-1500648767791-00dcc994a43e?w=200", filiere: "Finance", level: "Master 2",
-    languages: [{ code: "FR", name: "Français", level: "C2 · Natif" }, { code: "GB", name: "Anglais", level: "B2 · Interm." }, { code: "ES", name: "Espagnol", level: "A2 · Élém." }],
-    experiences: [{ company: "Banque Populaire du Gabon", role: "Analyste Financier (Stage)", period: "2023", result: "Analyse de 50+ dossiers" }],
-  },
-  { id: "melanie-nguema", name: "Mélanie Nguema", diplome: "Licence 2 RH", niveau: "Bac+2", localisation: "Oyem", disponibilite: "Alternance", domaines: ["Ressources Humaines", "Recrutement"], score: 76, certifie: true, photo: "https://images.unsplash.com/photo-1580489944761-15a19d654956?w=200", filiere: "RH", level: "Licence 2",
-    languages: [{ code: "FR", name: "Français", level: "C2 · Natif" }, { code: "GB", name: "Anglais", level: "A2 · Élém." }],
-    experiences: [{ company: "Cabinet RH Solutions", role: "Assistante RH", period: "Été 2023", result: "Tri de 100+ CV" }],
-  },
-  { id: "steeve-moussavou", name: "Steeve Moussavou", diplome: "Master 1 Informatique", niveau: "Bac+4", localisation: "Libreville", disponibilite: "CDI", domaines: ["Développement", "Base de données"], score: 89, certifie: true, photo: "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=200", filiere: "Informatique", level: "Master 1",
-    languages: [{ code: "FR", name: "Français", level: "C2 · Natif" }, { code: "GB", name: "Anglais", level: "B2 · Interm." }],
-    experiences: [{ company: "StartApp Gabon", role: "Développeur Full-Stack", period: "2022-2024", result: "3 apps en production" }],
-  },
-  { id: "sandra-moussodji", name: "Sandra Moussodji", diplome: "Master 2 Marketing", niveau: "Bac+5", localisation: "Port-Gentil", disponibilite: "Immédiate", domaines: ["Marketing Stratégique", "Branding"], score: 93, certifie: true, photo: "https://images.unsplash.com/photo-1573497019940-1c28c88b4f3e?w=200", filiere: "Marketing", level: "Master 2",
-    languages: [{ code: "FR", name: "Français", level: "C2 · Natif" }, { code: "GB", name: "Anglais", level: "C1 · Avancé" }, { code: "ES", name: "Espagnol", level: "B1 · Interm." }],
-    experiences: [{ company: "Agence Créative POG", role: "Chargée de Branding", period: "2023-2024", result: "+30% notoriété marque" }],
-  },
-];
+const allProfiles = demoProfiles;
 
 const niveauTabs = ["Tous", "Licence 1", "Licence 2", "Licence 3", "Master 1", "Master 2"];
 const filiereOptions = ["Toutes", "Informatique", "Commerce", "Gestion", "Marketing", "Droit", "Santé", "Finance", "RH", "Communication"];
