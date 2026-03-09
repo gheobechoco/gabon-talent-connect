@@ -116,7 +116,15 @@ const Auth = () => {
         variant: "destructive",
       });
     } else {
-      toast({ title: "Inscription réussie", description: "Votre compte a été créé avec succès !" });
+      fireSuccess();
+      toast({ 
+        title: "🎉 Inscription réussie !", 
+        description: selectedRole === "student" 
+          ? "Créez maintenant votre PorteCV Premium !"
+          : selectedRole === "recruiter"
+          ? "Publiez votre première offre d'emploi !"
+          : "Ajoutez vos étudiants et certifiez-les !"
+      });
     }
   };
 
