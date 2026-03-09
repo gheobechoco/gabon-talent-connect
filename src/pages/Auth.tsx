@@ -40,6 +40,7 @@ const Auth = () => {
   const { signIn, signUp, user, primaryRole, isLoading: authLoading } = useAuth();
   const navigate = useNavigate();
   const { toast } = useToast();
+  const { fireSuccess } = useConfetti();
 
   // Redirection basée sur le rôle
   useEffect(() => {
