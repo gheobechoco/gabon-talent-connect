@@ -88,10 +88,10 @@ const AvatarPicker3D = ({ onAvatarSelect, onFileSelect }: AvatarPicker3DProps) =
   };
 
   return (
-    <div className="space-y-4">
+    <div className="space-y-3">
       <div className="flex items-center justify-between">
-        <Label className="flex items-center gap-2">
-          <Sparkles className="w-4 h-4 text-accent" />
+        <Label className="flex items-center gap-2 text-foreground">
+          <Sparkles className="w-4 h-4 text-primary" />
           Choisissez votre avatar
         </Label>
         <Button
@@ -99,7 +99,7 @@ const AvatarPicker3D = ({ onAvatarSelect, onFileSelect }: AvatarPicker3DProps) =
           variant="ghost"
           size="sm"
           onClick={regenerateAvatars}
-          className="gap-2 text-xs"
+          className="gap-2 text-xs hover:bg-primary/10"
         >
           <RefreshCw className="w-3 h-3" />
           Régénérer
@@ -113,51 +113,51 @@ const AvatarPicker3D = ({ onAvatarSelect, onFileSelect }: AvatarPicker3DProps) =
             key={avatar.id}
             type="button"
             onClick={() => handleAvatarClick(avatar.url)}
-            className={`relative rounded-lg border-2 transition-all hover:scale-110 ${
+            className={`relative rounded-xl border-2 transition-all duration-200 hover:scale-110 aspect-square overflow-hidden ${
               selectedAvatar === avatar.url
-                ? "border-primary bg-primary/10"
-                : "border-border hover:border-primary/50"
+                ? "border-primary ring-2 ring-primary/30 shadow-lg shadow-primary/20"
+                : "border-white/20 hover:border-primary/50 bg-background/30"
             }`}
           >
-            <Avatar className="w-full h-full">
-              <AvatarImage src={avatar.url} alt="Avatar 3D" />
-              <AvatarFallback>?</AvatarFallback>
+            <Avatar className="w-full h-full rounded-none">
+              <AvatarImage src={avatar.url} alt="Avatar 3D" className="object-cover" />
+              <AvatarFallback className="rounded-none">?</AvatarFallback>
             </Avatar>
           </button>
         ))}
       </div>
 
       {/* Divider */}
-      <div className="relative">
+      <div className="relative py-1">
         <div className="absolute inset-0 flex items-center">
-          <span className="w-full border-t" />
+          <span className="w-full border-t border-white/20" />
         </div>
         <div className="relative flex justify-center text-xs uppercase">
-          <span className="bg-card px-2 text-muted-foreground">ou</span>
+          <span className="bg-transparent backdrop-blur-sm px-3 text-muted-foreground">ou</span>
         </div>
       </div>
 
       {/* Upload Custom Photo */}
       <div>
-        <Label htmlFor="avatar-upload" className="cursor-pointer">
-          <Card
-            className={`p-4 border-2 border-dashed transition-all hover:border-primary hover:bg-accent/5 ${
-              uploadPreview ? "border-primary bg-primary/5" : "border-border"
+        <Label htmlFor="avatar-upload" className="cursor-pointer block">
+          <div
+            className={`p-3 rounded-xl border-2 border-dashed transition-all hover:border-primary hover:bg-primary/5 ${
+              uploadPreview ? "border-primary bg-primary/5" : "border-white/20 bg-background/20"
             }`}
           >
-            <div className="flex flex-col items-center gap-2 text-center">
+            <div className="flex items-center gap-3">
               {uploadPreview ? (
-                <Avatar className="w-20 h-20 border-2 border-primary">
+                <Avatar className="w-12 h-12 border-2 border-primary shadow-lg shadow-primary/20">
                   <AvatarImage src={uploadPreview} alt="Aperçu" />
                   <AvatarFallback>UP</AvatarFallback>
                 </Avatar>
               ) : (
-                <div className="w-12 h-12 rounded-full bg-muted flex items-center justify-center">
-                  <Upload className="w-6 h-6 text-muted-foreground" />
+                <div className="w-12 h-12 rounded-full bg-muted/50 backdrop-blur-sm flex items-center justify-center border border-white/20">
+                  <Upload className="w-5 h-5 text-muted-foreground" />
                 </div>
               )}
-              <div>
-                <p className="text-sm font-medium">
+              <div className="flex-1 text-left">
+                <p className="text-sm font-medium text-foreground">
                   {uploadedFile ? uploadedFile.name : "Importer une photo"}
                 </p>
                 <p className="text-xs text-muted-foreground">
@@ -165,7 +165,7 @@ const AvatarPicker3D = ({ onAvatarSelect, onFileSelect }: AvatarPicker3DProps) =
                 </p>
               </div>
             </div>
-          </Card>
+          </div>
           <input
             id="avatar-upload"
             type="file"
@@ -176,16 +176,16 @@ const AvatarPicker3D = ({ onAvatarSelect, onFileSelect }: AvatarPicker3DProps) =
         </Label>
       </div>
 
-      {/* Preview Selected */}
+      {/* Preview Selected - Compact */}
       {(selectedAvatar || uploadPreview) && (
-        <div className="flex items-center gap-3 p-3 bg-muted/50 rounded-lg border">
-          <Avatar className="w-12 h-12 border-2 border-primary">
+        <div className="flex items-center gap-3 p-2 bg-gradient-to-r from-primary/10 to-accent/10 rounded-lg border border-primary/20">
+          <Avatar className="w-10 h-10 border-2 border-primary shadow-md">
             <AvatarImage src={selectedAvatar || uploadPreview} alt="Avatar sélectionné" />
             <AvatarFallback>✓</AvatarFallback>
           </Avatar>
           <div className="flex-1">
-            <p className="text-sm font-medium">Avatar sélectionné</p>
-            <p className="text-xs text-muted-foreground">
+            <p className="text-xs font-medium text-foreground">Avatar sélectionné ✓</p>
+            <p className="text-[10px] text-muted-foreground">
               {uploadedFile ? "Photo personnalisée" : "Avatar 3D généré"}
             </p>
           </div>
