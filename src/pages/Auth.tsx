@@ -94,8 +94,8 @@ const Auth = () => {
     
     if (!avatarUrl && !avatarFile) {
       toast({
-        title: "Avatar requis",
-        description: "Veuillez choisir un avatar ou importer une photo",
+        title: t("auth.avatar.required"),
+        description: t("auth.avatar.required.desc"),
         variant: "destructive",
       });
       return;
