@@ -464,19 +464,31 @@ const Index = () => {
       <section className="py-16 lg:py-24 gradient-hero gsap-cta">
         <div className="container mx-auto px-4 text-center">
           <h2 className="font-display text-3xl lg:text-4xl font-bold text-primary-foreground mb-6">
-            Prêt à lancer votre carrière ?
+            {isRecruiter ? "Prêt à trouver vos futurs talents ?" : "Prêt à lancer votre carrière ?"}
           </h2>
           <p className="text-lg text-primary-foreground/90 mb-8 max-w-2xl mx-auto">
-            Rejoignez les milliers d'étudiants gabonais qui ont déjà créé leur PorteCV 
-            et accédé à de nouvelles opportunités professionnelles.
+            {isRecruiter 
+              ? "Publiez vos annonces et accédez à notre base de talents certifiés pour recruter les meilleurs profils gabonais."
+              : "Rejoignez les milliers d'étudiants gabonais qui ont déjà créé leur PorteCV et accédé à de nouvelles opportunités professionnelles."
+            }
           </p>
           <div className="flex flex-col sm:flex-row items-center justify-center gap-4">
-            <Link to="/student/portecv/create">
-              <Button variant="hero" size="xl" className="gap-2">
-                Créer mon PorteCV gratuitement
-                <ArrowRight className="w-5 h-5" />
-              </Button>
-            </Link>
+            {isRecruiter ? (
+              <Link to="/recruiter/post-job">
+                <Button variant="hero" size="xl" className="gap-2">
+                  <Briefcase className="w-5 h-5" />
+                  Publier une annonce
+                  <ArrowRight className="w-5 h-5" />
+                </Button>
+              </Link>
+            ) : (
+              <Link to="/student/portecv/create">
+                <Button variant="hero" size="xl" className="gap-2">
+                  Créer mon PorteCV gratuitement
+                  <ArrowRight className="w-5 h-5" />
+                </Button>
+              </Link>
+            )}
             <Link to="/about">
               <Button variant="hero-outline" size="xl">
                 En savoir plus
