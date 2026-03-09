@@ -227,7 +227,7 @@ const StudentDashboard = () => {
             <CardContent className="p-6">
               <div className="flex items-center justify-between">
                 <div>
-                  <p className="text-sm font-medium text-muted-foreground">Candidatures</p>
+                  <p className="text-sm font-medium text-muted-foreground">{t("dashboard.applications")}</p>
                   <h3 className="text-3xl font-bold text-foreground mt-2">{stats.totalApplications}</h3>
                 </div>
                 <div className="h-12 w-12 rounded-full bg-primary/10 flex items-center justify-center">
@@ -241,7 +241,7 @@ const StudentDashboard = () => {
             <CardContent className="p-6">
               <div className="flex items-center justify-between">
                 <div>
-                  <p className="text-sm font-medium text-muted-foreground">En attente</p>
+                  <p className="text-sm font-medium text-muted-foreground">{t("dashboard.pending")}</p>
                   <h3 className="text-3xl font-bold text-foreground mt-2">{stats.pending}</h3>
                 </div>
                 <div className="h-12 w-12 rounded-full bg-accent/10 flex items-center justify-center">
@@ -255,7 +255,7 @@ const StudentDashboard = () => {
             <CardContent className="p-6">
               <div className="flex items-center justify-between">
                 <div>
-                  <p className="text-sm font-medium text-muted-foreground">Entretiens</p>
+                  <p className="text-sm font-medium text-muted-foreground">{t("dashboard.interviews")}</p>
                   <h3 className="text-3xl font-bold text-foreground mt-2">{stats.interviews}</h3>
                 </div>
                 <div className="h-12 w-12 rounded-full bg-chart-2/10 flex items-center justify-center">
@@ -269,7 +269,7 @@ const StudentDashboard = () => {
             <CardContent className="p-6">
               <div className="flex items-center justify-between">
                 <div>
-                  <p className="text-sm font-medium text-muted-foreground">Offres</p>
+                  <p className="text-sm font-medium text-muted-foreground">{t("dashboard.offers")}</p>
                   <h3 className="text-3xl font-bold text-foreground mt-2">{stats.offers}</h3>
                 </div>
                 <div className="h-12 w-12 rounded-full bg-chart-3/10 flex items-center justify-center">
