@@ -51,6 +51,8 @@ export interface PortfolioData {
     subtitle: string;
     notificationEmail: string;
     calendlyUrl: string;
+    whatsappNumber?: string;
+    whatsappMessage?: string;
     showNotifications: boolean;
   };
 
@@ -165,8 +167,11 @@ export interface PreviewData {
   }>;
   appointment: {
     title: string;
+    subtitle?: string;
     calendlyUrl: string;
     notificationEmail: string;
+    whatsappNumber?: string;
+    whatsappMessage?: string;
   };
   footer: {
     email: string;

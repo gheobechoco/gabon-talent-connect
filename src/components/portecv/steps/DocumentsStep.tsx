@@ -27,7 +27,7 @@ interface DocumentsStepProps {
     coverLetterFile?: { name: string; url: string; size: string } | null;
     certifications: Certification[];
   };
-  onChange: (field: string, value: string | null | Certification[]) => void;
+  onChange: (field: string, value: string | null | Certification[] | { name: string; url: string; size: string }) => void;
 }
 
 const DocumentsStep = ({ data, onChange }: DocumentsStepProps) => {
