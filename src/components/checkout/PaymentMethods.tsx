@@ -183,7 +183,13 @@ const PaymentMethods = ({ onPaymentSelect, isProcessing, totalAmount }: PaymentM
               {/* Selected method header */}
               <div className={`p-4 rounded-xl ${selectedMethodData?.color} text-white`}>
                 <div className="flex items-center gap-3">
-                  {selectedMethodData && <selectedMethodData.icon className="w-8 h-8" />}
+                  {selectedMethodData?.logo ? (
+                    <div className="w-12 h-12 rounded-xl bg-white/20 overflow-hidden flex items-center justify-center">
+                      <img src={selectedMethodData.logo} alt={selectedMethodData.name} className="w-10 h-10 object-contain" />
+                    </div>
+                  ) : selectedMethodData ? (
+                    <selectedMethodData.icon className="w-8 h-8" />
+                  ) : null}
                   <div>
                     <p className="font-semibold text-lg">{selectedMethodData?.name}</p>
                     <p className="text-white/80 text-sm">Entrez votre numéro de téléphone</p>
