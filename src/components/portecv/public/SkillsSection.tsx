@@ -61,9 +61,14 @@ const defaultDomains: Domain[] = [
     icon: <Truck className="w-8 h-8 text-white" />,
     skills: [
       { name: "Gestion de stock", description: "Inventaire et suivi", level: "Débutant", score: 40, tags: ["📚 Formation"] },
-      { name: "Supply Chain", description: "Optimisation de la chaîne logistique", level: "Opérationnel", score: 55, tags: ["📚 Formation", "📁 1 projets"] },
+      { name: "Coordination logistique", description: "Planification et coordination", level: "Opérationnel", score: 55, tags: ["📚 Formation", "📁 1 projets"] },
+      { name: "Suivi des commandes", description: "Traçabilité et reporting", level: "Opérationnel", score: 50, tags: ["📚 Formation"] },
     ],
-    proofs: [],
+    proofs: [
+      { title: "Gestion des stocks", type: "Formation", date: "2023", description: "CECAGabonDistribution" },
+      { title: "Coordination logistique", type: "Formation", date: "2023", description: "CECAGabonDistribution" },
+      { title: "Suivi des commandes", type: "Formation", date: "2023", description: "CECAGabonDistribution" },
+    ],
     testimonials: [],
   },
   {
