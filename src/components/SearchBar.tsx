@@ -5,7 +5,8 @@ import { motion, AnimatePresence } from "framer-motion";
 import {
   Search, MapPin, Briefcase, ChevronDown, TrendingUp, Zap,
   UserPlus, FileText, Send, Clock, Star, ArrowRight, Plus,
-  GraduationCap, Building2, Eye, Sparkles, X
+  GraduationCap, Building2, Eye, Sparkles, X, ThumbsUp,
+  Trophy, Heart, Lightbulb
 } from "lucide-react";
 import { useAuth } from "@/contexts/AuthContext";
 
