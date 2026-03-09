@@ -193,10 +193,10 @@ const Auth = () => {
                 <span className="text-primary-foreground font-display font-bold text-3xl">P</span>
               </motion.div>
               <CardTitle className="text-2xl font-display text-primary-foreground">
-                {activeTab === "login" ? "Connexion" : "Créer un compte"}
+                {activeTab === "login" ? t("auth.login.title") : t("auth.signup.title")}
               </CardTitle>
               <CardDescription className="text-primary-foreground/60">
-                {activeTab === "login" ? "Accédez à votre espace PorteCV" : "Rejoignez la communauté PorteCV"}
+                {activeTab === "login" ? t("auth.login.subtitle") : t("auth.signup.subtitle")}
               </CardDescription>
             </CardHeader>
 
