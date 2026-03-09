@@ -318,6 +318,7 @@ const Index = () => {
               variant="school"
               index={2}
             />
+            </div>
           </div>
         </div>
       </section>
