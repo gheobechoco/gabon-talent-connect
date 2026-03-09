@@ -169,10 +169,10 @@ const StudentDashboard = () => {
   };
 
   const chartData = [
-    { name: "Candidatures", value: stats.totalApplications, color: "hsl(var(--primary))" },
-    { name: "En attente", value: stats.pending, color: "hsl(var(--accent))" },
-    { name: "Entretiens", value: stats.interviews, color: "hsl(var(--chart-2))" },
-    { name: "Offres", value: stats.offers, color: "hsl(var(--chart-3))" },
+    { name: t("dashboard.applications"), value: stats.totalApplications, color: "hsl(var(--primary))" },
+    { name: t("dashboard.pending"), value: stats.pending, color: "hsl(var(--accent))" },
+    { name: t("dashboard.interviews"), value: stats.interviews, color: "hsl(var(--chart-2))" },
+    { name: t("dashboard.offers"), value: stats.offers, color: "hsl(var(--chart-3))" },
   ];
 
   if (loading) {
