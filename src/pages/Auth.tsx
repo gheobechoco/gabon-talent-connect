@@ -136,7 +136,7 @@ const Auth = () => {
   ];
 
   return (
-    <div className="min-h-screen flex flex-col relative overflow-hidden bg-gradient-to-br from-primary via-primary/90 to-[hsl(var(--navy))]">
+    <div className="min-h-screen flex flex-col relative overflow-hidden bg-gradient-to-br from-[hsl(220,60%,30%)] via-[hsl(220,50%,40%)] to-[hsl(200,60%,25%)]">
       {/* Animated gradient blobs */}
       <div className="absolute inset-0 overflow-hidden pointer-events-none">
         <div className="absolute -top-32 -right-32 w-[500px] h-[500px] bg-[hsl(var(--info)/0.3)] rounded-full blur-[120px] animate-pulse" />
