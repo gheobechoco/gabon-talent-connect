@@ -235,7 +235,7 @@ const Auth = () => {
                         <Input 
                           id="login-password" 
                           type="password" 
-                          placeholder="••••••••" 
+                          placeholder={t("auth.password.placeholder")}
                           value={password} 
                           onChange={(e) => setPassword(e.target.value)} 
                           className="pl-10 bg-white/10 backdrop-blur-sm border-white/20 text-primary-foreground placeholder:text-primary-foreground/30 focus:border-white/40 focus:bg-white/15 transition-all rounded-xl" 
