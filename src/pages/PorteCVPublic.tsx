@@ -448,6 +448,17 @@ const PorteCVPublic = () => {
 
   return (
     <div className="min-h-screen bg-background">
+      <AnimatePresence>
+        {showLoading && (
+          <motion.div
+            key="loading"
+            exit={{ opacity: 0 }}
+            transition={{ duration: 0.5 }}
+          >
+            <LoadingScreen onLoadingComplete={handleLoadingComplete} />
+          </motion.div>
+        )}
+      </AnimatePresence>
       <header className="sticky top-0 z-50 bg-white/95 backdrop-blur-sm border-b border-border">
         <div className="container mx-auto px-4 py-3">
           <div className="flex items-center justify-between">
