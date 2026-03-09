@@ -290,6 +290,10 @@ const PorteCVCreate = () => {
         }
       }
 
+      // Fire celebration confetti!
+      fireConfetti();
+      setTimeout(() => fireSideConfetti(), 300);
+
       toast({ 
         title: "🎉 PorteCV publié !", 
         description: "Votre profil est maintenant visible par les recruteurs" 
