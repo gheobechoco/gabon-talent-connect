@@ -109,6 +109,9 @@ const App = () => (
             <Route path="/portecv/edit" element={<RequireAuth><RequireRole allowedRoles={["student"]}><PorteCVEdit /></RequireRole></RequireAuth>} />
             <Route path="/portecv/edit/:id" element={<RequireAuth><RequireRole allowedRoles={["student"]}><PorteCVEdit /></RequireRole></RequireAuth>} />
             
+            {/* Prévisualisation du PorteCV */}
+            <Route path="/portecv/preview/:id" element={<RequireAuth><RequireRole allowedRoles={["student"]}><PortecvPreview /></RequireRole></RequireAuth>} />
+            
             {/* Autres routes étudiant */}
             <Route path="/dashboard/applications" element={<RequireAuth><Applications /></RequireAuth>} />
             <Route path="/student/certifications" element={<RequireAuth><RequireRole allowedRoles={["student"]}><StudentCertifications /></RequireRole></RequireAuth>} />
