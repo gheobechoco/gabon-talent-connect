@@ -166,6 +166,42 @@ const PostJob = () => {
     }
   };
 
+  if (publishSuccess) {
+    return (
+      <div className="min-h-screen bg-muted/30 flex flex-col">
+        <Header />
+        <main className="flex-1 container mx-auto px-4 py-16 flex items-center justify-center">
+          <motion.div
+            initial={{ opacity: 0, scale: 0.8 }}
+            animate={{ opacity: 1, scale: 1 }}
+            transition={{ type: "spring", duration: 0.6 }}
+            className="text-center max-w-md"
+          >
+            <motion.div
+              initial={{ scale: 0 }}
+              animate={{ scale: 1 }}
+              transition={{ delay: 0.2, type: "spring", stiffness: 200 }}
+              className="w-24 h-24 mx-auto mb-6 bg-gradient-to-br from-accent to-accent/80 rounded-full flex items-center justify-center shadow-lg"
+            >
+              <CheckCircle2 className="w-14 h-14 text-accent-foreground" />
+            </motion.div>
+            <h1 className="text-3xl font-bold text-foreground mb-3 flex items-center justify-center gap-2">
+              <PartyPopper className="w-8 h-8 text-accent" /> Félicitations !
+            </h1>
+            <p className="text-lg text-muted-foreground mb-6">
+              Votre annonce {visibility !== "standard" ? `${visibility === "premium" ? "Premium" : "VIP"} ` : ""}a été publiée avec succès !
+            </p>
+            <div className="flex items-center justify-center gap-2 text-sm text-muted-foreground">
+              <Loader2 className="w-4 h-4 animate-spin" />
+              Redirection en cours...
+            </div>
+          </motion.div>
+        </main>
+        <Footer />
+      </div>
+    );
+  }
+
   return (
     <div className="min-h-screen bg-muted/30 flex flex-col">
       <Header />
