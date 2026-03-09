@@ -89,6 +89,8 @@ const getNiveauIcon = (niveau: string) => {
 
 const Index = () => {
   useGsapScroll();
+  const { hasRole } = useAuth();
+  const isRecruiter = hasRole("recruiter");
   
   const stats = [
     { value: "2,500+", label: "PorteCV certifiés", sublabel: "Profils vérifiés par nos écoles" },
