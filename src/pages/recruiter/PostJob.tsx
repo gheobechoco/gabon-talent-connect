@@ -61,9 +61,11 @@ const PostJob = () => {
   const { user } = useAuth();
   const navigate = useNavigate();
   const { toast } = useToast();
+  const { fireConfetti, fireSideConfetti } = useConfetti();
   const [currentStep, setCurrentStep] = useState(1);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [visibility, setVisibility] = useState("standard");
+  const [publishSuccess, setPublishSuccess] = useState(false);
 
   const [formData, setFormData] = useState({
     title: "",
