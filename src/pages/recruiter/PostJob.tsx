@@ -40,6 +40,7 @@ const steps = [
   { id: 1, label: "INFORMATIONS", icon: Info },
   { id: 2, label: "PROFIL", icon: UserCheck },
   { id: 3, label: "VALIDATION", icon: Check },
+  { id: 4, label: "PAIEMENT", icon: CheckCircle2 },
 ];
 
 const contractTypes = ["Stage", "Alternance", "CDI", "CDD", "Freelance", "Job étudiant"];
