@@ -59,10 +59,16 @@ const Dashboard = () => {
 
   // School-specific data
   const [schoolStats, setSchoolStats] = useState({ students: 0, certifications: 0, pendingCerts: 0, completionRate: 0 });
+  // Recruiter-specific data
+  const [recruiterStats, setRecruiterStats] = useState({ activeJobs: 0, totalApplications: 0, cartItems: 0, profileViews: 0 });
+  // Student-specific data
+  const [studentStats, setStudentStats] = useState({ portecvStatus: "none" as "none" | "draft" | "published", portecvCompletion: 0, portecvId: null as string | null, applications: 0, certifications: 0 });
 
   useEffect(() => {
-    if (!isLoading && user && primaryRole === "school") {
-      fetchSchoolStats();
+    if (!isLoading && user) {
+      if (primaryRole === "school") fetchSchoolStats();
+      if (primaryRole === "recruiter") fetchRecruiterStats();
+      if (primaryRole === "student") fetchStudentStats();
     }
   }, [user, isLoading, primaryRole]);
 
