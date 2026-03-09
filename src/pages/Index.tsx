@@ -11,6 +11,7 @@ import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import heroBg from "@/assets/hero-bg.jpg";
+import { useGsapScroll } from "@/hooks/useGsapScroll";
 import { 
   GraduationCap, 
   Building2, 
@@ -85,6 +86,8 @@ const getNiveauIcon = (niveau: string) => {
 };
 
 const Index = () => {
+  useGsapScroll();
+  
   const stats = [
     { value: "2,500+", label: "PorteCV certifiés", sublabel: "Profils vérifiés par nos écoles" },
     { value: "150+", label: "Entreprises partenaires", sublabel: "Qui recrutent activement" },
@@ -125,7 +128,7 @@ const Index = () => {
 
         <div className="relative container mx-auto px-4 py-16 lg:py-24">
           <motion.div 
-            className="max-w-4xl mx-auto text-center mb-10"
+            className="max-w-4xl mx-auto text-center mb-10 gsap-hero-content"
             initial={{ opacity: 0, y: 30 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.8, ease: "easeOut" }}
@@ -200,11 +203,13 @@ const Index = () => {
       </section>
 
       {/* Stats Section */}
-      <section className="py-12 lg:py-16 bg-muted">
+      <section className="py-12 lg:py-16 bg-muted gsap-stats-section">
         <div className="container mx-auto px-4">
           <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 lg:gap-6">
             {stats.map((stat, index) => (
-              <StatCard key={index} {...stat} index={index} />
+              <div key={index} className="gsap-stat-card">
+                <StatCard {...stat} index={index} />
+              </div>
             ))}
           </div>
         </div>
@@ -214,7 +219,7 @@ const Index = () => {
       <TalentCarousel />
 
       {/* Companies Section - CORRIGÉE */}
-      <section className="py-16 lg:py-20 bg-muted">
+      <section className="py-16 lg:py-20 bg-muted gsap-company-section">
         <div className="container mx-auto px-4">
           <div className="text-center mb-10">
             <h2 className="font-display text-3xl lg:text-4xl font-bold text-foreground mb-4">
@@ -243,7 +248,7 @@ const Index = () => {
       </section>
 
       {/* Value Propositions */}
-      <section className="py-16 lg:py-24">
+      <section className="py-16 lg:py-24 gsap-value-section">
         <div className="container mx-auto px-4">
           <motion.div 
             className="text-center mb-12"
@@ -261,7 +266,8 @@ const Index = () => {
           </motion.div>
 
           <div className="grid md:grid-cols-3 gap-6 lg:gap-8">
-            <ValueCard
+            <div className="gsap-value-card">
+              <ValueCard
               icon={GraduationCap}
               title="Étudiants & Diplômés"
               subtitle="Votre premier emploi commence ici"
@@ -276,8 +282,10 @@ const Index = () => {
               variant="student"
               index={0}
             />
+            </div>
             
-            <ValueCard
+            <div className="gsap-value-card">
+              <ValueCard
               icon={Building2}
               title="Entreprises"
               subtitle="Recrutez les meilleurs juniors"
@@ -292,8 +300,10 @@ const Index = () => {
               variant="recruiter"
               index={1}
             />
+            </div>
             
-            <ValueCard
+            <div className="gsap-value-card">
+              <ValueCard
               icon={School}
               title="Écoles & Universités"
               subtitle="Suivez l'insertion de vos étudiants"
@@ -308,6 +318,7 @@ const Index = () => {
               variant="school"
               index={2}
             />
+            </div>
           </div>
         </div>
       </section>
@@ -446,7 +457,7 @@ const Index = () => {
       </section>
 
       {/* CTA Section */}
-      <section className="py-16 lg:py-24 gradient-hero">
+      <section className="py-16 lg:py-24 gradient-hero gsap-cta">
         <div className="container mx-auto px-4 text-center">
           <h2 className="font-display text-3xl lg:text-4xl font-bold text-primary-foreground mb-6">
             Prêt à lancer votre carrière ?
