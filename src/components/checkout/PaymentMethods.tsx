@@ -125,8 +125,12 @@ const PaymentMethods = ({ onPaymentSelect, isProcessing, totalAmount }: PaymentM
                         `}
                       >
                         <RadioGroupItem value={method.id} id={method.id} className="sr-only" />
-                        <div className={`w-12 h-12 rounded-xl ${method.color} flex items-center justify-center shadow-lg`}>
-                          <method.icon className="w-6 h-6 text-white" />
+                        <div className={`w-12 h-12 rounded-xl ${method.logo ? '' : method.color} flex items-center justify-center shadow-lg overflow-hidden`}>
+                          {method.logo ? (
+                            <img src={method.logo} alt={method.name} className="w-full h-full object-contain p-1" />
+                          ) : (
+                            <method.icon className="w-6 h-6 text-white" />
+                          )}
                         </div>
                         <div className="flex-1">
                           <p className="font-semibold text-foreground">{method.name}</p>
