@@ -367,7 +367,7 @@ const Auth = () => {
       
       {/* Bottom branding */}
       <footer className="relative z-10 text-center py-4">
-        <p className="text-primary-foreground/30 text-xs">© 2025 PorteCV — Tous droits réservés</p>
+        <p className="text-primary-foreground/30 text-xs">{t("auth.footer")}</p>
       </footer>
     </div>
   );
