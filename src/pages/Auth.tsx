@@ -85,11 +85,23 @@ const Auth = () => {
   const handleSignup = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!validateForm()) return;
+    
+    if (!avatarUrl && !avatarFile) {
+      toast({
+        title: "Avatar requis",
+        description: "Veuillez choisir un avatar ou importer une photo",
+        variant: "destructive",
+      });
+      return;
+    }
+
     setIsLoading(true);
     const { error } = await signUp(email, password, {
       first_name: firstName,
       last_name: lastName,
       role: selectedRole,
+      avatar_url: avatarUrl,
+      avatar_file: avatarFile,
     });
     setIsLoading(false);
     if (error) {
