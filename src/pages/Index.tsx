@@ -12,6 +12,7 @@ import { Card } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import heroBg from "@/assets/hero-bg.jpg";
 import { useGsapScroll } from "@/hooks/useGsapScroll";
+import { useAuth } from "@/contexts/AuthContext";
 import { 
   GraduationCap, 
   Building2, 
@@ -28,7 +29,8 @@ import {
   Medal,
   Trophy,
   Award,
-  ChevronRight
+  ChevronRight,
+  Briefcase
 } from "lucide-react";
 
 // Données des meilleurs profils (plus utilisées mais conservées au cas où)
