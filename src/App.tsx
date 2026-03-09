@@ -42,6 +42,7 @@ import Applications from "./pages/dashboard/Applications";
 import PorteCVEntryScreen from "./pages/student/PorteCVEntryScreen";
 import PorteCVCreate from "./pages/student/PorteCVCreate";
 import PorteCVEdit from "./pages/student/PorteCVEdit";
+import PortecvPreview from "./pages/student/PortecvPreview";
 import CertificationRequest from "./pages/student/CertificationRequest";
 import StudentCertifications from "./pages/student/StudentCertifications";
 import StudentSettings from "./pages/student/StudentSettings";
