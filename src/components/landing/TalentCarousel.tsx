@@ -29,10 +29,10 @@ const TalentCarousel = () => {
   };
 
   return (
-    <section className="py-16 lg:py-24">
+    <section className="py-16 lg:py-24 gsap-top25-section">
       <div className="container mx-auto px-4">
         <motion.div
-          className="text-center mb-10"
+          className="text-center mb-10 gsap-top25-title"
           initial={{ opacity: 0, y: 20 }}
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true }}
