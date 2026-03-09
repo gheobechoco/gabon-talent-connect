@@ -1,4 +1,4 @@
-import { useState, useRef, useEffect, useMemo } from "react";
+import { useState, useRef, useEffect, useMemo, useCallback } from "react";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { motion, AnimatePresence } from "framer-motion";
@@ -6,9 +6,11 @@ import {
   Search, MapPin, Briefcase, ChevronDown, TrendingUp, Zap,
   UserPlus, FileText, Send, Clock, Star, ArrowRight, Plus,
   GraduationCap, Building2, Eye, Sparkles, X, ThumbsUp,
-  Trophy, Heart, Lightbulb
+  Trophy, Heart, Lightbulb, User, Loader2
 } from "lucide-react";
 import { useAuth } from "@/contexts/AuthContext";
+import { supabase } from "@/integrations/supabase/client";
+import { useNavigate } from "react-router-dom";
 
 interface SearchBarProps {
   variant?: "hero" | "default";
@@ -22,14 +24,82 @@ interface Suggestion {
   badgeColor?: string;
 }
 
+// ── Live search result types ──
+interface LiveStudent {
+  id: string;
+  name: string;
+  photo: string | null;
+  field: string | null;
+  level: string | null;
+  school: string | null;
+  score: number;
+}
+
+interface LiveCompany {
+  id: string;
+  name: string;
+  logo: string | null;
+  sector: string | null;
+  city: string | null;
+}
+
+interface LiveJob {
+  id: string;
+  title: string;
+  company: string;
+  logo: string | null;
+  location: string | null;
+  contract: string | null;
+}
+
+// ── Indexed student catalog (platform data) ──
+const studentCatalog: LiveStudent[] = [
+  { id: "1", name: "Marie Ndong", photo: "https://images.unsplash.com/photo-1573497019940-1c28c88b4f3e?w=80", field: "Informatique", level: "Master 2", school: "ESTIC", score: 99 },
+  { id: "2", name: "Geoff Mouelet", photo: "https://images.unsplash.com/photo-1500648767791-00dcc994a43e?w=80", field: "Développement Web", level: "Master 2", school: "ESTIC", score: 97 },
+  { id: "3", name: "Sandra Moussodji", photo: "https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=80", field: "Marketing Digital", level: "Licence 3", school: "SUP DE COM", score: 96 },
+  { id: "4", name: "Rilogue Barre", photo: "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=80", field: "Marketing", level: "Master 2", school: "SUP DE COM", score: 96 },
+  { id: "5", name: "Jérémie Bonheur", photo: "https://images.unsplash.com/photo-1500648767791-00dcc994a43e?w=80", field: "Économie", level: "Licence 1", school: "INSG", score: 95 },
+  { id: "6", name: "Jordan Mouity", photo: "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=80", field: "Finance", level: "Master 1", school: "INSG", score: 95 },
+  { id: "7", name: "Steeve Moussavou", photo: "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=80", field: "Informatique", level: "Licence 3", school: "ESTIC", score: 97 },
+  { id: "8", name: "Souvi Diponne", photo: "https://images.unsplash.com/photo-1573497019940-1c28c88b4f3e?w=80", field: "Finance", level: "Master 2", school: "INSG", score: 94 },
+  { id: "9", name: "Ange Mboumba", photo: "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=80", field: "Marketing", level: "Licence 2", school: "SUP DE COM", score: 94 },
+  { id: "10", name: "Fredericka Mouelet", photo: "https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=80", field: "Marketing", level: "Licence 1", school: "SUP DE COM", score: 92 },
+  { id: "11", name: "Laetitia Ngoua", photo: "https://images.unsplash.com/photo-1573497019940-1c28c88b4f3e?w=80", field: "Marketing", level: "Master 1", school: "SUP DE COM", score: 92 },
+  { id: "12", name: "Yannick Ndong", photo: "https://images.unsplash.com/photo-1519085360753-af0119f7cbe7?w=80", field: "Réseaux", level: "Licence 2", school: "ESTIC", score: 91 },
+  { id: "13", name: "Ellang Meza", photo: "https://images.unsplash.com/photo-1519085360753-af0119f7cbe7?w=80", field: "Génie Civil", level: "Master 2", school: "IPM", score: 91 },
+  { id: "14", name: "Ghislain Maganga", photo: "https://images.unsplash.com/photo-1500648767791-00dcc994a43e?w=80", field: "Gestion", level: "Licence 3", school: "INSG", score: 90 },
+  { id: "15", name: "Bricia Ekomi", photo: "https://images.unsplash.com/photo-1573497019940-1c28c88b4f3e?w=80", field: "Droit", level: "Licence 1", school: "SUP DE COM", score: 89 },
+];
+
+const companyCatalog: LiveCompany[] = [
+  { id: "c1", name: "Total Energies Gabon", logo: null, sector: "Pétrole & Gaz", city: "Libreville" },
+  { id: "c2", name: "SOGARA", logo: null, sector: "Raffinage", city: "Port-Gentil" },
+  { id: "c3", name: "Air France Gabon", logo: null, sector: "Transport aérien", city: "Libreville" },
+  { id: "c4", name: "Assala Energy", logo: null, sector: "Pétrole & Gaz", city: "Port-Gentil" },
+  { id: "c5", name: "Ortec Group Gabon", logo: null, sector: "Ingénierie", city: "Libreville" },
+  { id: "c6", name: "Gabon Oil Company", logo: null, sector: "Pétrole & Gaz", city: "Libreville" },
+  { id: "c7", name: "Afrijet Business Service", logo: null, sector: "Aviation", city: "Libreville" },
+  { id: "c8", name: "Gabonaise de Chimie", logo: null, sector: "Chimie industrielle", city: "Libreville" },
+  { id: "c9", name: "SPE Gabon", logo: null, sector: "Énergie", city: "Libreville" },
+  { id: "c10", name: "BGFIBank Gabon", logo: null, sector: "Banque & Finance", city: "Libreville" },
+  { id: "c11", name: "Ciments du Gabon", logo: null, sector: "BTP, Construction", city: "Libreville" },
+  { id: "c12", name: "Olam Gabon", logo: null, sector: "Agro-industrie", city: "Libreville" },
+];
+
 const SearchBar = ({ variant = "default" }: SearchBarProps) => {
   const [keyword, setKeyword] = useState("");
   const [region, setRegion] = useState("");
   const [secteur, setSecteur] = useState("");
   const [isFocused, setIsFocused] = useState(false);
+  const [liveStudents, setLiveStudents] = useState<LiveStudent[]>([]);
+  const [liveCompanies, setLiveCompanies] = useState<LiveCompany[]>([]);
+  const [liveJobs, setLiveJobs] = useState<LiveJob[]>([]);
+  const [isSearching, setIsSearching] = useState(false);
   const containerRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
+  const debounceRef = useRef<ReturnType<typeof setTimeout>>();
   const { user, primaryRole } = useAuth();
+  const navigate = useNavigate();
 
   const regions = [
     "Toutes les régions", "Libreville", "Port-Gentil",
@@ -41,6 +111,75 @@ const SearchBar = ({ variant = "default" }: SearchBarProps) => {
     "Finance, comptabilité", "Management", "Marketing", "BTP, Construction",
   ];
 
+  // ── Live search logic ──
+  const performSearch = useCallback(async (query: string) => {
+    const q = query.toLowerCase().trim();
+    if (q.length < 2) {
+      setLiveStudents([]);
+      setLiveCompanies([]);
+      setLiveJobs([]);
+      return;
+    }
+
+    setIsSearching(true);
+
+    // Local catalog search (instant)
+    const matchedStudents = studentCatalog
+      .filter(s =>
+        s.name.toLowerCase().includes(q) ||
+        (s.field && s.field.toLowerCase().includes(q)) ||
+        (s.school && s.school.toLowerCase().includes(q)) ||
+        (s.level && s.level.toLowerCase().includes(q))
+      )
+      .slice(0, 4);
+
+    const matchedCompanies = companyCatalog
+      .filter(c =>
+        c.name.toLowerCase().includes(q) ||
+        (c.sector && c.sector.toLowerCase().includes(q)) ||
+        (c.city && c.city.toLowerCase().includes(q))
+      )
+      .slice(0, 3);
+
+    setLiveStudents(matchedStudents);
+    setLiveCompanies(matchedCompanies);
+
+    // Supabase: search active job postings
+    try {
+      const { data: jobs } = await supabase
+        .from("job_postings")
+        .select("id, title, location, contract_type, company_id, companies(name, logo_url)")
+        .eq("status", "active")
+        .or(`title.ilike.%${q}%,location.ilike.%${q}%`)
+        .limit(3);
+
+      if (jobs) {
+        setLiveJobs(jobs.map((j: any) => ({
+          id: j.id,
+          title: j.title,
+          company: j.companies?.name || "Entreprise",
+          logo: j.companies?.logo_url || null,
+          location: j.location,
+          contract: j.contract_type,
+        })));
+      }
+    } catch {
+      // Silently fail for jobs
+    }
+
+    setIsSearching(false);
+  }, []);
+
+  // Debounced search
+  useEffect(() => {
+    if (debounceRef.current) clearTimeout(debounceRef.current);
+    debounceRef.current = setTimeout(() => performSearch(keyword), 200);
+    return () => { if (debounceRef.current) clearTimeout(debounceRef.current); };
+  }, [keyword, performSearch]);
+
+  const hasLiveResults = liveStudents.length > 0 || liveCompanies.length > 0 || liveJobs.length > 0;
+  const isTyping = keyword.trim().length >= 2;
+
   // Popular searches
   const popularSearches: Suggestion[] = [
     { icon: <TrendingUp className="w-4 h-4" />, label: "Développeur Full-Stack", type: "popular", badge: "🔥 Tendance" },
@@ -50,7 +189,7 @@ const SearchBar = ({ variant = "default" }: SearchBarProps) => {
     { icon: <Star className="w-4 h-4" />, label: "Ingénieur Pétrole & Gaz", type: "popular", badge: "Top" },
   ];
 
-  // Quick actions based on role
+  // Quick actions
   const quickActions: Suggestion[] = useMemo(() => {
     if (primaryRole === "recruiter") {
       return [
@@ -83,11 +222,10 @@ const SearchBar = ({ variant = "default" }: SearchBarProps) => {
     ];
   }, [primaryRole]);
 
-  // Contextual suggestions based on typed keyword
+  // Contextual action suggestions
   const contextualSuggestions: Suggestion[] = useMemo(() => {
     const q = keyword.toLowerCase().trim();
     if (!q) return [];
-
     const map: Record<string, Suggestion[]> = {
       "ajout": [
         { icon: <Plus className="w-4 h-4" />, label: "Ajouter une expérience", type: "contextual", badge: "PorteCV" },
@@ -119,23 +257,14 @@ const SearchBar = ({ variant = "default" }: SearchBarProps) => {
         { icon: <Briefcase className="w-4 h-4" />, label: "Stages en informatique", type: "contextual", badge: "IT" },
       ],
     };
-
     const results: Suggestion[] = [];
     for (const [key, suggestions] of Object.entries(map)) {
       if (q.includes(key)) results.push(...suggestions);
     }
-
-    // Fallback: fuzzy match popular searches
-    if (results.length === 0) {
-      return popularSearches
-        .filter(s => s.label.toLowerCase().includes(q))
-        .map(s => ({ ...s, type: "contextual" as const }));
-    }
-
-    return results.slice(0, 4);
+    return results.slice(0, 3);
   }, [keyword]);
 
-  // Close dropdown on click outside
+  // Close on outside click
   useEffect(() => {
     const handler = (e: MouseEvent) => {
       if (containerRef.current && !containerRef.current.contains(e.target as Node)) {
@@ -152,9 +281,39 @@ const SearchBar = ({ variant = "default" }: SearchBarProps) => {
     inputRef.current?.blur();
   };
 
+  const handleStudentClick = (student: LiveStudent) => {
+    setIsFocused(false);
+    navigate(`/portecv/${student.name.toLowerCase().replace(/\s+/g, "-")}`);
+  };
+
+  const handleCompanyClick = (company: LiveCompany) => {
+    setIsFocused(false);
+    // Navigate or set search
+    setKeyword(company.name);
+  };
+
+  const handleJobClick = (job: LiveJob) => {
+    setIsFocused(false);
+    navigate(`/jobs`);
+  };
+
   const showDropdown = isFocused;
   const isHero = variant === "hero";
   const displaySuggestions = keyword.trim() ? contextualSuggestions : [];
+
+  // Highlight matching text
+  const Highlight = ({ text, query }: { text: string; query: string }) => {
+    if (!query || query.length < 2) return <>{text}</>;
+    const idx = text.toLowerCase().indexOf(query.toLowerCase());
+    if (idx === -1) return <>{text}</>;
+    return (
+      <>
+        {text.slice(0, idx)}
+        <span className="text-primary font-semibold">{text.slice(idx, idx + query.length)}</span>
+        {text.slice(idx + query.length)}
+      </>
+    );
+  };
 
   return (
     <div
@@ -174,30 +333,29 @@ const SearchBar = ({ variant = "default" }: SearchBarProps) => {
           <input
             ref={inputRef}
             type="text"
-            placeholder="Mots-clés, compétences, ou tapez une action..."
+            placeholder="Rechercher un talent, une entreprise, une offre..."
             value={keyword}
             onChange={(e) => setKeyword(e.target.value)}
             onFocus={() => setIsFocused(true)}
             className="w-full h-12 pl-12 pr-10 rounded-lg border border-border bg-card text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-accent transition-shadow"
           />
-          {keyword && (
+          {keyword ? (
             <button
               onClick={() => { setKeyword(""); inputRef.current?.focus(); }}
               className="absolute right-3 top-1/2 -translate-y-1/2 p-1 rounded-full hover:bg-muted transition-colors"
             >
               <X className="w-4 h-4 text-muted-foreground" />
             </button>
-          )}
+          ) : isSearching ? (
+            <Loader2 className="absolute right-4 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground animate-spin" />
+          ) : null}
         </div>
 
         {/* Region select */}
         <div className="lg:w-48 relative">
           <MapPin className="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-muted-foreground pointer-events-none" />
-          <select
-            value={region}
-            onChange={(e) => setRegion(e.target.value)}
-            className="w-full h-12 pl-12 pr-10 rounded-lg border border-border bg-card text-foreground appearance-none focus:outline-none focus:ring-2 focus:ring-accent cursor-pointer"
-          >
+          <select value={region} onChange={(e) => setRegion(e.target.value)}
+            className="w-full h-12 pl-12 pr-10 rounded-lg border border-border bg-card text-foreground appearance-none focus:outline-none focus:ring-2 focus:ring-accent cursor-pointer">
             {regions.map((r) => (
               <option key={r} value={r === "Toutes les régions" ? "" : r}>{r}</option>
             ))}
@@ -208,11 +366,8 @@ const SearchBar = ({ variant = "default" }: SearchBarProps) => {
         {/* Secteur select */}
         <div className="lg:w-52 relative">
           <Briefcase className="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-muted-foreground pointer-events-none" />
-          <select
-            value={secteur}
-            onChange={(e) => setSecteur(e.target.value)}
-            className="w-full h-12 pl-12 pr-10 rounded-lg border border-border bg-card text-foreground appearance-none focus:outline-none focus:ring-2 focus:ring-accent cursor-pointer"
-          >
+          <select value={secteur} onChange={(e) => setSecteur(e.target.value)}
+            className="w-full h-12 pl-12 pr-10 rounded-lg border border-border bg-card text-foreground appearance-none focus:outline-none focus:ring-2 focus:ring-accent cursor-pointer">
             {secteurs.map((s) => (
               <option key={s} value={s === "Tous les secteurs" ? "" : s}>{s}</option>
             ))}
@@ -220,7 +375,6 @@ const SearchBar = ({ variant = "default" }: SearchBarProps) => {
           <ChevronDown className="absolute right-4 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground pointer-events-none" />
         </div>
 
-        {/* Search button */}
         <Button variant={isHero ? "gold" : "default"} size="lg" className="lg:w-auto gap-2">
           <Search className="w-5 h-5" />
           Rechercher
@@ -235,16 +389,142 @@ const SearchBar = ({ variant = "default" }: SearchBarProps) => {
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: -8 }}
             transition={{ duration: 0.2 }}
-            className={`absolute left-0 right-0 mt-2 mx-4 lg:mx-6 z-50 rounded-xl border border-border bg-card shadow-xl overflow-hidden ${isHero ? "top-full" : "top-full"}`}
+            className="absolute left-0 right-0 mt-2 mx-4 lg:mx-6 z-50 rounded-xl border border-border bg-card shadow-xl overflow-hidden top-full"
           >
-            <div className="max-h-[420px] overflow-y-auto p-2">
+            <div className="max-h-[480px] overflow-y-auto p-2">
 
-              {/* Contextual suggestions when typing */}
+              {/* ════ LIVE RESULTS (2+ chars) ════ */}
+              {isTyping && hasLiveResults && (
+                <>
+                  {/* Students / PorteCVs */}
+                  {liveStudents.length > 0 && (
+                    <div className="mb-1">
+                      <div className="flex items-center gap-2 px-3 py-2 text-xs font-semibold text-muted-foreground uppercase tracking-wider">
+                        <User className="w-3.5 h-3.5" />
+                        Étudiants & PorteCVs
+                        <Badge variant="secondary" className="text-[10px] px-1.5 py-0 ml-auto">{liveStudents.length}</Badge>
+                      </div>
+                      {liveStudents.map((s) => (
+                        <motion.button
+                          key={s.id}
+                          whileHover={{ x: 4 }}
+                          transition={{ type: "spring" as const, stiffness: 400, damping: 25 }}
+                          onClick={() => handleStudentClick(s)}
+                          className="w-full flex items-center gap-3 px-3 py-2.5 rounded-lg hover:bg-primary/5 transition-colors group text-left"
+                        >
+                          <img
+                            src={s.photo || "https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?w=80"}
+                            alt={s.name}
+                            className="w-10 h-10 rounded-full object-cover ring-2 ring-primary/20 flex-shrink-0"
+                          />
+                          <div className="flex-1 min-w-0">
+                            <p className="text-sm font-medium text-foreground truncate">
+                              <Highlight text={s.name} query={keyword.trim()} />
+                            </p>
+                            <p className="text-xs text-muted-foreground truncate">
+                              {s.level} · <Highlight text={s.field || ""} query={keyword.trim()} /> · {s.school}
+                            </p>
+                          </div>
+                          <div className="flex items-center gap-2 flex-shrink-0">
+                            <Badge variant="secondary" className="text-[10px] px-1.5 py-0 bg-primary/10 text-primary font-bold">
+                              {s.score}%
+                            </Badge>
+                            <ArrowRight className="w-3.5 h-3.5 text-muted-foreground opacity-0 group-hover:opacity-100 transition-opacity" />
+                          </div>
+                        </motion.button>
+                      ))}
+                    </div>
+                  )}
+
+                  {/* Companies */}
+                  {liveCompanies.length > 0 && (
+                    <div className="mb-1">
+                      {liveStudents.length > 0 && <div className="h-px bg-border mx-3 my-1" />}
+                      <div className="flex items-center gap-2 px-3 py-2 text-xs font-semibold text-muted-foreground uppercase tracking-wider">
+                        <Building2 className="w-3.5 h-3.5" />
+                        Entreprises
+                        <Badge variant="secondary" className="text-[10px] px-1.5 py-0 ml-auto">{liveCompanies.length}</Badge>
+                      </div>
+                      {liveCompanies.map((c) => (
+                        <motion.button
+                          key={c.id}
+                          whileHover={{ x: 4 }}
+                          transition={{ type: "spring" as const, stiffness: 400, damping: 25 }}
+                          onClick={() => handleCompanyClick(c)}
+                          className="w-full flex items-center gap-3 px-3 py-2.5 rounded-lg hover:bg-accent/5 transition-colors group text-left"
+                        >
+                          <div className="w-10 h-10 rounded-lg bg-muted flex items-center justify-center flex-shrink-0 border border-border">
+                            {c.logo ? (
+                              <img src={c.logo} alt={c.name} className="w-8 h-8 rounded object-contain" />
+                            ) : (
+                              <Building2 className="w-5 h-5 text-muted-foreground" />
+                            )}
+                          </div>
+                          <div className="flex-1 min-w-0">
+                            <p className="text-sm font-medium text-foreground truncate">
+                              <Highlight text={c.name} query={keyword.trim()} />
+                            </p>
+                            <p className="text-xs text-muted-foreground truncate">
+                              {c.sector && <><Highlight text={c.sector} query={keyword.trim()} /> · </>}{c.city}
+                            </p>
+                          </div>
+                          <Badge variant="outline" className="text-[10px] px-1.5 py-0 flex-shrink-0">
+                            Entreprise
+                          </Badge>
+                          <ArrowRight className="w-3.5 h-3.5 text-muted-foreground opacity-0 group-hover:opacity-100 transition-opacity" />
+                        </motion.button>
+                      ))}
+                    </div>
+                  )}
+
+                  {/* Jobs */}
+                  {liveJobs.length > 0 && (
+                    <div className="mb-1">
+                      <div className="h-px bg-border mx-3 my-1" />
+                      <div className="flex items-center gap-2 px-3 py-2 text-xs font-semibold text-muted-foreground uppercase tracking-wider">
+                        <Briefcase className="w-3.5 h-3.5" />
+                        Offres d'emploi
+                        <Badge variant="secondary" className="text-[10px] px-1.5 py-0 ml-auto">{liveJobs.length}</Badge>
+                      </div>
+                      {liveJobs.map((j) => (
+                        <motion.button
+                          key={j.id}
+                          whileHover={{ x: 4 }}
+                          transition={{ type: "spring" as const, stiffness: 400, damping: 25 }}
+                          onClick={() => handleJobClick(j)}
+                          className="w-full flex items-center gap-3 px-3 py-2.5 rounded-lg hover:bg-accent/5 transition-colors group text-left"
+                        >
+                          <div className="w-10 h-10 rounded-lg bg-accent/10 flex items-center justify-center flex-shrink-0">
+                            <Briefcase className="w-5 h-5 text-accent-foreground" />
+                          </div>
+                          <div className="flex-1 min-w-0">
+                            <p className="text-sm font-medium text-foreground truncate">
+                              <Highlight text={j.title} query={keyword.trim()} />
+                            </p>
+                            <p className="text-xs text-muted-foreground truncate">
+                              {j.company}{j.location && ` · ${j.location}`}
+                            </p>
+                          </div>
+                          {j.contract && (
+                            <Badge variant="outline" className="text-[10px] px-1.5 py-0 flex-shrink-0">
+                              {j.contract}
+                            </Badge>
+                          )}
+                          <ArrowRight className="w-3.5 h-3.5 text-muted-foreground opacity-0 group-hover:opacity-100 transition-opacity" />
+                        </motion.button>
+                      ))}
+                    </div>
+                  )}
+                </>
+              )}
+
+              {/* ════ CONTEXTUAL SUGGESTIONS ════ */}
               {displaySuggestions.length > 0 && (
                 <div className="mb-1">
+                  {hasLiveResults && <div className="h-px bg-border mx-3 my-1" />}
                   <div className="flex items-center gap-2 px-3 py-2 text-xs font-semibold text-muted-foreground uppercase tracking-wider">
                     <Sparkles className="w-3.5 h-3.5" />
-                    Suggestions pour « {keyword} »
+                    Actions suggérées
                   </div>
                   {displaySuggestions.map((s, i) => (
                     <SuggestionRow key={`ctx-${i}`} suggestion={s} onClick={handleSuggestionClick} highlight />
@@ -252,44 +532,57 @@ const SearchBar = ({ variant = "default" }: SearchBarProps) => {
                 </div>
               )}
 
-              {/* Quick Actions */}
+              {/* ════ IDLE STATE: Quick Actions + Popular ════ */}
               {!keyword.trim() && (
-                <div className="mb-1">
-                  <div className="flex items-center gap-2 px-3 py-2 text-xs font-semibold text-muted-foreground uppercase tracking-wider">
-                    <Zap className="w-3.5 h-3.5" />
-                    Actions rapides
+                <>
+                  <div className="mb-1">
+                    <div className="flex items-center gap-2 px-3 py-2 text-xs font-semibold text-muted-foreground uppercase tracking-wider">
+                      <Zap className="w-3.5 h-3.5" />
+                      Actions rapides
+                    </div>
+                    {quickActions.map((s, i) => (
+                      <SuggestionRow key={`act-${i}`} suggestion={s} onClick={handleSuggestionClick} />
+                    ))}
                   </div>
-                  {quickActions.map((s, i) => (
-                    <SuggestionRow key={`act-${i}`} suggestion={s} onClick={handleSuggestionClick} />
-                  ))}
-                </div>
+                  <div className="h-px bg-border mx-3 my-1" />
+                  <div>
+                    <div className="flex items-center gap-2 px-3 py-2 text-xs font-semibold text-muted-foreground uppercase tracking-wider">
+                      <TrendingUp className="w-3.5 h-3.5" />
+                      Recherches populaires
+                    </div>
+                    {popularSearches.map((s, i) => (
+                      <SuggestionRow key={`pop-${i}`} suggestion={s} onClick={handleSuggestionClick} />
+                    ))}
+                  </div>
+                </>
               )}
 
-              {/* Separator */}
-              {!keyword.trim() && <div className="h-px bg-border mx-3 my-1" />}
-
-              {/* Popular Searches */}
-              {!keyword.trim() && (
-                <div>
-                  <div className="flex items-center gap-2 px-3 py-2 text-xs font-semibold text-muted-foreground uppercase tracking-wider">
-                    <TrendingUp className="w-3.5 h-3.5" />
-                    Recherches populaires
-                  </div>
-                  {popularSearches.map((s, i) => (
-                    <SuggestionRow key={`pop-${i}`} suggestion={s} onClick={handleSuggestionClick} />
-                  ))}
-                </div>
-              )}
-
-              {/* No results → smart fallback */}
-              {keyword.trim() && displaySuggestions.length === 0 && (
+              {/* ════ NO RESULTS FALLBACK ════ */}
+              {isTyping && !hasLiveResults && !isSearching && displaySuggestions.length === 0 && (
                 <NoResultsFallback keyword={keyword} onSuggestionClick={handleSuggestionClick} />
+              )}
+
+              {/* Loading state */}
+              {isTyping && isSearching && !hasLiveResults && (
+                <div className="flex items-center justify-center gap-2 py-6 text-sm text-muted-foreground">
+                  <Loader2 className="w-4 h-4 animate-spin" />
+                  Recherche en cours...
+                </div>
               )}
             </div>
 
-            {/* Footer shortcut hint */}
+            {/* Footer */}
             <div className="px-4 py-2 border-t border-border bg-muted/30 flex items-center justify-between text-xs text-muted-foreground">
-              <span>Tapez <kbd className="px-1.5 py-0.5 rounded bg-muted border border-border font-mono text-[10px]">ajout</kbd>, <kbd className="px-1.5 py-0.5 rounded bg-muted border border-border font-mono text-[10px]">inviter</kbd>, <kbd className="px-1.5 py-0.5 rounded bg-muted border border-border font-mono text-[10px]">publier</kbd> pour des actions</span>
+              {isTyping ? (
+                <span>
+                  {hasLiveResults
+                    ? `${liveStudents.length + liveCompanies.length + liveJobs.length} résultat(s) trouvé(s)`
+                    : "Tapez pour rechercher des profils, entreprises, offres..."
+                  }
+                </span>
+              ) : (
+                <span>Tapez <kbd className="px-1.5 py-0.5 rounded bg-muted border border-border font-mono text-[10px]">2+ lettres</kbd> pour rechercher</span>
+              )}
               <span className="hidden sm:inline">
                 <kbd className="px-1.5 py-0.5 rounded bg-muted border border-border font-mono text-[10px]">↵</kbd> Rechercher
               </span>
@@ -308,29 +601,18 @@ const featuredPorteCVs = [
   { name: "Sandra Moussodji", title: "Marketing Digital", school: "SUP DE COM", score: 96, photo: "https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=80" },
 ];
 
-const relatedFeatures: Record<string, { icon: React.ReactNode; label: string; desc: string }[]> = {
-  default: [
-    { icon: <Trophy className="w-5 h-5" />, label: "Top 25 Profils", desc: "Découvrez les meilleurs talents certifiés" },
-    { icon: <Briefcase className="w-5 h-5" />, label: "Offres d'emploi", desc: "Parcourez les offres disponibles au Gabon" },
-    { icon: <GraduationCap className="w-5 h-5" />, label: "Écoles Partenaires", desc: "Explorez nos écoles et formations" },
-  ],
-};
+const relatedFeatures = [
+  { icon: <Trophy className="w-5 h-5" />, label: "Top 25 Profils", desc: "Découvrez les meilleurs talents" },
+  { icon: <Briefcase className="w-5 h-5" />, label: "Offres d'emploi", desc: "Offres disponibles au Gabon" },
+  { icon: <GraduationCap className="w-5 h-5" />, label: "Écoles Partenaires", desc: "Explorez nos formations" },
+];
 
 const NoResultsFallback = ({ keyword, onSuggestionClick }: { keyword: string; onSuggestionClick: (l: string) => void }) => {
   const [voted, setVoted] = useState(false);
-  const [voteCount, setVoteCount] = useState(Math.floor(Math.random() * 12) + 3);
-
-  const handleVote = (e: React.MouseEvent) => {
-    e.stopPropagation();
-    if (!voted) {
-      setVoted(true);
-      setVoteCount(c => c + 1);
-    }
-  };
+  const [voteCount, setVoteCount] = useState(() => Math.floor(Math.random() * 12) + 3);
 
   return (
     <div className="p-3 space-y-4">
-      {/* Header message */}
       <div className="text-center py-2">
         <Search className="w-7 h-7 mx-auto mb-2 text-muted-foreground/40" />
         <p className="text-sm font-medium text-foreground">
@@ -339,7 +621,7 @@ const NoResultsFallback = ({ keyword, onSuggestionClick }: { keyword: string; on
         <p className="text-xs text-muted-foreground mt-0.5">Voici ce qui pourrait vous intéresser</p>
       </div>
 
-      {/* Top 3 Popular PorteCVs */}
+      {/* Top PorteCVs */}
       <div>
         <div className="flex items-center gap-2 px-1 pb-2 text-xs font-semibold text-muted-foreground uppercase tracking-wider">
           <Star className="w-3.5 h-3.5" />
@@ -356,17 +638,13 @@ const NoResultsFallback = ({ keyword, onSuggestionClick }: { keyword: string; on
             >
               <div className="relative flex-shrink-0">
                 <img src={p.photo} alt={p.name} className="w-9 h-9 rounded-full object-cover ring-2 ring-border" />
-                <div className="absolute -top-1 -right-1 w-4 h-4 rounded-full bg-accent text-accent-foreground flex items-center justify-center text-[9px] font-bold">
-                  {i + 1}
-                </div>
+                <div className="absolute -top-1 -right-1 w-4 h-4 rounded-full bg-accent text-accent-foreground flex items-center justify-center text-[9px] font-bold">{i + 1}</div>
               </div>
               <div className="flex-1 min-w-0">
                 <p className="text-sm font-medium text-foreground truncate">{p.name}</p>
                 <p className="text-xs text-muted-foreground truncate">{p.title} · {p.school}</p>
               </div>
-              <Badge variant="secondary" className="text-[10px] px-1.5 py-0 bg-primary/10 text-primary font-semibold">
-                {p.score}%
-              </Badge>
+              <Badge variant="secondary" className="text-[10px] px-1.5 py-0 bg-primary/10 text-primary font-semibold">{p.score}%</Badge>
               <ArrowRight className="w-3.5 h-3.5 text-muted-foreground opacity-0 group-hover:opacity-100 transition-opacity" />
             </motion.button>
           ))}
@@ -375,57 +653,41 @@ const NoResultsFallback = ({ keyword, onSuggestionClick }: { keyword: string; on
 
       <div className="h-px bg-border mx-1" />
 
-      {/* Related Features */}
-      <div>
-        <div className="flex items-center gap-2 px-1 pb-2 text-xs font-semibold text-muted-foreground uppercase tracking-wider">
-          <Lightbulb className="w-3.5 h-3.5" />
-          À découvrir
-        </div>
-        <div className="grid grid-cols-3 gap-2">
-          {relatedFeatures.default.map((f, i) => (
-            <motion.button
-              key={i}
-              whileHover={{ y: -2 }}
-              onClick={() => onSuggestionClick(f.label)}
-              className="flex flex-col items-center gap-1.5 p-3 rounded-lg border border-border hover:border-primary/30 hover:bg-primary/5 transition-all text-center group"
-            >
-              <div className="w-10 h-10 rounded-xl bg-primary/10 text-primary flex items-center justify-center group-hover:bg-primary/20 transition-colors">
-                {f.icon}
-              </div>
-              <span className="text-xs font-medium text-foreground leading-tight">{f.label}</span>
-              <span className="text-[10px] text-muted-foreground leading-tight hidden sm:block">{f.desc}</span>
-            </motion.button>
-          ))}
-        </div>
+      {/* Related features grid */}
+      <div className="grid grid-cols-3 gap-2">
+        {relatedFeatures.map((f, i) => (
+          <motion.button
+            key={i}
+            whileHover={{ y: -2 }}
+            onClick={() => onSuggestionClick(f.label)}
+            className="flex flex-col items-center gap-1.5 p-3 rounded-lg border border-border hover:border-primary/30 hover:bg-primary/5 transition-all text-center group"
+          >
+            <div className="w-10 h-10 rounded-xl bg-primary/10 text-primary flex items-center justify-center group-hover:bg-primary/20 transition-colors">{f.icon}</div>
+            <span className="text-xs font-medium text-foreground leading-tight">{f.label}</span>
+            <span className="text-[10px] text-muted-foreground leading-tight hidden sm:block">{f.desc}</span>
+          </motion.button>
+        ))}
       </div>
 
       <div className="h-px bg-border mx-1" />
 
-      {/* Vote / Feature Request */}
+      {/* Vote */}
       <motion.div
         initial={{ opacity: 0, y: 6 }}
         animate={{ opacity: 1, y: 0 }}
-        className={`rounded-xl border-2 border-dashed p-4 text-center transition-colors ${
-          voted ? "border-primary/40 bg-primary/5" : "border-border hover:border-primary/20"
-        }`}
+        className={`rounded-xl border-2 border-dashed p-4 text-center transition-colors ${voted ? "border-primary/40 bg-primary/5" : "border-border hover:border-primary/20"}`}
       >
         <Lightbulb className={`w-6 h-6 mx-auto mb-1.5 ${voted ? "text-primary" : "text-muted-foreground/50"}`} />
         <p className="text-sm font-medium text-foreground">
-          {voted
-            ? "Merci pour votre vote ! 🎉"
-            : <>On n'a pas encore « <span className="text-primary">{keyword}</span> »</>
-          }
+          {voted ? "Merci pour votre vote ! 🎉" : <>On n'a pas encore « <span className="text-primary">{keyword}</span> »</>}
         </p>
         <p className="text-xs text-muted-foreground mt-0.5 mb-3">
-          {voted
-            ? `${voteCount} personnes souhaitent cette fonctionnalité`
-            : "Votez pour qu'on le développe en priorité !"
-          }
+          {voted ? `${voteCount} personnes souhaitent cette fonctionnalité` : "Votez pour qu'on le développe en priorité !"}
         </p>
         <Button
           size="sm"
           variant={voted ? "outline" : "default"}
-          onClick={handleVote}
+          onClick={(e) => { e.stopPropagation(); if (!voted) { setVoted(true); setVoteCount(c => c + 1); } }}
           disabled={voted}
           className="gap-2"
         >
@@ -437,33 +699,19 @@ const NoResultsFallback = ({ keyword, onSuggestionClick }: { keyword: string; on
   );
 };
 
-
-const SuggestionRow = ({
-  suggestion,
-  onClick,
-  highlight = false,
-}: {
-  suggestion: Suggestion;
-  onClick: (label: string) => void;
-  highlight?: boolean;
-}) => (
+/* ── Suggestion Row ── */
+const SuggestionRow = ({ suggestion, onClick, highlight = false }: { suggestion: Suggestion; onClick: (label: string) => void; highlight?: boolean }) => (
   <motion.button
     whileHover={{ x: 4 }}
-    transition={{ type: "spring", stiffness: 400, damping: 25 }}
+    transition={{ type: "spring" as const, stiffness: 400, damping: 25 }}
     onClick={() => onClick(suggestion.label)}
     className={`w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm text-left transition-colors group
-      ${highlight
-        ? "bg-accent/10 hover:bg-accent/20 text-foreground"
-        : "hover:bg-muted text-foreground"
-      }`}
+      ${highlight ? "bg-accent/10 hover:bg-accent/20 text-foreground" : "hover:bg-muted text-foreground"}`}
   >
     <div className={`flex-shrink-0 w-8 h-8 rounded-lg flex items-center justify-center transition-colors
-      ${suggestion.type === "action"
-        ? "bg-primary/10 text-primary group-hover:bg-primary/20"
-        : suggestion.type === "contextual"
-          ? "bg-accent/15 text-accent-foreground group-hover:bg-accent/25"
-          : "bg-muted text-muted-foreground group-hover:bg-muted"
-      }`}>
+      ${suggestion.type === "action" ? "bg-primary/10 text-primary group-hover:bg-primary/20"
+        : suggestion.type === "contextual" ? "bg-accent/15 text-accent-foreground group-hover:bg-accent/25"
+          : "bg-muted text-muted-foreground group-hover:bg-muted"}`}>
       {suggestion.icon}
     </div>
     <span className="flex-1 truncate">{suggestion.label}</span>
