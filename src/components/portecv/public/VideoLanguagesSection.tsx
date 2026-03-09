@@ -1,6 +1,6 @@
-import { useState } from "react";
+import { useState, useRef, useEffect } from "react";
 import { motion } from "framer-motion";
-import { Play, Volume2, FileText } from "lucide-react";
+import { Play, Pause, Volume2, FileText } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 
@@ -10,6 +10,7 @@ interface Language {
   flag: string;
   level: string;
   audioUrl?: string;
+  transcript?: string;
 }
 
 interface VideoLanguagesSectionProps {
@@ -22,11 +23,103 @@ interface VideoLanguagesSectionProps {
   };
 }
 
+// Default mock languages with transcriptions
+const defaultLanguages: Language[] = [
+  {
+    code: "fr",
+    name: "Français",
+    flag: "🇫🇷",
+    level: "C2 - Natif",
+    audioUrl: "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-1.mp3",
+    transcript: "Bonjour, je m'appelle Marie Ndong. Je suis étudiante en gestion des entreprises à l'Université Omar Bongo. Passionnée par le management et l'innovation, je recherche un stage de fin d'études pour mettre en pratique mes compétences."
+  },
+  {
+    code: "en",
+    name: "Anglais",
+    flag: "🇬🇧",
+    level: "B2 - Avancé",
+    audioUrl: "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-2.mp3",
+    transcript: "Hello, my name is Marie Ndong. I am a business management student at Omar Bongo University. Passionate about management and innovation, I am seeking an internship to apply my skills in a professional environment."
+  },
+  {
+    code: "es",
+    name: "Espagnol",
+    flag: "🇪🇸",
+    level: "A2 - Élémentaire",
+    audioUrl: "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-3.mp3",
+    transcript: "Hola, me llamo Marie Ndong. Soy estudiante de gestión empresarial en la Universidad Omar Bongo. Me apasiona la gestión y la innovación, y busco unas prácticas para aplicar mis habilidades."
+  }
+];
+
 const VideoLanguagesSection = ({ data }: VideoLanguagesSectionProps) => {
-  const [selectedLanguage, setSelectedLanguage] = useState<Language | null>(
-    data.languages?.[0] || null
-  );
+  // Merge provided languages with default transcriptions
+  const languages = (data.languages?.length > 0 ? data.languages : defaultLanguages).map((lang, i) => ({
+    ...lang,
+    audioUrl: lang.audioUrl || defaultLanguages[i]?.audioUrl,
+    transcript: lang.transcript || defaultLanguages.find(d => d.code === lang.code?.toLowerCase())?.transcript || defaultLanguages[i]?.transcript
+  }));
+
+  const [selectedLanguage, setSelectedLanguage] = useState<Language>(languages[0]);
   const [isPlaying, setIsPlaying] = useState(false);
+  const [progress, setProgress] = useState(0);
+  const [duration, setDuration] = useState(0);
+  const [currentTime, setCurrentTime] = useState(0);
+  const audioRef = useRef<HTMLAudioElement>(null);
+
+  useEffect(() => {
+    const audio = audioRef.current;
+    if (!audio) return;
+
+    const updateProgress = () => {
+      setCurrentTime(audio.currentTime);
+      setProgress((audio.currentTime / audio.duration) * 100);
+    };
+
+    const handleLoadedMetadata = () => {
+      setDuration(audio.duration);
+    };
+
+    const handleEnded = () => {
+      setIsPlaying(false);
+      setProgress(0);
+      setCurrentTime(0);
+    };
+
+    audio.addEventListener("timeupdate", updateProgress);
+    audio.addEventListener("loadedmetadata", handleLoadedMetadata);
+    audio.addEventListener("ended", handleEnded);
+
+    return () => {
+      audio.removeEventListener("timeupdate", updateProgress);
+      audio.removeEventListener("loadedmetadata", handleLoadedMetadata);
+      audio.removeEventListener("ended", handleEnded);
+    };
+  }, [selectedLanguage]);
+
+  const togglePlay = () => {
+    const audio = audioRef.current;
+    if (!audio) return;
+
+    if (isPlaying) {
+      audio.pause();
+    } else {
+      audio.play();
+    }
+    setIsPlaying(!isPlaying);
+  };
+
+  const handleLanguageChange = (lang: Language) => {
+    setSelectedLanguage(lang);
+    setIsPlaying(false);
+    setProgress(0);
+    setCurrentTime(0);
+  };
+
+  const formatTime = (time: number) => {
+    const mins = Math.floor(time / 60);
+    const secs = Math.floor(time % 60);
+    return `${mins}:${secs.toString().padStart(2, "0")}`;
+  };
 
   const getLanguageCode = (lang: Language) => {
     const codeMap: Record<string, string> = {
@@ -109,12 +202,10 @@ const VideoLanguagesSection = ({ data }: VideoLanguagesSectionProps) => {
 
             {/* Language tabs */}
             <div className="flex gap-3 mb-6">
-              {(data.languages?.length > 0 ? data.languages : [
-                { code: "fr", name: "Français", flag: "🇫🇷", level: "C2 - Natif" }
-              ]).slice(0, 3).map((lang, index) => (
+              {languages.slice(0, 3).map((lang, index) => (
                 <button
                   key={lang.code || index}
-                  onClick={() => setSelectedLanguage(lang)}
+                  onClick={() => handleLanguageChange(lang)}
                   className={`flex-1 p-4 rounded-xl border-2 transition-all text-center ${
                     selectedLanguage?.code === lang.code
                       ? "border-accent bg-accent/5 shadow-sm"
@@ -134,6 +225,8 @@ const VideoLanguagesSection = ({ data }: VideoLanguagesSectionProps) => {
             {/* Selected language details with audio player */}
             {selectedLanguage && (
               <Card className="p-5 rounded-xl border shadow-sm bg-card">
+                <audio ref={audioRef} src={selectedLanguage.audioUrl} preload="metadata" />
+                
                 <div className="flex items-center gap-4 mb-4">
                   <span className="text-3xl">{selectedLanguage.flag || "🌐"}</span>
                   <div>
@@ -146,25 +239,28 @@ const VideoLanguagesSection = ({ data }: VideoLanguagesSectionProps) => {
                   </div>
                 </div>
 
-                {/* Audio player mock */}
+                {/* Audio player */}
                 <div className="flex items-center gap-3 mb-3">
                   <Button
                     size="icon"
                     className="bg-accent hover:bg-accent/90 w-10 h-10 rounded-full"
-                    onClick={() => setIsPlaying(!isPlaying)}
+                    onClick={togglePlay}
                   >
-                    <Play className="w-4 h-4 ml-0.5" />
+                    {isPlaying ? (
+                      <Pause className="w-4 h-4" />
+                    ) : (
+                      <Play className="w-4 h-4 ml-0.5" />
+                    )}
                   </Button>
                   <div className="flex-1 h-2 bg-muted rounded-full overflow-hidden">
                     <motion.div
                       className="h-full bg-accent rounded-full"
-                      initial={{ width: "0%" }}
-                      animate={{ width: isPlaying ? "45%" : "0%" }}
-                      transition={{ duration: 0.5 }}
+                      style={{ width: `${progress}%` }}
+                      transition={{ duration: 0.1 }}
                     />
                   </div>
                   <span className="text-sm text-muted-foreground min-w-fit">
-                    1:23 / 3:45
+                    {formatTime(currentTime)} / {formatTime(duration || 180)}
                   </span>
                 </div>
 
@@ -175,14 +271,15 @@ const VideoLanguagesSection = ({ data }: VideoLanguagesSectionProps) => {
                   </div>
                 </div>
 
-                {data.transcript && (
+                {/* Transcription */}
+                {selectedLanguage.transcript && (
                   <div className="mt-4 p-3 bg-muted/50 rounded-lg">
-                    <div className="flex items-center gap-2 mb-1">
-                      <FileText className="w-4 h-4 text-muted-foreground" />
-                      <span className="font-medium text-sm">Transcription</span>
+                    <div className="flex items-center gap-2 mb-2">
+                      <FileText className="w-4 h-4 text-accent" />
+                      <span className="font-medium text-sm text-foreground">Transcription</span>
                     </div>
-                    <p className="text-sm text-muted-foreground line-clamp-3">
-                      {data.transcript}
+                    <p className="text-sm text-muted-foreground leading-relaxed">
+                      {selectedLanguage.transcript}
                     </p>
                   </div>
                 )}
