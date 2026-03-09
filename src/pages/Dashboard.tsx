@@ -59,10 +59,16 @@ const Dashboard = () => {
 
   // School-specific data
   const [schoolStats, setSchoolStats] = useState({ students: 0, certifications: 0, pendingCerts: 0, completionRate: 0 });
+  // Recruiter-specific data
+  const [recruiterStats, setRecruiterStats] = useState({ activeJobs: 0, totalApplications: 0, cartItems: 0, profileViews: 0 });
+  // Student-specific data
+  const [studentStats, setStudentStats] = useState({ portecvStatus: "none" as "none" | "draft" | "published", portecvCompletion: 0, portecvId: null as string | null, applications: 0, certifications: 0 });
 
   useEffect(() => {
-    if (!isLoading && user && primaryRole === "school") {
-      fetchSchoolStats();
+    if (!isLoading && user) {
+      if (primaryRole === "school") fetchSchoolStats();
+      if (primaryRole === "recruiter") fetchRecruiterStats();
+      if (primaryRole === "student") fetchStudentStats();
     }
   }, [user, isLoading, primaryRole]);
 
@@ -95,6 +101,65 @@ const Dashboard = () => {
       });
     } catch (error) {
       console.error("Error fetching school stats:", error);
+    }
+  };
+
+  const fetchRecruiterStats = async () => {
+    try {
+      // Get recruiter's company
+      const { data: crData } = await supabase
+        .from("company_recruiters")
+        .select("company_id")
+        .eq("user_id", user!.id)
+        .maybeSingle();
+
+      if (!crData?.company_id) return;
+
+      const [jobsRes, appsRes, cartRes] = await Promise.all([
+        supabase.from("job_postings").select("id", { count: "exact", head: true }).eq("company_id", crData.company_id).eq("status", "active"),
+        supabase.from("job_applications").select("id", { count: "exact", head: true }).in("job_id",
+          (await supabase.from("job_postings").select("id").eq("company_id", crData.company_id)).data?.map(j => j.id) || []
+        ),
+        supabase.from("cart_items").select("id", { count: "exact", head: true }).eq("user_id", user!.id),
+      ]);
+
+      setRecruiterStats({
+        activeJobs: jobsRes.count || 0,
+        totalApplications: appsRes.count || 0,
+        cartItems: cartRes.count || 0,
+        profileViews: 0,
+      });
+    } catch (error) {
+      console.error("Error fetching recruiter stats:", error);
+    }
+  };
+
+  const fetchStudentStats = async () => {
+    try {
+      const { data: studentData } = await supabase
+        .from("students")
+        .select("id")
+        .eq("user_id", user!.id)
+        .maybeSingle();
+
+      if (!studentData) return;
+
+      const [portecvRes, appsRes, certsRes] = await Promise.all([
+        supabase.from("portecv").select("id, completion_percentage, status, is_public").eq("student_id", studentData.id).order("created_at", { ascending: false }).limit(1).maybeSingle(),
+        supabase.from("job_applications").select("id", { count: "exact", head: true }).eq("student_id", studentData.id),
+        supabase.from("certifications").select("id", { count: "exact", head: true }).eq("student_id", studentData.id).eq("status", "validated"),
+      ]);
+
+      const pcv = portecvRes.data;
+      setStudentStats({
+        portecvStatus: pcv ? (pcv.is_public ? "published" : "draft") : "none",
+        portecvCompletion: pcv?.completion_percentage || 0,
+        portecvId: pcv?.id || null,
+        applications: appsRes.count || 0,
+        certifications: certsRes.count || 0,
+      });
+    } catch (error) {
+      console.error("Error fetching student stats:", error);
     }
   };
 
@@ -260,38 +325,38 @@ const Dashboard = () => {
           icon={<FileText />}
           color="blue"
           title="Mon PorteCV"
-          value="En cours"
-          subtitle="45% complété"
-          link="/student/portecv"
-          linkLabel="Continuer"
+          value={studentStats.portecvStatus === "published" ? "Publié ✓" : studentStats.portecvStatus === "draft" ? "Brouillon" : "Non créé"}
+          subtitle={studentStats.portecvStatus !== "none" ? `${studentStats.portecvCompletion}% complété` : "À créer"}
+          link={studentStats.portecvId ? `/portecv/edit/${studentStats.portecvId}` : "/student/portecv/create"}
+          linkLabel={studentStats.portecvStatus === "none" ? "Créer" : "Continuer"}
           delay={0}
         />
         <StatCard
           icon={<Briefcase />}
           color="orange"
           title="Candidatures"
-          value={0}
+          value={studentStats.applications}
           subtitle="Envoyées"
-          link="/jobs"
-          linkLabel="Voir les offres"
+          link="/dashboard/applications"
+          linkLabel="Voir"
           delay={0.1}
         />
         <StatCard
           icon={<Award />}
           color="green"
           title="Certifications"
-          value={0}
-          subtitle="Obtenues"
-          link="/certifications/request"
-          linkLabel="Demander"
+          value={studentStats.certifications}
+          subtitle="Validées"
+          link="/student/certifications"
+          linkLabel="Voir"
           delay={0.2}
         />
         <StatCard
           icon={<Star />}
           color="gold"
           title="Score Profil"
-          value="—"
-          subtitle="Complétez votre profil"
+          value={studentStats.portecvCompletion > 0 ? `${studentStats.portecvCompletion}%` : "—"}
+          subtitle={studentStats.portecvCompletion >= 80 ? "Excellent !" : "Complétez votre profil"}
           delay={0.3}
         />
       </div>
@@ -307,9 +372,9 @@ const Dashboard = () => {
               </CardTitle>
             </CardHeader>
             <CardContent className="space-y-1">
-              <QuickAction icon={<FileText />} color="blue" label="Modifier mon PorteCV" link="/student/portecv" primary />
+              <QuickAction icon={<FileText />} color="blue" label="Modifier mon PorteCV" link={studentStats.portecvId ? `/portecv/edit/${studentStats.portecvId}` : "/student/portecv/create"} primary />
               <QuickAction icon={<Search />} color="purple" label="Parcourir les offres" link="/jobs" />
-              <QuickAction icon={<Award />} color="green" label="Demander une certification" link="/certifications/request" />
+              <QuickAction icon={<Award />} color="green" label="Mes certifications" link="/student/certifications" />
               <QuickAction icon={<Settings />} color="teal" label="Paramètres du compte" link="/settings" />
             </CardContent>
           </Card>
@@ -359,11 +424,11 @@ const Dashboard = () => {
       <motion.div variants={container} initial="hidden" animate="show" className="space-y-6">
         {/* Stats Grid */}
         <div className="grid grid-cols-2 lg:grid-cols-5 gap-4">
-          <StatCard icon={<FileText />} color="blue" title="Annonces actives" value={0} link="/recruiter/post-job" linkLabel="Publier" delay={0} />
-          <StatCard icon={<Users />} color="purple" title="Candidatures reçues" value={0} link="/recruiter/applications" linkLabel="Voir" delay={0.08} />
+          <StatCard icon={<FileText />} color="blue" title="Annonces actives" value={recruiterStats.activeJobs} link="/recruiter/post-job" linkLabel="Publier" delay={0} />
+          <StatCard icon={<Users />} color="purple" title="Candidatures reçues" value={recruiterStats.totalApplications} link="/recruiter/applications" linkLabel="Voir" delay={0.08} />
           <StatCard icon={<Eye />} color="teal" title="CVthèque" value="∞" link="/cvtheque" linkLabel="Explorer" delay={0.16} />
           <StatCard icon={<Heart />} color="red" title="Mes favoris" value={favoriteCount} subtitle="Profils sauvegardés" link="/recruiter/favoris" linkLabel="Voir" delay={0.24} />
-          <StatCard icon={<BarChart3 />} color="orange" title="Panier" value={0} link="/checkout" linkLabel="Voir" delay={0.32} />
+          <StatCard icon={<BarChart3 />} color="orange" title="Panier" value={recruiterStats.cartItems} link="/checkout" linkLabel="Voir" delay={0.32} />
         </div>
 
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
