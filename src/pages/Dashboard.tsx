@@ -424,11 +424,11 @@ const Dashboard = () => {
       <motion.div variants={container} initial="hidden" animate="show" className="space-y-6">
         {/* Stats Grid */}
         <div className="grid grid-cols-2 lg:grid-cols-5 gap-4">
-          <StatCard icon={<FileText />} color="blue" title="Annonces actives" value={0} link="/recruiter/post-job" linkLabel="Publier" delay={0} />
-          <StatCard icon={<Users />} color="purple" title="Candidatures reçues" value={0} link="/recruiter/applications" linkLabel="Voir" delay={0.08} />
+          <StatCard icon={<FileText />} color="blue" title="Annonces actives" value={recruiterStats.activeJobs} link="/recruiter/post-job" linkLabel="Publier" delay={0} />
+          <StatCard icon={<Users />} color="purple" title="Candidatures reçues" value={recruiterStats.totalApplications} link="/recruiter/applications" linkLabel="Voir" delay={0.08} />
           <StatCard icon={<Eye />} color="teal" title="CVthèque" value="∞" link="/cvtheque" linkLabel="Explorer" delay={0.16} />
           <StatCard icon={<Heart />} color="red" title="Mes favoris" value={favoriteCount} subtitle="Profils sauvegardés" link="/recruiter/favoris" linkLabel="Voir" delay={0.24} />
-          <StatCard icon={<BarChart3 />} color="orange" title="Panier" value={0} link="/checkout" linkLabel="Voir" delay={0.32} />
+          <StatCard icon={<BarChart3 />} color="orange" title="Panier" value={recruiterStats.cartItems} link="/checkout" linkLabel="Voir" delay={0.32} />
         </div>
 
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
