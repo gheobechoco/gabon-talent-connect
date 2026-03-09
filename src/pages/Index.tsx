@@ -128,7 +128,7 @@ const Index = () => {
 
         <div className="relative container mx-auto px-4 py-16 lg:py-24">
           <motion.div 
-            className="max-w-4xl mx-auto text-center mb-10"
+            className="max-w-4xl mx-auto text-center mb-10 gsap-hero-content"
             initial={{ opacity: 0, y: 30 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.8, ease: "easeOut" }}
