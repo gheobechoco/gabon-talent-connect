@@ -10,11 +10,13 @@ import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { useAuth } from "@/contexts/AuthContext";
 import { useToast } from "@/hooks/use-toast";
 import { useConfetti } from "@/hooks/useConfetti";
-import Header from "@/components/layout/Header";
-import Footer from "@/components/layout/Footer";
+import { ThemeToggle } from "@/components/ui/ThemeToggle";
+import { LanguageToggle } from "@/components/ui/LanguageToggle";
+import ScrollVelocity from "@/components/ui/ScrollVelocity";
 import AvatarPicker3D from "@/components/auth/AvatarPicker3D";
-import { User, Building2, GraduationCap, Mail, Lock, UserPlus, LogIn, Camera } from "lucide-react";
+import { User, Building2, GraduationCap, Mail, Lock, UserPlus, LogIn, Camera, ArrowLeft } from "lucide-react";
 import { z } from "zod";
+import { Link } from "react-router-dom";
 
 const emailSchema = z.string().email("Email invalide");
 const passwordSchema = z.string().min(6, "Le mot de passe doit contenir au moins 6 caractères");
@@ -42,7 +44,6 @@ const Auth = () => {
   const { toast } = useToast();
   const { fireSuccess } = useConfetti();
 
-  // Redirection basée sur le rôle
   useEffect(() => {
     if (user && !authLoading && primaryRole) {
       const route =
@@ -135,17 +136,40 @@ const Auth = () => {
   ];
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-primary/20 via-accent/10 to-secondary/20 flex flex-col relative overflow-hidden">
-      {/* Background decorative elements */}
+    <div className="min-h-screen flex flex-col relative overflow-hidden bg-gradient-to-br from-primary via-primary/90 to-[hsl(var(--navy))]">
+      {/* Animated gradient blobs */}
       <div className="absolute inset-0 overflow-hidden pointer-events-none">
-        <div className="absolute -top-40 -right-40 w-80 h-80 bg-primary/20 rounded-full blur-3xl" />
-        <div className="absolute -bottom-40 -left-40 w-96 h-96 bg-accent/20 rounded-full blur-3xl" />
-        <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[600px] h-[600px] bg-gradient-to-r from-primary/10 to-accent/10 rounded-full blur-3xl" />
+        <div className="absolute -top-32 -right-32 w-[500px] h-[500px] bg-[hsl(var(--info)/0.3)] rounded-full blur-[120px] animate-pulse" />
+        <div className="absolute -bottom-32 -left-32 w-[400px] h-[400px] bg-primary/40 rounded-full blur-[100px]" />
+        <div className="absolute top-1/3 right-1/4 w-[300px] h-[300px] bg-[hsl(var(--accent)/0.15)] rounded-full blur-[80px]" />
       </div>
 
-      <Header />
-      
-      <main className="flex-1 flex items-center justify-center py-12 px-4 relative z-10">
+      {/* ScrollVelocity background text */}
+      <div className="absolute inset-0 flex flex-col justify-center gap-6 pointer-events-none opacity-[0.06] overflow-hidden">
+        <ScrollVelocity texts={["PorteCV", "•"]} velocity={60} className="text-7xl md:text-9xl font-display font-bold text-primary-foreground" />
+        <ScrollVelocity texts={["PorteCV", "•"]} velocity={-40} className="text-5xl md:text-7xl font-display font-bold text-primary-foreground" />
+        <ScrollVelocity texts={["PorteCV", "•"]} velocity={50} className="text-6xl md:text-8xl font-display font-bold text-primary-foreground" />
+      </div>
+
+      {/* Top bar with logo, theme, language */}
+      <header className="relative z-20 flex items-center justify-between px-4 md:px-8 py-4">
+        <Link to="/" className="flex items-center gap-2 group">
+          <div className="w-10 h-10 rounded-xl bg-white/15 backdrop-blur-md flex items-center justify-center border border-white/20 group-hover:bg-white/25 transition-all">
+            <ArrowLeft className="w-5 h-5 text-primary-foreground" />
+          </div>
+          <div className="hidden sm:flex items-center">
+            <span className="font-display font-bold text-xl text-primary-foreground">Porte</span>
+            <span className="font-display font-bold text-xl text-[hsl(var(--accent))]">CV</span>
+          </div>
+        </Link>
+        <div className="flex items-center gap-2">
+          <ThemeToggle />
+          <LanguageToggle />
+        </div>
+      </header>
+
+      {/* Main form area */}
+      <main className="flex-1 flex items-center justify-center py-6 px-4 relative z-10">
         <motion.div 
           initial={{ opacity: 0, y: 20, scale: 0.95 }} 
           animate={{ opacity: 1, y: 0, scale: 1 }} 
@@ -153,34 +177,34 @@ const Auth = () => {
           className="w-full max-w-md"
         >
           {/* Glassmorphism Card */}
-          <Card className="relative backdrop-blur-xl bg-background/70 border border-white/20 shadow-2xl shadow-primary/10 overflow-hidden">
-            {/* Inner glow effect */}
-            <div className="absolute inset-0 bg-gradient-to-br from-white/10 via-transparent to-transparent pointer-events-none" />
+          <Card className="relative backdrop-blur-2xl bg-white/10 dark:bg-white/5 border border-white/20 shadow-2xl shadow-black/20 overflow-hidden rounded-3xl">
+            {/* Inner glow */}
+            <div className="absolute inset-0 bg-gradient-to-br from-white/15 via-white/5 to-transparent pointer-events-none rounded-3xl" />
             
             <CardHeader className="text-center pb-2 relative">
               <motion.div 
                 initial={{ scale: 0 }}
                 animate={{ scale: 1 }}
                 transition={{ delay: 0.2, type: "spring", stiffness: 200 }}
-                className="w-14 h-14 rounded-2xl bg-gradient-to-br from-primary to-primary/80 mx-auto mb-4 flex items-center justify-center shadow-lg shadow-primary/30"
+                className="w-16 h-16 rounded-2xl bg-white/20 backdrop-blur-md mx-auto mb-4 flex items-center justify-center shadow-lg border border-white/30"
               >
                 <span className="text-primary-foreground font-display font-bold text-3xl">P</span>
               </motion.div>
-              <CardTitle className="text-2xl font-display text-foreground">
+              <CardTitle className="text-2xl font-display text-primary-foreground">
                 {activeTab === "login" ? "Connexion" : "Créer un compte"}
               </CardTitle>
-              <CardDescription className="text-muted-foreground">
+              <CardDescription className="text-primary-foreground/60">
                 {activeTab === "login" ? "Accédez à votre espace PorteCV" : "Rejoignez la communauté PorteCV"}
               </CardDescription>
             </CardHeader>
 
             <CardContent className="relative">
               <Tabs value={activeTab} onValueChange={setActiveTab}>
-                <TabsList className="grid w-full grid-cols-2 mb-6 bg-muted/50 backdrop-blur-sm">
-                  <TabsTrigger value="login" className="gap-2 data-[state=active]:bg-background/80 data-[state=active]:shadow-sm">
+                <TabsList className="grid w-full grid-cols-2 mb-6 bg-white/10 backdrop-blur-sm border border-white/10 rounded-xl">
+                  <TabsTrigger value="login" className="gap-2 text-primary-foreground/70 data-[state=active]:bg-white/20 data-[state=active]:text-primary-foreground data-[state=active]:shadow-sm rounded-lg">
                     <LogIn className="w-4 h-4" />Connexion
                   </TabsTrigger>
-                  <TabsTrigger value="signup" className="gap-2 data-[state=active]:bg-background/80 data-[state=active]:shadow-sm">
+                  <TabsTrigger value="signup" className="gap-2 text-primary-foreground/70 data-[state=active]:bg-white/20 data-[state=active]:text-primary-foreground data-[state=active]:shadow-sm rounded-lg">
                     <UserPlus className="w-4 h-4" />Inscription
                   </TabsTrigger>
                 </TabsList>
@@ -188,36 +212,36 @@ const Auth = () => {
                 <TabsContent value="login">
                   <form onSubmit={handleLogin} className="space-y-4">
                     <div className="space-y-2">
-                      <Label htmlFor="login-email" className="text-foreground">Email</Label>
+                      <Label htmlFor="login-email" className="text-primary-foreground/80">Email</Label>
                       <div className="relative">
-                        <Mail className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
+                        <Mail className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-primary-foreground/40" />
                         <Input 
                           id="login-email" 
                           type="email" 
                           placeholder="votre@email.com" 
                           value={email} 
                           onChange={(e) => setEmail(e.target.value)} 
-                          className="pl-10 bg-background/50 backdrop-blur-sm border-white/20 focus:border-primary/50 focus:bg-background/70 transition-all" 
+                          className="pl-10 bg-white/10 backdrop-blur-sm border-white/20 text-primary-foreground placeholder:text-primary-foreground/30 focus:border-white/40 focus:bg-white/15 transition-all rounded-xl" 
                         />
                       </div>
-                      {errors.email && <p className="text-sm text-destructive">{errors.email}</p>}
+                      {errors.email && <p className="text-sm text-red-300">{errors.email}</p>}
                     </div>
                     <div className="space-y-2">
-                      <Label htmlFor="login-password" className="text-foreground">Mot de passe</Label>
+                      <Label htmlFor="login-password" className="text-primary-foreground/80">Mot de passe</Label>
                       <div className="relative">
-                        <Lock className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
+                        <Lock className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-primary-foreground/40" />
                         <Input 
                           id="login-password" 
                           type="password" 
                           placeholder="••••••••" 
                           value={password} 
                           onChange={(e) => setPassword(e.target.value)} 
-                          className="pl-10 bg-background/50 backdrop-blur-sm border-white/20 focus:border-primary/50 focus:bg-background/70 transition-all" 
+                          className="pl-10 bg-white/10 backdrop-blur-sm border-white/20 text-primary-foreground placeholder:text-primary-foreground/30 focus:border-white/40 focus:bg-white/15 transition-all rounded-xl" 
                         />
                       </div>
-                      {errors.password && <p className="text-sm text-destructive">{errors.password}</p>}
+                      {errors.password && <p className="text-sm text-red-300">{errors.password}</p>}
                     </div>
-                    <Button type="submit" className="w-full shadow-lg shadow-primary/20 hover:shadow-xl hover:shadow-primary/30 transition-all" disabled={isLoading}>
+                    <Button type="submit" className="w-full bg-white/20 hover:bg-white/30 text-primary-foreground border border-white/20 backdrop-blur-sm shadow-lg transition-all rounded-xl h-12 text-base font-semibold" disabled={isLoading}>
                       {isLoading ? "Connexion..." : "Se connecter"}
                     </Button>
                   </form>
@@ -225,20 +249,20 @@ const Auth = () => {
 
                 <TabsContent value="signup">
                   <form onSubmit={handleSignup} className="space-y-4">
-                    {/* Avatar Picker Section - Prominent placement */}
+                    {/* Avatar Picker */}
                     <motion.div
                       initial={{ opacity: 0, y: 10 }}
                       animate={{ opacity: 1, y: 0 }}
                       transition={{ delay: 0.1 }}
-                      className="p-4 rounded-xl bg-gradient-to-br from-primary/5 to-accent/5 border border-primary/10"
+                      className="p-4 rounded-2xl bg-white/5 border border-white/10 backdrop-blur-sm"
                     >
                       <div className="flex items-center gap-2 mb-3">
-                        <div className="p-2 rounded-lg bg-primary/10">
-                          <Camera className="w-4 h-4 text-primary" />
+                        <div className="p-2 rounded-lg bg-white/15">
+                          <Camera className="w-4 h-4 text-primary-foreground" />
                         </div>
                         <div>
-                          <h3 className="text-sm font-semibold text-foreground">Photo de profil</h3>
-                          <p className="text-xs text-muted-foreground">Visible sur votre dashboard</p>
+                          <h3 className="text-sm font-semibold text-primary-foreground">Photo de profil</h3>
+                          <p className="text-xs text-primary-foreground/50">Visible sur votre dashboard</p>
                         </div>
                       </div>
                       <AvatarPicker3D
@@ -247,88 +271,88 @@ const Auth = () => {
                       />
                     </motion.div>
 
-                    <div className="grid grid-cols-2 gap-4">
+                    <div className="grid grid-cols-2 gap-3">
                       <div className="space-y-2">
-                        <Label htmlFor="firstName" className="text-foreground">Prénom</Label>
+                        <Label htmlFor="firstName" className="text-primary-foreground/80">Prénom</Label>
                         <Input 
                           id="firstName" 
                           placeholder="Jean" 
                           value={firstName} 
                           onChange={(e) => setFirstName(e.target.value)} 
-                          className="bg-background/50 backdrop-blur-sm border-white/20 focus:border-primary/50 focus:bg-background/70 transition-all"
+                          className="bg-white/10 backdrop-blur-sm border-white/20 text-primary-foreground placeholder:text-primary-foreground/30 focus:border-white/40 focus:bg-white/15 transition-all rounded-xl"
                         />
                       </div>
                       <div className="space-y-2">
-                        <Label htmlFor="lastName" className="text-foreground">Nom</Label>
+                        <Label htmlFor="lastName" className="text-primary-foreground/80">Nom</Label>
                         <Input 
                           id="lastName" 
                           placeholder="Dupont" 
                           value={lastName} 
                           onChange={(e) => setLastName(e.target.value)} 
-                          className="bg-background/50 backdrop-blur-sm border-white/20 focus:border-primary/50 focus:bg-background/70 transition-all"
+                          className="bg-white/10 backdrop-blur-sm border-white/20 text-primary-foreground placeholder:text-primary-foreground/30 focus:border-white/40 focus:bg-white/15 transition-all rounded-xl"
                         />
                       </div>
                     </div>
                     <div className="space-y-2">
-                      <Label htmlFor="signup-email" className="text-foreground">Email</Label>
+                      <Label htmlFor="signup-email" className="text-primary-foreground/80">Email</Label>
                       <div className="relative">
-                        <Mail className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
+                        <Mail className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-primary-foreground/40" />
                         <Input 
                           id="signup-email" 
                           type="email" 
                           placeholder="votre@email.com" 
                           value={email} 
                           onChange={(e) => setEmail(e.target.value)} 
-                          className="pl-10 bg-background/50 backdrop-blur-sm border-white/20 focus:border-primary/50 focus:bg-background/70 transition-all" 
+                          className="pl-10 bg-white/10 backdrop-blur-sm border-white/20 text-primary-foreground placeholder:text-primary-foreground/30 focus:border-white/40 focus:bg-white/15 transition-all rounded-xl" 
                         />
                       </div>
-                      {errors.email && <p className="text-sm text-destructive">{errors.email}</p>}
+                      {errors.email && <p className="text-sm text-red-300">{errors.email}</p>}
                     </div>
                     <div className="space-y-2">
-                      <Label htmlFor="signup-password" className="text-foreground">Mot de passe</Label>
+                      <Label htmlFor="signup-password" className="text-primary-foreground/80">Mot de passe</Label>
                       <div className="relative">
-                        <Lock className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
+                        <Lock className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-primary-foreground/40" />
                         <Input 
                           id="signup-password" 
                           type="password" 
                           placeholder="••••••••" 
                           value={password} 
                           onChange={(e) => setPassword(e.target.value)} 
-                          className="pl-10 bg-background/50 backdrop-blur-sm border-white/20 focus:border-primary/50 focus:bg-background/70 transition-all" 
+                          className="pl-10 bg-white/10 backdrop-blur-sm border-white/20 text-primary-foreground placeholder:text-primary-foreground/30 focus:border-white/40 focus:bg-white/15 transition-all rounded-xl" 
                         />
                       </div>
-                      {errors.password && <p className="text-sm text-destructive">{errors.password}</p>}
+                      {errors.password && <p className="text-sm text-red-300">{errors.password}</p>}
                     </div>
                     
                     <div className="space-y-3">
-                      <Label className="text-foreground">Je suis un(e)</Label>
+                      <Label className="text-primary-foreground/80">Je suis un(e)</Label>
                       <RadioGroup value={selectedRole} onValueChange={(value) => setSelectedRole(value as RoleType)} className="grid grid-cols-1 gap-2">
                         {roleOptions.map((option) => (
                           <label 
                             key={option.value} 
                             className={`flex items-center gap-3 p-3 rounded-xl border cursor-pointer transition-all backdrop-blur-sm ${
                               selectedRole === option.value 
-                                ? "border-primary bg-primary/10 shadow-sm" 
-                                : "border-white/20 bg-background/30 hover:border-primary/50 hover:bg-background/50"
+                                ? "border-white/40 bg-white/15 shadow-sm" 
+                                : "border-white/10 bg-white/5 hover:border-white/25 hover:bg-white/10"
                             }`}
                           >
                             <RadioGroupItem value={option.value} className="sr-only" />
                             <div className={`p-2 rounded-lg transition-all ${
                               selectedRole === option.value 
-                                ? "bg-primary text-primary-foreground shadow-sm" 
-                                : "bg-muted/50"
+                                ? "bg-white/25 text-primary-foreground shadow-sm" 
+                                : "bg-white/10 text-primary-foreground/60"
                             }`}>
                               <option.icon className="w-4 h-4" />
                             </div>
                             <div className="flex-1">
-                              <p className="font-medium text-sm text-foreground">{option.label}</p>
-                              <p className="text-xs text-muted-foreground">{option.description}</p>
+                              <p className="font-medium text-sm text-primary-foreground">{option.label}</p>
+                              <p className="text-xs text-primary-foreground/50">{option.description}</p>
                             </div>
                           </label>
                         ))}
                       </RadioGroup>
                     </div>
-                    <Button type="submit" className="w-full shadow-lg shadow-primary/20 hover:shadow-xl hover:shadow-primary/30 transition-all" disabled={isLoading}>
+                    <Button type="submit" className="w-full bg-white/20 hover:bg-white/30 text-primary-foreground border border-white/20 backdrop-blur-sm shadow-lg transition-all rounded-xl h-12 text-base font-semibold" disabled={isLoading}>
                       {isLoading ? "Création..." : "Créer mon compte"}
                     </Button>
                   </form>
@@ -338,7 +362,11 @@ const Auth = () => {
           </Card>
         </motion.div>
       </main>
-      <Footer />
+      
+      {/* Bottom branding */}
+      <footer className="relative z-10 text-center py-4">
+        <p className="text-primary-foreground/30 text-xs">© 2025 PorteCV — Tous droits réservés</p>
+      </footer>
     </div>
   );
 };
