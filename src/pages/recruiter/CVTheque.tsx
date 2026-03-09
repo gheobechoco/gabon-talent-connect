@@ -89,7 +89,7 @@ const ComparisonModal = ({ open, onClose, profiles }: { open: boolean; onClose: 
               {criteriaRows.map((row, rowIdx) => {
                 const values = profiles.map(p => row.get(p));
                 // Highlight the "best" for score
-                const bestIdx = row.label === "Score"
+                const bestIdx = row.label === "Score" && values.length > 0
                   ? values.indexOf(values.reduce((a, b) => (parseInt(a) > parseInt(b) ? a : b)))
                   : -1;
 
