@@ -1,4 +1,5 @@
 import { Link } from "react-router-dom";
+import { QRCodeSVG } from "qrcode.react";
 import { motion } from "framer-motion";
 import Header from "@/components/layout/Header";
 import Footer from "@/components/layout/Footer";
@@ -442,12 +443,21 @@ const Index = () => {
 
             <div className="relative">
               <div className="aspect-square max-w-md mx-auto bg-gradient-to-br from-primary/5 to-accent/5 rounded-3xl p-8 flex items-center justify-center">
-                <div className="w-64 h-64 bg-card rounded-2xl shadow-lg flex flex-col items-center justify-center p-6 border border-border">
-                  <div className="w-32 h-32 bg-foreground rounded-xl mb-4 flex items-center justify-center">
-                    <QrCode className="w-24 h-24 text-background" />
-                  </div>
-                  <p className="text-sm font-medium text-foreground">Marie Ndong</p>
+                <div className="w-72 bg-card rounded-2xl shadow-lg flex flex-col items-center justify-center p-6 border border-border">
+                  <QRCodeSVG
+                    value={`${window.location.origin}/portecv/marie-ndong`}
+                    size={160}
+                    bgColor="transparent"
+                    fgColor="hsl(215, 25%, 15%)"
+                    level="H"
+                    includeMargin={false}
+                    className="mb-4"
+                  />
+                  <p className="text-sm font-semibold text-foreground">Marie Ndong</p>
                   <p className="text-xs text-muted-foreground">Master en Informatique</p>
+                  <p className="text-[10px] text-primary mt-1 font-mono truncate max-w-full">
+                    portecv/marie-ndong
+                  </p>
                 </div>
               </div>
               
