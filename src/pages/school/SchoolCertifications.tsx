@@ -194,7 +194,7 @@ const SchoolCertifications = () => {
       const { data: studentData } = await supabase
         .from("students")
         .select("user_id")
-        .eq("id", selectedCert.student_id)
+        .eq("id", selectedCert.student.id)
         .single();
 
       // Send notification to student
