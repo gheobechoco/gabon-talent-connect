@@ -204,10 +204,10 @@ const Auth = () => {
               <Tabs value={activeTab} onValueChange={setActiveTab}>
                 <TabsList className="grid w-full grid-cols-2 mb-6 bg-white/10 backdrop-blur-sm border border-white/10 rounded-xl">
                   <TabsTrigger value="login" className="gap-2 text-primary-foreground/70 data-[state=active]:bg-white/20 data-[state=active]:text-primary-foreground data-[state=active]:shadow-sm rounded-lg">
-                    <LogIn className="w-4 h-4" />Connexion
+                    <LogIn className="w-4 h-4" />{t("auth.login")}
                   </TabsTrigger>
                   <TabsTrigger value="signup" className="gap-2 text-primary-foreground/70 data-[state=active]:bg-white/20 data-[state=active]:text-primary-foreground data-[state=active]:shadow-sm rounded-lg">
-                    <UserPlus className="w-4 h-4" />Inscription
+                    <UserPlus className="w-4 h-4" />{t("auth.signup.tab")}
                   </TabsTrigger>
                 </TabsList>
 
