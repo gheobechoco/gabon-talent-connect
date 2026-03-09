@@ -320,17 +320,17 @@ const About = () => {
       </section>
 
       {/* For Schools Section */}
-      <section className="py-16 lg:py-24 bg-gradient-to-r from-secondary to-secondary/80 text-secondary-foreground">
+      <section className="py-16 lg:py-24 bg-gradient-to-br from-secondary/5 via-secondary/10 to-accent/5">
         <div className="container mx-auto px-4">
           <div className="grid lg:grid-cols-2 gap-12 items-center">
             <div>
-              <span className="inline-block bg-secondary-foreground/10 text-secondary-foreground text-sm font-semibold px-4 py-1.5 rounded-full mb-4">
+              <span className="inline-block bg-secondary/10 text-secondary-foreground text-sm font-semibold px-4 py-1.5 rounded-full mb-4 border border-secondary/20">
                 Pour les écoles
               </span>
-              <h2 className="text-3xl lg:text-4xl font-display font-bold mb-6">
+              <h2 className="text-3xl lg:text-4xl font-display font-bold mb-6 text-foreground">
                 Devenez partenaire et certifiez vos étudiants
               </h2>
-              <p className="text-secondary-foreground/90 mb-6">
+              <p className="text-muted-foreground mb-6">
                 Rejoignez notre réseau d'écoles partenaires et offrez à vos étudiants une plateforme 
                 unique pour valoriser leur parcours et booster leur employabilité.
               </p>
@@ -342,13 +342,15 @@ const About = () => {
                   "Connexion directe avec les recruteurs"
                 ].map((item, index) => (
                   <li key={index} className="flex items-center gap-3">
-                    <CheckCircle2 className="w-5 h-5 text-secondary-foreground flex-shrink-0" />
-                    <span>{item}</span>
+                    <div className="w-6 h-6 rounded-full bg-primary/10 flex items-center justify-center flex-shrink-0">
+                      <CheckCircle2 className="w-4 h-4 text-primary" />
+                    </div>
+                    <span className="text-foreground">{item}</span>
                   </li>
                 ))}
               </ul>
               <Link to="/ecoles-partenaires">
-                <Button variant="secondary" size="lg" className="gap-2 bg-secondary-foreground text-secondary hover:bg-secondary-foreground/90">
+                <Button size="lg" className="gap-2">
                   <School className="w-5 h-5" />
                   Voir les écoles partenaires
                   <ArrowRight className="w-5 h-5" />
@@ -357,18 +359,18 @@ const About = () => {
             </div>
 
             <div className="relative">
-              <Card className="p-8 bg-secondary-foreground/5 border-secondary-foreground/20">
+              <Card className="p-8 bg-card border-2 border-primary/20 shadow-xl hover:shadow-2xl transition-shadow">
                 <div className="text-center space-y-4">
-                  <div className="w-20 h-20 rounded-full bg-secondary-foreground/10 mx-auto flex items-center justify-center">
-                    <GraduationCap className="w-10 h-10 text-secondary-foreground" />
+                  <div className="w-20 h-20 rounded-full bg-primary/10 mx-auto flex items-center justify-center">
+                    <GraduationCap className="w-10 h-10 text-primary" />
                   </div>
-                  <p className="text-xl font-semibold">Vous représentez une école ?</p>
-                  <p className="text-sm text-secondary-foreground/80">
+                  <p className="text-xl font-semibold text-foreground">Vous représentez une école ?</p>
+                  <p className="text-sm text-muted-foreground">
                     Contactez-nous pour rejoindre notre réseau et offrir à vos étudiants 
                     une visibilité unique auprès des recruteurs.
                   </p>
                   <Link to="/devenir-partenaire">
-                    <Button variant="outline" size="lg" className="border-secondary-foreground/20 hover:bg-secondary-foreground/10">
+                    <Button variant="outline" size="lg" className="border-2">
                       Devenir partenaire
                     </Button>
                   </Link>
