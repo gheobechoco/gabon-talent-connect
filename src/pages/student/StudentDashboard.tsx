@@ -334,7 +334,7 @@ const StudentDashboard = () => {
                     <div className="flex gap-2 pt-2">
                       {portecv.is_public ? (
                         <>
-                          <Button onClick={() => navigate(`/portecv/${portecv.student_id}`)} className="gap-2 flex-1">
+                          <Button onClick={() => navigate(`/portecv/preview/${portecv.id}`)} className="gap-2 flex-1">
                             <Eye className="h-4 w-4" />
                             {t("dashboard.view")}
                           </Button>
@@ -344,10 +344,16 @@ const StudentDashboard = () => {
                           </Button>
                         </>
                       ) : (
-                        <Button onClick={() => navigate(`/portecv/edit/${portecv.id}`)} className="gap-2 w-full">
-                          <Edit className="h-4 w-4" />
-                          Continuer mon PorteCV
-                        </Button>
+                        <>
+                          <Button onClick={() => navigate(`/portecv/preview/${portecv.id}`)} variant="outline" className="gap-2 flex-1">
+                            <Eye className="h-4 w-4" />
+                            Aperçu
+                          </Button>
+                          <Button onClick={() => navigate(`/portecv/edit/${portecv.id}`)} className="gap-2 flex-1">
+                            <Edit className="h-4 w-4" />
+                            Continuer
+                          </Button>
+                        </>
                       )}
                     </div>
                   </div>
