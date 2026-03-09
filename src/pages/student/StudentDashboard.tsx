@@ -103,6 +103,7 @@ const StudentDashboard = () => {
         .single();
 
       if (studentData) {
+        setStudentId(studentData.id);
         // Fetch PorteCV
         const { data: portecvData } = await supabase
           .from("portecv")
