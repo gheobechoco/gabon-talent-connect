@@ -94,10 +94,82 @@ const Index = () => {
   const isRecruiter = hasRole("recruiter");
   
   const stats = [
-    { value: "2,500+", label: "PorteCV certifiés", sublabel: "Profils vérifiés par nos écoles" },
-    { value: "150+", label: "Entreprises partenaires", sublabel: "Qui recrutent activement" },
-    { value: "45", label: "Écoles affiliées", sublabel: "Dans tout le Gabon" },
-    { value: "89%", label: "Taux de placement", sublabel: "En moins de 6 mois" },
+    {
+      value: "2,547",
+      label: "PorteCV certifiés",
+      sublabel: "Profils vérifiés par nos écoles",
+      preview: {
+        thisMonth: "+127",
+        lastMonth: "+98",
+        trend: "up" as const,
+        trendLabel: "+29% vs mois dernier",
+        sparkData: [
+          { label: "Sep", value: 68 },
+          { label: "Oct", value: 84 },
+          { label: "Nov", value: 79 },
+          { label: "Déc", value: 91 },
+          { label: "Jan", value: 98 },
+          { label: "Fév", value: 127 },
+        ],
+      },
+    },
+    {
+      value: "152",
+      label: "Entreprises partenaires",
+      sublabel: "Qui recrutent activement",
+      preview: {
+        thisMonth: "+8",
+        lastMonth: "+5",
+        trend: "up" as const,
+        trendLabel: "+3 nouvelles entreprises",
+        sparkData: [
+          { label: "Sep", value: 3 },
+          { label: "Oct", value: 4 },
+          { label: "Nov", value: 6 },
+          { label: "Déc", value: 5 },
+          { label: "Jan", value: 5 },
+          { label: "Fév", value: 8 },
+        ],
+      },
+    },
+    {
+      value: "45",
+      label: "Écoles affiliées",
+      sublabel: "Dans tout le Gabon",
+      preview: {
+        thisMonth: "+2",
+        lastMonth: "+1",
+        trend: "up" as const,
+        trendLabel: "UOB & ESGI ce mois",
+        sparkData: [
+          { label: "Sep", value: 1 },
+          { label: "Oct", value: 0 },
+          { label: "Nov", value: 2 },
+          { label: "Déc", value: 1 },
+          { label: "Jan", value: 1 },
+          { label: "Fév", value: 2 },
+        ],
+      },
+    },
+    {
+      value: "89%",
+      label: "Taux de placement",
+      sublabel: "En moins de 6 mois",
+      preview: {
+        thisMonth: "91%",
+        lastMonth: "87%",
+        trend: "up" as const,
+        trendLabel: "+4 points ce mois",
+        sparkData: [
+          { label: "Sep", value: 82 },
+          { label: "Oct", value: 84 },
+          { label: "Nov", value: 85 },
+          { label: "Déc", value: 86 },
+          { label: "Jan", value: 87 },
+          { label: "Fév", value: 91 },
+        ],
+      },
+    },
   ];
 
   return (
