@@ -13,6 +13,8 @@ import {
   ArrowRight,
   Loader2
 } from "lucide-react";
+import airtelMoneyLogo from "@/assets/payments/airtel-money.png";
+import moovMoneyLogo from "@/assets/payments/moov-money.png";
 
 interface PaymentMethodsProps {
   onPaymentSelect: (method: string, phoneNumber?: string) => void;
@@ -34,6 +36,7 @@ const PaymentMethods = ({ onPaymentSelect, isProcessing, totalAmount }: PaymentM
       id: "airtel_money",
       name: "Airtel Money",
       icon: Smartphone,
+      logo: airtelMoneyLogo,
       color: "bg-gradient-to-r from-red-500 to-red-600",
       description: "Paiement mobile via Airtel Money",
       prefix: "+241 07",
@@ -42,6 +45,7 @@ const PaymentMethods = ({ onPaymentSelect, isProcessing, totalAmount }: PaymentM
       id: "moov_money",
       name: "Moov Money",
       icon: Smartphone,
+      logo: moovMoneyLogo,
       color: "bg-gradient-to-r from-blue-500 to-blue-600",
       description: "Paiement mobile via Moov Money",
       prefix: "+241 06",
@@ -121,8 +125,12 @@ const PaymentMethods = ({ onPaymentSelect, isProcessing, totalAmount }: PaymentM
                         `}
                       >
                         <RadioGroupItem value={method.id} id={method.id} className="sr-only" />
-                        <div className={`w-12 h-12 rounded-xl ${method.color} flex items-center justify-center shadow-lg`}>
-                          <method.icon className="w-6 h-6 text-white" />
+                        <div className={`w-12 h-12 rounded-xl ${method.logo ? '' : method.color} flex items-center justify-center shadow-lg overflow-hidden`}>
+                          {method.logo ? (
+                            <img src={method.logo} alt={method.name} className="w-full h-full object-contain p-1" />
+                          ) : (
+                            <method.icon className="w-6 h-6 text-white" />
+                          )}
                         </div>
                         <div className="flex-1">
                           <p className="font-semibold text-foreground">{method.name}</p>
@@ -175,7 +183,13 @@ const PaymentMethods = ({ onPaymentSelect, isProcessing, totalAmount }: PaymentM
               {/* Selected method header */}
               <div className={`p-4 rounded-xl ${selectedMethodData?.color} text-white`}>
                 <div className="flex items-center gap-3">
-                  {selectedMethodData && <selectedMethodData.icon className="w-8 h-8" />}
+                  {selectedMethodData?.logo ? (
+                    <div className="w-12 h-12 rounded-xl bg-white/20 overflow-hidden flex items-center justify-center">
+                      <img src={selectedMethodData.logo} alt={selectedMethodData.name} className="w-10 h-10 object-contain" />
+                    </div>
+                  ) : selectedMethodData ? (
+                    <selectedMethodData.icon className="w-8 h-8" />
+                  ) : null}
                   <div>
                     <p className="font-semibold text-lg">{selectedMethodData?.name}</p>
                     <p className="text-white/80 text-sm">Entrez votre numéro de téléphone</p>
