@@ -139,7 +139,7 @@ const StudentDashboard = () => {
       }
     } catch (error) {
       console.error("Error fetching dashboard data:", error);
-      toast.error("Erreur lors du chargement des données");
+      toast.error(t("dashboard.error"));
     } finally {
       setLoading(false);
     }
