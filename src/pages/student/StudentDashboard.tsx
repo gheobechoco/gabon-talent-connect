@@ -223,61 +223,53 @@ const StudentDashboard = () => {
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ delay: 0.1 }}
-          className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 mb-8"
+          className="grid grid-cols-2 lg:grid-cols-4 gap-3 mb-6"
         >
-          <Card className="border-l-4 border-l-primary hover:shadow-lg transition-shadow">
-            <CardContent className="p-6">
-              <div className="flex items-center justify-between">
-                <div>
-                  <p className="text-sm font-medium text-muted-foreground">{t("dashboard.applications")}</p>
-                  <h3 className="text-3xl font-bold text-foreground mt-2">{stats.totalApplications}</h3>
-                </div>
-                <div className="h-12 w-12 rounded-full bg-primary/10 flex items-center justify-center">
-                  <Briefcase className="h-6 w-6 text-primary" />
+          <Card className="border-0 shadow-sm hover:shadow-md transition-all bg-gradient-to-br from-primary/5 to-primary/10">
+            <CardContent className="p-4">
+              <div className="flex items-center justify-between mb-2">
+                <div className="h-10 w-10 rounded-lg bg-primary/10 flex items-center justify-center">
+                  <Briefcase className="h-5 w-5 text-primary" />
                 </div>
               </div>
+              <p className="text-xs font-medium text-muted-foreground mb-1">{t("dashboard.applications")}</p>
+              <h3 className="text-2xl font-bold text-foreground">{stats.totalApplications}</h3>
             </CardContent>
           </Card>
 
-          <Card className="border-l-4 border-l-accent hover:shadow-lg transition-shadow">
-            <CardContent className="p-6">
-              <div className="flex items-center justify-between">
-                <div>
-                  <p className="text-sm font-medium text-muted-foreground">{t("dashboard.pending")}</p>
-                  <h3 className="text-3xl font-bold text-foreground mt-2">{stats.pending}</h3>
-                </div>
-                <div className="h-12 w-12 rounded-full bg-accent/10 flex items-center justify-center">
-                  <Clock className="h-6 w-6 text-accent" />
+          <Card className="border-0 shadow-sm hover:shadow-md transition-all bg-gradient-to-br from-yellow-500/5 to-yellow-500/10">
+            <CardContent className="p-4">
+              <div className="flex items-center justify-between mb-2">
+                <div className="h-10 w-10 rounded-lg bg-yellow-500/10 flex items-center justify-center">
+                  <Clock className="h-5 w-5 text-yellow-600" />
                 </div>
               </div>
+              <p className="text-xs font-medium text-muted-foreground mb-1">{t("dashboard.pending")}</p>
+              <h3 className="text-2xl font-bold text-foreground">{stats.pending}</h3>
             </CardContent>
           </Card>
 
-          <Card className="border-l-4 border-l-chart-2 hover:shadow-lg transition-shadow">
-            <CardContent className="p-6">
-              <div className="flex items-center justify-between">
-                <div>
-                  <p className="text-sm font-medium text-muted-foreground">{t("dashboard.interviews")}</p>
-                  <h3 className="text-3xl font-bold text-foreground mt-2">{stats.interviews}</h3>
-                </div>
-                <div className="h-12 w-12 rounded-full bg-chart-2/10 flex items-center justify-center">
-                  <Send className="h-6 w-6 text-chart-2" />
+          <Card className="border-0 shadow-sm hover:shadow-md transition-all bg-gradient-to-br from-blue-500/5 to-blue-500/10">
+            <CardContent className="p-4">
+              <div className="flex items-center justify-between mb-2">
+                <div className="h-10 w-10 rounded-lg bg-blue-500/10 flex items-center justify-center">
+                  <Send className="h-5 w-5 text-blue-600" />
                 </div>
               </div>
+              <p className="text-xs font-medium text-muted-foreground mb-1">{t("dashboard.interviews")}</p>
+              <h3 className="text-2xl font-bold text-foreground">{stats.interviews}</h3>
             </CardContent>
           </Card>
 
-          <Card className="border-l-4 border-l-chart-3 hover:shadow-lg transition-shadow">
-            <CardContent className="p-6">
-              <div className="flex items-center justify-between">
-                <div>
-                  <p className="text-sm font-medium text-muted-foreground">{t("dashboard.offers")}</p>
-                  <h3 className="text-3xl font-bold text-foreground mt-2">{stats.offers}</h3>
-                </div>
-                <div className="h-12 w-12 rounded-full bg-chart-3/10 flex items-center justify-center">
-                  <Award className="h-6 w-6 text-chart-3" />
+          <Card className="border-0 shadow-sm hover:shadow-md transition-all bg-gradient-to-br from-green-500/5 to-green-500/10">
+            <CardContent className="p-4">
+              <div className="flex items-center justify-between mb-2">
+                <div className="h-10 w-10 rounded-lg bg-green-500/10 flex items-center justify-center">
+                  <Award className="h-5 w-5 text-green-600" />
                 </div>
               </div>
+              <p className="text-xs font-medium text-muted-foreground mb-1">{t("dashboard.offers")}</p>
+              <h3 className="text-2xl font-bold text-foreground">{stats.offers}</h3>
             </CardContent>
           </Card>
         </motion.div>
