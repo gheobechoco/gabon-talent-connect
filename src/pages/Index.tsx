@@ -300,8 +300,10 @@ const Index = () => {
               variant="recruiter"
               index={1}
             />
+            </div>
             
-            <ValueCard
+            <div className="gsap-value-card">
+              <ValueCard
               icon={School}
               title="Écoles & Universités"
               subtitle="Suivez l'insertion de vos étudiants"
