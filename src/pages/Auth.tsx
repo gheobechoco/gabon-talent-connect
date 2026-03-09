@@ -8,6 +8,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { useAuth } from "@/contexts/AuthContext";
+import { useLanguage } from "@/contexts/LanguageContext";
 import { useToast } from "@/hooks/use-toast";
 import { useConfetti } from "@/hooks/useConfetti";
 import { ThemeToggle } from "@/components/ui/ThemeToggle";
@@ -40,6 +41,7 @@ const Auth = () => {
   const [errors, setErrors] = useState<{ email?: string; password?: string }>({});
 
   const { signIn, signUp, user, primaryRole, isLoading: authLoading } = useAuth();
+  const { t } = useLanguage();
   const navigate = useNavigate();
   const { toast } = useToast();
   const { fireSuccess } = useConfetti();
@@ -92,8 +94,8 @@ const Auth = () => {
     
     if (!avatarUrl && !avatarFile) {
       toast({
-        title: "Avatar requis",
-        description: "Veuillez choisir un avatar ou importer une photo",
+        title: t("auth.avatar.required"),
+        description: t("auth.avatar.required.desc"),
         variant: "destructive",
       });
       return;
@@ -130,9 +132,9 @@ const Auth = () => {
   };
 
   const roleOptions = [
-    { value: "student", label: "Étudiant", description: "Créez votre PorteCV et trouvez un emploi", icon: User },
-    { value: "recruiter", label: "Recruteur", description: "Publiez des annonces et trouvez des talents", icon: Building2 },
-    { value: "school", label: "École", description: "Gérez et certifiez vos étudiants", icon: GraduationCap },
+    { value: "student", label: t("auth.role.student"), description: t("auth.role.student.desc"), icon: User },
+    { value: "recruiter", label: t("auth.role.recruiter"), description: t("auth.role.recruiter.desc"), icon: Building2 },
+    { value: "school", label: t("auth.role.school"), description: t("auth.role.school.desc"), icon: GraduationCap },
   ];
 
   return (
@@ -191,10 +193,10 @@ const Auth = () => {
                 <span className="text-primary-foreground font-display font-bold text-3xl">P</span>
               </motion.div>
               <CardTitle className="text-2xl font-display text-primary-foreground">
-                {activeTab === "login" ? "Connexion" : "Créer un compte"}
+                {activeTab === "login" ? t("auth.login.title") : t("auth.signup.title")}
               </CardTitle>
               <CardDescription className="text-primary-foreground/60">
-                {activeTab === "login" ? "Accédez à votre espace PorteCV" : "Rejoignez la communauté PorteCV"}
+                {activeTab === "login" ? t("auth.login.subtitle") : t("auth.signup.subtitle")}
               </CardDescription>
             </CardHeader>
 
@@ -202,23 +204,23 @@ const Auth = () => {
               <Tabs value={activeTab} onValueChange={setActiveTab}>
                 <TabsList className="grid w-full grid-cols-2 mb-6 bg-white/10 backdrop-blur-sm border border-white/10 rounded-xl">
                   <TabsTrigger value="login" className="gap-2 text-primary-foreground/70 data-[state=active]:bg-white/20 data-[state=active]:text-primary-foreground data-[state=active]:shadow-sm rounded-lg">
-                    <LogIn className="w-4 h-4" />Connexion
+                    <LogIn className="w-4 h-4" />{t("auth.login")}
                   </TabsTrigger>
                   <TabsTrigger value="signup" className="gap-2 text-primary-foreground/70 data-[state=active]:bg-white/20 data-[state=active]:text-primary-foreground data-[state=active]:shadow-sm rounded-lg">
-                    <UserPlus className="w-4 h-4" />Inscription
+                    <UserPlus className="w-4 h-4" />{t("auth.signup.tab")}
                   </TabsTrigger>
                 </TabsList>
 
                 <TabsContent value="login">
                   <form onSubmit={handleLogin} className="space-y-4">
                     <div className="space-y-2">
-                      <Label htmlFor="login-email" className="text-primary-foreground/80">Email</Label>
+                      <Label htmlFor="login-email" className="text-primary-foreground/80">{t("auth.email")}</Label>
                       <div className="relative">
                         <Mail className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-primary-foreground/40" />
                         <Input 
                           id="login-email" 
                           type="email" 
-                          placeholder="votre@email.com" 
+                          placeholder={t("auth.email.placeholder")}
                           value={email} 
                           onChange={(e) => setEmail(e.target.value)} 
                           className="pl-10 bg-white/10 backdrop-blur-sm border-white/20 text-primary-foreground placeholder:text-primary-foreground/30 focus:border-white/40 focus:bg-white/15 transition-all rounded-xl" 
@@ -227,13 +229,13 @@ const Auth = () => {
                       {errors.email && <p className="text-sm text-red-300">{errors.email}</p>}
                     </div>
                     <div className="space-y-2">
-                      <Label htmlFor="login-password" className="text-primary-foreground/80">Mot de passe</Label>
+                      <Label htmlFor="login-password" className="text-primary-foreground/80">{t("auth.password")}</Label>
                       <div className="relative">
                         <Lock className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-primary-foreground/40" />
                         <Input 
                           id="login-password" 
                           type="password" 
-                          placeholder="••••••••" 
+                          placeholder={t("auth.password.placeholder")}
                           value={password} 
                           onChange={(e) => setPassword(e.target.value)} 
                           className="pl-10 bg-white/10 backdrop-blur-sm border-white/20 text-primary-foreground placeholder:text-primary-foreground/30 focus:border-white/40 focus:bg-white/15 transition-all rounded-xl" 
@@ -242,7 +244,7 @@ const Auth = () => {
                       {errors.password && <p className="text-sm text-red-300">{errors.password}</p>}
                     </div>
                     <Button type="submit" className="w-full bg-white/20 hover:bg-white/30 text-primary-foreground border border-white/20 backdrop-blur-sm shadow-lg transition-all rounded-xl h-12 text-base font-semibold" disabled={isLoading}>
-                      {isLoading ? "Connexion..." : "Se connecter"}
+                      {isLoading ? t("auth.login.loading") : t("auth.login.button")}
                     </Button>
                   </form>
                 </TabsContent>
@@ -261,8 +263,8 @@ const Auth = () => {
                           <Camera className="w-4 h-4 text-primary-foreground" />
                         </div>
                         <div>
-                          <h3 className="text-sm font-semibold text-primary-foreground">Photo de profil</h3>
-                          <p className="text-xs text-primary-foreground/50">Visible sur votre dashboard</p>
+                        <h3 className="text-sm font-semibold text-primary-foreground">{t("auth.avatar.title")}</h3>
+                          <p className="text-xs text-primary-foreground/50">{t("auth.avatar.subtitle")}</p>
                         </div>
                       </div>
                       <AvatarPicker3D
@@ -273,7 +275,7 @@ const Auth = () => {
 
                     <div className="grid grid-cols-2 gap-3">
                       <div className="space-y-2">
-                        <Label htmlFor="firstName" className="text-primary-foreground/80">Prénom</Label>
+                        <Label htmlFor="firstName" className="text-primary-foreground/80">{t("auth.firstname")}</Label>
                         <Input 
                           id="firstName" 
                           placeholder="Jean" 
@@ -283,7 +285,7 @@ const Auth = () => {
                         />
                       </div>
                       <div className="space-y-2">
-                        <Label htmlFor="lastName" className="text-primary-foreground/80">Nom</Label>
+                        <Label htmlFor="lastName" className="text-primary-foreground/80">{t("auth.lastname")}</Label>
                         <Input 
                           id="lastName" 
                           placeholder="Dupont" 
@@ -325,7 +327,7 @@ const Auth = () => {
                     </div>
                     
                     <div className="space-y-3">
-                      <Label className="text-primary-foreground/80">Je suis un(e)</Label>
+                      <Label className="text-primary-foreground/80">{t("auth.role.label")}</Label>
                       <RadioGroup value={selectedRole} onValueChange={(value) => setSelectedRole(value as RoleType)} className="grid grid-cols-1 gap-2">
                         {roleOptions.map((option) => (
                           <label 
@@ -353,7 +355,7 @@ const Auth = () => {
                       </RadioGroup>
                     </div>
                     <Button type="submit" className="w-full bg-white/20 hover:bg-white/30 text-primary-foreground border border-white/20 backdrop-blur-sm shadow-lg transition-all rounded-xl h-12 text-base font-semibold" disabled={isLoading}>
-                      {isLoading ? "Création..." : "Créer mon compte"}
+                      {isLoading ? t("auth.signup.loading") : t("auth.signup.button")}
                     </Button>
                   </form>
                 </TabsContent>
@@ -365,7 +367,7 @@ const Auth = () => {
       
       {/* Bottom branding */}
       <footer className="relative z-10 text-center py-4">
-        <p className="text-primary-foreground/30 text-xs">© 2025 PorteCV — Tous droits réservés</p>
+        <p className="text-primary-foreground/30 text-xs">{t("auth.footer")}</p>
       </footer>
     </div>
   );
