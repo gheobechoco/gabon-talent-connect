@@ -57,6 +57,47 @@ const Dashboard = () => {
   const { getFavoriteCount } = useFavorites();
   const navigate = useNavigate();
 
+  // School-specific data
+  const [schoolStats, setSchoolStats] = useState({ students: 0, certifications: 0, pendingCerts: 0, completionRate: 0 });
+
+  useEffect(() => {
+    if (!isLoading && user && primaryRole === "school") {
+      fetchSchoolStats();
+    }
+  }, [user, isLoading, primaryRole]);
+
+  const fetchSchoolStats = async () => {
+    try {
+      const { data: adminData } = await supabase
+        .from("school_admins")
+        .select("school_id")
+        .eq("user_id", user!.id)
+        .maybeSingle();
+
+      if (!adminData?.school_id) return;
+
+      const [studentsRes, certsRes] = await Promise.all([
+        supabase.from("students").select("id", { count: "exact", head: true }).eq("school_id", adminData.school_id).eq("consent_given", true),
+        supabase.from("certifications").select("id, status", { count: "exact" }).eq("school_id", adminData.school_id),
+      ]);
+
+      const totalStudents = studentsRes.count || 0;
+      const allCerts = certsRes.data || [];
+      const validatedCerts = allCerts.filter(c => c.status === "validated").length;
+      const pendingCerts = allCerts.filter(c => c.status === "pending").length;
+      const completionRate = totalStudents > 0 ? Math.round((validatedCerts / totalStudents) * 100) : 0;
+
+      setSchoolStats({
+        students: totalStudents,
+        certifications: validatedCerts,
+        pendingCerts,
+        completionRate,
+      });
+    } catch (error) {
+      console.error("Error fetching school stats:", error);
+    }
+  };
+
   useEffect(() => {
     if (isLoading) return;
     if (!user) {
