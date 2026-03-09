@@ -11,6 +11,7 @@ import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import heroBg from "@/assets/hero-bg.jpg";
+import { useGsapScroll } from "@/hooks/useGsapScroll";
 import { 
   GraduationCap, 
   Building2, 
