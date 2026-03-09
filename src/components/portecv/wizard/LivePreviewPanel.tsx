@@ -124,15 +124,23 @@ const LivePreviewPanel = ({ data }: LivePreviewPanelProps) => {
           )}
 
           {/* ==================== HERO SECTION ==================== */}
-          <div className="bg-gradient-to-br from-[hsl(215,25%,15%)] via-[hsl(215,25%,18%)] to-[hsl(215,25%,13%)] text-white relative overflow-hidden">
-            {/* Floating dots canvas animation */}
-            <FloatingDots color="239, 68, 68" opacity={0.4} density={20} />
+          <div className="bg-gradient-to-br from-[hsl(215,25%,13%)] via-[hsl(215,25%,18%)] to-[hsl(215,25%,13%)] text-white relative overflow-hidden">
+            <FloatingDots color="239, 68, 68" opacity={0.3} density={20} />
+
+            {/* Mini nav bar */}
+            <div className="border-b border-white/10 px-4 py-2 relative z-10">
+              <div className="flex items-center gap-2">
+                <div className="w-6 h-6 bg-accent rounded-full flex items-center justify-center text-[7px] font-bold">
+                  {data.hero?.name ? data.hero.name.split(" ").map(n => n[0]).join("").slice(0, 2) : "SL"}
+                </div>
+                <span className="text-[9px] font-semibold truncate">{data.hero?.name?.split(" ").slice(0, 2).join(" ") || "Votre Nom"}</span>
+              </div>
+            </div>
 
             <div className="p-5 relative z-10">
               <div className="flex items-start gap-4">
-                {/* Photo with glass frame design */}
+                {/* Photo with glass frame */}
                 <div className="relative shrink-0">
-                  {/* Glass-like frame */}
                   <div className="w-24 h-28 rounded-2xl bg-gradient-to-br from-[hsl(215,25%,25%)] to-[hsl(215,25%,20%)] p-1 shadow-2xl">
                     <div className="w-full h-full rounded-xl bg-white/10 border-2 border-white/20 overflow-hidden shadow-inner">
                       {data.hero?.photoUrl ? (
@@ -144,87 +152,72 @@ const LivePreviewPanel = ({ data }: LivePreviewPanelProps) => {
                       )}
                     </div>
                   </div>
-                  {/* Projects badge - WHITE background */}
+                  {/* Projects badge - WHITE */}
                   <motion.div
                     initial={{ scale: 0 }}
                     animate={{ scale: 1 }}
                     transition={{ delay: 0.2, type: "spring" }}
-                    className="absolute -top-2 -right-2 bg-white text-gray-900 rounded-lg px-2 py-1 shadow-lg"
+                    className="absolute -top-2 -right-2 bg-white text-foreground rounded-lg px-2 py-1 shadow-lg"
                   >
-                    <p className="text-xs font-bold text-primary">{data.hero?.projectsCount || 12}+</p>
-                    <p className="text-[7px] text-gray-600">Projets</p>
+                    <p className="text-xs font-black text-foreground">{data.hero?.projectsCount || 12}<span className="text-accent">+</span></p>
+                    <p className="text-[6px] text-muted-foreground text-center">Projets</p>
                   </motion.div>
-                  {/* Skills badge */}
+                  {/* Skills badge - GRADIENT */}
                   <motion.div
                     initial={{ scale: 0 }}
                     animate={{ scale: 1 }}
                     transition={{ delay: 0.3, type: "spring" }}
-                    className="absolute -bottom-2 left-1/2 -translate-x-1/2 bg-gradient-to-r from-primary to-red-500 text-white rounded-lg px-3 py-1 shadow-lg"
+                    className="absolute -bottom-2 left-1/2 -translate-x-1/2 bg-gradient-to-r from-[hsl(215,28%,17%)] to-accent text-white rounded-lg px-3 py-1 shadow-lg"
                   >
-                    <p className="text-xs font-bold">{data.hero?.skillsCount || 15}+</p>
-                    <p className="text-[7px] opacity-80 text-center">Compétences</p>
+                    <p className="text-xs font-black">{data.hero?.skillsCount || 15}<span className="opacity-70">+</span></p>
+                    <p className="text-[6px] opacity-80 text-center">Compétences</p>
                   </motion.div>
                 </div>
 
                 {/* Content */}
                 <div className="flex-1 min-w-0">
-                  {/* Badge */}
-                  <Badge className="bg-white/10 text-white/90 border-white/20 text-[8px] mb-2">
-                    PortCV Étudiant Professionnel
+                  <Badge className="bg-accent text-white border-none text-[7px] mb-2 shadow-sm">
+                    PorteCV Étudiant Professionnel
                   </Badge>
                   
-                  {/* Name - UPPERCASE with prominent styling */}
-                  <h2 className="text-base font-bold uppercase tracking-wide leading-tight">
-                    {data.hero?.name || "SERGENT LAZARE PRINCE"}
+                  <h2 className="text-base font-black uppercase tracking-wide leading-tight">
+                    {data.hero?.name || "VOTRE NOM"}
                   </h2>
                   
-                  {/* Tagline with highlighted keyword */}
-                  <p className="text-[10px] text-white/80 mt-1 italic leading-relaxed">
+                  <p className="text-[10px] text-white/80 mt-1 leading-relaxed">
                     {data.hero?.tagline ? (
                       <>
                         {data.hero.tagline.includes("l'opportunité") 
                           ? <>
                               {data.hero.tagline.split("l'opportunité")[0]}
-                              <span className="text-primary font-semibold">l'opportunité</span>
+                              <span className="text-accent font-semibold italic">l'opportunité</span>
                               {data.hero.tagline.split("l'opportunité")[1] || ""}
                             </>
                           : data.hero.tagline
                         }
                       </>
                     ) : (
-                      <>De l'idée au projet, du potentiel à <span className="text-primary font-semibold">l'opportunité</span></>
+                      <>De l'idée au projet, du potentiel à <span className="text-accent font-semibold italic">l'opportunité</span></>
                     )}
                   </p>
 
-                  {/* Animated status */}
-                  <div className="mt-2 space-y-1">
+                  <div className="mt-2 space-y-0.5">
                     <p className="text-[10px]">
                       Étudiant en{" "}
-                      <motion.span 
-                        key={currentRole}
-                        initial={{ opacity: 0, y: 5 }}
-                        animate={{ opacity: 1, y: 0 }}
-                        className="text-primary font-semibold"
-                      >
+                      <motion.span key={currentRole} initial={{ opacity: 0, y: 5 }} animate={{ opacity: 1, y: 0 }} className="text-accent font-semibold">
                         {currentRole}
                       </motion.span>
                     </p>
                     <p className="text-[10px]">
                       Recherche{" "}
-                      <motion.span 
-                        key={currentSearch}
-                        initial={{ opacity: 0, y: 5 }}
-                        animate={{ opacity: 1, y: 0 }}
-                        className="font-semibold text-white"
-                      >
+                      <motion.span key={currentSearch} initial={{ opacity: 0, y: 5 }} animate={{ opacity: 1, y: 0 }} className="font-semibold text-white">
                         {currentSearch}
                       </motion.span>
                     </p>
                   </div>
 
-                  {/* Description */}
                   {data.hero?.description && (
-                    <p className="text-[8px] text-white/60 mt-2 line-clamp-2 leading-relaxed">
+                    <p className="text-[8px] text-white/50 mt-2 line-clamp-2 leading-relaxed">
                       {data.hero.description}
                     </p>
                   )}
@@ -232,9 +225,9 @@ const LivePreviewPanel = ({ data }: LivePreviewPanelProps) => {
               </div>
             </div>
 
-            {/* Wave decoration - Nouvelle vague */}
-            <svg className="w-full h-16" viewBox="0 0 1200 120" preserveAspectRatio="none">
-              <path d="M321.39,56.44c58-10.79,114.16-30.13,172-41.86,82.39-16.72,168.19-17.73,250.45-.39C823.78,31,906.67,72,985.66,92.83c70.05,18.48,146.53,26.09,214.34,3V0H0V27.35A600.21,600.21,0,0,0,321.39,56.44Z" fill="white"/>
+            {/* Wave */}
+            <svg className="w-full h-10" viewBox="0 0 1440 120" preserveAspectRatio="none">
+              <path d="M0,60 C360,120 720,0 1080,60 C1260,90 1380,90 1440,80 L1440,120 L0,120 Z" fill="white"/>
             </svg>
           </div>
 
