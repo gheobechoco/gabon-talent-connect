@@ -104,6 +104,65 @@ const Dashboard = () => {
     }
   };
 
+  const fetchRecruiterStats = async () => {
+    try {
+      // Get recruiter's company
+      const { data: crData } = await supabase
+        .from("company_recruiters")
+        .select("company_id")
+        .eq("user_id", user!.id)
+        .maybeSingle();
+
+      if (!crData?.company_id) return;
+
+      const [jobsRes, appsRes, cartRes] = await Promise.all([
+        supabase.from("job_postings").select("id", { count: "exact", head: true }).eq("company_id", crData.company_id).eq("status", "active"),
+        supabase.from("job_applications").select("id", { count: "exact", head: true }).in("job_id",
+          (await supabase.from("job_postings").select("id").eq("company_id", crData.company_id)).data?.map(j => j.id) || []
+        ),
+        supabase.from("cart_items").select("id", { count: "exact", head: true }).eq("user_id", user!.id),
+      ]);
+
+      setRecruiterStats({
+        activeJobs: jobsRes.count || 0,
+        totalApplications: appsRes.count || 0,
+        cartItems: cartRes.count || 0,
+        profileViews: 0,
+      });
+    } catch (error) {
+      console.error("Error fetching recruiter stats:", error);
+    }
+  };
+
+  const fetchStudentStats = async () => {
+    try {
+      const { data: studentData } = await supabase
+        .from("students")
+        .select("id")
+        .eq("user_id", user!.id)
+        .maybeSingle();
+
+      if (!studentData) return;
+
+      const [portecvRes, appsRes, certsRes] = await Promise.all([
+        supabase.from("portecv").select("id, completion_percentage, status, is_public").eq("student_id", studentData.id).order("created_at", { ascending: false }).limit(1).maybeSingle(),
+        supabase.from("job_applications").select("id", { count: "exact", head: true }).eq("student_id", studentData.id),
+        supabase.from("certifications").select("id", { count: "exact", head: true }).eq("student_id", studentData.id).eq("status", "validated"),
+      ]);
+
+      const pcv = portecvRes.data;
+      setStudentStats({
+        portecvStatus: pcv ? (pcv.is_public ? "published" : "draft") : "none",
+        portecvCompletion: pcv?.completion_percentage || 0,
+        portecvId: pcv?.id || null,
+        applications: appsRes.count || 0,
+        certifications: certsRes.count || 0,
+      });
+    } catch (error) {
+      console.error("Error fetching student stats:", error);
+    }
+  };
+
   useEffect(() => {
     if (isLoading) return;
     if (!user) {
