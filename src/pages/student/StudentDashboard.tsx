@@ -184,35 +184,37 @@ const StudentDashboard = () => {
   }
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-background via-muted/30 to-background">
-      <div className="container mx-auto px-4 py-8 max-w-7xl">
+    <div className="min-h-screen bg-muted/30">
+      <div className="container mx-auto px-4 py-6 max-w-7xl">
         {/* Header Section */}
         <motion.div
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
-          className="mb-8"
+          className="mb-6"
         >
-          <div className="flex flex-col md:flex-row items-start md:items-center justify-between gap-6">
+          <div className="flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
             <div className="flex items-center gap-4">
-              <Avatar className="h-20 w-20 border-4 border-primary/20">
+              <Avatar className="h-16 w-16 border-4 border-primary/10 shadow-lg">
                 <AvatarImage src={profile?.avatar_url || undefined} />
-                <AvatarFallback className="text-2xl font-bold bg-primary text-primary-foreground">
+                <AvatarFallback className="text-xl font-bold bg-gradient-to-br from-primary to-primary/80 text-primary-foreground">
                   {getInitials()}
                 </AvatarFallback>
               </Avatar>
               <div>
-                <h1 className="text-3xl font-bold text-foreground">
+                <h1 className="text-2xl md:text-3xl font-bold text-foreground">
                   {t("dashboard.hello")}, {profile?.first_name || "Étudiant"} 👋
                 </h1>
-                <p className="text-muted-foreground mt-1">
+                <p className="text-sm text-muted-foreground mt-0.5">
                   {t("dashboard.welcome")}
                 </p>
               </div>
             </div>
-            <Button onClick={() => navigate("/portecv/create")} size="lg" className="gap-2">
-              <Plus className="h-5 w-5" />
-              {t("cta.createportecv")}
-            </Button>
+            {!portecv && (
+              <Button onClick={() => navigate("/portecv/create")} size="lg" className="gap-2 shadow-lg">
+                <Plus className="h-5 w-5" />
+                {t("cta.createportecv")}
+              </Button>
+            )}
           </div>
         </motion.div>
 
