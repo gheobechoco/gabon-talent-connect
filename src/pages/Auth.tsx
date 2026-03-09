@@ -285,7 +285,7 @@ const Auth = () => {
                         />
                       </div>
                       <div className="space-y-2">
-                        <Label htmlFor="lastName" className="text-primary-foreground/80">Nom</Label>
+                        <Label htmlFor="lastName" className="text-primary-foreground/80">{t("auth.lastname")}</Label>
                         <Input 
                           id="lastName" 
                           placeholder="Dupont" 
