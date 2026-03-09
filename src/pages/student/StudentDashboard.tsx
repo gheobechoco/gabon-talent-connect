@@ -35,6 +35,7 @@ interface ProfileData {
 
 interface PorteCVData {
   id: string;
+  student_id: string;
   title: string | null;
   completion_percentage: number | null;
   status: string | null;
