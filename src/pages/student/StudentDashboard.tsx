@@ -367,35 +367,35 @@ const StudentDashboard = () => {
             </Card>
 
             {/* Applications */}
-            <Card>
-              <CardHeader>
-                <CardTitle className="flex items-center gap-2">
+            <Card className="border-0 shadow-md">
+              <CardHeader className="pb-3">
+                <CardTitle className="flex items-center gap-2 text-lg">
                   <Briefcase className="h-5 w-5" />
                   {t("dashboard.recentapplications")}
                 </CardTitle>
               </CardHeader>
               <CardContent>
                 {applications.length > 0 ? (
-                  <div className="space-y-3">
+                  <div className="space-y-2">
                     {applications.map((app) => (
                       <div
                         key={app.id}
-                        className="flex items-center justify-between p-4 rounded-lg border hover:bg-muted/50 transition-colors"
+                        className="flex items-center justify-between p-3 rounded-xl border-0 bg-muted/30 hover:bg-muted/50 transition-colors"
                       >
                         <div className="flex items-center gap-3">
-                          <Avatar className="h-10 w-10">
+                          <Avatar className="h-9 w-9 border-2 border-background shadow-sm">
                             <AvatarImage src={app.job_posting?.company?.logo_url || undefined} />
-                            <AvatarFallback>{app.job_posting?.company?.name?.[0] || "E"}</AvatarFallback>
+                            <AvatarFallback className="text-xs">{app.job_posting?.company?.name?.[0] || "E"}</AvatarFallback>
                           </Avatar>
                           <div>
-                            <p className="font-medium">{app.job_posting?.title}</p>
-                            <p className="text-sm text-muted-foreground">{app.job_posting?.company?.name}</p>
+                            <p className="font-medium text-sm">{app.job_posting?.title}</p>
+                            <p className="text-xs text-muted-foreground">{app.job_posting?.company?.name}</p>
                           </div>
                         </div>
-                        <Badge className={getStatusColor(app.status)}>
+                        <Badge className={getStatusColor(app.status)} variant="secondary">
                           <span className="flex items-center gap-1">
                             {getStatusIcon(app.status)}
-                            {app.status || "pending"}
+                            <span className="text-xs">{app.status || "pending"}</span>
                           </span>
                         </Badge>
                       </div>
@@ -403,8 +403,10 @@ const StudentDashboard = () => {
                   </div>
                 ) : (
                   <div className="text-center py-8 text-muted-foreground">
-                    <Briefcase className="h-12 w-12 mx-auto mb-3 opacity-50" />
-                    <p>{t("dashboard.noapplications")}</p>
+                    <div className="h-14 w-14 mx-auto mb-3 rounded-full bg-muted flex items-center justify-center">
+                      <Briefcase className="h-7 w-7 opacity-50" />
+                    </div>
+                    <p className="text-sm">{t("dashboard.noapplications")}</p>
                   </div>
                 )}
               </CardContent>
