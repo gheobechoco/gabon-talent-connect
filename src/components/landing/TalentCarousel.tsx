@@ -1,8 +1,8 @@
 import { useRef } from "react";
 import { motion } from "framer-motion";
 import { Link } from "react-router-dom";
-import { ChevronLeft, ChevronRight, ArrowRight, MapPin, Calendar, CheckCircle2, Eye } from "lucide-react";
-import { Badge } from "@/components/ui/badge";
+import { ChevronLeft, ChevronRight, ArrowRight, MapPin, Calendar, Eye } from "lucide-react";
+import PixelCard from "@/components/ui/PixelCard";
 
 const talents = [
   { id: "marie-ndong", nom: "Marie Ndong", diplome: "Master 2 Management...", niveau: "Bac+5", localisation: "Libreville", disponibilite: "Immédiat", domaines: ["Management stratégique", "Audit Interne"], score: 92, photo: "https://images.unsplash.com/photo-1580489944761-15a19d654956?w=200" },
@@ -14,9 +14,15 @@ const talents = [
 ];
 
 const getScoreColor = (s: number) => {
-  if (s >= 85) return "text-emerald-600 bg-emerald-50";
-  if (s >= 70) return "text-blue-600 bg-blue-50";
+  if (s >= 85) return "text-emerald-600 bg-emerald-50 dark:bg-emerald-950/50 dark:text-emerald-400";
+  if (s >= 70) return "text-blue-600 bg-blue-50 dark:bg-blue-950/50 dark:text-blue-400";
   return "text-muted-foreground bg-muted";
+};
+
+const getPixelColors = (score: number) => {
+  if (score >= 85) return "#10b981,#34d399,#6ee7b7";
+  if (score >= 70) return "#3b82f6,#60a5fa,#93c5fd";
+  return "#f59e0b,#fbbf24,#fcd34d";
 };
 
 const TalentCarousel = () => {
@@ -82,42 +88,54 @@ const TalentCarousel = () => {
                 whileHover={{ y: -4, transition: { duration: 0.2 } }}
                 className="flex-none w-[280px] gsap-talent-card"
               >
-                <div className="bg-card rounded-[20px] shadow-md hover:shadow-xl transition-all border border-border p-5 text-center h-full flex flex-col">
-                  {/* Photo */}
-                  <div className="w-20 h-20 rounded-full mx-auto mb-3 overflow-hidden border-[3px] border-card shadow-md">
-                    <img src={t.photo} alt={t.nom} className="w-full h-full object-cover" />
+                <PixelCard
+                  className="rounded-[20px]"
+                  colors={getPixelColors(t.score)}
+                  gap={6}
+                  speed={40}
+                >
+                  <div className="bg-card rounded-[20px] shadow-md hover:shadow-xl transition-all border border-border p-5 text-center h-full flex flex-col">
+                    {/* Photo with glow effect */}
+                    <div className="relative w-20 h-20 mx-auto mb-3">
+                      <div className={`absolute inset-0 rounded-full blur-md opacity-50 ${
+                        t.score >= 85 ? "bg-emerald-400" : t.score >= 70 ? "bg-blue-400" : "bg-amber-400"
+                      }`} />
+                      <div className="relative w-20 h-20 rounded-full overflow-hidden border-[3px] border-card shadow-md">
+                        <img src={t.photo} alt={t.nom} className="w-full h-full object-cover" />
+                      </div>
+                    </div>
+
+                    {/* Name & diploma */}
+                    <h3 className="font-bold text-lg text-foreground mb-1">{t.nom}</h3>
+                    <p className="text-sm text-primary mb-3">{t.diplome}</p>
+
+                    {/* Location + availability */}
+                    <div className="flex items-center justify-between text-xs text-muted-foreground mb-4">
+                      <span className="flex items-center gap-1"><MapPin className="w-3.5 h-3.5" />{t.localisation}</span>
+                      <span className="flex items-center gap-1"><Calendar className="w-3.5 h-3.5" />{t.disponibilite}</span>
+                    </div>
+
+                    {/* Domains */}
+                    <div className="flex flex-wrap gap-1.5 mb-4">
+                      {t.domaines.map((d) => (
+                        <span key={d} className="bg-muted text-muted-foreground text-[11px] px-2 py-0.5 rounded-xl">{d}</span>
+                      ))}
+                    </div>
+
+                    {/* Score */}
+                    <div className="flex items-center justify-between mb-4 mt-auto">
+                      <span className="text-xs text-muted-foreground">Compatibilité</span>
+                      <span className={`text-sm font-semibold px-3 py-1 rounded-full ${getScoreColor(t.score)}`}>{t.score}%</span>
+                    </div>
+
+                    {/* CTA */}
+                    <Link to={`/portecv/${t.id}`} className="block">
+                      <button className="w-full py-2.5 rounded-full bg-foreground text-background text-sm font-medium hover:bg-foreground/90 transition-colors flex items-center justify-center gap-2">
+                        <Eye className="w-4 h-4" /> Voir le PorteCV
+                      </button>
+                    </Link>
                   </div>
-
-                  {/* Name & diploma */}
-                  <h3 className="font-bold text-lg text-foreground mb-1">{t.nom}</h3>
-                  <p className="text-sm text-primary mb-3">{t.diplome}</p>
-
-                  {/* Location + availability */}
-                  <div className="flex items-center justify-between text-xs text-muted-foreground mb-4">
-                    <span className="flex items-center gap-1"><MapPin className="w-3.5 h-3.5" />{t.localisation}</span>
-                    <span className="flex items-center gap-1"><Calendar className="w-3.5 h-3.5" />{t.disponibilite}</span>
-                  </div>
-
-                  {/* Domains */}
-                  <div className="flex flex-wrap gap-1.5 mb-4">
-                    {t.domaines.map((d) => (
-                      <span key={d} className="bg-muted text-muted-foreground text-[11px] px-2 py-0.5 rounded-xl">{d}</span>
-                    ))}
-                  </div>
-
-                  {/* Score */}
-                  <div className="flex items-center justify-between mb-4 mt-auto">
-                    <span className="text-xs text-muted-foreground">Compatibilité</span>
-                    <span className={`text-sm font-semibold px-3 py-1 rounded-full ${getScoreColor(t.score)}`}>{t.score}%</span>
-                  </div>
-
-                  {/* CTA */}
-                  <Link to={`/portecv/${t.id}`} className="block">
-                    <button className="w-full py-2.5 rounded-full bg-foreground text-background text-sm font-medium hover:bg-foreground/90 transition-colors flex items-center justify-center gap-2">
-                      <Eye className="w-4 h-4" /> Voir le PorteCV
-                    </button>
-                  </Link>
-                </div>
+                </PixelCard>
               </motion.div>
             ))}
           </div>

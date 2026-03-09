@@ -7,6 +7,7 @@ import Header from "@/components/layout/Header";
 import { Button } from "@/components/ui/button";
 import { useToast } from "@/hooks/use-toast";
 import { ChevronLeft, ChevronRight, Save, Rocket } from "lucide-react";
+import { useConfetti } from "@/hooks/useConfetti";
 
 import WizardSidebar from "@/components/portecv/wizard/WizardSidebar";
 import WizardMobileProgress from "@/components/portecv/wizard/WizardMobileProgress";
@@ -31,6 +32,7 @@ const PorteCVCreate = () => {
   const { user, profile, isLoading } = useAuth();
   const navigate = useNavigate();
   const { toast } = useToast();
+  const { fireConfetti, fireSideConfetti } = useConfetti();
 
   const [currentStep, setCurrentStep] = useState(1);
   const [completedSteps, setCompletedSteps] = useState<number[]>([]);
@@ -287,6 +289,10 @@ const PorteCVCreate = () => {
           await supabase.from("portecv_skills").insert(skillsToInsert);
         }
       }
+
+      // Fire celebration confetti!
+      fireConfetti();
+      setTimeout(() => fireSideConfetti(), 300);
 
       toast({ 
         title: "🎉 PorteCV publié !", 
