@@ -464,10 +464,10 @@ const Dashboard = () => {
     <motion.div variants={container} initial="hidden" animate="show" className="space-y-6">
       {/* Stats Grid */}
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
-        <StatCard icon={<Users />} color="blue" title="Étudiants" value={0} link="/school/students" linkLabel="Gérer" delay={0} />
-        <StatCard icon={<Award />} color="green" title="Certifications" value={0} link="/school/certifications" linkLabel="Valider" delay={0.1} />
-        <StatCard icon={<TrendingUp />} color="purple" title="Taux complétion" value="0%" link="/school/statistics" linkLabel="Statistiques" delay={0.2} />
-        <StatCard icon={<Briefcase />} color="orange" title="Insertion" value="0%" subtitle="Taux d'insertion" delay={0.3} />
+        <StatCard icon={<Users />} color="blue" title="Étudiants" value={schoolStats.students} link="/school/students" linkLabel="Gérer" delay={0} />
+        <StatCard icon={<Award />} color="green" title="Certifications" value={schoolStats.certifications} link="/school/certifications" linkLabel="Valider" delay={0.1} subtitle={schoolStats.pendingCerts > 0 ? `${schoolStats.pendingCerts} en attente` : undefined} />
+        <StatCard icon={<TrendingUp />} color="purple" title="Taux complétion" value={`${schoolStats.completionRate}%`} link="/school/statistics" linkLabel="Statistiques" delay={0.2} />
+        <StatCard icon={<Briefcase />} color="orange" title="Insertion" value="—" subtitle="Consultez les stats" link="/school/statistics" linkLabel="Voir" delay={0.3} />
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
