@@ -122,10 +122,11 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
   const signUp = async (
     email: string,
     password: string,
-    metadata?: { first_name?: string; last_name?: string; role?: AppRole }
+    metadata?: { first_name?: string; last_name?: string; role?: AppRole; avatar_url?: string; avatar_file?: File | null }
   ) => {
     try {
-      const { error } = await supabase.auth.signUp({
+      // Create the account first
+      const { data: authData, error: signUpError } = await supabase.auth.signUp({
         email,
         password,
         options: {
@@ -137,7 +138,39 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
           },
         },
       });
-      if (error) throw error;
+
+      if (signUpError) throw signUpError;
+      if (!authData.user) throw new Error("Inscription échouée");
+
+      // Upload avatar if file provided
+      let finalAvatarUrl = metadata?.avatar_url || "";
+      
+      if (metadata?.avatar_file) {
+        const fileExt = metadata.avatar_file.name.split(".").pop();
+        const filePath = `${authData.user.id}/avatar.${fileExt}`;
+        
+        const { error: uploadError } = await supabase.storage
+          .from("avatars")
+          .upload(filePath, metadata.avatar_file, { upsert: true });
+
+        if (uploadError) {
+          console.error("Avatar upload error:", uploadError);
+        } else {
+          const { data: { publicUrl } } = supabase.storage
+            .from("avatars")
+            .getPublicUrl(filePath);
+          finalAvatarUrl = publicUrl;
+        }
+      }
+
+      // Update profile with avatar
+      if (finalAvatarUrl) {
+        await supabase
+          .from("profiles")
+          .update({ avatar_url: finalAvatarUrl })
+          .eq("id", authData.user.id);
+      }
+
       return { error: null };
     } catch (error) {
       return { error: error as Error };

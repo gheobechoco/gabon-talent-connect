@@ -200,6 +200,12 @@ const Auth = () => {
                       {errors.password && <p className="text-sm text-destructive">{errors.password}</p>}
                     </div>
                     <div className="space-y-3">
+                      <AvatarPicker3D
+                        onAvatarSelect={setAvatarUrl}
+                        onFileSelect={setAvatarFile}
+                      />
+                    </div>
+                    <div className="space-y-3">
                       <Label>Je suis un(e)</Label>
                       <RadioGroup value={selectedRole} onValueChange={(value) => setSelectedRole(value as RoleType)} className="grid grid-cols-1 gap-3">
                         {roleOptions.map((option) => (
