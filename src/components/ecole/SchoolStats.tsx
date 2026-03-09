@@ -40,11 +40,7 @@ const SchoolStats = () => {
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true }}
           transition={{ duration: 0.5, delay: 0 }}
-          className="relative p-6 rounded-2xl overflow-hidden backdrop-blur-xl border border-white/20 group cursor-default"
-          style={{
-            background: "linear-gradient(135deg, rgba(59, 130, 246, 0.1) 0%, rgba(59, 130, 246, 0.05) 100%)",
-            boxShadow: "0 8px 32px 0 rgba(59, 130, 246, 0.1), inset 0 1px 1px rgba(255,255,255,0.2)"
-          }}
+          className="relative p-6 rounded-2xl overflow-hidden backdrop-blur-xl border border-white/20 group cursor-default bg-gradient-to-br from-blue-500/10 to-blue-600/5 shadow-2xl"
         >
           <div className="absolute inset-0 bg-gradient-to-br from-blue-500/5 via-transparent to-transparent rounded-2xl" />
           <div className="relative z-10">
@@ -53,13 +49,13 @@ const SchoolStats = () => {
                 <Eye className="w-6 h-6 text-blue-500" />
               </div>
               <div>
-                <p className="text-3xl font-bold bg-gradient-to-r from-blue-500 to-blue-600 bg-clip-text text-transparent">1,634</p>
+                <p className="text-3xl font-bold text-blue-600">1,634</p>
                 <p className="text-sm text-muted-foreground font-medium">Consultations recruteurs</p>
               </div>
             </div>
             <div className="flex items-center gap-2 text-sm">
-              <TrendingUp className="w-4 h-4 text-green-500" />
-              <span className="text-green-500 font-semibold">+12%</span>
+              <TrendingUp className="w-4 h-4 text-emerald-500" />
+              <span className="text-emerald-600 font-semibold">+12%</span>
               <span className="text-muted-foreground">vs mois dernier</span>
             </div>
           </div>
@@ -71,26 +67,22 @@ const SchoolStats = () => {
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true }}
           transition={{ duration: 0.5, delay: 0.1 }}
-          className="relative p-6 rounded-2xl overflow-hidden backdrop-blur-xl border border-white/20 group cursor-default"
-          style={{
-            background: "linear-gradient(135deg, rgba(168, 85, 247, 0.1) 0%, rgba(168, 85, 247, 0.05) 100%)",
-            boxShadow: "0 8px 32px 0 rgba(168, 85, 247, 0.1), inset 0 1px 1px rgba(255,255,255,0.2)"
-          }}
+          className="relative p-6 rounded-2xl overflow-hidden backdrop-blur-xl border border-white/20 group cursor-default bg-gradient-to-br from-purple-500/10 to-purple-600/5 shadow-2xl"
         >
           <div className="absolute inset-0 bg-gradient-to-br from-purple-500/5 via-transparent to-transparent rounded-2xl" />
           <div className="relative z-10">
             <div className="flex items-center gap-4 mb-4">
               <div className="w-12 h-12 rounded-xl backdrop-blur-md bg-gradient-to-br from-purple-400/30 to-purple-600/30 flex items-center justify-center border border-white/20 shadow-lg">
-                <Award className="w-6 h-6 text-purple-500" />
+                <Award className="w-6 h-6 text-purple-600" />
               </div>
               <div>
-                <p className="text-3xl font-bold bg-gradient-to-r from-purple-500 to-purple-600 bg-clip-text text-transparent">654</p>
+                <p className="text-3xl font-bold text-purple-600">654</p>
                 <p className="text-sm text-muted-foreground font-medium">PorteCV certifiés</p>
               </div>
             </div>
             <div className="flex items-center gap-2 text-sm">
-              <TrendingUp className="w-4 h-4 text-green-500" />
-              <span className="text-green-500 font-semibold">+8%</span>
+              <TrendingUp className="w-4 h-4 text-emerald-500" />
+              <span className="text-emerald-600 font-semibold">+8%</span>
               <span className="text-muted-foreground">vs mois dernier</span>
             </div>
           </div>
@@ -102,26 +94,22 @@ const SchoolStats = () => {
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true }}
           transition={{ duration: 0.5, delay: 0.2 }}
-          className="relative p-6 rounded-2xl overflow-hidden backdrop-blur-xl border border-white/20 group cursor-default"
-          style={{
-            background: "linear-gradient(135deg, rgba(34, 197, 94, 0.1) 0%, rgba(34, 197, 94, 0.05) 100%)",
-            boxShadow: "0 8px 32px 0 rgba(34, 197, 94, 0.1), inset 0 1px 1px rgba(255,255,255,0.2)"
-          }}
+          className="relative p-6 rounded-2xl overflow-hidden backdrop-blur-xl border border-white/20 group cursor-default bg-gradient-to-br from-emerald-500/10 to-emerald-600/5 shadow-2xl"
         >
-          <div className="absolute inset-0 bg-gradient-to-br from-green-500/5 via-transparent to-transparent rounded-2xl" />
+          <div className="absolute inset-0 bg-gradient-to-br from-emerald-500/5 via-transparent to-transparent rounded-2xl" />
           <div className="relative z-10">
             <div className="flex items-center gap-4 mb-4">
-              <div className="w-12 h-12 rounded-xl backdrop-blur-md bg-gradient-to-br from-green-400/30 to-green-600/30 flex items-center justify-center border border-white/20 shadow-lg">
-                <TrendingUp className="w-6 h-6 text-green-500" />
+              <div className="w-12 h-12 rounded-xl backdrop-blur-md bg-gradient-to-br from-emerald-400/30 to-emerald-600/30 flex items-center justify-center border border-white/20 shadow-lg">
+                <TrendingUp className="w-6 h-6 text-emerald-600" />
               </div>
               <div>
-                <p className="text-3xl font-bold bg-gradient-to-r from-green-500 to-green-600 bg-clip-text text-transparent">45%</p>
+                <p className="text-3xl font-bold text-emerald-600">45%</p>
                 <p className="text-sm text-muted-foreground font-medium">Taux d'insertion estimé</p>
               </div>
             </div>
             <div className="flex items-center gap-2 text-sm">
-              <TrendingUp className="w-4 h-4 text-green-500" />
-              <span className="text-green-500 font-semibold">+5%</span>
+              <TrendingUp className="w-4 h-4 text-emerald-500" />
+              <span className="text-emerald-600 font-semibold">+5%</span>
               <span className="text-muted-foreground">vs année dernière</span>
             </div>
           </div>
@@ -131,9 +119,7 @@ const SchoolStats = () => {
       {/* Charts Row */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
         {/* PorteCV by Level */}
-        <Card className="backdrop-blur-xl border-white/20" style={{
-          background: "linear-gradient(135deg, rgba(255,255,255,0.08) 0%, rgba(255,255,255,0.04) 100%)"
-        }}>
+        <Card className="backdrop-blur-xl border-white/20 bg-gradient-to-br from-white/8 to-white/4 shadow-2xl">
           <CardHeader>
             <CardTitle className="flex items-center gap-2 text-lg">
               <BarChart3 className="w-5 h-5 text-primary" />
@@ -151,7 +137,7 @@ const SchoolStats = () => {
                   className="flex items-center gap-4"
                 >
                   <span className="w-10 font-bold text-primary text-center">{item.niveau}</span>
-                  <div className="flex-1 bg-muted/40 rounded-lg h-8 overflow-hidden relative backdrop-blur-sm">
+                  <div className="flex-1 bg-muted/40 rounded-lg h-8 overflow-hidden relative backdrop-blur-sm border border-white/10">
                     <motion.div
                       initial={{ width: 0 }}
                       animate={{ width: `${(item.count / maxCount) * 100}%` }}
@@ -170,9 +156,7 @@ const SchoolStats = () => {
         </Card>
 
         {/* Certification by Filière */}
-        <Card className="backdrop-blur-xl border-white/20" style={{
-          background: "linear-gradient(135deg, rgba(255,255,255,0.08) 0%, rgba(255,255,255,0.04) 100%)"
-        }}>
+        <Card className="backdrop-blur-xl border-white/20 bg-gradient-to-br from-white/8 to-white/4 shadow-2xl">
           <CardHeader>
             <CardTitle className="flex items-center gap-2 text-lg">
               <Award className="w-5 h-5 text-primary" />
@@ -195,10 +179,10 @@ const SchoolStats = () => {
                       <Badge variant="secondary" className="text-xs font-semibold">
                         {item.certifies}/{item.total}
                       </Badge>
-                      <span className="font-bold bg-gradient-to-r from-accent to-accent/70 bg-clip-text text-transparent">{item.percentage}%</span>
+                      <span className="font-bold text-accent">{item.percentage}%</span>
                     </div>
                   </div>
-                  <div className="h-2.5 bg-muted/40 rounded-full overflow-hidden backdrop-blur-sm">
+                  <div className="h-2.5 bg-muted/40 rounded-full overflow-hidden backdrop-blur-sm border border-white/10">
                     <motion.div
                       initial={{ width: 0 }}
                       animate={{ width: `${item.percentage}%` }}
@@ -214,9 +198,7 @@ const SchoolStats = () => {
       </div>
 
       {/* Monthly Evolution */}
-      <Card className="backdrop-blur-xl border-white/20" style={{
-        background: "linear-gradient(135deg, rgba(255,255,255,0.08) 0%, rgba(255,255,255,0.04) 100%)"
-      }}>
+      <Card className="backdrop-blur-xl border-white/20 bg-gradient-to-br from-white/8 to-white/4 shadow-2xl">
         <CardHeader>
           <CardTitle className="flex items-center gap-2 text-lg">
             <Calendar className="w-5 h-5 text-primary" />
@@ -239,7 +221,7 @@ const SchoolStats = () => {
                     initial={{ height: 0 }}
                     animate={{ height: `${(item.consultations / maxConsultations) * 120}px` }}
                     transition={{ delay: 0.3 + index * 0.1, duration: 0.6 }}
-                    className="w-full bg-gradient-to-t from-primary via-primary to-primary/70 rounded-t-lg relative group cursor-pointer shadow-lg backdrop-blur-sm"
+                    className="w-full bg-gradient-to-t from-primary via-primary to-primary/70 rounded-t-lg relative group cursor-pointer shadow-lg backdrop-blur-sm border border-white/20"
                   >
                     <div className="absolute -top-6 left-1/2 -translate-x-1/2 opacity-0 group-hover:opacity-100 transition-opacity bg-foreground/90 text-background text-xs px-2 py-1 rounded whitespace-nowrap font-semibold">
                       {item.consultations}
