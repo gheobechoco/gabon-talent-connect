@@ -325,38 +325,38 @@ const Dashboard = () => {
           icon={<FileText />}
           color="blue"
           title="Mon PorteCV"
-          value="En cours"
-          subtitle="45% complété"
-          link="/student/portecv"
-          linkLabel="Continuer"
+          value={studentStats.portecvStatus === "published" ? "Publié ✓" : studentStats.portecvStatus === "draft" ? "Brouillon" : "Non créé"}
+          subtitle={studentStats.portecvStatus !== "none" ? `${studentStats.portecvCompletion}% complété` : "À créer"}
+          link={studentStats.portecvId ? `/portecv/edit/${studentStats.portecvId}` : "/student/portecv/create"}
+          linkLabel={studentStats.portecvStatus === "none" ? "Créer" : "Continuer"}
           delay={0}
         />
         <StatCard
           icon={<Briefcase />}
           color="orange"
           title="Candidatures"
-          value={0}
+          value={studentStats.applications}
           subtitle="Envoyées"
-          link="/jobs"
-          linkLabel="Voir les offres"
+          link="/dashboard/applications"
+          linkLabel="Voir"
           delay={0.1}
         />
         <StatCard
           icon={<Award />}
           color="green"
           title="Certifications"
-          value={0}
-          subtitle="Obtenues"
-          link="/certifications/request"
-          linkLabel="Demander"
+          value={studentStats.certifications}
+          subtitle="Validées"
+          link="/student/certifications"
+          linkLabel="Voir"
           delay={0.2}
         />
         <StatCard
           icon={<Star />}
           color="gold"
           title="Score Profil"
-          value="—"
-          subtitle="Complétez votre profil"
+          value={studentStats.portecvCompletion > 0 ? `${studentStats.portecvCompletion}%` : "—"}
+          subtitle={studentStats.portecvCompletion >= 80 ? "Excellent !" : "Complétez votre profil"}
           delay={0.3}
         />
       </div>
