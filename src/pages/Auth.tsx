@@ -229,7 +229,7 @@ const Auth = () => {
                       {errors.email && <p className="text-sm text-red-300">{errors.email}</p>}
                     </div>
                     <div className="space-y-2">
-                      <Label htmlFor="login-password" className="text-primary-foreground/80">Mot de passe</Label>
+                      <Label htmlFor="login-password" className="text-primary-foreground/80">{t("auth.password")}</Label>
                       <div className="relative">
                         <Lock className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-primary-foreground/40" />
                         <Input 
