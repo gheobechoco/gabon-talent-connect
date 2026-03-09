@@ -275,7 +275,7 @@ const Auth = () => {
 
                     <div className="grid grid-cols-2 gap-3">
                       <div className="space-y-2">
-                        <Label htmlFor="firstName" className="text-primary-foreground/80">Prénom</Label>
+                        <Label htmlFor="firstName" className="text-primary-foreground/80">{t("auth.firstname")}</Label>
                         <Input 
                           id="firstName" 
                           placeholder="Jean" 
