@@ -100,13 +100,15 @@ const StudentDashboard = () => {
         // Fetch PorteCV
         const { data: portecvData } = await supabase
           .from("portecv")
-          .select("*")
+          .select("*, student_id")
           .eq("student_id", studentData.id)
           .order("created_at", { ascending: false })
           .limit(1)
           .single();
 
-        setPortecv(portecvData);
+        if (portecvData) {
+          setPortecv({ ...portecvData, student_id: studentData.id });
+        }
 
         // Fetch applications with job details
         const { data: applicationsData } = await supabase
