@@ -263,8 +263,8 @@ const Auth = () => {
                           <Camera className="w-4 h-4 text-primary-foreground" />
                         </div>
                         <div>
-                          <h3 className="text-sm font-semibold text-primary-foreground">Photo de profil</h3>
-                          <p className="text-xs text-primary-foreground/50">Visible sur votre dashboard</p>
+                        <h3 className="text-sm font-semibold text-primary-foreground">{t("auth.avatar.title")}</h3>
+                          <p className="text-xs text-primary-foreground/50">{t("auth.avatar.subtitle")}</p>
                         </div>
                       </div>
                       <AvatarPicker3D
