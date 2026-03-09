@@ -294,9 +294,9 @@ const StudentDashboard = () => {
               <CardHeader className="bg-gradient-to-r from-primary/10 to-accent/10">
                 <CardTitle className="flex items-center gap-2">
                   <FileText className="h-5 w-5" />
-                  Mon PorteCV
+                  {t("dashboard.myportecv")}
                 </CardTitle>
-                <CardDescription>Gérez votre portfolio professionnel</CardDescription>
+                <CardDescription>{t("dashboard.manage")}</CardDescription>
               </CardHeader>
               <CardContent className="p-6">
                 {portecv ? (
