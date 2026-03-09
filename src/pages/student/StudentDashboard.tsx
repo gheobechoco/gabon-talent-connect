@@ -303,37 +303,37 @@ const StudentDashboard = () => {
                   <div className="space-y-4">
                     <div className="flex items-center justify-between">
                       <div>
-                        <h4 className="font-semibold text-lg">{portecv.title || "Mon PorteCV"}</h4>
+                        <h4 className="font-semibold text-lg">{portecv.title || t("dashboard.myportecv")}</h4>
                         <p className="text-sm text-muted-foreground">
-                          {portecv.is_public ? "✅ Publié" : "📝 Brouillon"}
+                          {portecv.is_public ? `✅ ${t("dashboard.published")}` : `📝 ${t("dashboard.draft")}`}
                         </p>
                       </div>
                       <Badge variant={portecv.completion_percentage === 100 ? "default" : "secondary"}>
-                        {portecv.completion_percentage || 0}% complété
+                        {portecv.completion_percentage || 0}% {t("dashboard.completed")}
                       </Badge>
                     </div>
                     <Progress value={portecv.completion_percentage || 0} className="h-2" />
                     <div className="flex gap-2">
                       <Button onClick={() => navigate(`/portecv/edit/${portecv.id}`)} variant="outline" className="gap-2">
                         <Edit className="h-4 w-4" />
-                        Modifier
+                        {t("dashboard.edit")}
                       </Button>
                       <Button onClick={() => navigate(`/portecv/${portecv.id}`)} variant="outline" className="gap-2">
                         <Eye className="h-4 w-4" />
-                        Voir
+                        {t("dashboard.view")}
                       </Button>
                     </div>
                   </div>
                 ) : (
                   <div className="text-center py-8">
                     <FileText className="h-16 w-16 mx-auto text-muted-foreground/50 mb-4" />
-                    <h4 className="font-semibold mb-2">Vous n'avez pas encore de PorteCV</h4>
+                    <h4 className="font-semibold mb-2">{t("dashboard.noportecv")}</h4>
                     <p className="text-sm text-muted-foreground mb-4">
-                      Créez votre portfolio numérique pour vous démarquer
+                      {t("dashboard.createportecv.desc")}
                     </p>
                     <Button onClick={() => navigate("/portecv/create")} className="gap-2">
                       <Plus className="h-4 w-4" />
-                      Créer mon PorteCV
+                      {t("cta.createportecv")}
                     </Button>
                   </div>
                 )}
