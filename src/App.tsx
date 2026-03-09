@@ -134,7 +134,7 @@ const App = () => (
             <Route path="/school/students" element={<RequireAuth><RequireRole allowedRoles={["school"]}><SchoolStudents /></RequireRole></RequireAuth>} />
             <Route path="/school/students/import" element={<RequireAuth><RequireRole allowedRoles={["school"]}><StudentImport /></RequireRole></RequireAuth>} />
             <Route path="/school/certifications" element={<RequireAuth><RequireRole allowedRoles={["school"]}><SchoolCertifications /></RequireRole></RequireAuth>} />
-            <Route path="/school/statistics" element={<RequireAuth><RequireRole allowedRoles={["school"]}><EspaceEcole /></RequireRole></RequireAuth>} />
+            <Route path="/school/statistics" element={<RequireAuth><RequireRole allowedRoles={["school"]}><SchoolStatistics /></RequireRole></RequireAuth>} />
 
             {/* ═══════ Autres routes protégées ═══════ */}
             <Route path="/publier-annonce" element={<RequireAuth><PublierAnnonce /></RequireAuth>} />
