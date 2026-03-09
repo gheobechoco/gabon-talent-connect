@@ -32,6 +32,7 @@ const PorteCVCreate = () => {
   const { user, profile, isLoading } = useAuth();
   const navigate = useNavigate();
   const { toast } = useToast();
+  const { fireConfetti, fireSideConfetti } = useConfetti();
 
   const [currentStep, setCurrentStep] = useState(1);
   const [completedSteps, setCompletedSteps] = useState<number[]>([]);
