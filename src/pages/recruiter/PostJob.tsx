@@ -181,8 +181,8 @@ const PostJob = () => {
         </div>
 
         {/* Steps indicator */}
-        <div className="flex items-center justify-center gap-8 mb-8">
-          {steps.map((step, i) => {
+        <div className="flex items-center justify-center gap-4 sm:gap-8 mb-8">
+          {steps.filter(s => visibility === "standard" ? s.id <= 3 : true).map((step) => {
             const StepIcon = step.icon;
             const isCompleted = currentStep > step.id;
             const isActive = currentStep === step.id;
