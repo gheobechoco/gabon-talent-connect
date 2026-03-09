@@ -110,6 +110,7 @@ const App = () => (
             
             {/* Autres routes étudiant */}
             <Route path="/dashboard/applications" element={<RequireAuth><Applications /></RequireAuth>} />
+            <Route path="/student/certifications" element={<RequireAuth><RequireRole allowedRoles={["student"]}><StudentCertifications /></RequireRole></RequireAuth>} />
             <Route path="/certifications/request" element={<RequireAuth><RequireRole allowedRoles={["student"]}><CertificationRequest /></RequireRole></RequireAuth>} />
             <Route path="/settings" element={<RequireAuth><StudentSettings /></RequireAuth>} />
 
