@@ -299,8 +299,8 @@ const PorteCVCreate = () => {
         description: "Votre profil est maintenant visible par les recruteurs" 
       });
 
-      // Redirect to public preview page
-      navigate(`/portecv/${portecv.id}`);
+      // Redirect to success page with CTAs
+      navigate(`/student/portecv/success/${portecv.id}`);
     } catch (error: any) {
       console.error("Publish error:", error);
       toast({ 
