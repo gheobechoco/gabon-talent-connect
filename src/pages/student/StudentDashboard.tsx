@@ -35,6 +35,7 @@ interface ProfileData {
 
 interface PorteCVData {
   id: string;
+  student_id: string;
   title: string | null;
   completion_percentage: number | null;
   status: string | null;
@@ -100,13 +101,15 @@ const StudentDashboard = () => {
         // Fetch PorteCV
         const { data: portecvData } = await supabase
           .from("portecv")
-          .select("*")
+          .select("*, student_id")
           .eq("student_id", studentData.id)
           .order("created_at", { ascending: false })
           .limit(1)
           .single();
 
-        setPortecv(portecvData);
+        if (portecvData) {
+          setPortecv({ ...portecvData, student_id: studentData.id });
+        }
 
         // Fetch applications with job details
         const { data: applicationsData } = await supabase
@@ -331,7 +334,7 @@ const StudentDashboard = () => {
                     <div className="flex gap-2 pt-2">
                       {portecv.is_public ? (
                         <>
-                          <Button onClick={() => navigate(`/portecv/${portecv.id}`)} className="gap-2 flex-1">
+                          <Button onClick={() => navigate(`/portecv/${portecv.student_id}`)} className="gap-2 flex-1">
                             <Eye className="h-4 w-4" />
                             {t("dashboard.view")}
                           </Button>
