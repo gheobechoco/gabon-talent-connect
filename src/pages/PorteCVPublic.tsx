@@ -129,6 +129,7 @@ const PorteCVPublic = () => {
   const navigate = useNavigate();
   const [data, setData] = useState<PorteCVData | null>(null);
   const [loading, setLoading] = useState(true);
+  const [showLoading, setShowLoading] = useState(true);
   const [isOwner, setIsOwner] = useState(false);
   const [portecvId, setPortecvId] = useState<string | null>(null);
 
