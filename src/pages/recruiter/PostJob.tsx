@@ -173,10 +173,10 @@ const PostJob = () => {
         {/* Title */}
         <div className="mb-6">
           <h1 className="text-2xl font-bold text-foreground">
-            {currentStep === 3 ? "Récapitulatif & Validation" : currentStep === 2 ? "Profil du Candidat" : "Nouvelle Annonce"}
+            {currentStep === 4 ? "Paiement" : currentStep === 3 ? "Récapitulatif & Validation" : currentStep === 2 ? "Profil du Candidat" : "Nouvelle Annonce"}
           </h1>
           <p className="text-muted-foreground text-sm">
-            {currentStep === 3 ? "Vérifiez les détails avant la mise en ligne." : currentStep === 2 ? "Définissez le profil idéal pour ce poste." : "Complétez les informations pour attirer les meilleurs talents."}
+            {currentStep === 4 ? `Finalisez le paiement de votre annonce ${visibility === "premium" ? "Premium" : "VIP"}.` : currentStep === 3 ? "Vérifiez les détails avant la mise en ligne." : currentStep === 2 ? "Définissez le profil idéal pour ce poste." : "Complétez les informations pour attirer les meilleurs talents."}
           </p>
         </div>
 
