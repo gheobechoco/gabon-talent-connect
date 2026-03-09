@@ -327,7 +327,7 @@ const Auth = () => {
                     </div>
                     
                     <div className="space-y-3">
-                      <Label className="text-primary-foreground/80">Je suis un(e)</Label>
+                      <Label className="text-primary-foreground/80">{t("auth.role.label")}</Label>
                       <RadioGroup value={selectedRole} onValueChange={(value) => setSelectedRole(value as RoleType)} className="grid grid-cols-1 gap-2">
                         {roleOptions.map((option) => (
                           <label 
