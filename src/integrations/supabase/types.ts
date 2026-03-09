@@ -314,6 +314,36 @@ export type Database = {
           },
         ]
       }
+      notifications: {
+        Row: {
+          content: string
+          created_at: string | null
+          id: string
+          link: string | null
+          read: boolean | null
+          type: string
+          user_id: string
+        }
+        Insert: {
+          content: string
+          created_at?: string | null
+          id?: string
+          link?: string | null
+          read?: boolean | null
+          type: string
+          user_id: string
+        }
+        Update: {
+          content?: string
+          created_at?: string | null
+          id?: string
+          link?: string | null
+          read?: boolean | null
+          type?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
       order_items: {
         Row: {
           created_at: string | null
@@ -793,6 +823,133 @@ export type Database = {
             referencedColumns: ["id"]
           },
         ]
+      }
+      testimonies: {
+        Row: {
+          author_avatar: string | null
+          author_company: string | null
+          author_name: string
+          author_role: string
+          content: string
+          created_at: string | null
+          id: string
+          rating: number | null
+          status: string | null
+          student_id: string
+        }
+        Insert: {
+          author_avatar?: string | null
+          author_company?: string | null
+          author_name: string
+          author_role: string
+          content: string
+          created_at?: string | null
+          id?: string
+          rating?: number | null
+          status?: string | null
+          student_id: string
+        }
+        Update: {
+          author_avatar?: string | null
+          author_company?: string | null
+          author_name?: string
+          author_role?: string
+          content?: string
+          created_at?: string | null
+          id?: string
+          rating?: number | null
+          status?: string | null
+          student_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "testimonies_student_id_fkey"
+            columns: ["student_id"]
+            isOneToOne: false
+            referencedRelation: "students"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      testimony_requests: {
+        Row: {
+          company: string | null
+          created_at: string | null
+          id: string
+          message: string | null
+          requester_email: string
+          requester_name: string
+          requester_role: string
+          responded_at: string | null
+          status: string | null
+          student_id: string
+          testimony_id: string | null
+          token: string | null
+        }
+        Insert: {
+          company?: string | null
+          created_at?: string | null
+          id?: string
+          message?: string | null
+          requester_email: string
+          requester_name: string
+          requester_role: string
+          responded_at?: string | null
+          status?: string | null
+          student_id: string
+          testimony_id?: string | null
+          token?: string | null
+        }
+        Update: {
+          company?: string | null
+          created_at?: string | null
+          id?: string
+          message?: string | null
+          requester_email?: string
+          requester_name?: string
+          requester_role?: string
+          responded_at?: string | null
+          status?: string | null
+          student_id?: string
+          testimony_id?: string | null
+          token?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "testimony_requests_student_id_fkey"
+            columns: ["student_id"]
+            isOneToOne: false
+            referencedRelation: "students"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      user_preferences: {
+        Row: {
+          created_at: string | null
+          id: string
+          language: string | null
+          theme: string | null
+          updated_at: string | null
+          user_id: string
+        }
+        Insert: {
+          created_at?: string | null
+          id?: string
+          language?: string | null
+          theme?: string | null
+          updated_at?: string | null
+          user_id: string
+        }
+        Update: {
+          created_at?: string | null
+          id?: string
+          language?: string | null
+          theme?: string | null
+          updated_at?: string | null
+          user_id?: string
+        }
+        Relationships: []
       }
       user_roles: {
         Row: {
