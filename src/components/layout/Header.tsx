@@ -5,6 +5,9 @@ import { Link, useNavigate } from "react-router-dom";
 import { useAuth } from "@/contexts/AuthContext";
 import { useCart } from "@/hooks/useCart";
 import { Badge } from "@/components/ui/badge";
+import { NotificationBell } from "@/components/notifications/NotificationBell";
+import { ThemeToggle } from "@/components/ui/ThemeToggle";
+import { LanguageToggle } from "@/components/ui/LanguageToggle";
 
 const Header = () => {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
@@ -64,7 +67,7 @@ const Header = () => {
   };
 
   return (
-    <header className="sticky top-0 z-50 bg-card/95 backdrop-blur-sm border-b border-border">
+    <header className="sticky top-0 z-50 bg-white/10 dark:bg-gray-900/10 backdrop-blur-md border-b border-white/20 dark:border-gray-700/20 shadow-sm">
       <div className="container mx-auto px-4">
         <div className="flex items-center justify-between h-16 lg:h-20">
           {/* Logo */}
@@ -92,12 +95,14 @@ const Header = () => {
           </nav>
 
           {/* Desktop CTA */}
-          <div className="hidden lg:flex items-center gap-3">
+          <div className="hidden lg:flex items-center gap-2">
+            <ThemeToggle />
+            <LanguageToggle />
             {user ? (
               <>
                 {primaryRole === "recruiter" && (
                   <Link to="/checkout" className="relative">
-                    <Button variant="ghost" size="icon">
+                    <Button variant="ghost" size="icon" className="backdrop-blur-sm bg-white/5 hover:bg-white/10 border border-white/10">
                       <ShoppingCart className="w-5 h-5" />
                       {itemCount > 0 && (
                         <Badge className="absolute -top-1 -right-1 h-5 w-5 p-0 flex items-center justify-center text-xs">
@@ -107,8 +112,9 @@ const Header = () => {
                     </Button>
                   </Link>
                 )}
+                <NotificationBell />
                 <Link to={primaryRole === "recruiter" ? "/recruiter/dashboard" : primaryRole === "school" ? "/school/dashboard" : "/student/dashboard"}>
-                  <Button variant="outline" size="sm" className="gap-2">
+                  <Button variant="outline" size="sm" className="gap-2 backdrop-blur-sm bg-white/5 hover:bg-white/10 border border-white/10">
                     {primaryRole === "student" && <User className="w-4 h-4" />}
                     {primaryRole === "recruiter" && <Building2 className="w-4 h-4" />}
                     {primaryRole === "school" && <GraduationCap className="w-4 h-4" />}
