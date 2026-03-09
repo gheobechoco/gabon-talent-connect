@@ -301,7 +301,143 @@ const SearchBar = ({ variant = "default" }: SearchBarProps) => {
   );
 };
 
-/* ── Suggestion Row Component ── */
+/* ── No Results Fallback ── */
+const featuredPorteCVs = [
+  { name: "Marie Ndong", title: "Master Informatique", school: "ESTIC", score: 99, photo: "https://images.unsplash.com/photo-1573497019940-1c28c88b4f3e?w=80" },
+  { name: "Geoff Mouelet", title: "Développement Web", school: "ESTIC", score: 97, photo: "https://images.unsplash.com/photo-1500648767791-00dcc994a43e?w=80" },
+  { name: "Sandra Moussodji", title: "Marketing Digital", school: "SUP DE COM", score: 96, photo: "https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=80" },
+];
+
+const relatedFeatures: Record<string, { icon: React.ReactNode; label: string; desc: string }[]> = {
+  default: [
+    { icon: <Trophy className="w-5 h-5" />, label: "Top 25 Profils", desc: "Découvrez les meilleurs talents certifiés" },
+    { icon: <Briefcase className="w-5 h-5" />, label: "Offres d'emploi", desc: "Parcourez les offres disponibles au Gabon" },
+    { icon: <GraduationCap className="w-5 h-5" />, label: "Écoles Partenaires", desc: "Explorez nos écoles et formations" },
+  ],
+};
+
+const NoResultsFallback = ({ keyword, onSuggestionClick }: { keyword: string; onSuggestionClick: (l: string) => void }) => {
+  const [voted, setVoted] = useState(false);
+  const [voteCount, setVoteCount] = useState(Math.floor(Math.random() * 12) + 3);
+
+  const handleVote = (e: React.MouseEvent) => {
+    e.stopPropagation();
+    if (!voted) {
+      setVoted(true);
+      setVoteCount(c => c + 1);
+    }
+  };
+
+  return (
+    <div className="p-3 space-y-4">
+      {/* Header message */}
+      <div className="text-center py-2">
+        <Search className="w-7 h-7 mx-auto mb-2 text-muted-foreground/40" />
+        <p className="text-sm font-medium text-foreground">
+          Aucun résultat pour « <span className="text-primary font-semibold">{keyword}</span> »
+        </p>
+        <p className="text-xs text-muted-foreground mt-0.5">Voici ce qui pourrait vous intéresser</p>
+      </div>
+
+      {/* Top 3 Popular PorteCVs */}
+      <div>
+        <div className="flex items-center gap-2 px-1 pb-2 text-xs font-semibold text-muted-foreground uppercase tracking-wider">
+          <Star className="w-3.5 h-3.5" />
+          PorteCVs les plus populaires
+        </div>
+        <div className="space-y-1">
+          {featuredPorteCVs.map((p, i) => (
+            <motion.button
+              key={i}
+              whileHover={{ x: 4 }}
+              transition={{ type: "spring" as const, stiffness: 400, damping: 25 }}
+              onClick={() => onSuggestionClick(p.name)}
+              className="w-full flex items-center gap-3 px-3 py-2.5 rounded-lg hover:bg-muted transition-colors group text-left"
+            >
+              <div className="relative flex-shrink-0">
+                <img src={p.photo} alt={p.name} className="w-9 h-9 rounded-full object-cover ring-2 ring-border" />
+                <div className="absolute -top-1 -right-1 w-4 h-4 rounded-full bg-accent text-accent-foreground flex items-center justify-center text-[9px] font-bold">
+                  {i + 1}
+                </div>
+              </div>
+              <div className="flex-1 min-w-0">
+                <p className="text-sm font-medium text-foreground truncate">{p.name}</p>
+                <p className="text-xs text-muted-foreground truncate">{p.title} · {p.school}</p>
+              </div>
+              <Badge variant="secondary" className="text-[10px] px-1.5 py-0 bg-primary/10 text-primary font-semibold">
+                {p.score}%
+              </Badge>
+              <ArrowRight className="w-3.5 h-3.5 text-muted-foreground opacity-0 group-hover:opacity-100 transition-opacity" />
+            </motion.button>
+          ))}
+        </div>
+      </div>
+
+      <div className="h-px bg-border mx-1" />
+
+      {/* Related Features */}
+      <div>
+        <div className="flex items-center gap-2 px-1 pb-2 text-xs font-semibold text-muted-foreground uppercase tracking-wider">
+          <Lightbulb className="w-3.5 h-3.5" />
+          À découvrir
+        </div>
+        <div className="grid grid-cols-3 gap-2">
+          {relatedFeatures.default.map((f, i) => (
+            <motion.button
+              key={i}
+              whileHover={{ y: -2 }}
+              onClick={() => onSuggestionClick(f.label)}
+              className="flex flex-col items-center gap-1.5 p-3 rounded-lg border border-border hover:border-primary/30 hover:bg-primary/5 transition-all text-center group"
+            >
+              <div className="w-10 h-10 rounded-xl bg-primary/10 text-primary flex items-center justify-center group-hover:bg-primary/20 transition-colors">
+                {f.icon}
+              </div>
+              <span className="text-xs font-medium text-foreground leading-tight">{f.label}</span>
+              <span className="text-[10px] text-muted-foreground leading-tight hidden sm:block">{f.desc}</span>
+            </motion.button>
+          ))}
+        </div>
+      </div>
+
+      <div className="h-px bg-border mx-1" />
+
+      {/* Vote / Feature Request */}
+      <motion.div
+        initial={{ opacity: 0, y: 6 }}
+        animate={{ opacity: 1, y: 0 }}
+        className={`rounded-xl border-2 border-dashed p-4 text-center transition-colors ${
+          voted ? "border-primary/40 bg-primary/5" : "border-border hover:border-primary/20"
+        }`}
+      >
+        <Lightbulb className={`w-6 h-6 mx-auto mb-1.5 ${voted ? "text-primary" : "text-muted-foreground/50"}`} />
+        <p className="text-sm font-medium text-foreground">
+          {voted
+            ? "Merci pour votre vote ! 🎉"
+            : <>On n'a pas encore « <span className="text-primary">{keyword}</span> »</>
+          }
+        </p>
+        <p className="text-xs text-muted-foreground mt-0.5 mb-3">
+          {voted
+            ? `${voteCount} personnes souhaitent cette fonctionnalité`
+            : "Votez pour qu'on le développe en priorité !"
+          }
+        </p>
+        <Button
+          size="sm"
+          variant={voted ? "outline" : "default"}
+          onClick={handleVote}
+          disabled={voted}
+          className="gap-2"
+        >
+          <ThumbsUp className={`w-4 h-4 ${voted ? "fill-primary text-primary" : ""}`} />
+          {voted ? `Voté · ${voteCount}` : `Voter pour cette idée (${voteCount})`}
+        </Button>
+      </motion.div>
+    </div>
+  );
+};
+
+
 const SuggestionRow = ({
   suggestion,
   onClick,
