@@ -11,6 +11,7 @@ import { useAuth } from "@/contexts/AuthContext";
 import { useToast } from "@/hooks/use-toast";
 import Header from "@/components/layout/Header";
 import Footer from "@/components/layout/Footer";
+import AvatarPicker3D from "@/components/auth/AvatarPicker3D";
 import { User, Building2, GraduationCap, Mail, Lock, UserPlus, LogIn } from "lucide-react";
 import { z } from "zod";
 
