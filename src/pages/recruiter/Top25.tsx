@@ -4,7 +4,48 @@ import { Link } from "react-router-dom";
 import Header from "@/components/layout/Header";
 import Footer from "@/components/layout/Footer";
 import { Badge } from "@/components/ui/badge";
-import { Search, Star, ChevronDown, ChevronUp, X, CheckCircle2, MapPin, Eye, Play, Globe, School } from "lucide-react";
+import { Search, Star, ChevronDown, ChevronUp, X, CheckCircle2, Eye, Play, Globe, School, GraduationCap, Award, Users } from "lucide-react";
+
+// Import des logos d'écoles
+import SupComLogo from "@/assets/Ecole-img/Sup-Com-Logo.jpg";
+import ESCOMLogo from "@/assets/Ecole-img/ES-COM-Logo.jpg";
+import UOBLogo from "@/assets/Ecole-img/UOB-Logo.webp";
+import SupManagementLogo from "@/assets/Ecole-img/SupManagement.png";
+import ISTALogo from "@/assets/Ecole-img/ISTA-Logo.jpg";
+import AUMLogo from "@/assets/Ecole-img/AUM-Logo.jpg";
+import BBSLogo from "@/assets/Ecole-img/BBS-Logo.jpg";
+import EMLogo from "@/assets/Ecole-img/EM-Gabon-Logo.jpg";
+import ESGILogo from "@/assets/Ecole-img/ESGI-Logo.png";
+import UPSLogo from "@/assets/Ecole-img/UPS-Logo.jpg";
+
+// Mapping des écoles avec leurs logos
+const schoolLogos: Record<string, string> = {
+  "ESTIC": ESGILogo,
+  "INSG": UOBLogo,
+  "SUP DE COM": SupComLogo,
+  "IPM": SupManagementLogo,
+  "ES-COM": ESCOMLogo,
+  "UOB": UOBLogo,
+  "ISTA": ISTALogo,
+  "AUM": AUMLogo,
+  "BBS": BBSLogo,
+  "EM": EMLogo,
+  "UPS": UPSLogo,
+};
+
+// Liste des écoles partenaires pour le carousel
+const partnerSchools = [
+  { name: "SUP DE COM", logo: SupComLogo, students: 45 },
+  { name: "ES-COM", logo: ESCOMLogo, students: 38 },
+  { name: "UOB", logo: UOBLogo, students: 120 },
+  { name: "SUP Management", logo: SupManagementLogo, students: 32 },
+  { name: "ISTA", logo: ISTALogo, students: 28 },
+  { name: "AUM Gabon", logo: AUMLogo, students: 22 },
+  { name: "BBS", logo: BBSLogo, students: 18 },
+  { name: "EM Gabon", logo: EMLogo, students: 15 },
+  { name: "ESGI", logo: ESGILogo, students: 42 },
+  { name: "UPS", logo: UPSLogo, students: 35 },
+];
 
 interface ProfileData {
   id: string;
@@ -67,9 +108,9 @@ const getFlagEmoji = (code: string) => {
 };
 
 const getScoreColor = (s: number) => {
-  if (s >= 90) return "text-emerald-600 bg-emerald-50";
-  if (s >= 80) return "text-blue-600 bg-blue-50";
-  return "text-amber-600 bg-amber-50";
+  if (s >= 90) return "text-emerald-600 bg-emerald-50 dark:bg-emerald-950/50 dark:text-emerald-400";
+  if (s >= 80) return "text-blue-600 bg-blue-50 dark:bg-blue-950/50 dark:text-blue-400";
+  return "text-amber-600 bg-amber-50 dark:bg-amber-950/50 dark:text-amber-400";
 };
 
 const Top25 = () => {
@@ -118,44 +159,52 @@ const Top25 = () => {
       viewport={{ once: true }}
       transition={{ duration: 0.4, delay: i * 0.06 }}
       whileHover={{ y: -4 }}
-      className="bg-card rounded-[20px] shadow-md hover:shadow-xl transition-all border border-border overflow-hidden"
+      className="bg-card rounded-2xl shadow-md hover:shadow-xl transition-all border border-border overflow-hidden group"
     >
       <div className="p-5">
         <div className="flex items-start gap-4">
+          {/* Photo avec ring de certification */}
           <div className="relative shrink-0">
-            <div className="w-16 h-16 rounded-full overflow-hidden border-[3px] border-card shadow-md">
+            <div className={`w-16 h-16 rounded-full overflow-hidden border-[3px] ${p.certifie ? 'border-accent ring-2 ring-accent/30' : 'border-card'} shadow-md`}>
               <img src={p.photo} alt={p.nom} className="w-full h-full object-cover" />
             </div>
             {p.video && (
-              <div className="absolute -bottom-1 -right-1 w-6 h-6 rounded-full bg-primary text-primary-foreground flex items-center justify-center">
+              <div className="absolute -bottom-1 -right-1 w-6 h-6 rounded-full bg-primary text-primary-foreground flex items-center justify-center shadow-lg">
                 <Play className="w-3 h-3 fill-current" />
               </div>
             )}
           </div>
+
           <div className="flex-1 min-w-0">
             <div className="flex items-start justify-between gap-2">
               <div>
-                <h3 className="font-bold text-foreground text-base leading-tight">{p.nom}</h3>
-                <p className="text-sm text-primary">{p.filiere}</p>
+                <h3 className="font-bold text-foreground text-base leading-tight group-hover:text-primary transition-colors">{p.nom}</h3>
+                <p className="text-sm text-primary font-medium">{p.filiere}</p>
                 {p.ecole && (
-                  <p className="text-xs text-muted-foreground flex items-center gap-1 mt-0.5">
-                    <School className="w-3 h-3" /> {p.ecole}
-                  </p>
+                  <div className="flex items-center gap-1.5 mt-1">
+                    {schoolLogos[p.ecole] ? (
+                      <img src={schoolLogos[p.ecole]} alt={p.ecole} className="w-4 h-4 rounded object-contain" />
+                    ) : (
+                      <School className="w-3.5 h-3.5 text-muted-foreground" />
+                    )}
+                    <span className="text-xs text-muted-foreground">{p.ecole}</span>
+                  </div>
                 )}
               </div>
               {p.certifie && (
-                <Badge className="bg-foreground text-background border-0 text-[10px] gap-1 px-2 py-0.5 rounded-full shrink-0">
+                <Badge className="bg-accent text-accent-foreground border-0 text-[10px] gap-1 px-2 py-0.5 rounded-full shrink-0 shadow-sm">
                   <CheckCircle2 className="w-3 h-3" /> Certifié
                 </Badge>
               )}
             </div>
-            <div className="flex gap-3 mt-2 text-[11px] text-muted-foreground">
-              <span className="bg-muted px-2 py-0.5 rounded-lg">{p.stats.competences} COMPÉTENCES</span>
-              <span className="bg-muted px-2 py-0.5 rounded-lg">{p.stats.projets} PROJETS</span>
+            <div className="flex gap-2 mt-2 text-[11px] text-muted-foreground">
+              <span className="bg-muted px-2 py-0.5 rounded-lg">{p.stats.competences} compétences</span>
+              <span className="bg-muted px-2 py-0.5 rounded-lg">{p.stats.projets} projets</span>
             </div>
           </div>
         </div>
 
+        {/* Langues */}
         <div className="mt-4">
           <div className="flex items-center gap-1.5 mb-2">
             <Globe className="w-3.5 h-3.5 text-muted-foreground" />
@@ -171,23 +220,25 @@ const Top25 = () => {
           </div>
         </div>
 
+        {/* Expérience */}
         {p.experiences && p.experiences.length > 0 && (
-          <div className="mt-3 p-3 bg-muted/50 rounded-xl">
+          <div className="mt-3 p-3 bg-gradient-to-br from-muted/50 to-muted/30 rounded-xl border border-border/50">
             <p className="text-[11px] font-semibold text-muted-foreground uppercase tracking-wider mb-1">Expérience</p>
             <p className="text-xs font-medium text-foreground">{p.experiences[0].titre}</p>
             <p className="text-[11px] text-muted-foreground">{p.experiences[0].poste} • {p.experiences[0].periode}</p>
             {p.experiences[0].resultat && (
-              <span className="text-[11px] text-emerald-600 font-medium">{p.experiences[0].resultat}</span>
+              <span className="text-[11px] text-emerald-600 dark:text-emerald-400 font-medium">{p.experiences[0].resultat}</span>
             )}
           </div>
         )}
       </div>
 
+      {/* Footer */}
       <div className="px-5 pb-4 pt-2 border-t border-border flex items-center justify-between">
         <span className={`text-sm font-bold px-3 py-1 rounded-full ${getScoreColor(p.score)}`}>{p.score}%</span>
         <Link to={p.lien}>
-          <button className="px-4 py-2 rounded-full bg-foreground text-background text-xs font-medium hover:bg-foreground/90 transition-colors flex items-center gap-1.5">
-            <Eye className="w-3.5 h-3.5" /> Voir le PorteCV
+          <button className="px-4 py-2 rounded-full bg-primary text-primary-foreground text-xs font-medium hover:bg-primary/90 transition-colors flex items-center gap-1.5 shadow-sm">
+            <Eye className="w-3.5 h-3.5" /> Voir PorteCV
           </button>
         </Link>
       </div>
@@ -198,15 +249,86 @@ const Top25 = () => {
     <div className="min-h-screen bg-muted/30 flex flex-col">
       <Header />
       <main className="flex-1">
-        {/* Hero */}
-        <section className="gradient-hero text-primary-foreground py-10 text-center">
+        {/* Hero amélioré */}
+        <section className="gradient-hero text-primary-foreground py-12 md:py-16">
+          <div className="container mx-auto px-4 text-center">
+            <motion.div
+              initial={{ opacity: 0, y: 20 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.5 }}
+            >
+              <div className="inline-flex items-center gap-2 bg-accent/20 text-accent px-4 py-1.5 rounded-full text-xs font-semibold mb-4">
+                <Award className="w-4 h-4" />
+                PorteCVs certifiés par niveau
+              </div>
+              <h1 className="font-display text-3xl md:text-5xl font-bold mb-4">
+                Les <span className="text-accent">25</span> Meilleurs PorteCV
+              </h1>
+              <p className="text-sm md:text-base text-primary-foreground/80 max-w-xl mx-auto">
+                Découvrez les talents les plus prometteurs du Gabon, certifiés par leurs écoles partenaires
+              </p>
+            </motion.div>
+
+            {/* Stats rapides */}
+            <motion.div 
+              initial={{ opacity: 0, y: 20 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.5, delay: 0.2 }}
+              className="flex justify-center gap-6 md:gap-12 mt-8"
+            >
+              <div className="text-center">
+                <div className="text-2xl md:text-3xl font-bold text-accent">25</div>
+                <div className="text-xs text-primary-foreground/70">Talents</div>
+              </div>
+              <div className="text-center">
+                <div className="text-2xl md:text-3xl font-bold text-accent">10+</div>
+                <div className="text-xs text-primary-foreground/70">Écoles</div>
+              </div>
+              <div className="text-center">
+                <div className="text-2xl md:text-3xl font-bold text-accent">100%</div>
+                <div className="text-xs text-primary-foreground/70">Certifiés</div>
+              </div>
+            </motion.div>
+          </div>
+        </section>
+
+        {/* Écoles Partenaires */}
+        <section className="py-8 bg-card border-b border-border">
           <div className="container mx-auto px-4">
-            <p className="text-xs uppercase tracking-widest text-accent font-semibold mb-2">
-              PorteCVs certifiés par niveau
-            </p>
-            <h1 className="font-display text-3xl md:text-4xl font-bold italic mb-3">
-              Les 25 Meilleurs PorteCV
-            </h1>
+            <div className="flex items-center justify-between mb-5">
+              <div className="flex items-center gap-2">
+                <GraduationCap className="w-5 h-5 text-primary" />
+                <h2 className="text-sm font-semibold text-foreground">Écoles Partenaires</h2>
+              </div>
+              <Link to="/ecoles-partenaires" className="text-xs text-primary hover:underline">
+                Voir toutes →
+              </Link>
+            </div>
+            <div className="flex gap-4 overflow-x-auto pb-2 scrollbar-hide">
+              {partnerSchools.map((school, index) => (
+                <motion.div
+                  key={school.name}
+                  initial={{ opacity: 0, scale: 0.9 }}
+                  animate={{ opacity: 1, scale: 1 }}
+                  transition={{ duration: 0.3, delay: index * 0.05 }}
+                  whileHover={{ y: -4, scale: 1.02 }}
+                  className="flex-shrink-0 bg-muted/50 rounded-xl p-4 border border-border hover:border-primary/30 hover:shadow-md transition-all cursor-pointer group min-w-[140px]"
+                >
+                  <div className="w-12 h-12 mx-auto mb-2 rounded-lg overflow-hidden bg-white p-1.5 shadow-sm group-hover:shadow-md transition-shadow">
+                    <img 
+                      src={school.logo} 
+                      alt={school.name} 
+                      className="w-full h-full object-contain"
+                    />
+                  </div>
+                  <p className="text-xs font-medium text-foreground text-center truncate">{school.name}</p>
+                  <div className="flex items-center justify-center gap-1 mt-1">
+                    <Users className="w-3 h-3 text-muted-foreground" />
+                    <span className="text-[10px] text-muted-foreground">{school.students} étudiants</span>
+                  </div>
+                </motion.div>
+              ))}
+            </div>
           </div>
         </section>
 
@@ -218,13 +340,13 @@ const Top25 = () => {
               <input 
                 value={searchQuery} 
                 onChange={(e) => setSearchQuery(e.target.value)} 
-                placeholder="Rechercher un profil..." 
+                placeholder="Rechercher par nom, filière, école ou langue..." 
                 className="w-full h-11 pl-11 pr-10 rounded-full border border-border bg-muted/30 text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-primary/30 text-sm" 
               />
               {searchQuery && (
                 <button 
                   onClick={() => setSearchQuery("")} 
-                  className="absolute right-4 top-1/2 -translate-y-1/2"
+                  className="absolute right-4 top-1/2 -translate-y-1/2 hover:bg-muted rounded-full p-1"
                 >
                   <X className="w-4 h-4 text-muted-foreground" />
                 </button>
@@ -235,13 +357,13 @@ const Top25 = () => {
                 <button
                   key={tab.label}
                   onClick={() => setActiveTab(tab.label)}
-                  className={`shrink-0 px-3 py-1.5 rounded-full text-xs font-semibold transition-colors ${
+                  className={`shrink-0 px-4 py-2 rounded-full text-xs font-semibold transition-all ${
                     activeTab === tab.label 
-                      ? "bg-primary text-primary-foreground" 
+                      ? "bg-primary text-primary-foreground shadow-md" 
                       : "bg-muted text-muted-foreground hover:bg-muted/80"
                   }`}
                 >
-                  {tab.label} ({tab.count})
+                  {tab.label} <span className="opacity-70">({tab.count})</span>
                 </button>
               ))}
             </div>
@@ -259,16 +381,23 @@ const Top25 = () => {
                 <div key={level} className="mb-6">
                   <button
                     onClick={() => toggleLevel(level)}
-                    className="w-full flex items-center justify-between p-4 bg-card rounded-xl border border-border mb-3 hover:bg-muted/50 transition-colors"
+                    className="w-full flex items-center justify-between p-4 bg-card rounded-xl border border-border mb-3 hover:bg-muted/50 transition-colors shadow-sm"
                   >
-                    <span className="font-semibold text-foreground">
-                      {level} <span className="text-muted-foreground font-normal">({profiles.length} profils)</span>
-                    </span>
-                    {isOpen ? (
-                      <ChevronUp className="w-5 h-5 text-muted-foreground" />
-                    ) : (
-                      <ChevronDown className="w-5 h-5 text-muted-foreground" />
-                    )}
+                    <div className="flex items-center gap-3">
+                      <div className="w-10 h-10 rounded-full bg-primary/10 flex items-center justify-center">
+                        <GraduationCap className="w-5 h-5 text-primary" />
+                      </div>
+                      <span className="font-semibold text-foreground">
+                        {level} <span className="text-muted-foreground font-normal">({profiles.length} profils)</span>
+                      </span>
+                    </div>
+                    <div className={`w-8 h-8 rounded-full flex items-center justify-center transition-colors ${isOpen ? 'bg-primary text-primary-foreground' : 'bg-muted'}`}>
+                      {isOpen ? (
+                        <ChevronUp className="w-5 h-5" />
+                      ) : (
+                        <ChevronDown className="w-5 h-5 text-muted-foreground" />
+                      )}
+                    </div>
                   </button>
                   <AnimatePresence>
                     {isOpen && (
@@ -293,14 +422,35 @@ const Top25 = () => {
               {filtered.map((p, i) => renderCard(p, i))}
             </div>
           )}
+          
+          {filtered.length === 0 && (
+            <motion.div
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              className="text-center py-16"
+            >
+              <div className="w-16 h-16 mx-auto mb-4 rounded-full bg-muted flex items-center justify-center">
+                <Search className="w-8 h-8 text-muted-foreground" />
+              </div>
+              <h3 className="text-lg font-semibold text-foreground mb-2">Aucun résultat</h3>
+              <p className="text-sm text-muted-foreground">
+                Essayez de modifier votre recherche ou vos filtres
+              </p>
+            </motion.div>
+          )}
         </div>
 
         {/* Floating comparison */}
-        <div className="fixed bottom-6 left-1/2 -translate-x-1/2 z-50">
-          <button className="bg-accent hover:bg-accent/90 text-accent-foreground rounded-full px-6 py-3 shadow-xl font-semibold flex items-center gap-2 text-sm">
+        <motion.div 
+          initial={{ y: 100, opacity: 0 }}
+          animate={{ y: 0, opacity: 1 }}
+          transition={{ delay: 0.5 }}
+          className="fixed bottom-6 left-1/2 -translate-x-1/2 z-50"
+        >
+          <button className="bg-accent hover:bg-accent/90 text-accent-foreground rounded-full px-6 py-3 shadow-xl font-semibold flex items-center gap-2 text-sm hover:scale-105 transition-transform">
             <Star className="w-4 h-4" /> Lancer la comparaison
           </button>
-        </div>
+        </motion.div>
       </main>
       <Footer />
     </div>
