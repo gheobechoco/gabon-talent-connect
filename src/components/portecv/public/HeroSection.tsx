@@ -1,6 +1,5 @@
 import { motion } from "framer-motion";
-import { Share2, Download, MapPin } from "lucide-react";
-import { Button } from "@/components/ui/button";
+import { User } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 
 interface HeroSectionProps {
@@ -20,21 +19,35 @@ interface HeroSectionProps {
 }
 
 const HeroSection = ({ data }: HeroSectionProps) => {
+  // Parse tagline to highlight "l'opportunité"
+  const renderTagline = () => {
+    const tagline = data.tagline || "De l'idée au projet, du potentiel à l'opportunité";
+    if (tagline.includes("l'opportunité")) {
+      const parts = tagline.split("l'opportunité");
+      return (
+        <>
+          {parts[0]}<span className="text-primary italic">l'opportunité</span>{parts[1] || ""}
+        </>
+      );
+    }
+    return tagline;
+  };
+
   return (
-    <section className="relative bg-gradient-to-br from-[hsl(215,25%,13%)] via-[hsl(215,25%,18%)] to-[hsl(215,25%,13%)] text-white overflow-hidden">
+    <section className="relative bg-gradient-to-br from-[hsl(215,25%,13%)] via-[hsl(215,25%,18%)] to-[hsl(215,25%,13%)] text-white overflow-hidden min-h-[500px]">
       {/* Floating dots decoration */}
       <div className="absolute inset-0 overflow-hidden pointer-events-none">
-        {[...Array(20)].map((_, i) => (
+        {[...Array(30)].map((_, i) => (
           <motion.div
             key={i}
-            className="absolute w-2 h-2 bg-primary/30 rounded-full"
+            className="absolute w-1.5 h-1.5 bg-primary/40 rounded-full"
             style={{
               left: `${Math.random() * 100}%`,
               top: `${Math.random() * 100}%`,
             }}
             animate={{
-              y: [0, -20, 0],
-              opacity: [0.3, 0.6, 0.3],
+              y: [0, -15, 0],
+              opacity: [0.2, 0.5, 0.2],
             }}
             transition={{
               duration: 3 + Math.random() * 2,
@@ -45,108 +58,99 @@ const HeroSection = ({ data }: HeroSectionProps) => {
         ))}
       </div>
 
-      <div className="container mx-auto px-4 py-12 lg:py-20">
+      <div className="container mx-auto px-4 py-12 lg:py-16">
         <div className="flex flex-col lg:flex-row items-center gap-8 lg:gap-16">
           {/* Left content */}
           <motion.div
             initial={{ opacity: 0, x: -50 }}
             animate={{ opacity: 1, x: 0 }}
             transition={{ duration: 0.6 }}
-            className="flex-1 space-y-6"
+            className="flex-1 space-y-4"
           >
-            <Badge className="bg-primary/20 text-primary border-primary/30 px-4 py-1.5">
+            <Badge className="bg-primary/20 text-primary border-primary/30 px-4 py-1.5 text-sm font-medium rounded-lg">
               PortCV Étudiant Professionnel
             </Badge>
 
-            <h1 className="text-4xl md:text-5xl lg:text-6xl font-bold leading-tight">
+            {/* Name - Large uppercase */}
+            <h1 className="text-4xl md:text-5xl lg:text-6xl font-black leading-[1.1] tracking-tight uppercase">
               {data.name || "SERGENT LAZARE PRINCE"}
             </h1>
 
-            <p className="text-xl md:text-2xl text-white/90">
-              {data.tagline?.split("l'opportunité")[0]}
-              <span className="text-primary">l'opportunité</span>
+            {/* Tagline with highlighted "l'opportunité" */}
+            <p className="text-lg md:text-xl text-white/90 leading-relaxed">
+              {renderTagline()}
             </p>
 
-            <div className="space-y-2">
-              <p className="text-lg">
+            {/* Status info */}
+            <div className="space-y-1 pt-2">
+              <p className="text-base md:text-lg">
                 Étudiant en{" "}
                 <span className="text-primary font-semibold">
-                  {data.title || "Graphique de conception"}
+                  {data.title || "Marketing numérique"}
                 </span>
               </p>
-              <p className="text-lg">
-                Recherché{" "}
-                <span className="font-semibold">{data.status || "Emploi étudiant"}</span>
+              <p className="text-base md:text-lg">
+                Recherche{" "}
+                <span className="font-semibold text-white">
+                  {data.status || "Emploi étudiant"}
+                </span>
               </p>
             </div>
 
-            <p className="text-white/70 max-w-xl leading-relaxed">
+            {/* Description */}
+            <p className="text-white/70 max-w-xl leading-relaxed text-sm md:text-base">
               {data.description ||
                 "Étudiant passionné et déterminé, je transforme mes compétences académiques en solutions concrètes avec une vision claire : contribuer à des projets innovants et développer mon expertise professionnelle."}
             </p>
-
-            {/* Action buttons */}
-            <div className="flex flex-wrap gap-4 pt-4">
-              <Button
-                variant="outline"
-                className="border-white/30 text-white hover:bg-white/10"
-              >
-                <Share2 className="w-4 h-4 mr-2" />
-                Partager
-              </Button>
-              <Button
-                variant="outline"
-                className="border-white/30 text-white hover:bg-white/10"
-              >
-                <Download className="w-4 h-4 mr-2" />
-                Télécharger PDF
-              </Button>
-            </div>
           </motion.div>
 
-          {/* Right content - Photo and stats */}
+          {/* Right content - Photo with stats badges */}
           <motion.div
             initial={{ opacity: 0, x: 50 }}
             animate={{ opacity: 1, x: 0 }}
             transition={{ duration: 0.6, delay: 0.2 }}
             className="relative"
           >
-            {/* Stats card - top right */}
+            {/* Stats card - top right - WHITE background */}
             <motion.div
-              initial={{ opacity: 0, y: -20 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ delay: 0.4 }}
-              className="absolute -top-4 -right-4 lg:right-0 bg-white text-foreground rounded-xl p-4 shadow-lg z-10"
+              initial={{ opacity: 0, y: -20, scale: 0.8 }}
+              animate={{ opacity: 1, y: 0, scale: 1 }}
+              transition={{ delay: 0.4, type: "spring" }}
+              className="absolute -top-4 -right-4 lg:right-0 bg-white text-foreground rounded-xl px-5 py-3 shadow-xl z-20"
             >
-              <p className="text-2xl font-bold text-primary">
+              <p className="text-xl md:text-2xl font-bold text-gray-900">
                 {data.stats?.projects || 12} ans et plus
               </p>
-              <p className="text-sm text-muted-foreground">Projets</p>
+              <p className="text-sm text-muted-foreground text-center">Projets</p>
             </motion.div>
 
-            {/* Photo container */}
-            <div className="relative w-64 h-80 md:w-80 md:h-96 rounded-2xl overflow-hidden shadow-2xl">
-              <div className="absolute inset-0 bg-gradient-to-t from-black/20 to-transparent z-10" />
-              {data.photoUrl ? (
-                <img
-                  src={data.photoUrl}
-                  alt={data.name}
-                  className="w-full h-full object-cover"
-                />
-              ) : (
-                <div className="w-full h-full bg-gradient-to-br from-muted to-muted-foreground/20 flex items-center justify-center">
-                  <span className="text-6xl">👤</span>
+            {/* Photo container with glass frame */}
+            <div className="relative w-64 h-80 md:w-80 md:h-[420px]">
+              {/* Glass frame effect */}
+              <div className="absolute inset-0 bg-gradient-to-br from-[hsl(215,25%,25%)] to-[hsl(215,25%,18%)] rounded-2xl p-2">
+                <div className="w-full h-full rounded-xl bg-white/5 border-2 border-white/20 overflow-hidden shadow-inner">
+                  {data.photoUrl ? (
+                    <img
+                      src={data.photoUrl}
+                      alt={data.name}
+                      className="w-full h-full object-cover"
+                    />
+                  ) : (
+                    <div className="w-full h-full bg-gradient-to-br from-muted to-muted-foreground/20 flex items-center justify-center">
+                      <User className="w-24 h-24 text-white/20" />
+                    </div>
+                  )}
                 </div>
-              )}
+              </div>
 
-              {/* Stats badge - bottom */}
+              {/* Stats badge - bottom center - PRIMARY gradient */}
               <motion.div
-                initial={{ opacity: 0, y: 20 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ delay: 0.5 }}
-                className="absolute bottom-4 left-1/2 -translate-x-1/2 bg-primary text-white rounded-xl px-6 py-3 shadow-lg z-20"
+                initial={{ opacity: 0, y: 20, scale: 0.8 }}
+                animate={{ opacity: 1, y: 0, scale: 1 }}
+                transition={{ delay: 0.5, type: "spring" }}
+                className="absolute -bottom-3 left-1/2 -translate-x-1/2 bg-gradient-to-r from-primary to-red-500 text-white rounded-xl px-8 py-3 shadow-xl z-20"
               >
-                <p className="text-lg font-bold whitespace-nowrap">
+                <p className="text-xl md:text-2xl font-bold text-center whitespace-nowrap">
                   {data.stats?.skills || 15} ans et plus
                 </p>
                 <p className="text-sm text-center opacity-90">Compétences</p>
@@ -156,16 +160,17 @@ const HeroSection = ({ data }: HeroSectionProps) => {
         </div>
       </div>
 
-      {/* Wave decoration */}
+      {/* Wave decoration - matching reference */}
       <div className="absolute bottom-0 left-0 right-0">
         <svg
           viewBox="0 0 1440 120"
           fill="none"
           xmlns="http://www.w3.org/2000/svg"
           className="w-full"
+          preserveAspectRatio="none"
         >
           <path
-            d="M0 120L60 110C120 100 240 80 360 70C480 60 600 60 720 65C840 70 960 80 1080 85C1200 90 1320 90 1380 90L1440 90V120H1380C1320 120 1200 120 1080 120C960 120 840 120 720 120C600 120 480 120 360 120C240 120 120 120 60 120H0Z"
+            d="M0,60 C360,120 720,0 1080,60 C1260,90 1380,90 1440,80 L1440,120 L0,120 Z"
             fill="white"
           />
         </svg>
