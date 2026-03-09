@@ -1,4 +1,5 @@
 import { Link } from "react-router-dom";
+import { QRCodeSVG } from "qrcode.react";
 import { motion } from "framer-motion";
 import Header from "@/components/layout/Header";
 import Footer from "@/components/layout/Footer";
