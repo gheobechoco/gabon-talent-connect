@@ -1,6 +1,6 @@
 import { useEffect } from "react";
 import { useNavigate, Link } from "react-router-dom";
-import { motion } from "framer-motion";
+import { motion, AnimatePresence } from "framer-motion";
 import { useAuth } from "@/contexts/AuthContext";
 import { useFavorites } from "@/hooks/useFavorites";
 import Header from "@/components/layout/Header";
@@ -9,6 +9,9 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Skeleton } from "@/components/ui/skeleton";
+import { Progress } from "@/components/ui/progress";
+import GlassIcon from "@/components/ui/GlassIcon";
+import type { GlassIconColor } from "@/components/ui/GlassIcon";
 import {
   User,
   Building2,
@@ -22,8 +25,31 @@ import {
   Eye,
   Settings,
   ChevronRight,
-  Heart
+  Heart,
+  Search,
+  BarChart3,
+  FolderOpen,
+  Star,
+  Calendar,
+  Bell,
+  Shield,
+  Upload,
+  ArrowUpRight,
 } from "lucide-react";
+
+// ─── Animation variants ───────────────────────────────────────────────
+const container = {
+  hidden: { opacity: 0 },
+  show: {
+    opacity: 1,
+    transition: { staggerChildren: 0.07, delayChildren: 0.1 },
+  },
+};
+
+const item = {
+  hidden: { opacity: 0, y: 20 },
+  show: { opacity: 1, y: 0, transition: { type: "spring", stiffness: 300, damping: 24 } },
+};
 
 const Dashboard = () => {
   const { user, profile, roles, isLoading, primaryRole } = useAuth();
@@ -36,12 +62,13 @@ const Dashboard = () => {
       navigate("/auth", { replace: true });
       return;
     }
-    // Auto-redirect to role-specific dashboard if on generic /dashboard
     if (primaryRole && window.location.pathname === "/dashboard") {
       const route =
-        primaryRole === "recruiter" ? "/recruiter/dashboard"
-        : primaryRole === "school" ? "/school/dashboard"
-        : "/student/dashboard";
+        primaryRole === "recruiter"
+          ? "/recruiter/dashboard"
+          : primaryRole === "school"
+          ? "/school/dashboard"
+          : "/student/dashboard";
       navigate(route, { replace: true });
     }
   }, [user, primaryRole, isLoading, navigate]);
@@ -55,7 +82,7 @@ const Dashboard = () => {
             <Skeleton className="h-8 w-64" />
             <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
               {[1, 2, 3].map((i) => (
-                <Skeleton key={i} className="h-40" />
+                <Skeleton key={i} className="h-40 rounded-2xl" />
               ))}
             </div>
           </div>
@@ -64,398 +91,403 @@ const Dashboard = () => {
     );
   }
 
-  const getRoleIcon = () => {
-    switch (primaryRole) {
-      case "student":
-        return <User className="w-5 h-5" />;
-      case "recruiter":
-        return <Building2 className="w-5 h-5" />;
-      case "school":
-        return <GraduationCap className="w-5 h-5" />;
-      default:
-        return <User className="w-5 h-5" />;
-    }
-  };
-
   const getRoleLabel = () => {
     switch (primaryRole) {
-      case "student":
-        return "Étudiant";
-      case "recruiter":
-        return "Recruteur";
-      case "school":
-        return "École";
-      default:
-        return "Utilisateur";
+      case "student": return "Étudiant";
+      case "recruiter": return "Recruteur";
+      case "school": return "École";
+      default: return "Utilisateur";
     }
   };
 
-  const renderStudentDashboard = () => (
-    <div className="space-y-6">
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-        {/* Carte Mon PorteCV - le lien "Continuer" pointe vers /student/portecv */}
-        <Card className="hover:shadow-lg transition-shadow">
-          <CardHeader className="flex flex-row items-center justify-between pb-2">
-            <CardTitle className="text-sm font-medium">Mon PorteCV</CardTitle>
-            <FileText className="w-4 h-4 text-muted-foreground" />
-          </CardHeader>
-          <CardContent>
-            <div className="text-2xl font-bold">En cours</div>
-            <p className="text-xs text-muted-foreground">45% complété</p>
-            <Link to="/student/portecv">
-              <Button variant="link" className="px-0 mt-2">
-                Continuer <ChevronRight className="w-4 h-4 ml-1" />
-              </Button>
-            </Link>
-          </CardContent>
-        </Card>
+  const getRoleIcon = () => {
+    switch (primaryRole) {
+      case "student": return <GraduationCap className="w-4 h-4" />;
+      case "recruiter": return <Building2 className="w-4 h-4" />;
+      case "school": return <GraduationCap className="w-4 h-4" />;
+      default: return <User className="w-4 h-4" />;
+    }
+  };
 
-        <Card className="hover:shadow-lg transition-shadow">
-          <CardHeader className="flex flex-row items-center justify-between pb-2">
-            <CardTitle className="text-sm font-medium">Candidatures</CardTitle>
-            <Briefcase className="w-4 h-4 text-muted-foreground" />
-          </CardHeader>
-          <CardContent>
-            <div className="text-2xl font-bold">0</div>
-            <p className="text-xs text-muted-foreground">Candidatures envoyées</p>
-            <Link to="/jobs">
-              <Button variant="link" className="px-0 mt-2">
-                Voir les offres <ChevronRight className="w-4 h-4 ml-1" />
+  // ─── Stat Card Component ────────────────────────────────────────────
+  const StatCard = ({
+    icon,
+    color,
+    title,
+    value,
+    subtitle,
+    link,
+    linkLabel,
+    delay: d = 0,
+  }: {
+    icon: React.ReactNode;
+    color: GlassIconColor;
+    title: string;
+    value: string | number;
+    subtitle?: string;
+    link?: string;
+    linkLabel?: string;
+    delay?: number;
+  }) => (
+    <motion.div variants={item}>
+      <Card className="group border-0 shadow-sm hover:shadow-xl transition-all duration-300 overflow-hidden bg-card/80 backdrop-blur-sm">
+        <CardContent className="p-5">
+          <div className="flex items-start justify-between mb-4">
+            <GlassIcon icon={icon} color={color} size="md" delay={d} />
+            {link && (
+              <Link to={link}>
+                <motion.div
+                  className="h-8 w-8 rounded-lg bg-muted/50 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity"
+                  whileHover={{ scale: 1.1 }}
+                >
+                  <ArrowUpRight className="w-4 h-4 text-muted-foreground" />
+                </motion.div>
+              </Link>
+            )}
+          </div>
+          <p className="text-xs font-medium text-muted-foreground mb-1">{title}</p>
+          <motion.h3
+            className="text-2xl font-bold text-foreground"
+            initial={{ opacity: 0, scale: 0.5 }}
+            animate={{ opacity: 1, scale: 1 }}
+            transition={{ delay: d + 0.2, type: "spring" }}
+          >
+            {value}
+          </motion.h3>
+          {subtitle && <p className="text-xs text-muted-foreground mt-1">{subtitle}</p>}
+          {link && linkLabel && (
+            <Link to={link}>
+              <Button variant="link" className="px-0 mt-2 text-xs h-auto text-primary">
+                {linkLabel} <ChevronRight className="w-3 h-3 ml-1" />
               </Button>
             </Link>
-          </CardContent>
-        </Card>
-
-        <Card className="hover:shadow-lg transition-shadow">
-          <CardHeader className="flex flex-row items-center justify-between pb-2">
-            <CardTitle className="text-sm font-medium">Certifications</CardTitle>
-            <Award className="w-4 h-4 text-muted-foreground" />
-          </CardHeader>
-          <CardContent>
-            <div className="text-2xl font-bold">0</div>
-            <p className="text-xs text-muted-foreground">Certifications obtenues</p>
-            <Link to="/certifications/request">
-              <Button variant="link" className="px-0 mt-2">
-                Demander <ChevronRight className="w-4 h-4 ml-1" />
-              </Button>
-            </Link>
-          </CardContent>
-        </Card>
-      </div>
-
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-        <Card>
-          <CardHeader>
-            <CardTitle>Actions rapides</CardTitle>
-          </CardHeader>
-          <CardContent className="space-y-3">
-            {/* Le lien "Modifier mon PorteCV" pointe vers /student/portecv */}
-            <Link to="/student/portecv" className="block">
-              <Button variant="outline" className="w-full justify-start gap-3">
-                <FileText className="w-4 h-4" />
-                Modifier mon PorteCV
-              </Button>
-            </Link>
-            <Link to="/jobs" className="block">
-              <Button variant="outline" className="w-full justify-start gap-3">
-                <Briefcase className="w-4 h-4" />
-                Parcourir les offres d'emploi
-              </Button>
-            </Link>
-            <Link to="/certifications/request" className="block">
-              <Button variant="outline" className="w-full justify-start gap-3">
-                <Award className="w-4 h-4" />
-                Demander une certification
-              </Button>
-            </Link>
-            <Link to="/settings" className="block">
-              <Button variant="outline" className="w-full justify-start gap-3">
-                <Settings className="w-4 h-4" />
-                Paramètres du compte
-              </Button>
-            </Link>
-          </CardContent>
-        </Card>
-
-        <Card>
-          <CardHeader>
-            <CardTitle>Offres recommandées</CardTitle>
-            <CardDescription>Basées sur votre profil</CardDescription>
-          </CardHeader>
-          <CardContent>
-            <div className="text-center py-8 text-muted-foreground">
-              <Briefcase className="w-12 h-12 mx-auto mb-4 opacity-50" />
-              <p>Complétez votre PorteCV pour recevoir des recommandations</p>
-            </div>
-          </CardContent>
-        </Card>
-      </div>
-    </div>
+          )}
+        </CardContent>
+      </Card>
+    </motion.div>
   );
 
+  // ─── Quick Action Component ─────────────────────────────────────────
+  const QuickAction = ({
+    icon,
+    color,
+    label,
+    link,
+    primary = false,
+    badge,
+    d = 0,
+  }: {
+    icon: React.ReactNode;
+    color: GlassIconColor;
+    label: string;
+    link: string;
+    primary?: boolean;
+    badge?: number;
+    d?: number;
+  }) => (
+    <motion.div variants={item}>
+      <Link to={link}>
+        <motion.div
+          className={`flex items-center gap-3 p-3 rounded-xl transition-all duration-200 cursor-pointer ${
+            primary
+              ? "bg-primary/5 hover:bg-primary/10 border border-primary/20"
+              : "hover:bg-muted/50 border border-transparent hover:border-border"
+          }`}
+          whileHover={{ x: 4 }}
+          whileTap={{ scale: 0.98 }}
+        >
+          <GlassIcon icon={icon} color={color} size="sm" animate={false} />
+          <span className="flex-1 text-sm font-medium text-foreground">{label}</span>
+          {badge !== undefined && badge > 0 && (
+            <Badge className="bg-accent text-accent-foreground text-xs px-2 py-0.5">
+              {badge}
+            </Badge>
+          )}
+          <ChevronRight className="w-4 h-4 text-muted-foreground opacity-0 group-hover:opacity-100" />
+        </motion.div>
+      </Link>
+    </motion.div>
+  );
+
+  // ─── Student Dashboard ──────────────────────────────────────────────
+  const renderStudentDashboard = () => (
+    <motion.div variants={container} initial="hidden" animate="show" className="space-y-6">
+      {/* Stats Grid */}
+      <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
+        <StatCard
+          icon={<FileText />}
+          color="blue"
+          title="Mon PorteCV"
+          value="En cours"
+          subtitle="45% complété"
+          link="/student/portecv"
+          linkLabel="Continuer"
+          delay={0}
+        />
+        <StatCard
+          icon={<Briefcase />}
+          color="orange"
+          title="Candidatures"
+          value={0}
+          subtitle="Envoyées"
+          link="/jobs"
+          linkLabel="Voir les offres"
+          delay={0.1}
+        />
+        <StatCard
+          icon={<Award />}
+          color="green"
+          title="Certifications"
+          value={0}
+          subtitle="Obtenues"
+          link="/certifications/request"
+          linkLabel="Demander"
+          delay={0.2}
+        />
+        <StatCard
+          icon={<Star />}
+          color="gold"
+          title="Score Profil"
+          value="—"
+          subtitle="Complétez votre profil"
+          delay={0.3}
+        />
+      </div>
+
+      <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+        {/* Actions rapides */}
+        <motion.div variants={item} className="lg:col-span-1">
+          <Card className="border-0 shadow-sm bg-card/80 backdrop-blur-sm h-full">
+            <CardHeader className="pb-3">
+              <CardTitle className="text-base flex items-center gap-2">
+                <GlassIcon icon={<FolderOpen />} color="indigo" size="sm" animate={false} />
+                Actions rapides
+              </CardTitle>
+            </CardHeader>
+            <CardContent className="space-y-1">
+              <QuickAction icon={<FileText />} color="blue" label="Modifier mon PorteCV" link="/student/portecv" primary />
+              <QuickAction icon={<Search />} color="purple" label="Parcourir les offres" link="/jobs" />
+              <QuickAction icon={<Award />} color="green" label="Demander une certification" link="/certifications/request" />
+              <QuickAction icon={<Settings />} color="teal" label="Paramètres du compte" link="/settings" />
+            </CardContent>
+          </Card>
+        </motion.div>
+
+        {/* Offres recommandées */}
+        <motion.div variants={item} className="lg:col-span-2">
+          <Card className="border-0 shadow-sm bg-card/80 backdrop-blur-sm h-full">
+            <CardHeader className="pb-3">
+              <div className="flex items-center justify-between">
+                <CardTitle className="text-base flex items-center gap-2">
+                  <GlassIcon icon={<Briefcase />} color="orange" size="sm" animate={false} />
+                  Offres recommandées
+                </CardTitle>
+                <Link to="/jobs">
+                  <Button variant="ghost" size="sm" className="text-xs">Voir tout</Button>
+                </Link>
+              </div>
+              <CardDescription className="text-xs">Basées sur votre profil</CardDescription>
+            </CardHeader>
+            <CardContent>
+              <div className="flex flex-col items-center justify-center py-12 text-center">
+                <motion.div
+                  initial={{ scale: 0 }}
+                  animate={{ scale: 1 }}
+                  transition={{ delay: 0.5, type: "spring" }}
+                  className="mb-4"
+                >
+                  <GlassIcon icon={<Briefcase />} color="orange" size="lg" animate={false} />
+                </motion.div>
+                <p className="text-sm text-muted-foreground">
+                  Complétez votre PorteCV pour recevoir des recommandations
+                </p>
+              </div>
+            </CardContent>
+          </Card>
+        </motion.div>
+      </div>
+    </motion.div>
+  );
+
+  // ─── Recruiter Dashboard ────────────────────────────────────────────
   const renderRecruiterDashboard = () => {
     const favoriteCount = getFavoriteCount();
 
     return (
-      <div className="space-y-6">
-        <div className="grid grid-cols-1 md:grid-cols-4 gap-6">
-          <Card className="hover:shadow-lg transition-shadow">
-            <CardHeader className="flex flex-row items-center justify-between pb-2">
-              <CardTitle className="text-sm font-medium">Annonces actives</CardTitle>
-              <FileText className="w-4 h-4 text-muted-foreground" />
-            </CardHeader>
-            <CardContent>
-              <div className="text-2xl font-bold">0</div>
-              <Link to="/recruiter/post-job">
-                <Button variant="link" className="px-0 mt-2">
-                  Publier <ChevronRight className="w-4 h-4 ml-1" />
-                </Button>
-              </Link>
-            </CardContent>
-          </Card>
-
-          <Card className="hover:shadow-lg transition-shadow">
-            <CardHeader className="flex flex-row items-center justify-between pb-2">
-              <CardTitle className="text-sm font-medium">Candidatures reçues</CardTitle>
-              <Users className="w-4 h-4 text-muted-foreground" />
-            </CardHeader>
-            <CardContent>
-              <div className="text-2xl font-bold">0</div>
-              <Link to="/recruiter/applications">
-                <Button variant="link" className="px-0 mt-2">
-                  Voir <ChevronRight className="w-4 h-4 ml-1" />
-                </Button>
-              </Link>
-            </CardContent>
-          </Card>
-
-          <Card className="hover:shadow-lg transition-shadow">
-            <CardHeader className="flex flex-row items-center justify-between pb-2">
-              <CardTitle className="text-sm font-medium">CVthèque</CardTitle>
-              <Eye className="w-4 h-4 text-muted-foreground" />
-            </CardHeader>
-            <CardContent>
-              <div className="text-2xl font-bold">∞</div>
-              <Link to="/cvtheque">
-                <Button variant="link" className="px-0 mt-2">
-                  Explorer <ChevronRight className="w-4 h-4 ml-1" />
-                </Button>
-              </Link>
-            </CardContent>
-          </Card>
-
-          <Card className="hover:shadow-lg transition-shadow">
-            <CardHeader className="flex flex-row items-center justify-between pb-2">
-              <CardTitle className="text-sm font-medium">Panier</CardTitle>
-              <TrendingUp className="w-4 h-4 text-muted-foreground" />
-            </CardHeader>
-            <CardContent>
-              <div className="text-2xl font-bold">0</div>
-              <Link to="/checkout">
-                <Button variant="link" className="px-0 mt-2">
-                  Voir <ChevronRight className="w-4 h-4 ml-1" />
-                </Button>
-              </Link>
-            </CardContent>
-          </Card>
-
-          {/* Nouvelle carte Mes favoris */}
-          <Card className="hover:shadow-lg transition-shadow">
-            <CardHeader className="flex flex-row items-center justify-between pb-2">
-              <CardTitle className="text-sm font-medium">Mes favoris</CardTitle>
-              <Heart className="w-4 h-4 text-accent fill-accent" />
-            </CardHeader>
-            <CardContent>
-              <div className="text-2xl font-bold">{favoriteCount}</div>
-              <p className="text-xs text-muted-foreground">Profils sauvegardés</p>
-              <Link to="/recruiter/favoris">
-                <Button variant="link" className="px-0 mt-2">
-                  Voir mes favoris <ChevronRight className="w-4 h-4 ml-1" />
-                </Button>
-              </Link>
-            </CardContent>
-          </Card>
+      <motion.div variants={container} initial="hidden" animate="show" className="space-y-6">
+        {/* Stats Grid */}
+        <div className="grid grid-cols-2 lg:grid-cols-5 gap-4">
+          <StatCard icon={<FileText />} color="blue" title="Annonces actives" value={0} link="/recruiter/post-job" linkLabel="Publier" delay={0} />
+          <StatCard icon={<Users />} color="purple" title="Candidatures reçues" value={0} link="/recruiter/applications" linkLabel="Voir" delay={0.08} />
+          <StatCard icon={<Eye />} color="teal" title="CVthèque" value="∞" link="/cvtheque" linkLabel="Explorer" delay={0.16} />
+          <StatCard icon={<Heart />} color="red" title="Mes favoris" value={favoriteCount} subtitle="Profils sauvegardés" link="/recruiter/favoris" linkLabel="Voir" delay={0.24} />
+          <StatCard icon={<BarChart3 />} color="orange" title="Panier" value={0} link="/checkout" linkLabel="Voir" delay={0.32} />
         </div>
 
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-          <Card>
-            <CardHeader>
-              <CardTitle>Actions rapides</CardTitle>
-            </CardHeader>
-            <CardContent className="space-y-3">
-              <Link to="/recruiter/post-job" className="block">
-                <Button className="w-full justify-start gap-3">
-                  <Plus className="w-4 h-4" />
-                  Publier une annonce
-                </Button>
-              </Link>
-              <Link to="/cvtheque" className="block">
-                <Button variant="outline" className="w-full justify-start gap-3">
-                  <Users className="w-4 h-4" />
-                  Parcourir la CVthèque
-                </Button>
-              </Link>
-              <Link to="/recruiter/applications" className="block">
-                <Button variant="outline" className="w-full justify-start gap-3">
-                  <FileText className="w-4 h-4" />
-                  Gérer les candidatures
-                </Button>
-              </Link>
-              <Link to="/recruiter/favoris" className="block">
-                <Button variant="outline" className="w-full justify-start gap-3">
-                  <Heart className="w-4 h-4 text-accent" />
-                  Voir mes favoris
-                  {favoriteCount > 0 && (
-                    <Badge variant="secondary" className="ml-auto bg-accent text-white">
-                      {favoriteCount}
-                    </Badge>
-                  )}
-                </Button>
-              </Link>
-              <Link to="/espace-recruteur" className="block">
-                <Button variant="outline" className="w-full justify-start gap-3">
-                  <Building2 className="w-4 h-4" />
-                  Voir les packs et tarifs
-                </Button>
-              </Link>
-            </CardContent>
-          </Card>
+        <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+          {/* Actions rapides */}
+          <motion.div variants={item} className="lg:col-span-1">
+            <Card className="border-0 shadow-sm bg-card/80 backdrop-blur-sm h-full">
+              <CardHeader className="pb-3">
+                <CardTitle className="text-base flex items-center gap-2">
+                  <GlassIcon icon={<FolderOpen />} color="indigo" size="sm" animate={false} />
+                  Actions rapides
+                </CardTitle>
+              </CardHeader>
+              <CardContent className="space-y-1">
+                <QuickAction icon={<Plus />} color="blue" label="Publier une annonce" link="/recruiter/post-job" primary />
+                <QuickAction icon={<Users />} color="purple" label="Parcourir la CVthèque" link="/cvtheque" />
+                <QuickAction icon={<FileText />} color="teal" label="Gérer les candidatures" link="/recruiter/applications" />
+                <QuickAction icon={<Heart />} color="red" label="Voir mes favoris" link="/recruiter/favoris" badge={favoriteCount} />
+                <QuickAction icon={<Building2 />} color="orange" label="Packs et tarifs" link="/espace-recruteur" />
+              </CardContent>
+            </Card>
+          </motion.div>
 
-          <Card>
-            <CardHeader>
-              <CardTitle>Dernières candidatures</CardTitle>
+          {/* Dernières candidatures */}
+          <motion.div variants={item} className="lg:col-span-2">
+            <Card className="border-0 shadow-sm bg-card/80 backdrop-blur-sm h-full">
+              <CardHeader className="pb-3">
+                <div className="flex items-center justify-between">
+                  <CardTitle className="text-base flex items-center gap-2">
+                    <GlassIcon icon={<Users />} color="purple" size="sm" animate={false} />
+                    Dernières candidatures
+                  </CardTitle>
+                  <Link to="/recruiter/applications">
+                    <Button variant="ghost" size="sm" className="text-xs">Voir tout</Button>
+                  </Link>
+                </div>
+              </CardHeader>
+              <CardContent>
+                <div className="flex flex-col items-center justify-center py-12 text-center">
+                  <motion.div
+                    initial={{ scale: 0 }}
+                    animate={{ scale: 1 }}
+                    transition={{ delay: 0.5, type: "spring" }}
+                    className="mb-4"
+                  >
+                    <GlassIcon icon={<Users />} color="purple" size="lg" animate={false} />
+                  </motion.div>
+                  <p className="text-sm text-muted-foreground">
+                    Aucune candidature pour le moment
+                  </p>
+                </div>
+              </CardContent>
+            </Card>
+          </motion.div>
+        </div>
+
+        {/* Activity overview with mini cards */}
+        <motion.div variants={item}>
+          <Card className="border-0 shadow-sm bg-card/80 backdrop-blur-sm">
+            <CardHeader className="pb-3">
+              <CardTitle className="text-base flex items-center gap-2">
+                <GlassIcon icon={<BarChart3 />} color="cyan" size="sm" animate={false} />
+                Mon activité
+              </CardTitle>
+              <CardDescription className="text-xs">Vue d'ensemble de votre activité de recrutement</CardDescription>
             </CardHeader>
             <CardContent>
-              <div className="text-center py-8 text-muted-foreground">
-                <Users className="w-12 h-12 mx-auto mb-4 opacity-50" />
-                <p>Aucune candidature pour le moment</p>
+              <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+                {[
+                  { label: "Vues profils", value: "0", icon: <Eye />, color: "teal" as GlassIconColor },
+                  { label: "Messages envoyés", value: "0", icon: <FileText />, color: "blue" as GlassIconColor },
+                  { label: "Entretiens", value: "0", icon: <Calendar />, color: "green" as GlassIconColor },
+                  { label: "Taux de réponse", value: "—", icon: <TrendingUp />, color: "gold" as GlassIconColor },
+                ].map((stat, i) => (
+                  <motion.div
+                    key={stat.label}
+                    className="flex items-center gap-3 p-3 rounded-xl bg-muted/30"
+                    initial={{ opacity: 0, y: 10 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    transition={{ delay: 0.5 + i * 0.1 }}
+                  >
+                    <GlassIcon icon={stat.icon} color={stat.color} size="sm" animate={false} />
+                    <div>
+                      <p className="text-lg font-bold text-foreground">{stat.value}</p>
+                      <p className="text-xs text-muted-foreground">{stat.label}</p>
+                    </div>
+                  </motion.div>
+                ))}
               </div>
             </CardContent>
           </Card>
-        </div>
-      </div>
+        </motion.div>
+      </motion.div>
     );
   };
 
+  // ─── School Dashboard ───────────────────────────────────────────────
   const renderSchoolDashboard = () => (
-    <div className="space-y-6">
-      <div className="grid grid-cols-1 md:grid-cols-4 gap-6">
-        <Card className="hover:shadow-lg transition-shadow">
-          <CardHeader className="flex flex-row items-center justify-between pb-2">
-            <CardTitle className="text-sm font-medium">Étudiants</CardTitle>
-            <Users className="w-4 h-4 text-muted-foreground" />
-          </CardHeader>
-          <CardContent>
-            <div className="text-2xl font-bold">0</div>
-            <Link to="/school/students">
-              <Button variant="link" className="px-0 mt-2">
-                Gérer <ChevronRight className="w-4 h-4 ml-1" />
-              </Button>
-            </Link>
-          </CardContent>
-        </Card>
-
-        <Card className="hover:shadow-lg transition-shadow">
-          <CardHeader className="flex flex-row items-center justify-between pb-2">
-            <CardTitle className="text-sm font-medium">Certifications</CardTitle>
-            <Award className="w-4 h-4 text-muted-foreground" />
-          </CardHeader>
-          <CardContent>
-            <div className="text-2xl font-bold">0</div>
-            <Link to="/school/certifications">
-              <Button variant="link" className="px-0 mt-2">
-                Valider <ChevronRight className="w-4 h-4 ml-1" />
-              </Button>
-            </Link>
-          </CardContent>
-        </Card>
-
-        <Card className="hover:shadow-lg transition-shadow">
-          <CardHeader className="flex flex-row items-center justify-between pb-2">
-            <CardTitle className="text-sm font-medium">Taux complétion</CardTitle>
-            <TrendingUp className="w-4 h-4 text-muted-foreground" />
-          </CardHeader>
-          <CardContent>
-            <div className="text-2xl font-bold">0%</div>
-            <Link to="/school/statistics">
-              <Button variant="link" className="px-0 mt-2">
-                Statistiques <ChevronRight className="w-4 h-4 ml-1" />
-              </Button>
-            </Link>
-          </CardContent>
-        </Card>
-
-        <Card className="hover:shadow-lg transition-shadow">
-          <CardHeader className="flex flex-row items-center justify-between pb-2">
-            <CardTitle className="text-sm font-medium">Insertion</CardTitle>
-            <Briefcase className="w-4 h-4 text-muted-foreground" />
-          </CardHeader>
-          <CardContent>
-            <div className="text-2xl font-bold">0%</div>
-            <p className="text-xs text-muted-foreground">Taux d'insertion</p>
-          </CardContent>
-        </Card>
+    <motion.div variants={container} initial="hidden" animate="show" className="space-y-6">
+      {/* Stats Grid */}
+      <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
+        <StatCard icon={<Users />} color="blue" title="Étudiants" value={0} link="/school/students" linkLabel="Gérer" delay={0} />
+        <StatCard icon={<Award />} color="green" title="Certifications" value={0} link="/school/certifications" linkLabel="Valider" delay={0.1} />
+        <StatCard icon={<TrendingUp />} color="purple" title="Taux complétion" value="0%" link="/school/statistics" linkLabel="Statistiques" delay={0.2} />
+        <StatCard icon={<Briefcase />} color="orange" title="Insertion" value="0%" subtitle="Taux d'insertion" delay={0.3} />
       </div>
 
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-        <Card>
-          <CardHeader>
-            <CardTitle>Actions rapides</CardTitle>
-          </CardHeader>
-          <CardContent className="space-y-3">
-            <Link to="/school/students/import" className="block">
-              <Button className="w-full justify-start gap-3">
-                <Plus className="w-4 h-4" />
-                Importer des étudiants (CSV)
-              </Button>
-            </Link>
-            <Link to="/school/students" className="block">
-              <Button variant="outline" className="w-full justify-start gap-3">
-                <Users className="w-4 h-4" />
-                Gérer les étudiants
-              </Button>
-            </Link>
-            <Link to="/school/certifications" className="block">
-              <Button variant="outline" className="w-full justify-start gap-3">
-                <Award className="w-4 h-4" />
-                Valider les certifications
-              </Button>
-            </Link>
-            <Link to="/school/statistics" className="block">
-              <Button variant="outline" className="w-full justify-start gap-3">
-                <TrendingUp className="w-4 h-4" />
-                Voir les statistiques
-              </Button>
-            </Link>
-          </CardContent>
-        </Card>
+      <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+        {/* Actions rapides */}
+        <motion.div variants={item} className="lg:col-span-1">
+          <Card className="border-0 shadow-sm bg-card/80 backdrop-blur-sm h-full">
+            <CardHeader className="pb-3">
+              <CardTitle className="text-base flex items-center gap-2">
+                <GlassIcon icon={<FolderOpen />} color="indigo" size="sm" animate={false} />
+                Actions rapides
+              </CardTitle>
+            </CardHeader>
+            <CardContent className="space-y-1">
+              <QuickAction icon={<Upload />} color="blue" label="Importer des étudiants (CSV)" link="/school/students/import" primary />
+              <QuickAction icon={<Users />} color="purple" label="Gérer les étudiants" link="/school/students" />
+              <QuickAction icon={<Shield />} color="green" label="Valider les certifications" link="/school/certifications" />
+              <QuickAction icon={<BarChart3 />} color="teal" label="Voir les statistiques" link="/school/statistics" />
+            </CardContent>
+          </Card>
+        </motion.div>
 
-        <Card>
-          <CardHeader>
-            <CardTitle>Demandes de certification en attente</CardTitle>
-          </CardHeader>
-          <CardContent>
-            <div className="text-center py-8 text-muted-foreground">
-              <Award className="w-12 h-12 mx-auto mb-4 opacity-50" />
-              <p>Aucune demande en attente</p>
-            </div>
-          </CardContent>
-        </Card>
+        {/* Certifications en attente */}
+        <motion.div variants={item} className="lg:col-span-2">
+          <Card className="border-0 shadow-sm bg-card/80 backdrop-blur-sm h-full">
+            <CardHeader className="pb-3">
+              <div className="flex items-center justify-between">
+                <CardTitle className="text-base flex items-center gap-2">
+                  <GlassIcon icon={<Award />} color="green" size="sm" animate={false} />
+                  Demandes de certification en attente
+                </CardTitle>
+                <Link to="/school/certifications">
+                  <Button variant="ghost" size="sm" className="text-xs">Voir tout</Button>
+                </Link>
+              </div>
+            </CardHeader>
+            <CardContent>
+              <div className="flex flex-col items-center justify-center py-12 text-center">
+                <motion.div
+                  initial={{ scale: 0 }}
+                  animate={{ scale: 1 }}
+                  transition={{ delay: 0.5, type: "spring" }}
+                  className="mb-4"
+                >
+                  <GlassIcon icon={<Award />} color="green" size="lg" animate={false} />
+                </motion.div>
+                <p className="text-sm text-muted-foreground">Aucune demande en attente</p>
+              </div>
+            </CardContent>
+          </Card>
+        </motion.div>
       </div>
-    </div>
+    </motion.div>
   );
 
   const renderDashboardContent = () => {
     switch (primaryRole) {
-      case "student":
-        return renderStudentDashboard();
-      case "recruiter":
-        return renderRecruiterDashboard();
-      case "school":
-        return renderSchoolDashboard();
+      case "student": return renderStudentDashboard();
+      case "recruiter": return renderRecruiterDashboard();
+      case "school": return renderSchoolDashboard();
       default:
         return (
-          <Card>
+          <Card className="border-0 shadow-sm">
             <CardContent className="py-12 text-center">
               <p className="text-muted-foreground">
                 Aucun rôle assigné. Veuillez contacter l'administrateur.
@@ -469,31 +501,41 @@ const Dashboard = () => {
   return (
     <div className="min-h-screen bg-background flex flex-col">
       <Header />
-      
-      <main className="flex-1 container mx-auto px-4 py-8">
+
+      <main className="flex-1 container mx-auto px-4 py-8 max-w-7xl">
+        {/* Welcome header */}
         <motion.div
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.5 }}
+          className="mb-8"
         >
-          {/* Welcome header */}
-          <div className="mb-8">
-            <div className="flex items-center gap-3 mb-2">
-              <h1 className="text-3xl font-display font-bold">
-                Bonjour, {profile?.first_name || "Utilisateur"} !
-              </h1>
-              <Badge variant="secondary" className="gap-1">
-                {getRoleIcon()}
-                {getRoleLabel()}
-              </Badge>
+          <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+            <div>
+              <div className="flex items-center gap-3 mb-1">
+                <h1 className="text-2xl md:text-3xl font-display font-bold text-foreground">
+                  Bonjour, {profile?.first_name || "Utilisateur"} !
+                </h1>
+                <Badge variant="secondary" className="gap-1 bg-primary/10 text-primary border-0">
+                  {getRoleIcon()}
+                  {getRoleLabel()}
+                </Badge>
+              </div>
+              <p className="text-sm text-muted-foreground">
+                Bienvenue sur votre tableau de bord PorteCV
+              </p>
             </div>
-            <p className="text-muted-foreground">
-              Bienvenue sur votre tableau de bord PorteCV
-            </p>
-          </div>
 
-          {renderDashboardContent()}
+            {/* Decorative glass icons */}
+            <div className="hidden md:flex items-center gap-2">
+              <GlassIcon icon={<Bell />} color="gold" size="sm" delay={0.3} />
+              <GlassIcon icon={<Calendar />} color="teal" size="sm" delay={0.4} />
+              <GlassIcon icon={<Settings />} color="indigo" size="sm" delay={0.5} onClick={() => navigate("/settings")} />
+            </div>
+          </div>
         </motion.div>
+
+        {renderDashboardContent()}
       </main>
 
       <Footer />
