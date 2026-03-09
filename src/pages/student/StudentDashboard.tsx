@@ -184,35 +184,37 @@ const StudentDashboard = () => {
   }
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-background via-muted/30 to-background">
-      <div className="container mx-auto px-4 py-8 max-w-7xl">
+    <div className="min-h-screen bg-muted/30">
+      <div className="container mx-auto px-4 py-6 max-w-7xl">
         {/* Header Section */}
         <motion.div
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
-          className="mb-8"
+          className="mb-6"
         >
-          <div className="flex flex-col md:flex-row items-start md:items-center justify-between gap-6">
+          <div className="flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
             <div className="flex items-center gap-4">
-              <Avatar className="h-20 w-20 border-4 border-primary/20">
+              <Avatar className="h-16 w-16 border-4 border-primary/10 shadow-lg">
                 <AvatarImage src={profile?.avatar_url || undefined} />
-                <AvatarFallback className="text-2xl font-bold bg-primary text-primary-foreground">
+                <AvatarFallback className="text-xl font-bold bg-gradient-to-br from-primary to-primary/80 text-primary-foreground">
                   {getInitials()}
                 </AvatarFallback>
               </Avatar>
               <div>
-                <h1 className="text-3xl font-bold text-foreground">
+                <h1 className="text-2xl md:text-3xl font-bold text-foreground">
                   {t("dashboard.hello")}, {profile?.first_name || "Étudiant"} 👋
                 </h1>
-                <p className="text-muted-foreground mt-1">
+                <p className="text-sm text-muted-foreground mt-0.5">
                   {t("dashboard.welcome")}
                 </p>
               </div>
             </div>
-            <Button onClick={() => navigate("/portecv/create")} size="lg" className="gap-2">
-              <Plus className="h-5 w-5" />
-              {t("cta.createportecv")}
-            </Button>
+            {!portecv && (
+              <Button onClick={() => navigate("/portecv/create")} size="lg" className="gap-2 shadow-lg">
+                <Plus className="h-5 w-5" />
+                {t("cta.createportecv")}
+              </Button>
+            )}
           </div>
         </motion.div>
 
@@ -221,61 +223,53 @@ const StudentDashboard = () => {
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ delay: 0.1 }}
-          className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 mb-8"
+          className="grid grid-cols-2 lg:grid-cols-4 gap-3 mb-6"
         >
-          <Card className="border-l-4 border-l-primary hover:shadow-lg transition-shadow">
-            <CardContent className="p-6">
-              <div className="flex items-center justify-between">
-                <div>
-                  <p className="text-sm font-medium text-muted-foreground">{t("dashboard.applications")}</p>
-                  <h3 className="text-3xl font-bold text-foreground mt-2">{stats.totalApplications}</h3>
-                </div>
-                <div className="h-12 w-12 rounded-full bg-primary/10 flex items-center justify-center">
-                  <Briefcase className="h-6 w-6 text-primary" />
+          <Card className="border-0 shadow-sm hover:shadow-md transition-all bg-gradient-to-br from-primary/5 to-primary/10">
+            <CardContent className="p-4">
+              <div className="flex items-center justify-between mb-2">
+                <div className="h-10 w-10 rounded-lg bg-primary/10 flex items-center justify-center">
+                  <Briefcase className="h-5 w-5 text-primary" />
                 </div>
               </div>
+              <p className="text-xs font-medium text-muted-foreground mb-1">{t("dashboard.applications")}</p>
+              <h3 className="text-2xl font-bold text-foreground">{stats.totalApplications}</h3>
             </CardContent>
           </Card>
 
-          <Card className="border-l-4 border-l-accent hover:shadow-lg transition-shadow">
-            <CardContent className="p-6">
-              <div className="flex items-center justify-between">
-                <div>
-                  <p className="text-sm font-medium text-muted-foreground">{t("dashboard.pending")}</p>
-                  <h3 className="text-3xl font-bold text-foreground mt-2">{stats.pending}</h3>
-                </div>
-                <div className="h-12 w-12 rounded-full bg-accent/10 flex items-center justify-center">
-                  <Clock className="h-6 w-6 text-accent" />
+          <Card className="border-0 shadow-sm hover:shadow-md transition-all bg-gradient-to-br from-yellow-500/5 to-yellow-500/10">
+            <CardContent className="p-4">
+              <div className="flex items-center justify-between mb-2">
+                <div className="h-10 w-10 rounded-lg bg-yellow-500/10 flex items-center justify-center">
+                  <Clock className="h-5 w-5 text-yellow-600" />
                 </div>
               </div>
+              <p className="text-xs font-medium text-muted-foreground mb-1">{t("dashboard.pending")}</p>
+              <h3 className="text-2xl font-bold text-foreground">{stats.pending}</h3>
             </CardContent>
           </Card>
 
-          <Card className="border-l-4 border-l-chart-2 hover:shadow-lg transition-shadow">
-            <CardContent className="p-6">
-              <div className="flex items-center justify-between">
-                <div>
-                  <p className="text-sm font-medium text-muted-foreground">{t("dashboard.interviews")}</p>
-                  <h3 className="text-3xl font-bold text-foreground mt-2">{stats.interviews}</h3>
-                </div>
-                <div className="h-12 w-12 rounded-full bg-chart-2/10 flex items-center justify-center">
-                  <Send className="h-6 w-6 text-chart-2" />
+          <Card className="border-0 shadow-sm hover:shadow-md transition-all bg-gradient-to-br from-blue-500/5 to-blue-500/10">
+            <CardContent className="p-4">
+              <div className="flex items-center justify-between mb-2">
+                <div className="h-10 w-10 rounded-lg bg-blue-500/10 flex items-center justify-center">
+                  <Send className="h-5 w-5 text-blue-600" />
                 </div>
               </div>
+              <p className="text-xs font-medium text-muted-foreground mb-1">{t("dashboard.interviews")}</p>
+              <h3 className="text-2xl font-bold text-foreground">{stats.interviews}</h3>
             </CardContent>
           </Card>
 
-          <Card className="border-l-4 border-l-chart-3 hover:shadow-lg transition-shadow">
-            <CardContent className="p-6">
-              <div className="flex items-center justify-between">
-                <div>
-                  <p className="text-sm font-medium text-muted-foreground">{t("dashboard.offers")}</p>
-                  <h3 className="text-3xl font-bold text-foreground mt-2">{stats.offers}</h3>
-                </div>
-                <div className="h-12 w-12 rounded-full bg-chart-3/10 flex items-center justify-center">
-                  <Award className="h-6 w-6 text-chart-3" />
+          <Card className="border-0 shadow-sm hover:shadow-md transition-all bg-gradient-to-br from-green-500/5 to-green-500/10">
+            <CardContent className="p-4">
+              <div className="flex items-center justify-between mb-2">
+                <div className="h-10 w-10 rounded-lg bg-green-500/10 flex items-center justify-center">
+                  <Award className="h-5 w-5 text-green-600" />
                 </div>
               </div>
+              <p className="text-xs font-medium text-muted-foreground mb-1">{t("dashboard.offers")}</p>
+              <h3 className="text-2xl font-bold text-foreground">{stats.offers}</h3>
             </CardContent>
           </Card>
         </motion.div>
@@ -290,45 +284,77 @@ const StudentDashboard = () => {
             className="lg:col-span-2 space-y-6"
           >
             {/* PorteCV Status */}
-            <Card className="overflow-hidden">
-              <CardHeader className="bg-gradient-to-r from-primary/10 to-accent/10">
-                <CardTitle className="flex items-center gap-2">
+            <Card className="overflow-hidden border-0 shadow-md">
+              <CardHeader className="bg-gradient-to-br from-primary/10 via-primary/5 to-transparent pb-3">
+                <CardTitle className="flex items-center gap-2 text-lg">
                   <FileText className="h-5 w-5" />
                   {t("dashboard.myportecv")}
                 </CardTitle>
-                <CardDescription>{t("dashboard.manage")}</CardDescription>
+                <CardDescription className="text-xs">{t("dashboard.manage")}</CardDescription>
               </CardHeader>
-              <CardContent className="p-6">
+              <CardContent className="p-5">
                 {portecv ? (
                   <div className="space-y-4">
-                    <div className="flex items-center justify-between">
-                      <div>
-                        <h4 className="font-semibold text-lg">{portecv.title || t("dashboard.myportecv")}</h4>
-                        <p className="text-sm text-muted-foreground">
-                          {portecv.is_public ? `✅ ${t("dashboard.published")}` : `📝 ${t("dashboard.draft")}`}
-                        </p>
+                    <div className="flex items-start justify-between gap-3">
+                      <div className="flex-1">
+                        <h4 className="font-semibold text-base mb-1">{portecv.title || t("dashboard.myportecv")}</h4>
+                        <div className="flex items-center gap-2">
+                          {portecv.is_public ? (
+                            <Badge className="bg-green-500 hover:bg-green-600">
+                              <CheckCircle2 className="h-3 w-3 mr-1" />
+                              {t("dashboard.published")}
+                            </Badge>
+                          ) : (
+                            <Badge variant="secondary">
+                              <Clock className="h-3 w-3 mr-1" />
+                              {t("dashboard.draft")}
+                            </Badge>
+                          )}
+                          <Badge variant="outline" className="font-mono text-xs">
+                            {portecv.completion_percentage || 0}%
+                          </Badge>
+                        </div>
                       </div>
-                      <Badge variant={portecv.completion_percentage === 100 ? "default" : "secondary"}>
-                        {portecv.completion_percentage || 0}% {t("dashboard.completed")}
-                      </Badge>
                     </div>
-                    <Progress value={portecv.completion_percentage || 0} className="h-2" />
-                    <div className="flex gap-2">
-                      <Button onClick={() => navigate(`/portecv/edit/${portecv.id}`)} variant="outline" className="gap-2">
-                        <Edit className="h-4 w-4" />
-                        {t("dashboard.edit")}
-                      </Button>
-                      <Button onClick={() => navigate(`/portecv/${portecv.id}`)} variant="outline" className="gap-2">
-                        <Eye className="h-4 w-4" />
-                        {t("dashboard.view")}
-                      </Button>
+                    
+                    {!portecv.is_public && (
+                      <>
+                        <Progress value={portecv.completion_percentage || 0} className="h-2" />
+                        <p className="text-xs text-muted-foreground">
+                          {portecv.completion_percentage === 100 
+                            ? "✨ Votre PorteCV est prêt à être publié !" 
+                            : `Complétez encore ${100 - (portecv.completion_percentage || 0)}% pour publier`}
+                        </p>
+                      </>
+                    )}
+
+                    <div className="flex gap-2 pt-2">
+                      {portecv.is_public ? (
+                        <>
+                          <Button onClick={() => navigate(`/portecv/${portecv.id}`)} className="gap-2 flex-1">
+                            <Eye className="h-4 w-4" />
+                            {t("dashboard.view")}
+                          </Button>
+                          <Button onClick={() => navigate(`/portecv/edit/${portecv.id}`)} variant="outline" className="gap-2">
+                            <Edit className="h-4 w-4" />
+                            {t("dashboard.edit")}
+                          </Button>
+                        </>
+                      ) : (
+                        <Button onClick={() => navigate(`/portecv/edit/${portecv.id}`)} className="gap-2 w-full">
+                          <Edit className="h-4 w-4" />
+                          Continuer mon PorteCV
+                        </Button>
+                      )}
                     </div>
                   </div>
                 ) : (
-                  <div className="text-center py-8">
-                    <FileText className="h-16 w-16 mx-auto text-muted-foreground/50 mb-4" />
-                    <h4 className="font-semibold mb-2">{t("dashboard.noportecv")}</h4>
-                    <p className="text-sm text-muted-foreground mb-4">
+                  <div className="text-center py-6">
+                    <div className="h-16 w-16 mx-auto mb-4 rounded-full bg-primary/10 flex items-center justify-center">
+                      <FileText className="h-8 w-8 text-primary" />
+                    </div>
+                    <h4 className="font-semibold mb-1 text-base">{t("dashboard.noportecv")}</h4>
+                    <p className="text-xs text-muted-foreground mb-4">
                       {t("dashboard.createportecv.desc")}
                     </p>
                     <Button onClick={() => navigate("/portecv/create")} className="gap-2">
@@ -341,35 +367,35 @@ const StudentDashboard = () => {
             </Card>
 
             {/* Applications */}
-            <Card>
-              <CardHeader>
-                <CardTitle className="flex items-center gap-2">
+            <Card className="border-0 shadow-md">
+              <CardHeader className="pb-3">
+                <CardTitle className="flex items-center gap-2 text-lg">
                   <Briefcase className="h-5 w-5" />
                   {t("dashboard.recentapplications")}
                 </CardTitle>
               </CardHeader>
               <CardContent>
                 {applications.length > 0 ? (
-                  <div className="space-y-3">
+                  <div className="space-y-2">
                     {applications.map((app) => (
                       <div
                         key={app.id}
-                        className="flex items-center justify-between p-4 rounded-lg border hover:bg-muted/50 transition-colors"
+                        className="flex items-center justify-between p-3 rounded-xl border-0 bg-muted/30 hover:bg-muted/50 transition-colors"
                       >
                         <div className="flex items-center gap-3">
-                          <Avatar className="h-10 w-10">
+                          <Avatar className="h-9 w-9 border-2 border-background shadow-sm">
                             <AvatarImage src={app.job_posting?.company?.logo_url || undefined} />
-                            <AvatarFallback>{app.job_posting?.company?.name?.[0] || "E"}</AvatarFallback>
+                            <AvatarFallback className="text-xs">{app.job_posting?.company?.name?.[0] || "E"}</AvatarFallback>
                           </Avatar>
                           <div>
-                            <p className="font-medium">{app.job_posting?.title}</p>
-                            <p className="text-sm text-muted-foreground">{app.job_posting?.company?.name}</p>
+                            <p className="font-medium text-sm">{app.job_posting?.title}</p>
+                            <p className="text-xs text-muted-foreground">{app.job_posting?.company?.name}</p>
                           </div>
                         </div>
-                        <Badge className={getStatusColor(app.status)}>
+                        <Badge className={getStatusColor(app.status)} variant="secondary">
                           <span className="flex items-center gap-1">
                             {getStatusIcon(app.status)}
-                            {app.status || "pending"}
+                            <span className="text-xs">{app.status || "pending"}</span>
                           </span>
                         </Badge>
                       </div>
@@ -377,8 +403,10 @@ const StudentDashboard = () => {
                   </div>
                 ) : (
                   <div className="text-center py-8 text-muted-foreground">
-                    <Briefcase className="h-12 w-12 mx-auto mb-3 opacity-50" />
-                    <p>{t("dashboard.noapplications")}</p>
+                    <div className="h-14 w-14 mx-auto mb-3 rounded-full bg-muted flex items-center justify-center">
+                      <Briefcase className="h-7 w-7 opacity-50" />
+                    </div>
+                    <p className="text-sm">{t("dashboard.noapplications")}</p>
                   </div>
                 )}
               </CardContent>
@@ -393,9 +421,9 @@ const StudentDashboard = () => {
             className="space-y-6"
           >
             {/* Stats Chart */}
-            <Card>
-              <CardHeader>
-                <CardTitle className="flex items-center gap-2">
+            <Card className="border-0 shadow-md">
+              <CardHeader className="pb-3">
+                <CardTitle className="flex items-center gap-2 text-lg">
                   <TrendingUp className="h-5 w-5" />
                   {t("dashboard.statistics")}
                 </CardTitle>
@@ -407,13 +435,13 @@ const StudentDashboard = () => {
                       label: "Nombre",
                     },
                   }}
-                  className="h-[250px]"
+                  className="h-[220px]"
                 >
                   <ResponsiveContainer width="100%" height="100%">
                     <BarChart data={chartData}>
                       <XAxis
                         dataKey="name"
-                        tick={{ fontSize: 12 }}
+                        tick={{ fontSize: 11 }}
                         tickLine={false}
                         axisLine={false}
                       />
@@ -431,22 +459,22 @@ const StudentDashboard = () => {
             </Card>
 
             {/* Quick Actions */}
-            <Card>
-              <CardHeader>
-                <CardTitle>{t("dashboard.quickactions")}</CardTitle>
+            <Card className="border-0 shadow-md">
+              <CardHeader className="pb-3">
+                <CardTitle className="text-lg">{t("dashboard.quickactions")}</CardTitle>
               </CardHeader>
               <CardContent className="space-y-2">
-                <Button onClick={() => navigate("/jobs")} variant="outline" className="w-full justify-start gap-2">
-                  <Briefcase className="h-4 w-4" />
-                  {t("dashboard.browsejobs")}
+                <Button onClick={() => navigate("/jobs")} variant="ghost" className="w-full justify-start gap-3 h-auto py-3 hover:bg-primary/5">
+                  <div className="h-9 w-9 rounded-lg bg-primary/10 flex items-center justify-center">
+                    <Briefcase className="h-4 w-4 text-primary" />
+                  </div>
+                  <span className="text-sm font-medium">{t("dashboard.browsejobs")}</span>
                 </Button>
-                <Button onClick={() => navigate("/portecv/create")} variant="outline" className="w-full justify-start gap-2">
-                  <FileText className="h-4 w-4" />
-                  {t("dashboard.manageportecv")}
-                </Button>
-                <Button onClick={() => navigate("/certifications")} variant="outline" className="w-full justify-start gap-2">
-                  <Award className="h-4 w-4" />
-                  {t("dashboard.mycertifications")}
+                <Button onClick={() => navigate("/student/certifications")} variant="ghost" className="w-full justify-start gap-3 h-auto py-3 hover:bg-green-500/5">
+                  <div className="h-9 w-9 rounded-lg bg-green-500/10 flex items-center justify-center">
+                    <Award className="h-4 w-4 text-green-600" />
+                  </div>
+                  <span className="text-sm font-medium">Demander une certification</span>
                 </Button>
               </CardContent>
             </Card>

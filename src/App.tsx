@@ -43,6 +43,7 @@ import PorteCVEntryScreen from "./pages/student/PorteCVEntryScreen";
 import PorteCVCreate from "./pages/student/PorteCVCreate";
 import PorteCVEdit from "./pages/student/PorteCVEdit";
 import CertificationRequest from "./pages/student/CertificationRequest";
+import StudentCertifications from "./pages/student/StudentCertifications";
 import StudentSettings from "./pages/student/StudentSettings";
 import PublierAnnonce from "./pages/PublierAnnonce";
 
@@ -109,6 +110,7 @@ const App = () => (
             
             {/* Autres routes étudiant */}
             <Route path="/dashboard/applications" element={<RequireAuth><Applications /></RequireAuth>} />
+            <Route path="/student/certifications" element={<RequireAuth><RequireRole allowedRoles={["student"]}><StudentCertifications /></RequireRole></RequireAuth>} />
             <Route path="/certifications/request" element={<RequireAuth><RequireRole allowedRoles={["student"]}><CertificationRequest /></RequireRole></RequireAuth>} />
             <Route path="/settings" element={<RequireAuth><StudentSettings /></RequireAuth>} />
 

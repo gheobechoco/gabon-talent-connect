@@ -190,11 +190,32 @@ const SchoolCertifications = () => {
           .eq("id", selectedCert.portecv.id);
       }
 
+      // Get student user_id to send notification
+      const { data: studentData } = await supabase
+        .from("students")
+        .select("user_id")
+        .eq("id", selectedCert.student.id)
+        .single();
+
+      // Send notification to student
+      if (studentData) {
+        await supabase
+          .from("notifications")
+          .insert({
+            user_id: studentData.user_id,
+            type: approved ? "certification_approved" : "certification_rejected",
+            content: approved 
+              ? `✅ Votre certification "${selectedCert.title}" a été validée !` 
+              : `❌ Votre certification "${selectedCert.title}" a été refusée`,
+            link: "/student/certifications"
+          });
+      }
+
       toast({
         title: approved ? "Certification validée" : "Certification refusée",
         description: approved
-          ? "Le badge a été attribué à l'étudiant"
-          : "L'étudiant sera notifié du refus",
+          ? "Le badge a été attribué à l'étudiant et il a été notifié"
+          : "L'étudiant a été notifié du refus",
       });
 
       setShowDialog(false);
