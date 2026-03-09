@@ -106,28 +106,75 @@ const About = () => {
     <div className="min-h-screen bg-background flex flex-col">
       <Header />
 
-      {/* Hero Section - Couleur modifiée comme la page Jobs */}
-      <section className="bg-gradient-to-b from-white to-gray-50 text-foreground py-20 border-b border-gray-100">
-        <div className="container mx-auto px-4">
-          <Link to="/" className="inline-flex items-center gap-2 text-muted-foreground hover:text-foreground mb-8 transition-colors">
+      {/* Hero Section - Design moderne et impactant */}
+      <section className="relative bg-gradient-to-br from-primary via-primary/95 to-accent text-white py-24 lg:py-32 overflow-hidden">
+        {/* Background decorative elements */}
+        <div className="absolute inset-0 opacity-10">
+          <div className="absolute top-0 right-0 w-96 h-96 bg-white rounded-full blur-3xl" />
+          <div className="absolute bottom-0 left-0 w-96 h-96 bg-accent rounded-full blur-3xl" />
+        </div>
+
+        <div className="container mx-auto px-4 relative z-10">
+          <Link to="/" className="inline-flex items-center gap-2 text-white/80 hover:text-white mb-8 transition-colors backdrop-blur-sm">
             <ArrowLeft className="w-4 h-4" />
             Retour à l'accueil
           </Link>
 
           <motion.div
-            initial={{ opacity: 0, y: 20 }}
+            initial={{ opacity: 0, y: 30 }}
             animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.5 }}
-            className="max-w-3xl mx-auto text-center"
+            transition={{ duration: 0.7 }}
+            className="max-w-4xl mx-auto text-center"
           >
-            <h1 className="text-4xl md:text-5xl lg:text-6xl font-display font-bold mb-6 text-foreground">
-              Notre mission : connecter les talents gabonais aux opportunités
+            <motion.div
+              initial={{ opacity: 0, scale: 0.9 }}
+              animate={{ opacity: 1, scale: 1 }}
+              transition={{ delay: 0.2, duration: 0.5 }}
+              className="inline-flex items-center gap-2 bg-white/10 backdrop-blur-sm border border-white/20 rounded-full px-6 py-2 mb-8"
+            >
+              <Sparkles className="w-4 h-4" />
+              <span className="text-sm font-semibold">Qui sommes-nous ?</span>
+            </motion.div>
+
+            <h1 className="text-4xl md:text-5xl lg:text-6xl xl:text-7xl font-display font-bold mb-6 leading-tight">
+              Connecter les talents gabonais aux{" "}
+              <span className="bg-gradient-to-r from-accent to-accent/70 bg-clip-text text-transparent">
+                opportunités
+              </span>
             </h1>
-            <p className="text-xl text-muted-foreground mb-8">
+            
+            <p className="text-lg md:text-xl lg:text-2xl text-white/90 mb-8 max-w-3xl mx-auto leading-relaxed">
               PorteCV est né d'un constat simple : trop de jeunes diplômés peinent à trouver leur premier emploi, 
               tandis que les entreprises cherchent des profils certifiés et qualifiés.
             </p>
+
+            <motion.div
+              initial={{ opacity: 0, y: 20 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ delay: 0.4, duration: 0.5 }}
+              className="flex flex-col sm:flex-row items-center justify-center gap-4"
+            >
+              <Link to="/student/portecv/create">
+                <Button variant="hero" size="xl" className="gap-2 bg-white text-primary hover:bg-white/90 shadow-xl">
+                  <GraduationCap className="w-5 h-5" />
+                  Créer mon PorteCV
+                </Button>
+              </Link>
+              <Link to="/contact">
+                <Button variant="hero-outline" size="xl" className="gap-2 border-2 border-white text-white hover:bg-white/10">
+                  Nous contacter
+                  <ArrowRight className="w-5 h-5" />
+                </Button>
+              </Link>
+            </motion.div>
           </motion.div>
+        </div>
+
+        {/* Bottom wave divider */}
+        <div className="absolute bottom-0 left-0 right-0">
+          <svg viewBox="0 0 1440 120" fill="none" xmlns="http://www.w3.org/2000/svg" className="w-full">
+            <path d="M0 120L60 110C120 100 240 80 360 70C480 60 600 60 720 65C840 70 960 80 1080 80C1200 80 1320 70 1380 65L1440 60V120H1380C1320 120 1200 120 1080 120C960 120 840 120 720 120C600 120 480 120 360 120C240 120 120 120 60 120H0Z" fill="currentColor" className="text-background"/>
+          </svg>
         </div>
       </section>
 
