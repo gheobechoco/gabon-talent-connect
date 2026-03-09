@@ -187,14 +187,16 @@ const DomainDetailModal = ({ domain, open, onOpenChange }: DomainDetailModalProp
             ) : (
               <div className="space-y-3">
                 {domain.proofs.map((proof, i) => (
-                  <Card key={i} className="p-4 flex items-center gap-4">
-                    <div className="w-10 h-10 rounded-lg bg-muted flex items-center justify-center shrink-0">
-                      <FileText className="w-5 h-5 text-muted-foreground" />
-                    </div>
-                    <div className="flex-1">
-                      <h4 className="font-medium text-sm">{proof.title}</h4>
-                      <p className="text-xs text-muted-foreground">{proof.type} • {proof.date}</p>
-                    </div>
+                  <Card key={i} className="p-4 border hover:shadow-sm transition-shadow">
+                    <h4 className="font-semibold text-foreground mb-1">{proof.title}</h4>
+                    <p className="text-sm text-muted-foreground flex items-center gap-1.5 mb-2">
+                      <FileText className="w-3.5 h-3.5 text-blue-500" />
+                      {proof.type} — {proof.description || proof.date}
+                    </p>
+                    <button className="text-sm text-blue-600 hover:text-blue-800 flex items-center gap-1.5 transition-colors">
+                      <FileText className="w-3.5 h-3.5" />
+                      Voir les preuves
+                    </button>
                   </Card>
                 ))}
               </div>
