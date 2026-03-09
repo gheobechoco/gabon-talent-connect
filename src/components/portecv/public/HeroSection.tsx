@@ -2,6 +2,7 @@ import { motion } from "framer-motion";
 import { User } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { useEffect, useState, useRef } from "react";
+import FloatingDots from "@/components/portecv/preview/FloatingDots";
 
 interface HeroSectionProps {
   data: {
