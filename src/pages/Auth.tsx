@@ -80,7 +80,8 @@ const Auth = () => {
         variant: "destructive",
       });
     } else {
-      toast({ title: "Connexion réussie", description: "Bienvenue sur PorteCV !" });
+      fireSuccess();
+      toast({ title: "🎉 Connexion réussie", description: "Bienvenue sur PorteCV !" });
     }
   };
 
