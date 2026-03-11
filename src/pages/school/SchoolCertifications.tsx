@@ -257,7 +257,21 @@ const SchoolCertifications = () => {
     }
   };
 
+  const [filterStatus, setFilterStatus] = useState("");
+  const [filterType, setFilterType] = useState("");
+  const [searchQuery, setSearchQuery] = useState("");
+
   const pendingCount = certifications.filter((c) => c.status === "pending").length;
+
+  const filteredCertifications = certifications.filter((c) => {
+    if (filterStatus && c.status !== filterStatus) return false;
+    if (filterType && c.type !== filterType) return false;
+    if (searchQuery) {
+      const name = `${c.profile?.first_name || ""} ${c.profile?.last_name || ""}`.toLowerCase();
+      if (!name.includes(searchQuery.toLowerCase()) && !(c.student.matricule || "").toLowerCase().includes(searchQuery.toLowerCase())) return false;
+    }
+    return true;
+  });
 
   if (authLoading || isLoading) {
     return (
