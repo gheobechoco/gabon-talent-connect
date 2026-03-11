@@ -133,6 +133,82 @@ const SchoolStudents = () => {
     }
   };
 
+  const [showCertDialog, setShowCertDialog] = useState(false);
+  const [certStudent, setCertStudent] = useState<StudentWithProfile | null>(null);
+  const [isCertifying, setIsCertifying] = useState(false);
+
+  const handleExportCSV = () => {
+    const headers = ["Nom", "Prénom", "Email", "Matricule", "Niveau", "Filière", "Statut PorteCV"];
+    const rows = filteredStudents.map(s => [
+      s.profile?.last_name || "",
+      s.profile?.first_name || "",
+      s.profile?.email || "",
+      s.matricule || "",
+      s.level || "",
+      s.field_of_study || "",
+      s.portecv ? (s.portecv.status === "certified" ? "Certifié" : `${s.portecv.completion_percentage || 0}%`) : "Non commencé",
+    ]);
+    const csv = [headers.join(","), ...rows.map(r => r.map(v => `"${v}"`).join(","))].join("\n");
+    const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
+    const link = document.createElement("a");
+    link.href = URL.createObjectURL(blob);
+    link.download = "etudiants_export.csv";
+    link.click();
+    toast({ title: "Export réussi", description: `${filteredStudents.length} étudiant(s) exporté(s)` });
+  };
+
+  const handleCertifyClick = (student: StudentWithProfile) => {
+    setCertStudent(student);
+    setShowCertDialog(true);
+  };
+
+  const handleCertifyConfirm = async () => {
+    if (!certStudent?.portecv) return;
+    setIsCertifying(true);
+    try {
+      const { data: adminData } = await supabase
+        .from("school_admins")
+        .select("school_id")
+        .eq("user_id", user!.id)
+        .maybeSingle();
+
+      if (!adminData?.school_id) throw new Error("Pas d'école associée");
+
+      const { error } = await supabase.from("certifications").insert({
+        student_id: certStudent.id,
+        school_id: adminData.school_id,
+        portecv_id: certStudent.portecv.id,
+        title: "Certification académique",
+        type: "academic",
+        status: "validated",
+        validated_by: user!.id,
+        validated_at: new Date().toISOString(),
+      });
+
+      if (error) throw error;
+
+      await supabase.from("portecv").update({ status: "certified" }).eq("id", certStudent.portecv.id);
+
+      // Notify student
+      await supabase.from("notifications").insert({
+        user_id: certStudent.user_id,
+        type: "certification_approved",
+        content: `✅ Votre PorteCV a été certifié par votre école !`,
+        link: "/student/certifications",
+      });
+
+      toast({ title: "Certifié !", description: `${certStudent.profile?.first_name} ${certStudent.profile?.last_name} a été certifié(e)` });
+      setShowCertDialog(false);
+      setCertStudent(null);
+      fetchStudents();
+    } catch (error) {
+      console.error(error);
+      toast({ title: "Erreur", description: "Impossible de certifier cet étudiant", variant: "destructive" });
+    } finally {
+      setIsCertifying(false);
+    }
+  };
+
   const filteredStudents = students.filter((student) => {
     const matchesSearch =
       !searchQuery ||
@@ -200,9 +276,9 @@ const SchoolStudents = () => {
                   Importer CSV
                 </Button>
               </Link>
-              <Button variant="outline" className="gap-2">
+              <Button variant="outline" className="gap-2" onClick={handleExportCSV}>
                 <Download className="w-4 h-4" />
-                Exporter
+                Exporter CSV
               </Button>
             </div>
           </div>
@@ -281,7 +357,7 @@ const SchoolStudents = () => {
                               Voir
                             </Button>
                             {student.portecv && student.portecv.status !== "certified" && (
-                              <Button variant="ghost" size="sm" className="gap-1 text-primary">
+                              <Button variant="ghost" size="sm" className="gap-1 text-primary" onClick={() => handleCertifyClick(student)}>
                                 <Award className="w-4 h-4" />
                                 Certifier
                               </Button>
@@ -299,6 +375,41 @@ const SchoolStudents = () => {
       </main>
 
       <Footer />
+
+      {/* Certification Dialog */}
+      {showCertDialog && certStudent && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 backdrop-blur-sm">
+          <Card className="w-full max-w-md mx-4">
+            <CardHeader>
+              <CardTitle className="flex items-center gap-2">
+                <Award className="w-5 h-5 text-primary" />
+                Certifier l'étudiant
+              </CardTitle>
+            </CardHeader>
+            <CardContent className="space-y-4">
+              <p className="text-sm text-muted-foreground">
+                Vous êtes sur le point de certifier le PorteCV de{" "}
+                <strong>{certStudent.profile?.first_name} {certStudent.profile?.last_name}</strong>.
+                Cette action générera un badge officiel visible par les recruteurs.
+              </p>
+              <div className="bg-muted p-3 rounded-lg text-sm">
+                <p><strong>Niveau :</strong> {certStudent.level || "-"}</p>
+                <p><strong>Filière :</strong> {certStudent.field_of_study || "-"}</p>
+                <p><strong>PorteCV :</strong> {certStudent.portecv?.completion_percentage || 0}% complété</p>
+              </div>
+              <div className="flex justify-end gap-2">
+                <Button variant="outline" onClick={() => { setShowCertDialog(false); setCertStudent(null); }}>
+                  Annuler
+                </Button>
+                <Button onClick={handleCertifyConfirm} disabled={isCertifying} className="gap-2">
+                  <Award className="w-4 h-4" />
+                  {isCertifying ? "Certification..." : "Certifier"}
+                </Button>
+              </div>
+            </CardContent>
+          </Card>
+        </div>
+      )}
     </div>
   );
 };

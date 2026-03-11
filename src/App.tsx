@@ -52,6 +52,7 @@ import PublierAnnonce from "./pages/PublierAnnonce";
 
 // Pages école
 import EspaceEcole from "./pages/EspaceEcole";
+import SchoolDashboard from "./pages/school/SchoolDashboard";
 import SchoolStudents from "./pages/school/SchoolStudents";
 import StudentImport from "./pages/school/StudentImport";
 import SchoolStatistics from "./pages/school/SchoolStatistics";
@@ -101,7 +102,7 @@ const App = () => (
             <Route path="/dashboard" element={<RequireAuth><Dashboard /></RequireAuth>} />
             <Route path="/student/dashboard" element={<RequireAuth><RequireRole allowedRoles={["student"]}><Dashboard /></RequireRole></RequireAuth>} />
             <Route path="/recruiter/dashboard" element={<RequireAuth><RequireRole allowedRoles={["recruiter"]}><Dashboard /></RequireRole></RequireAuth>} />
-            <Route path="/school/dashboard" element={<RequireAuth><RequireRole allowedRoles={["school"]}><Dashboard /></RequireRole></RequireAuth>} />
+            <Route path="/school/dashboard" element={<RequireAuth><RequireRole allowedRoles={["school"]}><SchoolDashboard /></RequireRole></RequireAuth>} />
 
             {/* ═══════ Routes étudiant protégées ═══════ */}
             {/* Écran d'entrée pour le PorteCV */}

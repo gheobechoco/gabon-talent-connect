@@ -261,7 +261,7 @@ const EcolesPartenaires = () => {
   const [autoplay, setAutoplay] = useState(true);
   const carouselRef = useRef(null);
   const isInView = useInView(carouselRef, { once: true, amount: 0.3 });
-  const autoplayRef = useRef<NodeJS.Timeout | null>(null);
+  const autoplayRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   const cities = ["Toutes", "Libreville", "Port-Gentil", "Franceville", "Oyem", "Moanda"];
   

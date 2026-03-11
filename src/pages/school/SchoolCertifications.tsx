@@ -26,7 +26,8 @@ import {
 } from "@/components/ui/dialog";
 import { useToast } from "@/hooks/use-toast";
 import { certificationStatusSchema, validateWithSchema } from "@/lib/validations";
-import { Award, Clock, Check, X, Eye, FileText } from "lucide-react";
+import { Award, Clock, Check, X, Eye, FileText, Search, Filter } from "lucide-react";
+import { Input } from "@/components/ui/input";
 
 interface CertificationRequest {
   id: string;
@@ -257,7 +258,21 @@ const SchoolCertifications = () => {
     }
   };
 
+  const [filterStatus, setFilterStatus] = useState("");
+  const [filterType, setFilterType] = useState("");
+  const [searchQuery, setSearchQuery] = useState("");
+
   const pendingCount = certifications.filter((c) => c.status === "pending").length;
+
+  const filteredCertifications = certifications.filter((c) => {
+    if (filterStatus && c.status !== filterStatus) return false;
+    if (filterType && c.type !== filterType) return false;
+    if (searchQuery) {
+      const name = `${c.profile?.first_name || ""} ${c.profile?.last_name || ""}`.toLowerCase();
+      if (!name.includes(searchQuery.toLowerCase()) && !(c.student.matricule || "").toLowerCase().includes(searchQuery.toLowerCase())) return false;
+    }
+    return true;
+  });
 
   if (authLoading || isLoading) {
     return (
@@ -312,13 +327,41 @@ const SchoolCertifications = () => {
             </CardContent>
           </Card>
 
+          {/* Filters */}
+          <Card className="mb-6">
+            <CardContent className="pt-6">
+              <div className="flex flex-col md:flex-row gap-4">
+                <div className="relative flex-1">
+                  <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
+                  <Input
+                    placeholder="Rechercher par nom ou matricule..."
+                    value={searchQuery}
+                    onChange={(e) => setSearchQuery(e.target.value)}
+                    className="pl-10"
+                  />
+                </div>
+                <select value={filterStatus} onChange={(e) => setFilterStatus(e.target.value)} className="px-3 py-2 border rounded-md bg-background text-sm">
+                  <option value="">Tous les statuts</option>
+                  <option value="pending">En attente</option>
+                  <option value="validated">Validée</option>
+                  <option value="rejected">Refusée</option>
+                </select>
+                <select value={filterType} onChange={(e) => setFilterType(e.target.value)} className="px-3 py-2 border rounded-md bg-background text-sm">
+                  <option value="">Tous les types</option>
+                  <option value="academic">Académique</option>
+                  <option value="project">Projet</option>
+                </select>
+              </div>
+            </CardContent>
+          </Card>
+
           {/* Table */}
           <Card>
             <CardHeader>
-              <CardTitle>Demandes de certification</CardTitle>
+              <CardTitle>Demandes de certification ({filteredCertifications.length})</CardTitle>
             </CardHeader>
             <CardContent>
-              {certifications.length === 0 ? (
+              {filteredCertifications.length === 0 ? (
                 <div className="text-center py-12 text-muted-foreground">
                   <Award className="w-12 h-12 mx-auto mb-4 opacity-50" />
                   <p>Aucune demande de certification</p>
@@ -336,7 +379,7 @@ const SchoolCertifications = () => {
                     </TableRow>
                   </TableHeader>
                   <TableBody>
-                    {certifications.map((cert) => (
+                    {filteredCertifications.map((cert) => (
                       <TableRow key={cert.id}>
                         <TableCell className="font-medium">
                           {cert.profile?.first_name} {cert.profile?.last_name}
