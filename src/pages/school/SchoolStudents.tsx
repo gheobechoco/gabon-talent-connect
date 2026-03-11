@@ -375,6 +375,41 @@ const SchoolStudents = () => {
       </main>
 
       <Footer />
+
+      {/* Certification Dialog */}
+      {showCertDialog && certStudent && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 backdrop-blur-sm">
+          <Card className="w-full max-w-md mx-4">
+            <CardHeader>
+              <CardTitle className="flex items-center gap-2">
+                <Award className="w-5 h-5 text-primary" />
+                Certifier l'étudiant
+              </CardTitle>
+            </CardHeader>
+            <CardContent className="space-y-4">
+              <p className="text-sm text-muted-foreground">
+                Vous êtes sur le point de certifier le PorteCV de{" "}
+                <strong>{certStudent.profile?.first_name} {certStudent.profile?.last_name}</strong>.
+                Cette action générera un badge officiel visible par les recruteurs.
+              </p>
+              <div className="bg-muted p-3 rounded-lg text-sm">
+                <p><strong>Niveau :</strong> {certStudent.level || "-"}</p>
+                <p><strong>Filière :</strong> {certStudent.field_of_study || "-"}</p>
+                <p><strong>PorteCV :</strong> {certStudent.portecv?.completion_percentage || 0}% complété</p>
+              </div>
+              <div className="flex justify-end gap-2">
+                <Button variant="outline" onClick={() => { setShowCertDialog(false); setCertStudent(null); }}>
+                  Annuler
+                </Button>
+                <Button onClick={handleCertifyConfirm} disabled={isCertifying} className="gap-2">
+                  <Award className="w-4 h-4" />
+                  {isCertifying ? "Certification..." : "Certifier"}
+                </Button>
+              </div>
+            </CardContent>
+          </Card>
+        </div>
+      )}
     </div>
   );
 };

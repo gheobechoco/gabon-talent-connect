@@ -52,6 +52,7 @@ import PublierAnnonce from "./pages/PublierAnnonce";
 
 // Pages école
 import EspaceEcole from "./pages/EspaceEcole";
+import SchoolDashboard from "./pages/school/SchoolDashboard";
 import SchoolStudents from "./pages/school/SchoolStudents";
 import StudentImport from "./pages/school/StudentImport";
 import SchoolStatistics from "./pages/school/SchoolStatistics";
