@@ -379,7 +379,7 @@ const SchoolCertifications = () => {
                     </TableRow>
                   </TableHeader>
                   <TableBody>
-                    {certifications.map((cert) => (
+                    {filteredCertifications.map((cert) => (
                       <TableRow key={cert.id}>
                         <TableCell className="font-medium">
                           {cert.profile?.first_name} {cert.profile?.last_name}
