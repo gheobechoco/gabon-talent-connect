@@ -133,6 +133,82 @@ const SchoolStudents = () => {
     }
   };
 
+  const [showCertDialog, setShowCertDialog] = useState(false);
+  const [certStudent, setCertStudent] = useState<StudentWithProfile | null>(null);
+  const [isCertifying, setIsCertifying] = useState(false);
+
+  const handleExportCSV = () => {
+    const headers = ["Nom", "Prénom", "Email", "Matricule", "Niveau", "Filière", "Statut PorteCV"];
+    const rows = filteredStudents.map(s => [
+      s.profile?.last_name || "",
+      s.profile?.first_name || "",
+      s.profile?.email || "",
+      s.matricule || "",
+      s.level || "",
+      s.field_of_study || "",
+      s.portecv ? (s.portecv.status === "certified" ? "Certifié" : `${s.portecv.completion_percentage || 0}%`) : "Non commencé",
+    ]);
+    const csv = [headers.join(","), ...rows.map(r => r.map(v => `"${v}"`).join(","))].join("\n");
+    const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
+    const link = document.createElement("a");
+    link.href = URL.createObjectURL(blob);
+    link.download = "etudiants_export.csv";
+    link.click();
+    toast({ title: "Export réussi", description: `${filteredStudents.length} étudiant(s) exporté(s)` });
+  };
+
+  const handleCertifyClick = (student: StudentWithProfile) => {
+    setCertStudent(student);
+    setShowCertDialog(true);
+  };
+
+  const handleCertifyConfirm = async () => {
+    if (!certStudent?.portecv) return;
+    setIsCertifying(true);
+    try {
+      const { data: adminData } = await supabase
+        .from("school_admins")
+        .select("school_id")
+        .eq("user_id", user!.id)
+        .maybeSingle();
+
+      if (!adminData?.school_id) throw new Error("Pas d'école associée");
+
+      const { error } = await supabase.from("certifications").insert({
+        student_id: certStudent.id,
+        school_id: adminData.school_id,
+        portecv_id: certStudent.portecv.id,
+        title: "Certification académique",
+        type: "academic",
+        status: "validated",
+        validated_by: user!.id,
+        validated_at: new Date().toISOString(),
+      });
+
+      if (error) throw error;
+
+      await supabase.from("portecv").update({ status: "certified" }).eq("id", certStudent.portecv.id);
+
+      // Notify student
+      await supabase.from("notifications").insert({
+        user_id: certStudent.user_id,
+        type: "certification_approved",
+        content: `✅ Votre PorteCV a été certifié par votre école !`,
+        link: "/student/certifications",
+      });
+
+      toast({ title: "Certifié !", description: `${certStudent.profile?.first_name} ${certStudent.profile?.last_name} a été certifié(e)` });
+      setShowCertDialog(false);
+      setCertStudent(null);
+      fetchStudents();
+    } catch (error) {
+      console.error(error);
+      toast({ title: "Erreur", description: "Impossible de certifier cet étudiant", variant: "destructive" });
+    } finally {
+      setIsCertifying(false);
+    }
+  };
+
   const filteredStudents = students.filter((student) => {
     const matchesSearch =
       !searchQuery ||
