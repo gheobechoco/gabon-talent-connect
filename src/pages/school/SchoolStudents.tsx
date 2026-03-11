@@ -357,7 +357,7 @@ const SchoolStudents = () => {
                               Voir
                             </Button>
                             {student.portecv && student.portecv.status !== "certified" && (
-                              <Button variant="ghost" size="sm" className="gap-1 text-primary">
+                              <Button variant="ghost" size="sm" className="gap-1 text-primary" onClick={() => handleCertifyClick(student)}>
                                 <Award className="w-4 h-4" />
                                 Certifier
                               </Button>
