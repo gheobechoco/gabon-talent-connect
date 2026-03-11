@@ -26,7 +26,8 @@ import {
 } from "@/components/ui/dialog";
 import { useToast } from "@/hooks/use-toast";
 import { certificationStatusSchema, validateWithSchema } from "@/lib/validations";
-import { Award, Clock, Check, X, Eye, FileText } from "lucide-react";
+import { Award, Clock, Check, X, Eye, FileText, Search, Filter } from "lucide-react";
+import { Input } from "@/components/ui/input";
 
 interface CertificationRequest {
   id: string;
