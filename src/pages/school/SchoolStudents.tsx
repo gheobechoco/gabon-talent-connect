@@ -200,9 +200,9 @@ const SchoolStudents = () => {
                   Importer CSV
                 </Button>
               </Link>
-              <Button variant="outline" className="gap-2">
+              <Button variant="outline" className="gap-2" onClick={handleExportCSV}>
                 <Download className="w-4 h-4" />
-                Exporter
+                Exporter CSV
               </Button>
             </div>
           </div>
