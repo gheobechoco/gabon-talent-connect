@@ -2,10 +2,11 @@ import { Toaster } from "@/components/ui/toaster";
 import { Toaster as Sonner } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { BrowserRouter, Routes, Route } from "react-router-dom";
+import { BrowserRouter, Routes, Route, Navigate } from "react-router-dom";
 import { ThemeProvider } from "next-themes";
 import { AuthProvider } from "@/contexts/AuthContext";
 import { LanguageProvider } from "@/contexts/LanguageContext";
+import { SchoolProvider } from "@/contexts/SchoolContext";
 import RequireAuth from "@/components/auth/RequireAuth";
 import RequireRole from "@/components/auth/RequireRole";
 
@@ -50,17 +51,30 @@ import StudentCertifications from "./pages/student/StudentCertifications";
 import StudentSettings from "./pages/student/StudentSettings";
 import PublierAnnonce from "./pages/PublierAnnonce";
 
-// Pages école
-import EspaceEcole from "./pages/EspaceEcole";
-import SchoolDashboard from "./pages/school/SchoolDashboard";
-import SchoolStudents from "./pages/school/SchoolStudents";
+// Pages espace-ecole (privé avec layout)
+import SchoolLayout from "./components/layout/SchoolLayout";
+import EcoleDashboard from "./pages/espace-ecole/Dashboard";
+import EcoleEtudiants from "./pages/espace-ecole/Etudiants";
+import EcoleCertifications from "./pages/espace-ecole/Certifications";
+import EcoleStatistiques from "./pages/espace-ecole/Statistiques";
+import EcoleParametres from "./pages/espace-ecole/Parametres";
 import StudentImport from "./pages/school/StudentImport";
-import SchoolStatistics from "./pages/school/SchoolStatistics";
-import SchoolCertifications from "./pages/school/SchoolCertifications";
+
 // Autres
 import Checkout from "./pages/Checkout";
 
 const queryClient = new QueryClient();
+
+// Wrapper for school layout with providers
+const SchoolPage = ({ children }: { children: React.ReactNode }) => (
+  <RequireAuth>
+    <RequireRole allowedRoles={["school"]}>
+      <SchoolProvider>
+        <SchoolLayout>{children}</SchoolLayout>
+      </SchoolProvider>
+    </RequireRole>
+  </RequireAuth>
+);
 
 const App = () => (
   <QueryClientProvider client={queryClient}>
@@ -95,29 +109,35 @@ const App = () => (
             <Route path="/ecole/:id" element={<EcoleDetail />} />
             <Route path="/portecv/:studentId" element={<PorteCVPublic />} />
             <Route path="/espace-recruteur" element={<EspaceRecruteur />} />
-            <Route path="/espace-ecole" element={<EspaceEcole />} />
             <Route path="/news" element={<News />} />
 
             {/* ═══════ Dashboard unifié (redirige selon rôle) ═══════ */}
             <Route path="/dashboard" element={<RequireAuth><Dashboard /></RequireAuth>} />
             <Route path="/student/dashboard" element={<RequireAuth><RequireRole allowedRoles={["student"]}><Dashboard /></RequireRole></RequireAuth>} />
             <Route path="/recruiter/dashboard" element={<RequireAuth><RequireRole allowedRoles={["recruiter"]}><Dashboard /></RequireRole></RequireAuth>} />
-            <Route path="/school/dashboard" element={<RequireAuth><RequireRole allowedRoles={["school"]}><SchoolDashboard /></RequireRole></RequireAuth>} />
+
+            {/* ═══════ Espace École (privé, layout avec sidebar) ═══════ */}
+            <Route path="/espace-ecole" element={<SchoolPage><EcoleDashboard /></SchoolPage>} />
+            <Route path="/espace-ecole/etudiants" element={<SchoolPage><EcoleEtudiants /></SchoolPage>} />
+            <Route path="/espace-ecole/etudiants/import" element={<SchoolPage><StudentImport /></SchoolPage>} />
+            <Route path="/espace-ecole/certifications" element={<SchoolPage><EcoleCertifications /></SchoolPage>} />
+            <Route path="/espace-ecole/statistiques" element={<SchoolPage><EcoleStatistiques /></SchoolPage>} />
+            <Route path="/espace-ecole/parametres" element={<SchoolPage><EcoleParametres /></SchoolPage>} />
+
+            {/* Redirections anciennes routes /school/* → /espace-ecole/* */}
+            <Route path="/school/dashboard" element={<Navigate to="/espace-ecole" replace />} />
+            <Route path="/school/students" element={<Navigate to="/espace-ecole/etudiants" replace />} />
+            <Route path="/school/students/import" element={<Navigate to="/espace-ecole/etudiants/import" replace />} />
+            <Route path="/school/certifications" element={<Navigate to="/espace-ecole/certifications" replace />} />
+            <Route path="/school/statistics" element={<Navigate to="/espace-ecole/statistiques" replace />} />
 
             {/* ═══════ Routes étudiant protégées ═══════ */}
-            {/* Écran d'entrée pour le PorteCV */}
             <Route path="/student/portecv" element={<RequireAuth><RequireRole allowedRoles={["student"]}><PorteCVEntryScreen /></RequireRole></RequireAuth>} />
-            
-            {/* Création et modification du PorteCV */}
             <Route path="/student/portecv/create" element={<RequireAuth><RequireRole allowedRoles={["student"]}><PorteCVCreate /></RequireRole></RequireAuth>} />
             <Route path="/student/portecv/success/:id" element={<RequireAuth><RequireRole allowedRoles={["student"]}><PorteCVSuccess /></RequireRole></RequireAuth>} />
             <Route path="/portecv/edit" element={<RequireAuth><RequireRole allowedRoles={["student"]}><PorteCVEdit /></RequireRole></RequireAuth>} />
             <Route path="/portecv/edit/:id" element={<RequireAuth><RequireRole allowedRoles={["student"]}><PorteCVEdit /></RequireRole></RequireAuth>} />
-            
-            {/* Prévisualisation du PorteCV */}
             <Route path="/portecv/preview/:id" element={<RequireAuth><RequireRole allowedRoles={["student"]}><PortecvPreview /></RequireRole></RequireAuth>} />
-            
-            {/* Autres routes étudiant */}
             <Route path="/dashboard/applications" element={<RequireAuth><Applications /></RequireAuth>} />
             <Route path="/student/certifications" element={<RequireAuth><RequireRole allowedRoles={["student"]}><StudentCertifications /></RequireRole></RequireAuth>} />
             <Route path="/certifications/request" element={<RequireAuth><RequireRole allowedRoles={["student"]}><CertificationRequest /></RequireRole></RequireAuth>} />
@@ -132,12 +152,6 @@ const App = () => (
             <Route path="/recruiter/actualites" element={<News />} />
             <Route path="/recruiter/cvtheque" element={<CVTheque />} />
             <Route path="/checkout" element={<RequireAuth><RequireRole allowedRoles={["recruiter"]}><Checkout /></RequireRole></RequireAuth>} />
-
-            {/* ═══════ Routes école protégées ═══════ */}
-            <Route path="/school/students" element={<RequireAuth><RequireRole allowedRoles={["school"]}><SchoolStudents /></RequireRole></RequireAuth>} />
-            <Route path="/school/students/import" element={<RequireAuth><RequireRole allowedRoles={["school"]}><StudentImport /></RequireRole></RequireAuth>} />
-            <Route path="/school/certifications" element={<RequireAuth><RequireRole allowedRoles={["school"]}><SchoolCertifications /></RequireRole></RequireAuth>} />
-            <Route path="/school/statistics" element={<RequireAuth><RequireRole allowedRoles={["school"]}><SchoolStatistics /></RequireRole></RequireAuth>} />
 
             {/* ═══════ Autres routes protégées ═══════ */}
             <Route path="/publier-annonce" element={<RequireAuth><PublierAnnonce /></RequireAuth>} />
