@@ -50,9 +50,9 @@ const Header = () => {
     if (primaryRole === "school") {
       return [
         ...base,
-        { label: "Mes étudiants", href: "/school/students" },
-        { label: "Certifications", href: "/school/certifications" },
-        { label: "Statistiques", href: "/school/statistics" },
+        { label: "Mes étudiants", href: "/espace-ecole/etudiants" },
+        { label: "Certifications", href: "/espace-ecole/certifications" },
+        { label: "Statistiques", href: "/espace-ecole/statistiques" },
       ];
     }
 
