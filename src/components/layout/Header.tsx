@@ -113,7 +113,7 @@ const Header = () => {
                   </Link>
                 )}
                 <NotificationBell />
-                <Link to={primaryRole === "recruiter" ? "/recruiter/dashboard" : primaryRole === "school" ? "/school/dashboard" : "/student/dashboard"}>
+                <Link to={primaryRole === "recruiter" ? "/recruiter/dashboard" : primaryRole === "school" ? "/espace-ecole" : "/student/dashboard"}>
                   <Button variant="outline" size="sm" className="gap-2 backdrop-blur-sm bg-white/5 hover:bg-white/10 border border-white/10">
                     {primaryRole === "student" && <User className="w-4 h-4" />}
                     {primaryRole === "recruiter" && <Building2 className="w-4 h-4" />}
