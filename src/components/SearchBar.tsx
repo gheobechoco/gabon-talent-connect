@@ -324,7 +324,8 @@ const SearchBar = ({ variant = "default" }: SearchBarProps) => {
   return (
     <div
       ref={containerRef}
-      className={`relative ${isHero ? "bg-primary rounded-2xl p-6 lg:p-8 shadow-burgundy" : "bg-card rounded-xl p-4 border border-border shadow-md"}`}
+      // AJOUT du z-20 pour créer un contexte d'empilement local
+      className={`relative z-20 ${isHero ? "bg-primary rounded-2xl p-6 lg:p-8 shadow-burgundy" : "bg-card rounded-xl p-4 border border-border shadow-md"}`}
     >
       {isHero && (
         <h2 className="text-primary-foreground font-display text-xl lg:text-2xl font-semibold mb-6 text-center">
@@ -390,7 +391,7 @@ const SearchBar = ({ variant = "default" }: SearchBarProps) => {
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: -8 }}
             transition={{ duration: 0.18 }}
-            className="absolute left-0 right-0 mt-2 mx-4 lg:mx-6 z-50 rounded-xl border border-border bg-card shadow-xl overflow-hidden top-full"
+            className="absolute inset-x-0 top-[calc(100%+0.5rem)] z-50 rounded-xl border border-border bg-card shadow-xl overflow-hidden"
           >
             <div className="max-h-[520px] overflow-y-auto p-2">
 

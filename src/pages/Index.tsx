@@ -1,6 +1,6 @@
 import { Link } from "react-router-dom";
 import { QRCodeSVG } from "qrcode.react";
-import { motion } from "framer-motion";
+import { motion, useScroll, useTransform } from "framer-motion";
 import Header from "@/components/layout/Header";
 import Footer from "@/components/layout/Footer";
 import SearchBar from "@/components/SearchBar";
@@ -14,11 +14,11 @@ import { Badge } from "@/components/ui/badge";
 import heroBg from "@/assets/hero-bg.jpg";
 import { useGsapScroll } from "@/hooks/useGsapScroll";
 import { useAuth } from "@/contexts/AuthContext";
-import { 
-  GraduationCap, 
-  Building2, 
-  School, 
-  ArrowRight, 
+import {
+  GraduationCap,
+  Building2,
+  School,
+  ArrowRight,
   CheckCircle2,
   Users,
   FileCheck,
@@ -93,6 +93,11 @@ const Index = () => {
   const { hasRole } = useAuth();
   const isRecruiter = hasRole("recruiter");
   
+  // Hooks pour l'effet de parallaxe
+  const { scrollY } = useScroll();
+  const y1 = useTransform(scrollY, [0, 500], [0, 100]);
+  const y2 = useTransform(scrollY, [0, 500], [0, -100]);
+
   const stats = [
     {
       value: "2,547",
@@ -176,8 +181,8 @@ const Index = () => {
     <div className="min-h-screen bg-background">
       <Header />
 
-      {/* Hero Section */}
-      <section className="relative overflow-hidden">
+      {/* Hero Section - MODIFIÉE : suppression de overflow-hidden */}
+      <section className="relative">
         {/* Background gradient */}
         <div className="absolute inset-0 gradient-hero" />
         <div 
@@ -185,20 +190,20 @@ const Index = () => {
           style={{ backgroundImage: `url(${heroBg})` }}
         />
         
-        {/* Decorative elements */}
+        {/* Decorative elements with parallax */}
         <motion.div 
           className="absolute top-20 right-10 w-64 h-64 bg-accent/20 rounded-full blur-3xl"
+          style={{ y: y1 }}
           animate={{ 
             scale: [1, 1.2, 1],
-            opacity: [0.2, 0.3, 0.2]
           }}
           transition={{ duration: 4, repeat: Infinity, ease: "easeInOut" }}
         />
         <motion.div 
           className="absolute bottom-10 left-10 w-48 h-48 bg-primary-foreground/10 rounded-full blur-2xl"
+          style={{ y: y2 }}
           animate={{ 
             scale: [1, 1.3, 1],
-            opacity: [0.1, 0.2, 0.1]
           }}
           transition={{ duration: 5, repeat: Infinity, ease: "easeInOut", delay: 1 }}
         />
@@ -207,13 +212,15 @@ const Index = () => {
           <motion.div 
             className="max-w-4xl mx-auto text-center mb-10 gsap-hero-content"
             initial={{ opacity: 0, y: 30 }}
-            animate={{ opacity: 1, y: 0 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: false, margin: "-100px" }}
             transition={{ duration: 0.8, ease: "easeOut" }}
           >
             <motion.div 
               className="inline-flex items-center gap-2 bg-primary-foreground/10 backdrop-blur-sm border border-primary-foreground/20 rounded-full px-4 py-2 mb-6"
               initial={{ opacity: 0, scale: 0.9 }}
-              animate={{ opacity: 1, scale: 1 }}
+              whileInView={{ opacity: 1, scale: 1 }}
+              viewport={{ once: false }}
               transition={{ delay: 0.2, duration: 0.5 }}
             >
               <Sparkles className="w-4 h-4 text-accent" />
@@ -223,7 +230,8 @@ const Index = () => {
             <motion.h1 
               className="font-display text-4xl md:text-5xl lg:text-6xl font-bold text-primary-foreground mb-6 leading-tight"
               initial={{ opacity: 0, y: 20 }}
-              animate={{ opacity: 1, y: 0 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: false }}
               transition={{ delay: 0.3, duration: 0.8 }}
             >
               Le CV académique certifié qui connecte les{" "}
@@ -234,7 +242,8 @@ const Index = () => {
             <motion.p 
               className="text-lg lg:text-xl text-primary-foreground/90 mb-8 max-w-2xl mx-auto"
               initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
+              whileInView={{ opacity: 1 }}
+              viewport={{ once: false }}
               transition={{ delay: 0.5, duration: 0.8 }}
             >
               Créez votre PorteCV Premium, faites-le certifier par votre école, 
@@ -244,7 +253,8 @@ const Index = () => {
             <motion.div 
               className="flex flex-col sm:flex-row items-center justify-center gap-4 mb-12"
               initial={{ opacity: 0, y: 20 }}
-              animate={{ opacity: 1, y: 0 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: false }}
               transition={{ delay: 0.7, duration: 0.5 }}
             >
               <Link to="/student/portecv/create">
@@ -271,7 +281,8 @@ const Index = () => {
           <motion.div 
             className="max-w-5xl mx-auto"
             initial={{ opacity: 0, y: 30 }}
-            animate={{ opacity: 1, y: 0 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: false }}
             transition={{ delay: 0.9, duration: 0.5 }}
           >
             <SearchBar variant="hero" />
