@@ -21,7 +21,7 @@ const RequireRole: React.FC<Props> = ({ allowedRoles, children }) => {
       case "recruiter":
         return <Navigate to="/recruiter/dashboard" replace />;
       case "school":
-        return <Navigate to="/school/dashboard" replace />;
+        return <Navigate to="/espace-ecole" replace />;
       default:
         return <Navigate to="/" replace />;
     }

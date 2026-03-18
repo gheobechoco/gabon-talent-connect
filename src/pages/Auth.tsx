@@ -1,5 +1,5 @@
 import { useState, useEffect } from "react";
-import { useNavigate, useSearchParams } from "react-router-dom";
+import { useNavigate, useSearchParams, Link } from "react-router-dom";
 import { motion } from "framer-motion";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -15,14 +15,21 @@ import { ThemeToggle } from "@/components/ui/ThemeToggle";
 import { LanguageToggle } from "@/components/ui/LanguageToggle";
 import ScrollVelocity from "@/components/ui/ScrollVelocity";
 import AvatarPicker3D from "@/components/auth/AvatarPicker3D";
-import { User, Building2, GraduationCap, Mail, Lock, UserPlus, LogIn, Camera, ArrowLeft } from "lucide-react";
+import { supabase } from "@/integrations/supabase/client";
+import { User, Building2, GraduationCap, Mail, Lock, UserPlus, LogIn, Camera, ArrowLeft, Check } from "lucide-react";
 import { z } from "zod";
-import { Link } from "react-router-dom";
 
 const emailSchema = z.string().email("Email invalide");
 const passwordSchema = z.string().min(6, "Le mot de passe doit contenir au moins 6 caractères");
 
 type RoleType = "student" | "recruiter" | "school";
+
+interface SchoolOption {
+  id: string;
+  name: string;
+  city: string | null;
+  logo_url: string | null;
+}
 
 const Auth = () => {
   const [searchParams] = useSearchParams();
@@ -40,6 +47,14 @@ const Auth = () => {
   const [isLoading, setIsLoading] = useState(false);
   const [errors, setErrors] = useState<{ email?: string; password?: string }>({});
 
+  // School selection step
+  const [showSchoolSelection, setShowSchoolSelection] = useState(false);
+  const [schools, setSchools] = useState<SchoolOption[]>([]);
+  const [selectedSchoolId, setSelectedSchoolId] = useState<string>("");
+  const [schoolSearchQuery, setSchoolSearchQuery] = useState("");
+  const [isLoadingSchools, setIsLoadingSchools] = useState(false);
+  const [isLinkingSchool, setIsLinkingSchool] = useState(false);
+
   const { signIn, signUp, user, primaryRole, isLoading: authLoading } = useAuth();
   const { t } = useLanguage();
   const navigate = useNavigate();
@@ -48,13 +63,31 @@ const Auth = () => {
 
   useEffect(() => {
     if (user && !authLoading && primaryRole) {
+      // If school role and we need to show school selection, don't redirect
+      if (showSchoolSelection) return;
+
       const route =
         primaryRole === "recruiter" ? "/recruiter/dashboard"
-        : primaryRole === "school" ? "/school/dashboard"
+        : primaryRole === "school" ? "/espace-ecole"
         : "/student/dashboard";
       navigate(route, { replace: true });
     }
-  }, [user, primaryRole, authLoading, navigate]);
+  }, [user, primaryRole, authLoading, navigate, showSchoolSelection]);
+
+  const fetchSchools = async () => {
+    setIsLoadingSchools(true);
+    try {
+      const { data } = await supabase
+        .from("schools")
+        .select("id, name, city, logo_url")
+        .order("name");
+      setSchools(data || []);
+    } catch (error) {
+      console.error("Error fetching schools:", error);
+    } finally {
+      setIsLoadingSchools(false);
+    }
+  };
 
   const validateForm = () => {
     const newErrors: { email?: string; password?: string } = {};
@@ -91,7 +124,7 @@ const Auth = () => {
   const handleSignup = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!validateForm()) return;
-    
+
     if (!avatarUrl && !avatarFile) {
       toast({
         title: t("auth.avatar.required"),
@@ -120,16 +153,51 @@ const Auth = () => {
       });
     } else {
       fireSuccess();
-      toast({ 
-        title: "🎉 Inscription réussie !", 
-        description: selectedRole === "student" 
-          ? "Créez maintenant votre PorteCV Premium !"
-          : selectedRole === "recruiter"
-          ? "Publiez votre première offre d'emploi !"
-          : "Ajoutez vos étudiants et certifiez-les !"
-      });
+      
+      if (selectedRole === "school") {
+        // Show school selection step
+        toast({ title: "🎉 Compte créé !", description: "Sélectionnez maintenant votre établissement." });
+        fetchSchools();
+        setShowSchoolSelection(true);
+      } else {
+        toast({
+          title: "🎉 Inscription réussie !",
+          description: selectedRole === "student"
+            ? "Créez maintenant votre PorteCV Premium !"
+            : "Publiez votre première offre d'emploi !",
+        });
+      }
     }
   };
+
+  const handleLinkSchool = async () => {
+    if (!selectedSchoolId || !user) return;
+    setIsLinkingSchool(true);
+    try {
+      const { error } = await supabase.from("school_admins").insert({
+        user_id: user.id,
+        school_id: selectedSchoolId,
+        position: "Administrateur",
+      });
+
+      if (error) throw error;
+
+      fireSuccess();
+      toast({ title: "✅ École associée", description: "Vous êtes maintenant administrateur de cet établissement." });
+      setShowSchoolSelection(false);
+      navigate("/espace-ecole", { replace: true });
+    } catch (error) {
+      console.error("Error linking school:", error);
+      toast({ title: "Erreur", description: "Impossible d'associer l'école", variant: "destructive" });
+    } finally {
+      setIsLinkingSchool(false);
+    }
+  };
+
+  const filteredSchools = schools.filter(s =>
+    s.name.toLowerCase().includes(schoolSearchQuery.toLowerCase()) ||
+    (s.city || "").toLowerCase().includes(schoolSearchQuery.toLowerCase())
+  );
 
   const roleOptions = [
     { value: "student", label: t("auth.role.student"), description: t("auth.role.student.desc"), icon: User },
@@ -137,6 +205,119 @@ const Auth = () => {
     { value: "school", label: t("auth.role.school"), description: t("auth.role.school.desc"), icon: GraduationCap },
   ];
 
+  // ── School Selection Step ──
+  if (showSchoolSelection) {
+    return (
+      <div className="min-h-screen flex flex-col relative overflow-hidden bg-gradient-to-br from-[hsl(220,60%,30%)] via-[hsl(220,50%,40%)] to-[hsl(200,60%,25%)]">
+        <div className="absolute inset-0 overflow-hidden pointer-events-none">
+          <div className="absolute -top-32 -right-32 w-[500px] h-[500px] bg-[hsl(var(--info)/0.3)] rounded-full blur-[120px] animate-pulse" />
+          <div className="absolute -bottom-32 -left-32 w-[400px] h-[400px] bg-primary/40 rounded-full blur-[100px]" />
+        </div>
+
+        <header className="relative z-20 flex items-center justify-between px-4 md:px-8 py-4">
+          <div className="flex items-center gap-2">
+            <div className="w-10 h-10 rounded-xl bg-white/15 backdrop-blur-md flex items-center justify-center border border-white/20">
+              <GraduationCap className="w-5 h-5 text-primary-foreground" />
+            </div>
+            <span className="font-display font-bold text-xl text-primary-foreground">PorteCV</span>
+          </div>
+        </header>
+
+        <main className="flex-1 flex items-center justify-center py-6 px-4 relative z-10">
+          <motion.div
+            initial={{ opacity: 0, y: 20, scale: 0.95 }}
+            animate={{ opacity: 1, y: 0, scale: 1 }}
+            transition={{ duration: 0.5 }}
+            className="w-full max-w-lg"
+          >
+            <Card className="relative backdrop-blur-2xl bg-white/10 dark:bg-white/5 border border-white/20 shadow-2xl rounded-3xl overflow-hidden">
+              <div className="absolute inset-0 bg-gradient-to-br from-white/15 via-white/5 to-transparent pointer-events-none rounded-3xl" />
+
+              <CardHeader className="text-center relative">
+                <motion.div
+                  initial={{ scale: 0 }}
+                  animate={{ scale: 1 }}
+                  transition={{ delay: 0.2, type: "spring" }}
+                  className="w-16 h-16 rounded-2xl bg-white/20 backdrop-blur-md mx-auto mb-4 flex items-center justify-center shadow-lg border border-white/30"
+                >
+                  <GraduationCap className="w-8 h-8 text-primary-foreground" />
+                </motion.div>
+                <CardTitle className="text-2xl font-display text-primary-foreground">
+                  Sélectionnez votre école
+                </CardTitle>
+                <CardDescription className="text-primary-foreground/60">
+                  Associez votre compte à l'établissement que vous administrez
+                </CardDescription>
+              </CardHeader>
+
+              <CardContent className="relative space-y-4">
+                {/* Search */}
+                <div className="relative">
+                  <Input
+                    placeholder="Rechercher une école..."
+                    value={schoolSearchQuery}
+                    onChange={(e) => setSchoolSearchQuery(e.target.value)}
+                    className="bg-white/10 border-white/20 text-primary-foreground placeholder:text-primary-foreground/30 rounded-xl"
+                  />
+                </div>
+
+                {/* School list */}
+                <div className="max-h-64 overflow-y-auto space-y-2 pr-1">
+                  {isLoadingSchools ? (
+                    <div className="text-center py-8 text-primary-foreground/50">Chargement des écoles...</div>
+                  ) : filteredSchools.length === 0 ? (
+                    <div className="text-center py-8 text-primary-foreground/50">Aucune école trouvée</div>
+                  ) : (
+                    filteredSchools.map((school) => (
+                      <motion.button
+                        key={school.id}
+                        type="button"
+                        onClick={() => setSelectedSchoolId(school.id)}
+                        className={`w-full flex items-center gap-3 p-3 rounded-xl border transition-all text-left ${
+                          selectedSchoolId === school.id
+                            ? "border-white/40 bg-white/15 shadow-sm"
+                            : "border-white/10 bg-white/5 hover:border-white/25 hover:bg-white/10"
+                        }`}
+                        whileHover={{ scale: 1.01 }}
+                        whileTap={{ scale: 0.99 }}
+                      >
+                        <div className="w-10 h-10 rounded-lg bg-white/15 flex items-center justify-center flex-shrink-0 overflow-hidden">
+                          {school.logo_url ? (
+                            <img src={school.logo_url} alt={school.name} className="w-full h-full object-cover rounded-lg" />
+                          ) : (
+                            <GraduationCap className="w-5 h-5 text-primary-foreground/60" />
+                          )}
+                        </div>
+                        <div className="flex-1 min-w-0">
+                          <p className="font-medium text-sm text-primary-foreground truncate">{school.name}</p>
+                          {school.city && <p className="text-xs text-primary-foreground/50">{school.city}</p>}
+                        </div>
+                        {selectedSchoolId === school.id && (
+                          <div className="w-6 h-6 rounded-full bg-white/25 flex items-center justify-center">
+                            <Check className="w-4 h-4 text-primary-foreground" />
+                          </div>
+                        )}
+                      </motion.button>
+                    ))
+                  )}
+                </div>
+
+                <Button
+                  onClick={handleLinkSchool}
+                  disabled={!selectedSchoolId || isLinkingSchool}
+                  className="w-full bg-white/20 hover:bg-white/30 text-primary-foreground border border-white/20 backdrop-blur-sm shadow-lg rounded-xl h-12 text-base font-semibold"
+                >
+                  {isLinkingSchool ? "Association en cours..." : "Confirmer et accéder à l'espace école"}
+                </Button>
+              </CardContent>
+            </Card>
+          </motion.div>
+        </main>
+      </div>
+    );
+  }
+
+  // ── Main Auth Form ──
   return (
     <div className="min-h-screen flex flex-col relative overflow-hidden bg-gradient-to-br from-[hsl(220,60%,30%)] via-[hsl(220,50%,40%)] to-[hsl(200,60%,25%)]">
       {/* Animated gradient blobs */}
@@ -153,7 +334,7 @@ const Auth = () => {
         <ScrollVelocity texts={["PorteCV", "•"]} velocity={50} className="text-6xl md:text-8xl font-display font-bold text-primary-foreground" />
       </div>
 
-      {/* Top bar with logo, theme, language */}
+      {/* Top bar */}
       <header className="relative z-20 flex items-center justify-between px-4 md:px-8 py-4">
         <Link to="/" className="flex items-center gap-2 group">
           <div className="w-10 h-10 rounded-xl bg-white/15 backdrop-blur-md flex items-center justify-center border border-white/20 group-hover:bg-white/25 transition-all">
@@ -172,19 +353,17 @@ const Auth = () => {
 
       {/* Main form area */}
       <main className="flex-1 flex items-center justify-center py-6 px-4 relative z-10">
-        <motion.div 
-          initial={{ opacity: 0, y: 20, scale: 0.95 }} 
-          animate={{ opacity: 1, y: 0, scale: 1 }} 
-          transition={{ duration: 0.5, ease: "easeOut" }} 
+        <motion.div
+          initial={{ opacity: 0, y: 20, scale: 0.95 }}
+          animate={{ opacity: 1, y: 0, scale: 1 }}
+          transition={{ duration: 0.5, ease: "easeOut" }}
           className="w-full max-w-md"
         >
-          {/* Glassmorphism Card */}
           <Card className="relative backdrop-blur-2xl bg-white/10 dark:bg-white/5 border border-white/20 shadow-2xl shadow-black/20 overflow-hidden rounded-3xl">
-            {/* Inner glow */}
             <div className="absolute inset-0 bg-gradient-to-br from-white/15 via-white/5 to-transparent pointer-events-none rounded-3xl" />
-            
+
             <CardHeader className="text-center pb-2 relative">
-              <motion.div 
+              <motion.div
                 initial={{ scale: 0 }}
                 animate={{ scale: 1 }}
                 transition={{ delay: 0.2, type: "spring", stiffness: 200 }}
@@ -217,14 +396,8 @@ const Auth = () => {
                       <Label htmlFor="login-email" className="text-primary-foreground/80">{t("auth.email")}</Label>
                       <div className="relative">
                         <Mail className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-primary-foreground/40" />
-                        <Input 
-                          id="login-email" 
-                          type="email" 
-                          placeholder={t("auth.email.placeholder")}
-                          value={email} 
-                          onChange={(e) => setEmail(e.target.value)} 
-                          className="pl-10 bg-white/10 backdrop-blur-sm border-white/20 text-primary-foreground placeholder:text-primary-foreground/30 focus:border-white/40 focus:bg-white/15 transition-all rounded-xl" 
-                        />
+                        <Input id="login-email" type="email" placeholder={t("auth.email.placeholder")} value={email} onChange={(e) => setEmail(e.target.value)}
+                          className="pl-10 bg-white/10 backdrop-blur-sm border-white/20 text-primary-foreground placeholder:text-primary-foreground/30 focus:border-white/40 focus:bg-white/15 transition-all rounded-xl" />
                       </div>
                       {errors.email && <p className="text-sm text-red-300">{errors.email}</p>}
                     </div>
@@ -232,14 +405,8 @@ const Auth = () => {
                       <Label htmlFor="login-password" className="text-primary-foreground/80">{t("auth.password")}</Label>
                       <div className="relative">
                         <Lock className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-primary-foreground/40" />
-                        <Input 
-                          id="login-password" 
-                          type="password" 
-                          placeholder={t("auth.password.placeholder")}
-                          value={password} 
-                          onChange={(e) => setPassword(e.target.value)} 
-                          className="pl-10 bg-white/10 backdrop-blur-sm border-white/20 text-primary-foreground placeholder:text-primary-foreground/30 focus:border-white/40 focus:bg-white/15 transition-all rounded-xl" 
-                        />
+                        <Input id="login-password" type="password" placeholder={t("auth.password.placeholder")} value={password} onChange={(e) => setPassword(e.target.value)}
+                          className="pl-10 bg-white/10 backdrop-blur-sm border-white/20 text-primary-foreground placeholder:text-primary-foreground/30 focus:border-white/40 focus:bg-white/15 transition-all rounded-xl" />
                       </div>
                       {errors.password && <p className="text-sm text-red-300">{errors.password}</p>}
                     </div>
@@ -252,61 +419,36 @@ const Auth = () => {
                 <TabsContent value="signup">
                   <form onSubmit={handleSignup} className="space-y-4">
                     {/* Avatar Picker */}
-                    <motion.div
-                      initial={{ opacity: 0, y: 10 }}
-                      animate={{ opacity: 1, y: 0 }}
-                      transition={{ delay: 0.1 }}
-                      className="p-4 rounded-2xl bg-white/5 border border-white/10 backdrop-blur-sm"
-                    >
+                    <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.1 }}
+                      className="p-4 rounded-2xl bg-white/5 border border-white/10 backdrop-blur-sm">
                       <div className="flex items-center gap-2 mb-3">
-                        <div className="p-2 rounded-lg bg-white/15">
-                          <Camera className="w-4 h-4 text-primary-foreground" />
-                        </div>
+                        <div className="p-2 rounded-lg bg-white/15"><Camera className="w-4 h-4 text-primary-foreground" /></div>
                         <div>
-                        <h3 className="text-sm font-semibold text-primary-foreground">{t("auth.avatar.title")}</h3>
+                          <h3 className="text-sm font-semibold text-primary-foreground">{t("auth.avatar.title")}</h3>
                           <p className="text-xs text-primary-foreground/50">{t("auth.avatar.subtitle")}</p>
                         </div>
                       </div>
-                      <AvatarPicker3D
-                        onAvatarSelect={setAvatarUrl}
-                        onFileSelect={setAvatarFile}
-                      />
+                      <AvatarPicker3D onAvatarSelect={setAvatarUrl} onFileSelect={setAvatarFile} />
                     </motion.div>
 
                     <div className="grid grid-cols-2 gap-3">
                       <div className="space-y-2">
                         <Label htmlFor="firstName" className="text-primary-foreground/80">{t("auth.firstname")}</Label>
-                        <Input 
-                          id="firstName" 
-                          placeholder="Jean" 
-                          value={firstName} 
-                          onChange={(e) => setFirstName(e.target.value)} 
-                          className="bg-white/10 backdrop-blur-sm border-white/20 text-primary-foreground placeholder:text-primary-foreground/30 focus:border-white/40 focus:bg-white/15 transition-all rounded-xl"
-                        />
+                        <Input id="firstName" placeholder="Jean" value={firstName} onChange={(e) => setFirstName(e.target.value)}
+                          className="bg-white/10 backdrop-blur-sm border-white/20 text-primary-foreground placeholder:text-primary-foreground/30 focus:border-white/40 focus:bg-white/15 transition-all rounded-xl" />
                       </div>
                       <div className="space-y-2">
                         <Label htmlFor="lastName" className="text-primary-foreground/80">{t("auth.lastname")}</Label>
-                        <Input 
-                          id="lastName" 
-                          placeholder="Dupont" 
-                          value={lastName} 
-                          onChange={(e) => setLastName(e.target.value)} 
-                          className="bg-white/10 backdrop-blur-sm border-white/20 text-primary-foreground placeholder:text-primary-foreground/30 focus:border-white/40 focus:bg-white/15 transition-all rounded-xl"
-                        />
+                        <Input id="lastName" placeholder="Dupont" value={lastName} onChange={(e) => setLastName(e.target.value)}
+                          className="bg-white/10 backdrop-blur-sm border-white/20 text-primary-foreground placeholder:text-primary-foreground/30 focus:border-white/40 focus:bg-white/15 transition-all rounded-xl" />
                       </div>
                     </div>
                     <div className="space-y-2">
                       <Label htmlFor="signup-email" className="text-primary-foreground/80">Email</Label>
                       <div className="relative">
                         <Mail className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-primary-foreground/40" />
-                        <Input 
-                          id="signup-email" 
-                          type="email" 
-                          placeholder="votre@email.com" 
-                          value={email} 
-                          onChange={(e) => setEmail(e.target.value)} 
-                          className="pl-10 bg-white/10 backdrop-blur-sm border-white/20 text-primary-foreground placeholder:text-primary-foreground/30 focus:border-white/40 focus:bg-white/15 transition-all rounded-xl" 
-                        />
+                        <Input id="signup-email" type="email" placeholder="votre@email.com" value={email} onChange={(e) => setEmail(e.target.value)}
+                          className="pl-10 bg-white/10 backdrop-blur-sm border-white/20 text-primary-foreground placeholder:text-primary-foreground/30 focus:border-white/40 focus:bg-white/15 transition-all rounded-xl" />
                       </div>
                       {errors.email && <p className="text-sm text-red-300">{errors.email}</p>}
                     </div>
@@ -314,34 +456,26 @@ const Auth = () => {
                       <Label htmlFor="signup-password" className="text-primary-foreground/80">Mot de passe</Label>
                       <div className="relative">
                         <Lock className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-primary-foreground/40" />
-                        <Input 
-                          id="signup-password" 
-                          type="password" 
-                          placeholder="••••••••" 
-                          value={password} 
-                          onChange={(e) => setPassword(e.target.value)} 
-                          className="pl-10 bg-white/10 backdrop-blur-sm border-white/20 text-primary-foreground placeholder:text-primary-foreground/30 focus:border-white/40 focus:bg-white/15 transition-all rounded-xl" 
-                        />
+                        <Input id="signup-password" type="password" placeholder="••••••••" value={password} onChange={(e) => setPassword(e.target.value)}
+                          className="pl-10 bg-white/10 backdrop-blur-sm border-white/20 text-primary-foreground placeholder:text-primary-foreground/30 focus:border-white/40 focus:bg-white/15 transition-all rounded-xl" />
                       </div>
                       {errors.password && <p className="text-sm text-red-300">{errors.password}</p>}
                     </div>
-                    
+
                     <div className="space-y-3">
                       <Label className="text-primary-foreground/80">{t("auth.role.label")}</Label>
                       <RadioGroup value={selectedRole} onValueChange={(value) => setSelectedRole(value as RoleType)} className="grid grid-cols-1 gap-2">
                         {roleOptions.map((option) => (
-                          <label 
-                            key={option.value} 
+                          <label key={option.value}
                             className={`flex items-center gap-3 p-3 rounded-xl border cursor-pointer transition-all backdrop-blur-sm ${
-                              selectedRole === option.value 
-                                ? "border-white/40 bg-white/15 shadow-sm" 
+                              selectedRole === option.value
+                                ? "border-white/40 bg-white/15 shadow-sm"
                                 : "border-white/10 bg-white/5 hover:border-white/25 hover:bg-white/10"
-                            }`}
-                          >
+                            }`}>
                             <RadioGroupItem value={option.value} className="sr-only" />
                             <div className={`p-2 rounded-lg transition-all ${
-                              selectedRole === option.value 
-                                ? "bg-white/25 text-primary-foreground shadow-sm" 
+                              selectedRole === option.value
+                                ? "bg-white/25 text-primary-foreground shadow-sm"
                                 : "bg-white/10 text-primary-foreground/60"
                             }`}>
                               <option.icon className="w-4 h-4" />
@@ -364,8 +498,7 @@ const Auth = () => {
           </Card>
         </motion.div>
       </main>
-      
-      {/* Bottom branding */}
+
       <footer className="relative z-10 text-center py-4">
         <p className="text-primary-foreground/30 text-xs">{t("auth.footer")}</p>
       </footer>
