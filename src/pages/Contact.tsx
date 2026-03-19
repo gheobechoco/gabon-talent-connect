@@ -8,20 +8,19 @@ import { Card } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Label } from "@/components/ui/label";
-import { 
-  ArrowLeft, 
-  Mail, 
-  Phone, 
-  MapPin, 
-  Send, 
-  CheckCircle2, 
-  Clock, 
-  MessageSquare, 
+import {
+  ArrowLeft,
+  Mail,
+  Phone,
+  MapPin,
+  Send,
+  CheckCircle2,
+  Clock,
+  MessageSquare,
   Users,
-  Building2, 
-  GraduationCap, 
+  Building2,
+  GraduationCap,
   Briefcase,
-  Sparkles,
   ChevronRight
 } from "lucide-react";
 
@@ -49,7 +48,6 @@ const Contact = () => {
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setIsSubmitting(true);
-    
     // Simuler l'envoi
     setTimeout(() => {
       setIsSubmitting(false);
@@ -96,18 +94,20 @@ const Contact = () => {
   return (
     <div className="min-h-screen bg-background flex flex-col">
       <Header />
-      
-      <main className="flex-1">
-        {/* Hero Section - Style comme la page Jobs */}
-        <section className="bg-gradient-to-b from-white to-gray-50 text-foreground py-16 border-b border-gray-100">
-          <div className="container mx-auto px-4">
-            {/* Fil d'Ariane */}
-            <nav className="flex items-center gap-2 text-sm text-muted-foreground mb-8">
-              <Link to="/" className="hover:text-primary transition-colors">Accueil</Link>
-              <ChevronRight className="w-4 h-4" />
-              <span className="text-foreground font-medium">Contact</span>
-            </nav>
 
+      <main className="flex-1">
+        {/* Fil d'Ariane - repositionné en haut avec padding */}
+        <div className="container mx-auto px-4 pt-6">
+          <nav className="flex items-center gap-2 text-sm text-muted-foreground">
+            <Link to="/" className="hover:text-primary transition-colors">Accueil</Link>
+            <ChevronRight className="w-4 h-4" />
+            <span className="text-foreground font-medium">Contact</span>
+          </nav>
+        </div>
+
+        {/* Hero Section simplifiée (fond blanc, pas de dégradé) */}
+        <section className="py-8 md:py-12">
+          <div className="container mx-auto px-4">
             <motion.div
               initial={{ opacity: 0, y: 20 }}
               animate={{ opacity: 1, y: 0 }}
@@ -130,9 +130,9 @@ const Contact = () => {
           </div>
         </section>
 
-        {/* Contact Info Cards */}
-        <section className="container mx-auto px-4 -mt-8 relative z-10">
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+        {/* Contact Info Cards - légèrement remontées */}
+        <section className="container mx-auto px-4 -mt-4 relative z-10">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
             {contactInfo.map((info, index) => (
               <motion.div
                 key={index}
@@ -140,12 +140,12 @@ const Contact = () => {
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ delay: index * 0.1 }}
               >
-                <Card className="p-4 text-center hover:shadow-lg transition-shadow">
+                <Card className="p-5 text-center hover:shadow-lg transition-shadow border-2 hover:border-primary/20">
                   <div className="w-12 h-12 rounded-full bg-primary/10 flex items-center justify-center mx-auto mb-3">
                     <info.icon className="w-6 h-6 text-primary" />
                   </div>
-                  <h3 className="font-semibold mb-1">{info.title}</h3>
-                  <p className="text-sm text-primary mb-1">{info.details}</p>
+                  <h3 className="font-semibold text-foreground mb-1">{info.title}</h3>
+                  <p className="text-sm text-primary font-medium mb-1">{info.details}</p>
                   <p className="text-xs text-muted-foreground">{info.description}</p>
                 </Card>
               </motion.div>
@@ -154,20 +154,21 @@ const Contact = () => {
         </section>
 
         {/* Formulaire de contact */}
-        <section className="container mx-auto px-4 py-12">
+        <section className="container mx-auto px-4 py-12 md:py-16">
           <div className="grid lg:grid-cols-3 gap-8">
             {/* Formulaire */}
             <div className="lg:col-span-2">
-              <Card className="p-6">
+              <Card className="p-6 md:p-8 shadow-md">
                 {!isSubmitted ? (
                   <>
-                    <h2 className="text-xl font-semibold mb-6">Envoyez-nous un message</h2>
-                    
-                    <form onSubmit={handleSubmit} className="space-y-4">
+                    <h2 className="text-2xl font-display font-semibold mb-6">Envoyez-nous un message</h2>
+
+                    <form onSubmit={handleSubmit} className="space-y-5">
                       <div className="grid md:grid-cols-2 gap-4">
                         <div className="space-y-2">
-                          <Label>Nom complet *</Label>
+                          <Label htmlFor="name">Nom complet *</Label>
                           <Input
+                            id="name"
                             name="name"
                             value={formData.name}
                             onChange={handleChange}
@@ -176,8 +177,9 @@ const Contact = () => {
                           />
                         </div>
                         <div className="space-y-2">
-                          <Label>Email *</Label>
+                          <Label htmlFor="email">Email *</Label>
                           <Input
+                            id="email"
                             name="email"
                             type="email"
                             value={formData.email}
@@ -190,8 +192,9 @@ const Contact = () => {
 
                       <div className="grid md:grid-cols-2 gap-4">
                         <div className="space-y-2">
-                          <Label>Téléphone</Label>
+                          <Label htmlFor="phone">Téléphone</Label>
                           <Input
+                            id="phone"
                             name="phone"
                             value={formData.phone}
                             onChange={handleChange}
@@ -199,8 +202,9 @@ const Contact = () => {
                           />
                         </div>
                         <div className="space-y-2">
-                          <Label>Sujet *</Label>
+                          <Label htmlFor="subject">Sujet *</Label>
                           <select
+                            id="subject"
                             name="subject"
                             value={formData.subject}
                             onChange={handleChange}
@@ -216,8 +220,9 @@ const Contact = () => {
                       </div>
 
                       <div className="space-y-2">
-                        <Label>Message *</Label>
+                        <Label htmlFor="message">Message *</Label>
                         <Textarea
+                          id="message"
                           name="message"
                           value={formData.message}
                           onChange={handleChange}
@@ -227,7 +232,7 @@ const Contact = () => {
                         />
                       </div>
 
-                      <Button type="submit" disabled={isSubmitting} className="w-full gap-2">
+                      <Button type="submit" disabled={isSubmitting} className="w-full gap-2 h-12 text-base">
                         {isSubmitting ? (
                           <>Envoi en cours...</>
                         ) : (
@@ -252,7 +257,7 @@ const Contact = () => {
                     <p className="text-muted-foreground mb-8">
                       Merci de nous avoir contactés. Notre équipe vous répondra dans les plus brefs délais.
                     </p>
-                    <Button onClick={() => setIsSubmitted(false)}>
+                    <Button onClick={() => setIsSubmitted(false)} variant="outline">
                       Envoyer un autre message
                     </Button>
                   </motion.div>
@@ -260,59 +265,41 @@ const Contact = () => {
               </Card>
             </div>
 
-            {/* Sidebar */}
+            {/* Sidebar - Pourquoi nous contacter ? */}
             <div className="lg:col-span-1">
-              <Card className="p-6 bg-gradient-to-br from-primary/5 to-accent/5 sticky top-24">
-                <h3 className="font-semibold text-lg mb-4">Pourquoi nous contacter ?</h3>
-                
-                <div className="space-y-4">
-                  <div className="flex items-start gap-3">
-                    <div className="w-8 h-8 rounded-full bg-primary/10 flex items-center justify-center shrink-0">
-                      <Users className="w-4 h-4 text-primary" />
-                    </div>
-                    <div>
-                      <p className="text-sm font-medium">Vous êtes étudiant ?</p>
-                      <p className="text-xs text-muted-foreground">Aide à la création de votre PorteCV</p>
-                    </div>
-                  </div>
+              <Card className="p-6 md:p-8 bg-gradient-to-br from-primary/5 via-primary/5 to-accent/5 border-primary/10 shadow-md sticky top-24">
+                <h3 className="font-display text-xl font-semibold mb-6 flex items-center gap-2">
+                  <MessageSquare className="w-5 h-5 text-primary" />
+                  Pourquoi nous contacter ?
+                </h3>
 
-                  <div className="flex items-start gap-3">
-                    <div className="w-8 h-8 rounded-full bg-primary/10 flex items-center justify-center shrink-0">
-                      <Building2 className="w-4 h-4 text-primary" />
+                <div className="space-y-5">
+                  {[
+                    { icon: Users, title: "Vous êtes étudiant ?", desc: "Aide à la création de votre PorteCV" },
+                    { icon: Building2, title: "Vous êtes recruteur ?", desc: "Informations sur nos offres" },
+                    { icon: GraduationCap, title: "Vous êtes une école ?", desc: "Devenir partenaire PorteCV" },
+                    { icon: Briefcase, title: "Autre demande ?", desc: "Nous sommes là pour vous aider" },
+                  ].map((item, i) => (
+                    <div key={i} className="flex items-start gap-3 group">
+                      <div className="w-10 h-10 rounded-full bg-primary/10 flex items-center justify-center shrink-0 group-hover:bg-primary/20 transition-colors">
+                        <item.icon className="w-5 h-5 text-primary" />
+                      </div>
+                      <div>
+                        <p className="text-sm font-medium text-foreground">{item.title}</p>
+                        <p className="text-xs text-muted-foreground">{item.desc}</p>
+                      </div>
                     </div>
-                    <div>
-                      <p className="text-sm font-medium">Vous êtes recruteur ?</p>
-                      <p className="text-xs text-muted-foreground">Informations sur nos offres</p>
-                    </div>
-                  </div>
-
-                  <div className="flex items-start gap-3">
-                    <div className="w-8 h-8 rounded-full bg-primary/10 flex items-center justify-center shrink-0">
-                      <GraduationCap className="w-4 h-4 text-primary" />
-                    </div>
-                    <div>
-                      <p className="text-sm font-medium">Vous êtes une école ?</p>
-                      <p className="text-xs text-muted-foreground">Devenir partenaire PorteCV</p>
-                    </div>
-                  </div>
-
-                  <div className="flex items-start gap-3">
-                    <div className="w-8 h-8 rounded-full bg-primary/10 flex items-center justify-center shrink-0">
-                      <Briefcase className="w-4 h-4 text-primary" />
-                    </div>
-                    <div>
-                      <p className="text-sm font-medium">Autre demande ?</p>
-                      <p className="text-xs text-muted-foreground">Nous sommes là pour vous aider</p>
-                    </div>
-                  </div>
+                  ))}
                 </div>
 
-                <div className="mt-6 pt-6 border-t border-border">
-                  <p className="text-sm font-medium mb-2">Temps de réponse moyen</p>
-                  <div className="flex items-center gap-2 text-sm text-muted-foreground">
-                    <Clock className="w-4 h-4" />
-                    <span>24 à 48 heures ouvrées</span>
-                  </div>
+                <div className="mt-8 pt-6 border-t border-border">
+                  <p className="text-sm font-medium text-foreground mb-3 flex items-center gap-2">
+                    <Clock className="w-4 h-4 text-primary" />
+                    Temps de réponse moyen
+                  </p>
+                  <p className="text-sm text-muted-foreground ml-6">
+                    24 à 48 heures ouvrées
+                  </p>
                 </div>
               </Card>
             </div>

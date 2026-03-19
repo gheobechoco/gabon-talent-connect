@@ -76,16 +76,16 @@ const DevenirPartenaire = () => {
       <Header />
       
       <main className="flex-1">
-        {/* Hero Section - Style comme la page Jobs */}
-        <section className="bg-gradient-to-b from-white to-gray-50 text-foreground py-16 border-b border-gray-100">
+        {/* Hero Section - Style comme l'accueil */}
+        <section className="gradient-hero text-primary-foreground py-16 border-b border-white/20">
           <div className="container mx-auto px-4">
             {/* Fil d'Ariane */}
-            <nav className="flex items-center gap-2 text-sm text-muted-foreground mb-8">
-              <Link to="/" className="hover:text-primary transition-colors">Accueil</Link>
+            <nav className="flex items-center gap-2 text-sm text-primary-foreground/80 mb-8">
+              <Link to="/" className="hover:text-white transition-colors">Accueil</Link>
               <ChevronRight className="w-4 h-4" />
-              <Link to="/ecoles-partenaires" className="hover:text-primary transition-colors">Écoles partenaires</Link>
+              <Link to="/ecoles-partenaires" className="hover:text-white transition-colors">Écoles partenaires</Link>
               <ChevronRight className="w-4 h-4" />
-              <span className="text-foreground font-medium">Devenir partenaire</span>
+              <span className="text-white font-medium">Devenir partenaire</span>
             </nav>
 
             <motion.div
@@ -95,7 +95,7 @@ const DevenirPartenaire = () => {
               className="max-w-3xl mx-auto text-center"
             >
               {/* Badge */}
-              <div className="inline-flex items-center gap-2 bg-primary/10 text-primary px-4 py-2 rounded-full mb-6">
+              <div className="inline-flex items-center gap-2 bg-white/20 text-white px-4 py-2 rounded-full mb-6 backdrop-blur-sm border border-white/30">
                 <Sparkles className="w-4 h-4" />
                 <span className="text-sm font-semibold">Partenariat institutionnel</span>
               </div>
@@ -103,14 +103,14 @@ const DevenirPartenaire = () => {
               <h1 className="text-4xl md:text-5xl font-display font-bold mb-4">
                 Devenez partenaire PorteCV
               </h1>
-              <p className="text-lg text-muted-foreground max-w-2xl mx-auto">
+              <p className="text-lg text-primary-foreground/80 max-w-2xl mx-auto">
                 Rejoignez notre réseau et offrez à vos étudiants une plateforme unique pour valoriser leur parcours.
               </p>
             </motion.div>
           </div>
         </section>
 
-        {/* Contenu principal */}
+        {/* Contenu principal (inchangé) */}
         <section className="container mx-auto px-4 py-12">
           <div className="grid lg:grid-cols-3 gap-8">
             {/* Formulaire */}

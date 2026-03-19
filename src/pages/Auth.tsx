@@ -16,7 +16,7 @@ import { LanguageToggle } from "@/components/ui/LanguageToggle";
 import ScrollVelocity from "@/components/ui/ScrollVelocity";
 import AvatarPicker3D from "@/components/auth/AvatarPicker3D";
 import { supabase } from "@/integrations/supabase/client";
-import { User, Building2, GraduationCap, Mail, Lock, UserPlus, LogIn, Camera, ArrowLeft, Check } from "lucide-react";
+import { User, Building2, GraduationCap, Mail, Lock, UserPlus, LogIn, Camera, ArrowLeft, Check, Eye, EyeOff } from "lucide-react";
 import { z } from "zod";
 
 const emailSchema = z.string().email("Email invalide");
@@ -46,6 +46,10 @@ const Auth = () => {
   const [avatarFile, setAvatarFile] = useState<File | null>(null);
   const [isLoading, setIsLoading] = useState(false);
   const [errors, setErrors] = useState<{ email?: string; password?: string }>({});
+  
+  // AJOUT: États pour afficher/masquer les mots de passe
+  const [showLoginPassword, setShowLoginPassword] = useState(false);
+  const [showSignupPassword, setShowSignupPassword] = useState(false);
 
   // School selection step
   const [showSchoolSelection, setShowSchoolSelection] = useState(false);
@@ -396,8 +400,14 @@ const Auth = () => {
                       <Label htmlFor="login-email" className="text-primary-foreground/80">{t("auth.email")}</Label>
                       <div className="relative">
                         <Mail className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-primary-foreground/40" />
-                        <Input id="login-email" type="email" placeholder={t("auth.email.placeholder")} value={email} onChange={(e) => setEmail(e.target.value)}
-                          className="pl-10 bg-white/10 backdrop-blur-sm border-white/20 text-primary-foreground placeholder:text-primary-foreground/30 focus:border-white/40 focus:bg-white/15 transition-all rounded-xl" />
+                        <Input 
+                          id="login-email" 
+                          type="email" 
+                          placeholder={t("auth.email.placeholder")} 
+                          value={email} 
+                          onChange={(e) => setEmail(e.target.value)}
+                          className="pl-10 bg-white/10 backdrop-blur-sm border-white/20 text-primary-foreground placeholder:text-primary-foreground/30 focus:border-white/40 focus:bg-white/15 transition-all rounded-xl" 
+                        />
                       </div>
                       {errors.email && <p className="text-sm text-red-300">{errors.email}</p>}
                     </div>
@@ -405,8 +415,26 @@ const Auth = () => {
                       <Label htmlFor="login-password" className="text-primary-foreground/80">{t("auth.password")}</Label>
                       <div className="relative">
                         <Lock className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-primary-foreground/40" />
-                        <Input id="login-password" type="password" placeholder={t("auth.password.placeholder")} value={password} onChange={(e) => setPassword(e.target.value)}
-                          className="pl-10 bg-white/10 backdrop-blur-sm border-white/20 text-primary-foreground placeholder:text-primary-foreground/30 focus:border-white/40 focus:bg-white/15 transition-all rounded-xl" />
+                        <Input 
+                          id="login-password" 
+                          type={showLoginPassword ? "text" : "password"} // AJOUT: type dynamique
+                          placeholder={t("auth.password.placeholder")} 
+                          value={password} 
+                          onChange={(e) => setPassword(e.target.value)}
+                          className="pl-10 pr-10 bg-white/10 backdrop-blur-sm border-white/20 text-primary-foreground placeholder:text-primary-foreground/30 focus:border-white/40 focus:bg-white/15 transition-all rounded-xl" 
+                        />
+                        {/* AJOUT: Bouton pour afficher/masquer le mot de passe */}
+                        <button
+                          type="button"
+                          onClick={() => setShowLoginPassword(!showLoginPassword)}
+                          className="absolute right-3 top-1/2 -translate-y-1/2 text-primary-foreground/40 hover:text-primary-foreground/60 transition-colors"
+                        >
+                          {showLoginPassword ? (
+                            <EyeOff className="w-4 h-4" />
+                          ) : (
+                            <Eye className="w-4 h-4" />
+                          )}
+                        </button>
                       </div>
                       {errors.password && <p className="text-sm text-red-300">{errors.password}</p>}
                     </div>
@@ -434,21 +462,37 @@ const Auth = () => {
                     <div className="grid grid-cols-2 gap-3">
                       <div className="space-y-2">
                         <Label htmlFor="firstName" className="text-primary-foreground/80">{t("auth.firstname")}</Label>
-                        <Input id="firstName" placeholder="Jean" value={firstName} onChange={(e) => setFirstName(e.target.value)}
-                          className="bg-white/10 backdrop-blur-sm border-white/20 text-primary-foreground placeholder:text-primary-foreground/30 focus:border-white/40 focus:bg-white/15 transition-all rounded-xl" />
+                        <Input 
+                          id="firstName" 
+                          placeholder="Jean" 
+                          value={firstName} 
+                          onChange={(e) => setFirstName(e.target.value)}
+                          className="bg-white/10 backdrop-blur-sm border-white/20 text-primary-foreground placeholder:text-primary-foreground/30 focus:border-white/40 focus:bg-white/15 transition-all rounded-xl" 
+                        />
                       </div>
                       <div className="space-y-2">
                         <Label htmlFor="lastName" className="text-primary-foreground/80">{t("auth.lastname")}</Label>
-                        <Input id="lastName" placeholder="Dupont" value={lastName} onChange={(e) => setLastName(e.target.value)}
-                          className="bg-white/10 backdrop-blur-sm border-white/20 text-primary-foreground placeholder:text-primary-foreground/30 focus:border-white/40 focus:bg-white/15 transition-all rounded-xl" />
+                        <Input 
+                          id="lastName" 
+                          placeholder="Dupont" 
+                          value={lastName} 
+                          onChange={(e) => setLastName(e.target.value)}
+                          className="bg-white/10 backdrop-blur-sm border-white/20 text-primary-foreground placeholder:text-primary-foreground/30 focus:border-white/40 focus:bg-white/15 transition-all rounded-xl" 
+                        />
                       </div>
                     </div>
                     <div className="space-y-2">
                       <Label htmlFor="signup-email" className="text-primary-foreground/80">Email</Label>
                       <div className="relative">
                         <Mail className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-primary-foreground/40" />
-                        <Input id="signup-email" type="email" placeholder="votre@email.com" value={email} onChange={(e) => setEmail(e.target.value)}
-                          className="pl-10 bg-white/10 backdrop-blur-sm border-white/20 text-primary-foreground placeholder:text-primary-foreground/30 focus:border-white/40 focus:bg-white/15 transition-all rounded-xl" />
+                        <Input 
+                          id="signup-email" 
+                          type="email" 
+                          placeholder="votre@email.com" 
+                          value={email} 
+                          onChange={(e) => setEmail(e.target.value)}
+                          className="pl-10 bg-white/10 backdrop-blur-sm border-white/20 text-primary-foreground placeholder:text-primary-foreground/30 focus:border-white/40 focus:bg-white/15 transition-all rounded-xl" 
+                        />
                       </div>
                       {errors.email && <p className="text-sm text-red-300">{errors.email}</p>}
                     </div>
@@ -456,8 +500,26 @@ const Auth = () => {
                       <Label htmlFor="signup-password" className="text-primary-foreground/80">Mot de passe</Label>
                       <div className="relative">
                         <Lock className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-primary-foreground/40" />
-                        <Input id="signup-password" type="password" placeholder="••••••••" value={password} onChange={(e) => setPassword(e.target.value)}
-                          className="pl-10 bg-white/10 backdrop-blur-sm border-white/20 text-primary-foreground placeholder:text-primary-foreground/30 focus:border-white/40 focus:bg-white/15 transition-all rounded-xl" />
+                        <Input 
+                          id="signup-password" 
+                          type={showSignupPassword ? "text" : "password"} // AJOUT: type dynamique
+                          placeholder="••••••••" 
+                          value={password} 
+                          onChange={(e) => setPassword(e.target.value)}
+                          className="pl-10 pr-10 bg-white/10 backdrop-blur-sm border-white/20 text-primary-foreground placeholder:text-primary-foreground/30 focus:border-white/40 focus:bg-white/15 transition-all rounded-xl" 
+                        />
+                        {/* AJOUT: Bouton pour afficher/masquer le mot de passe */}
+                        <button
+                          type="button"
+                          onClick={() => setShowSignupPassword(!showSignupPassword)}
+                          className="absolute right-3 top-1/2 -translate-y-1/2 text-primary-foreground/40 hover:text-primary-foreground/60 transition-colors"
+                        >
+                          {showSignupPassword ? (
+                            <EyeOff className="w-4 h-4" />
+                          ) : (
+                            <Eye className="w-4 h-4" />
+                          )}
+                        </button>
                       </div>
                       {errors.password && <p className="text-sm text-red-300">{errors.password}</p>}
                     </div>

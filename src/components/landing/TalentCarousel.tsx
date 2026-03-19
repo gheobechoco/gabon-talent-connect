@@ -35,31 +35,43 @@ const TalentCarousel = () => {
   };
 
   return (
-    <section className="py-16 lg:py-24 gsap-top25-section">
+    <section className="py-16 lg:py-24">
       <div className="container mx-auto px-4">
         <motion.div
-          className="text-center mb-10 gsap-top25-title"
-          initial={{ opacity: 0, y: 20 }}
+          className="text-center mb-10"
+          initial={{ opacity: 0, y: 30 }}
           whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true }}
-          transition={{ duration: 0.5 }}
+          viewport={{ once: false, amount: 0.3 }}
+          transition={{ duration: 0.6, ease: "easeOut" }}
         >
           <motion.span
             className="inline-block bg-accent/10 text-accent text-xs font-semibold px-4 py-1.5 rounded-full mb-4 uppercase tracking-widest"
-            initial={{ scale: 0.9, opacity: 0 }}
+            initial={{ scale: 0.8, opacity: 0 }}
             whileInView={{ scale: 1, opacity: 1 }}
-            viewport={{ once: true }}
-            transition={{ delay: 0.2 }}
+            viewport={{ once: false }}
+            transition={{ delay: 0.2, duration: 0.4 }}
           >
             PorteCVs certifiés par niveau
           </motion.span>
-          <h2 className="font-display text-3xl lg:text-4xl font-bold text-foreground mb-4 italic">
+          <motion.h2
+            className="font-display text-3xl lg:text-4xl font-bold text-foreground mb-4"
+            initial={{ opacity: 0, y: 20 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: false }}
+            transition={{ delay: 0.3, duration: 0.5 }}
+          >
             Découvrez les 25 meilleurs PorteCV
-          </h2>
-          <p className="text-muted-foreground max-w-2xl mx-auto">
+          </motion.h2>
+          <motion.p
+            className="text-muted-foreground max-w-2xl mx-auto"
+            initial={{ opacity: 0 }}
+            whileInView={{ opacity: 1 }}
+            viewport={{ once: false }}
+            transition={{ delay: 0.4, duration: 0.5 }}
+          >
             Explorez notre sélection de talents diversifiés, du premier cycle au Master.
             Chaque profil est rigoureusement certifié pour répondre à vos besoins spécifiques.
-          </p>
+          </motion.p>
         </motion.div>
 
         {/* Carousel */}
@@ -83,10 +95,10 @@ const TalentCarousel = () => {
                 key={t.id}
                 initial={{ opacity: 0, y: 20 }}
                 whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true }}
+                viewport={{ once: false }}
                 transition={{ duration: 0.4, delay: i * 0.1 }}
                 whileHover={{ y: -4, transition: { duration: 0.2 } }}
-                className="flex-none w-[280px] gsap-talent-card"
+                className="flex-none w-[280px]"
               >
                 <PixelCard
                   className="rounded-[20px]"
@@ -154,7 +166,7 @@ const TalentCarousel = () => {
           className="text-center mt-10"
           initial={{ opacity: 0, y: 20 }}
           whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true }}
+          viewport={{ once: false }}
           transition={{ delay: 0.3 }}
         >
           <Link to="/cvtheque/25-meilleurs">

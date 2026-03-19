@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { Button } from "@/components/ui/button";
 import { Menu, X, User, Building2, GraduationCap, LogOut, ShoppingCart } from "lucide-react";
 import { Link, useNavigate } from "react-router-dom";
@@ -11,15 +11,23 @@ import { LanguageToggle } from "@/components/ui/LanguageToggle";
 
 const Header = () => {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
+  const [isScrolled, setIsScrolled] = useState(false);
   const { user, profile, primaryRole, signOut } = useAuth();
   const { itemCount } = useCart();
   const navigate = useNavigate();
+
+  useEffect(() => {
+    const handleScroll = () => {
+      setIsScrolled(window.scrollY > 20);
+    };
+    window.addEventListener("scroll", handleScroll);
+    return () => window.removeEventListener("scroll", handleScroll);
+  }, []);
 
   const getNavLinks = () => {
     const base = [{ label: "Accueil", href: "/" }];
 
     if (!user) {
-      // Non connecté : tout visible
       return [
         ...base,
         { label: "Offres d'emploi", href: "/jobs" },
@@ -32,7 +40,6 @@ const Header = () => {
       return [
         ...base,
         { label: "Offres d'emploi", href: "/jobs" },
-        // Redirige vers la page de chargement
         { label: "Mon PorteCV", href: "/student/portecv" },
         { label: "Mes candidatures", href: "/dashboard/applications" },
       ];
@@ -67,7 +74,13 @@ const Header = () => {
   };
 
   return (
-    <header className="sticky top-0 z-50 bg-white/10 dark:bg-gray-900/10 backdrop-blur-md border-b border-white/20 dark:border-gray-700/20 shadow-sm">
+    <header
+      className={`sticky top-0 z-50 transition-all duration-300 ${
+        isScrolled
+          ? "bg-background/95 backdrop-blur-md border-border shadow-md"
+          : "bg-background/80 backdrop-blur-sm border-border/50"
+      } border-b`}
+    >
       <div className="container mx-auto px-4">
         <div className="flex items-center justify-between h-16 lg:h-20">
           {/* Logo */}
@@ -81,7 +94,7 @@ const Header = () => {
             </div>
           </Link>
 
-          {/* Desktop Navigation */}
+          {/* Navigation desktop */}
           <nav className="hidden lg:flex items-center gap-1">
             {navLinks.map((link) => (
               <Link
@@ -94,7 +107,7 @@ const Header = () => {
             ))}
           </nav>
 
-          {/* Desktop CTA */}
+          {/* Actions desktop */}
           <div className="hidden lg:flex items-center gap-2">
             <ThemeToggle />
             <LanguageToggle />
@@ -102,7 +115,7 @@ const Header = () => {
               <>
                 {primaryRole === "recruiter" && (
                   <Link to="/checkout" className="relative">
-                    <Button variant="ghost" size="icon" className="backdrop-blur-sm bg-white/5 hover:bg-white/10 border border-white/10">
+                    <Button variant="ghost" size="icon" className="relative">
                       <ShoppingCart className="w-5 h-5" />
                       {itemCount > 0 && (
                         <Badge className="absolute -top-1 -right-1 h-5 w-5 p-0 flex items-center justify-center text-xs">
@@ -114,7 +127,7 @@ const Header = () => {
                 )}
                 <NotificationBell />
                 <Link to={primaryRole === "recruiter" ? "/recruiter/dashboard" : primaryRole === "school" ? "/espace-ecole" : "/student/dashboard"}>
-                  <Button variant="outline" size="sm" className="gap-2 backdrop-blur-sm bg-white/5 hover:bg-white/10 border border-white/10">
+                  <Button variant="outline" size="sm" className="gap-2">
                     {primaryRole === "student" && <User className="w-4 h-4" />}
                     {primaryRole === "recruiter" && <Building2 className="w-4 h-4" />}
                     {primaryRole === "school" && <GraduationCap className="w-4 h-4" />}
@@ -134,28 +147,17 @@ const Header = () => {
                     Espace École
                   </Button>
                 </Link>
-                <Link to="/espace-recruteur">
-                  <Button variant="outline" size="sm" className="gap-2">
-                    <Building2 className="w-4 h-4" />
-                    Espace Recruteur
-                  </Button>
-                </Link>
                 <Link to="/auth">
                   <Button variant="ghost" size="sm">
                     Se connecter
                   </Button>
                 </Link>
-                {/* Redirige vers la page de chargement */}
-                <Link to="/student/portecv">
-                  <Button variant="default" size="sm">
-                    Créer mon PorteCV
-                  </Button>
-                </Link>
+                {/* Le bouton "Créer mon PorteCV" a été supprimé */}
               </>
             )}
           </div>
 
-          {/* Mobile menu button */}
+          {/* Bouton menu mobile */}
           <button
             className="lg:hidden p-2 rounded-md hover:bg-muted transition-colors"
             onClick={() => setIsMenuOpen(!isMenuOpen)}
@@ -165,7 +167,7 @@ const Header = () => {
           </button>
         </div>
 
-        {/* Mobile Navigation */}
+        {/* Navigation mobile */}
         {isMenuOpen && (
           <div className="lg:hidden py-4 border-t border-border animate-fade-in">
             <nav className="flex flex-col gap-1 mb-4">
@@ -200,12 +202,7 @@ const Header = () => {
                       Se connecter
                     </Button>
                   </Link>
-                  {/* Redirige vers la page de chargement */}
-                  <Link to="/student/portecv" onClick={() => setIsMenuOpen(false)}>
-                    <Button variant="default" className="w-full justify-center">
-                      Créer mon PorteCV
-                    </Button>
-                  </Link>
+                  {/* Le bouton mobile "Créer mon PorteCV" a été supprimé */}
                 </>
               )}
             </div>

@@ -5,13 +5,13 @@ import Footer from "@/components/layout/Footer";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import GlassIcons from "@/components/ui/GlassIcons";
-import { 
-  ArrowLeft, 
-  Sparkles, 
-  Target, 
-  Users, 
-  Award, 
-  Shield, 
+import {
+  ArrowLeft,
+  Sparkles,
+  Target,
+  Users,
+  Award,
+  Shield,
   Zap,
   Heart,
   Globe,
@@ -25,6 +25,10 @@ import {
   FileCheck,
   TrendingUp
 } from "lucide-react";
+
+// Import des photos d'équipe
+import geoffImage from "@/assets/Mr MOUELET pro.jpg";
+import sergentImage from "@/assets/SERGENT Lazare Pro.jpeg";
 
 // Données FAQ
 const faqs = [
@@ -103,26 +107,20 @@ const About = () => {
     { value: "89%", label: "Taux de placement", gradient: "from-purple-500 to-pink-500", icon: TrendingUp }
   ];
 
+  // Équipe réduite à deux membres avec photos
   const team = [
     {
       name: "Geoff MOUELET",
-      role: "Fondateur & CEO",
+      role: "Développeur web",
       bio: "Passionné par l'innovation et l'employabilité des jeunes au Gabon.",
-      avatar: "GM",
+      image: geoffImage,
       gradient: "from-blue-600 to-indigo-600"
     },
     {
-      name: "Marie OBIANG",
-      role: "Directrice Partenariats",
-      bio: "Experte en relations écoles-entreprises avec 10 ans d'expérience.",
-      avatar: "MO",
-      gradient: "from-rose-500 to-pink-600"
-    },
-    {
-      name: "Jean MBA",
+      name: "Sergent Lazare",
       role: "CTO",
       bio: "Architecte de solutions innovantes pour la plateforme.",
-      avatar: "JM",
+      image: sergentImage,
       gradient: "from-emerald-500 to-teal-600"
     }
   ];
@@ -249,13 +247,12 @@ const About = () => {
               </h2>
               <div className="space-y-4 text-muted-foreground">
                 <p>
-                  En 2023, nous avons constaté que de nombreux étudiants gabonais sortaient des écoles avec 
+                  En 2025, nous avons constaté que de nombreux étudiants gabonais sortaient des écoles avec 
                   des compétences solides mais manquaient de visibilité auprès des recruteurs.
                 </p>
                 <p>
-                  Les CV traditionnels ne permettaient pas de valoriser correctement le parcours académique 
-                  et les certifications obtenues. Pire encore, les recruteurs perdaient un temps précieux 
-                  à vérifier l'authenticité des diplômes.
+                  Les CV traditionnels ne permettaient pas de valoriser correctement les compétences de chaque étudiant. 
+                  Pire encore, les recruteurs perdaient un temps précieux à vérifier l'authenticité des diplômes.
                 </p>
                 <p>
                   C'est ainsi qu'est né PorteCV : une plateforme qui permet aux écoles de certifier 
@@ -379,7 +376,7 @@ const About = () => {
             </p>
           </div>
 
-          <div className="grid md:grid-cols-3 gap-6">
+          <div className="grid md:grid-cols-2 gap-6 max-w-3xl mx-auto">
             {team.map((member, index) => (
               <motion.div
                 key={index}
@@ -393,8 +390,8 @@ const About = () => {
                   {/* Glassmorphism overlay */}
                   <div className="absolute inset-0 bg-gradient-to-br from-white/50 to-transparent dark:from-white/5 pointer-events-none" />
                   
-                  <div className={`relative w-24 h-24 rounded-2xl bg-gradient-to-br ${member.gradient} mx-auto mb-5 flex items-center justify-center text-white text-2xl font-bold shadow-xl ring-4 ring-white/50 dark:ring-white/10`}>
-                    {member.avatar}
+                  <div className={`relative w-24 h-24 rounded-2xl bg-gradient-to-br ${member.gradient} mx-auto mb-5 flex items-center justify-center text-white text-2xl font-bold shadow-xl ring-4 ring-white/50 dark:ring-white/10 overflow-hidden`}>
+                    <img src={member.image} alt={member.name} className="w-full h-full object-cover" />
                   </div>
                   <h3 className="font-bold text-xl text-foreground">{member.name}</h3>
                   <p className={`text-sm font-semibold mb-3 bg-gradient-to-r ${member.gradient} bg-clip-text text-transparent`}>{member.role}</p>

@@ -8,11 +8,39 @@ import { Card } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { 
-  GraduationCap, MapPin, Users, Award, Search, 
-  Filter, ChevronRight, Star, BookOpen, Briefcase,
-  Building2, Globe, Mail, Phone, ExternalLink, X, ChevronUp,
-  ChevronLeft, ChevronRight as ChevronRightIcon
+import { Checkbox } from "@/components/ui/checkbox";
+import {
+  GraduationCap,
+  MapPin,
+  Users,
+  Award,
+  Search,
+  Filter,
+  ChevronRight,
+  Star,
+  BookOpen,
+  Briefcase,
+  Building2,
+  Globe,
+  Phone,
+  ExternalLink,
+  X,
+  ChevronUp,
+  ChevronLeft,
+  ChevronRight as ChevronRightIcon,
+  SlidersHorizontal,
+  ArrowUpDown,
+  Mail,
+  Sparkles,
+  Target,
+  Heart,
+  Shield,
+  Zap,
+  CheckCircle2,
+  School,
+  TrendingUp,
+  ArrowRight,
+  HelpCircle
 } from "lucide-react";
 
 // Importer les images selon la structure avec les bons chemins
@@ -250,9 +278,15 @@ const partnerSchools = [
   }
 ];
 
+// Extraire tous les programmes uniques pour les filtres
+const allPrograms = Array.from(new Set(partnerSchools.flatMap(s => s.programs))).sort();
+
 const EcolesPartenaires = () => {
   const [searchQuery, setSearchQuery] = useState("");
   const [filterCity, setFilterCity] = useState("Toutes");
+  const [selectedPrograms, setSelectedPrograms] = useState<string[]>([]);
+  const [sortBy, setSortBy] = useState<"relevance" | "students" | "certified" | "completion">("relevance");
+  const [sortOrder, setSortOrder] = useState<"asc" | "desc">("desc");
   const [showFilters, setShowFilters] = useState(false);
   const [showScrollTop, setShowScrollTop] = useState(false);
   
@@ -265,17 +299,34 @@ const EcolesPartenaires = () => {
 
   const cities = ["Toutes", "Libreville", "Port-Gentil", "Franceville", "Oyem", "Moanda"];
   
-  const filteredSchools = partnerSchools.filter(school => {
-    const matchesSearch = searchQuery === "" || 
-      school.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
-      school.shortName.toLowerCase().includes(searchQuery.toLowerCase()) ||
-      school.description.toLowerCase().includes(searchQuery.toLowerCase()) ||
-      school.city.toLowerCase().includes(searchQuery.toLowerCase());
-    const matchesCity = filterCity === "Toutes" || school.city === filterCity;
-    return matchesSearch && matchesCity;
-  });
+  // Filtrage et tri combinés
+  const filteredSchools = partnerSchools
+    .filter(school => {
+      const matchesSearch = searchQuery === "" || 
+        school.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
+        school.shortName.toLowerCase().includes(searchQuery.toLowerCase()) ||
+        school.description.toLowerCase().includes(searchQuery.toLowerCase()) ||
+        school.city.toLowerCase().includes(searchQuery.toLowerCase());
 
-  const activeFiltersCount = filterCity !== "Toutes" ? 1 : 0;
+      const matchesCity = filterCity === "Toutes" || school.city === filterCity;
+
+      const matchesPrograms = selectedPrograms.length === 0 || 
+        selectedPrograms.some(prog => school.programs.some(p => p.toLowerCase().includes(prog.toLowerCase())));
+
+      return matchesSearch && matchesCity && matchesPrograms;
+    })
+    .sort((a, b) => {
+      if (sortBy === "students") {
+        return sortOrder === "desc" ? b.students - a.students : a.students - b.students;
+      } else if (sortBy === "certified") {
+        return sortOrder === "desc" ? b.certified - a.certified : a.certified - b.certified;
+      } else if (sortBy === "completion") {
+        return sortOrder === "desc" ? b.completion - a.completion : a.completion - b.completion;
+      }
+      return 0;
+    });
+
+  const activeFiltersCount = (filterCity !== "Toutes" ? 1 : 0) + selectedPrograms.length;
 
   // Calcul des statistiques totales
   const totalSchools = partnerSchools.length;
@@ -305,7 +356,6 @@ const EcolesPartenaires = () => {
     const handleResize = () => {
       setItemsPerViewCount(getItemsPerView());
     };
-
     window.addEventListener('resize', handleResize);
     return () => window.removeEventListener('resize', handleResize);
   }, []);
@@ -320,26 +370,20 @@ const EcolesPartenaires = () => {
     setCurrentIndex((prev) => (prev <= 0 ? maxIndex : prev - 1));
   };
 
-  // Autoplay
   useEffect(() => {
     if (autoplay && isInView && filteredSchools.length > 0) {
       autoplayRef.current = setInterval(() => {
         nextSlide();
       }, 4000);
     }
-
     return () => {
-      if (autoplayRef.current) {
-        clearInterval(autoplayRef.current);
-      }
+      if (autoplayRef.current) clearInterval(autoplayRef.current);
     };
   }, [autoplay, isInView, currentIndex, maxIndex, filteredSchools.length]);
 
-  // Pause autoplay on hover
   const pauseAutoplay = () => setAutoplay(false);
   const resumeAutoplay = () => setAutoplay(true);
 
-  // Détection du scroll pour le bouton retour en haut
   useEffect(() => {
     const handleScroll = () => {
       setShowScrollTop(window.scrollY > 600);
@@ -352,20 +396,48 @@ const EcolesPartenaires = () => {
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
+  const resetAllFilters = () => {
+    setSearchQuery("");
+    setFilterCity("Toutes");
+    setSelectedPrograms([]);
+    setSortBy("relevance");
+    setSortOrder("desc");
+  };
+
+  const toggleProgram = (program: string) => {
+    setSelectedPrograms(prev =>
+      prev.includes(program) ? prev.filter(p => p !== program) : [...prev, program]
+    );
+  };
+
   return (
     <div className="min-h-screen bg-background flex flex-col">
       <Header />
-      
-      {/* Hero Section */}
-      <section className="relative overflow-hidden bg-[#1169D4] py-16 lg:py-20">
-        {/* Overlay pour profondeur */}
-        <div className="absolute inset-0 bg-gradient-to-br from-black/20 via-transparent to-black/20" />
+
+      {/* Hero Section - style About avec fond sombre et orbes */}
+      <section className="relative py-24 lg:py-32 overflow-hidden">
+        {/* Premium gradient background */}
+        <div className="absolute inset-0 bg-gradient-to-br from-slate-900 via-blue-950 to-indigo-950" />
         
-        {/* Éléments décoratifs */}
-        <div className="absolute inset-0 bg-grid-pattern opacity-10" />
-        <div className="absolute top-0 right-0 w-96 h-96 bg-white/10 rounded-full blur-3xl translate-x-1/2 -translate-y-1/2" />
-        <div className="absolute bottom-0 left-0 w-80 h-80 bg-accent/20 rounded-full blur-3xl -translate-x-1/2 translate-y-1/2" />
-        
+        {/* Animated gradient orbs */}
+        <div className="absolute inset-0 overflow-hidden">
+          <motion.div 
+            className="absolute -top-40 -right-40 w-[500px] h-[500px] bg-gradient-to-br from-blue-500/30 to-cyan-500/20 rounded-full blur-3xl"
+            animate={{ scale: [1, 1.2, 1], opacity: [0.3, 0.5, 0.3] }}
+            transition={{ duration: 8, repeat: Infinity }}
+          />
+          <motion.div 
+            className="absolute -bottom-40 -left-40 w-[600px] h-[600px] bg-gradient-to-br from-indigo-500/20 to-purple-600/20 rounded-full blur-3xl"
+            animate={{ scale: [1.2, 1, 1.2], opacity: [0.2, 0.4, 0.2] }}
+            transition={{ duration: 10, repeat: Infinity }}
+          />
+          <motion.div 
+            className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[800px] h-[800px] bg-gradient-to-r from-amber-500/10 to-orange-500/10 rounded-full blur-3xl"
+            animate={{ rotate: 360 }}
+            transition={{ duration: 60, repeat: Infinity, ease: "linear" }}
+          />
+        </div>
+
         <div className="container mx-auto px-4 relative z-10">
           <motion.div
             initial={{ opacity: 0, y: 20 }}
@@ -373,34 +445,27 @@ const EcolesPartenaires = () => {
             transition={{ duration: 0.5 }}
             className="text-center max-w-4xl mx-auto"
           >
-            {/* Badge de certification */}
             <motion.div
               initial={{ opacity: 0, scale: 0.9 }}
               animate={{ opacity: 1, scale: 1 }}
               transition={{ delay: 0.2 }}
-              className="inline-flex items-center gap-2 bg-black/30 backdrop-blur-md border border-white/30 rounded-full px-4 py-2 mb-4 shadow-lg"
+              className="inline-flex items-center gap-2 bg-white/10 backdrop-blur-xl border border-white/20 rounded-full px-6 py-2.5 mb-8 shadow-lg shadow-white/5"
             >
-              <Award className="w-4 h-4 text-accent" />
-              <span className="text-sm font-medium text-white">Établissements certifiés PorteCV</span>
+              <Sparkles className="w-4 h-4 text-amber-400" />
+              <span className="text-sm font-semibold text-white">Établissements certifiés PorteCV</span>
             </motion.div>
 
-            {/* Titre principal */}
             <motion.h1 
-              className="text-3xl md:text-4xl lg:text-5xl font-display font-bold mb-4"
+              className="text-3xl md:text-4xl lg:text-5xl xl:text-6xl font-display font-bold mb-6 leading-tight text-white"
               initial={{ opacity: 0, y: 20 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ delay: 0.3 }}
             >
-              <span className="text-white">Écoles </span>
-              <span className="text-accent relative">
-                partenaires
-                <span className="absolute -bottom-2 left-0 right-0 h-1 bg-accent/50 rounded-full"></span>
-              </span>
+              Écoles <span className="bg-gradient-to-r from-amber-400 via-orange-400 to-amber-500 bg-clip-text text-transparent">partenaires</span>
             </motion.h1>
             
-            {/* Description */}
             <motion.p 
-              className="text-base md:text-lg text-white/90 max-w-3xl mx-auto leading-relaxed bg-black/30 backdrop-blur-sm p-4 rounded-xl shadow-2xl border border-white/10"
+              className="text-base md:text-lg text-white/80 max-w-3xl mx-auto leading-relaxed"
               initial={{ opacity: 0, y: 20 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ delay: 0.4 }}
@@ -409,33 +474,39 @@ const EcolesPartenaires = () => {
               pour certifier et valoriser leurs étudiants.
             </motion.p>
 
-            {/* Statistiques rapides */}
             <motion.div 
               className="flex flex-wrap justify-center gap-3 mt-8"
               initial={{ opacity: 0, y: 20 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ delay: 0.5 }}
             >
-              <div className="bg-black/30 backdrop-blur-md rounded-lg px-6 py-3 border border-white/10 shadow-xl">
-                <div className="text-2xl font-bold text-accent">{totalSchools}</div>
+              <div className="bg-white/10 backdrop-blur-sm border border-white/20 rounded-lg px-6 py-3 shadow-xl">
+                <div className="text-2xl font-bold text-amber-400">{totalSchools}</div>
                 <div className="text-xs text-white/80">Écoles</div>
               </div>
-              <div className="bg-black/30 backdrop-blur-md rounded-lg px-6 py-3 border border-white/10 shadow-xl">
-                <div className="text-2xl font-bold text-accent">{totalStudents.toLocaleString()}+</div>
+              <div className="bg-white/10 backdrop-blur-sm border border-white/20 rounded-lg px-6 py-3 shadow-xl">
+                <div className="text-2xl font-bold text-amber-400">{totalStudents.toLocaleString()}+</div>
                 <div className="text-xs text-white/80">Étudiants</div>
               </div>
-              <div className="bg-black/30 backdrop-blur-md rounded-lg px-6 py-3 border border-white/10 shadow-xl">
-                <div className="text-2xl font-bold text-accent">{totalCertified.toLocaleString()}+</div>
+              <div className="bg-white/10 backdrop-blur-sm border border-white/20 rounded-lg px-6 py-3 shadow-xl">
+                <div className="text-2xl font-bold text-amber-400">{totalCertified.toLocaleString()}+</div>
                 <div className="text-xs text-white/80">Certifiés</div>
               </div>
             </motion.div>
           </motion.div>
         </div>
+
+        {/* Bottom wave divider */}
+        <div className="absolute bottom-0 left-0 right-0">
+          <svg viewBox="0 0 1440 120" fill="none" xmlns="http://www.w3.org/2000/svg" className="w-full">
+            <path d="M0 120L60 110C120 100 240 80 360 70C480 60 600 60 720 65C840 70 960 80 1080 80C1200 80 1320 70 1380 65L1440 60V120H1380C1320 120 1200 120 1080 120C960 120 840 120 720 120C600 120 480 120 360 120C240 120 120 120 60 120H0Z" fill="currentColor" className="text-background"/>
+          </svg>
+        </div>
       </section>
 
-      {/* Search and Filters */}
+      {/* Search and Filters - adapté avec glassmorphism */}
       <section className="container mx-auto px-4 -mt-6 relative z-20">
-        <Card className="p-3 shadow-lg border-2 border-primary/10">
+        <Card className="p-4 shadow-xl border-0 bg-gradient-to-br from-card to-muted/50 backdrop-blur-sm">
           <div className="flex flex-col sm:flex-row gap-2">
             <div className="flex-1 relative">
               <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
@@ -443,7 +514,7 @@ const EcolesPartenaires = () => {
                 placeholder="Rechercher une école..."
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
-                className="pl-9 pr-8 h-10 text-sm border-primary/20 focus:border-primary"
+                className="pl-9 pr-8 h-10 text-sm border-primary/20 focus:border-primary rounded-full"
               />
               {searchQuery && (
                 <button
@@ -457,13 +528,12 @@ const EcolesPartenaires = () => {
             <Button 
               variant={activeFiltersCount > 0 ? "default" : "outline"}
               onClick={() => setShowFilters(!showFilters)}
-              size="sm"
-              className={`gap-1.5 ${activeFiltersCount > 0 ? 'bg-primary text-white' : ''}`}
+              className={`gap-1.5 rounded-full ${activeFiltersCount > 0 ? 'bg-gradient-to-r from-amber-500 to-orange-500 text-white border-0' : ''}`}
             >
-              <Filter className="w-3.5 h-3.5" />
+              <SlidersHorizontal className="w-3.5 h-3.5" />
               Filtres
               {activeFiltersCount > 0 && (
-                <Badge variant="secondary" className="ml-1 h-5 px-1.5 text-xs bg-primary-foreground text-primary">
+                <Badge variant="secondary" className="ml-1 h-5 px-1.5 text-xs bg-white/20 text-white">
                   {activeFiltersCount}
                 </Badge>
               )}
@@ -476,37 +546,83 @@ const EcolesPartenaires = () => {
                 initial={{ height: 0, opacity: 0 }}
                 animate={{ height: "auto", opacity: 1 }}
                 exit={{ height: 0, opacity: 0 }}
-                transition={{ duration: 0.2 }}
+                transition={{ duration: 0.3 }}
                 className="overflow-hidden"
               >
-                <div className="mt-3 pt-3 border-t border-border">
-                  <div className="flex flex-col sm:flex-row gap-3 items-end">
-                    <div className="space-y-1 flex-1">
-                      <Label className="text-xs font-medium flex items-center gap-1">
-                        <MapPin className="w-3 h-3 text-primary" />
-                        Ville
-                      </Label>
-                      <select 
-                        className="w-full h-9 px-2 text-sm rounded-lg border border-input bg-background focus:outline-none focus:ring-2 focus:ring-primary/30"
-                        value={filterCity}
-                        onChange={(e) => setFilterCity(e.target.value)}
-                      >
-                        {cities.map(city => (
-                          <option key={city} value={city}>{city}</option>
-                        ))}
-                      </select>
-                    </div>
-                    {filterCity !== "Toutes" && (
-                      <Button 
-                        variant="ghost" 
-                        size="sm"
-                        onClick={() => setFilterCity("Toutes")}
-                        className="mb-1 h-8 text-xs text-primary hover:text-primary/80"
-                      >
-                        Réinitialiser
-                      </Button>
-                    )}
+                <div className="mt-4 pt-4 border-t border-border space-y-4">
+                  {/* Filtre par ville */}
+                  <div className="space-y-2">
+                    <Label className="text-xs font-medium flex items-center gap-1">
+                      <MapPin className="w-3 h-3 text-primary" />
+                      Ville
+                    </Label>
+                    <select 
+                      className="w-full h-9 px-2 text-sm rounded-lg border border-input bg-background focus:outline-none focus:ring-2 focus:ring-primary/30"
+                      value={filterCity}
+                      onChange={(e) => setFilterCity(e.target.value)}
+                    >
+                      {cities.map(city => (
+                        <option key={city} value={city}>{city}</option>
+                      ))}
+                    </select>
                   </div>
+
+                  {/* Filtre par programmes */}
+                  <div className="space-y-2">
+                    <Label className="text-xs font-medium flex items-center gap-1">
+                      <BookOpen className="w-3 h-3 text-primary" />
+                      Programmes
+                    </Label>
+                    <div className="max-h-32 overflow-y-auto grid grid-cols-2 gap-1 p-1 border rounded-lg">
+                      {allPrograms.map(program => (
+                        <label key={program} className="flex items-center gap-1.5 text-xs cursor-pointer hover:bg-muted/50 p-1 rounded">
+                          <Checkbox
+                            checked={selectedPrograms.includes(program)}
+                            onCheckedChange={() => toggleProgram(program)}
+                          />
+                          <span className="truncate">{program}</span>
+                        </label>
+                      ))}
+                    </div>
+                  </div>
+
+                  {/* Tri */}
+                  <div className="space-y-2">
+                    <Label className="text-xs font-medium flex items-center gap-1">
+                      <ArrowUpDown className="w-3 h-3 text-primary" />
+                      Trier par
+                    </Label>
+                    <div className="flex flex-wrap gap-2">
+                      <select
+                        value={sortBy}
+                        onChange={(e) => setSortBy(e.target.value as any)}
+                        className="h-8 px-2 text-sm rounded-lg border border-input bg-background flex-1"
+                      >
+                        <option value="relevance">Pertinence</option>
+                        <option value="students">Nombre d'étudiants</option>
+                        <option value="certified">Nombre de certifiés</option>
+                        <option value="completion">Taux de certification</option>
+                      </select>
+                      <button
+                        onClick={() => setSortOrder(prev => prev === "asc" ? "desc" : "asc")}
+                        className="h-8 px-3 rounded-lg border border-input bg-background hover:bg-muted text-xs flex items-center gap-1"
+                      >
+                        {sortOrder === "asc" ? "↑" : "↓"} {sortOrder === "asc" ? "Croissant" : "Décroissant"}
+                      </button>
+                    </div>
+                  </div>
+
+                  {/* Bouton réinitialiser */}
+                  {activeFiltersCount > 0 && (
+                    <Button
+                      variant="ghost"
+                      size="sm"
+                      onClick={resetAllFilters}
+                      className="w-full text-xs text-primary hover:text-primary/80 h-8"
+                    >
+                      Réinitialiser tous les filtres
+                    </Button>
+                  )}
                 </div>
               </motion.div>
             )}
@@ -514,14 +630,13 @@ const EcolesPartenaires = () => {
         </Card>
       </section>
 
-      {/* Carousel Section - Écoles partenaires */}
+      {/* Carousel Section - Écoles partenaires avec design amélioré */}
       <section 
         ref={carouselRef}
-        className="py-12 bg-gradient-to-b from-gray-50 to-white dark:from-gray-900 dark:to-gray-800 relative overflow-hidden"
+        className="py-16 lg:py-20 bg-gradient-to-b from-gray-50 to-white dark:from-gray-900 dark:to-gray-800 relative overflow-hidden"
         onMouseEnter={pauseAutoplay}
         onMouseLeave={resumeAutoplay}
       >
-        {/* Éléments décoratifs */}
         <div className="absolute inset-0 bg-grid-pattern opacity-5" />
         <div className="absolute top-0 left-0 w-64 h-64 bg-primary/5 rounded-full blur-3xl" />
         <div className="absolute bottom-0 right-0 w-64 h-64 bg-accent/5 rounded-full blur-3xl" />
@@ -532,25 +647,23 @@ const EcolesPartenaires = () => {
             initial={{ opacity: 0, y: 20 }}
             animate={isInView ? { opacity: 1, y: 0 } : {}}
             transition={{ duration: 0.6 }}
-            className="text-center mb-8"
+            className="text-center mb-10"
           >
-            <div className="inline-flex items-center gap-2 bg-primary/10 rounded-full px-4 py-2 mb-3">
-              <GraduationCap className="w-4 h-4 text-primary" />
-              <span className="text-xs font-medium text-primary">Écoles partenaires</span>
+            <div className="inline-flex items-center gap-2 bg-gradient-to-r from-blue-500/10 to-indigo-500/10 border border-blue-500/20 text-blue-600 dark:text-blue-400 text-sm font-semibold px-4 py-1.5 rounded-full mb-4">
+              <GraduationCap className="w-4 h-4" />
+              Écoles partenaires
             </div>
-            <h2 className="text-2xl md:text-3xl font-display font-bold mb-2">
+            <h2 className="text-3xl md:text-4xl font-display font-bold mb-4">
               Découvrez nos <span className="text-accent">établissements</span>
             </h2>
-            <p className="text-sm text-muted-foreground max-w-2xl mx-auto">
-              {filteredSchools.length} établissements partenaires à travers le Gabon
+            <p className="text-muted-foreground max-w-2xl mx-auto">
+              {filteredSchools.length} établissement{filteredSchools.length > 1 ? 's' : ''} partenaire{filteredSchools.length > 1 ? 's' : ''} à travers le Gabon
             </p>
           </motion.div>
 
           {filteredSchools.length > 0 ? (
             <>
-              {/* Carousel */}
               <div className="relative">
-                {/* Navigation buttons */}
                 <Button
                   variant="outline"
                   size="icon"
@@ -560,7 +673,6 @@ const EcolesPartenaires = () => {
                 >
                   <ChevronLeft className="w-4 h-4" />
                 </Button>
-
                 <Button
                   variant="outline"
                   size="icon"
@@ -570,8 +682,6 @@ const EcolesPartenaires = () => {
                 >
                   <ChevronRightIcon className="w-4 h-4" />
                 </Button>
-
-                {/* Schools carousel grid */}
                 <div className="overflow-hidden">
                   <motion.div
                     className="flex gap-4"
@@ -586,9 +696,9 @@ const EcolesPartenaires = () => {
                         initial={{ opacity: 0, scale: 0.9 }}
                         animate={isInView ? { opacity: 1, scale: 1 } : {}}
                         transition={{ duration: 0.5, delay: index * 0.05 }}
+                        whileHover={{ y: -5 }}
                       >
-                        <Card className="overflow-hidden hover:shadow-xl transition-all group border-2 hover:border-primary/20 h-full">
-                          {/* Image de couverture */}
+                        <Card className="overflow-hidden hover:shadow-xl transition-all group border-0 hover:border-primary/20 h-full bg-gradient-to-br from-card to-muted/50 backdrop-blur-sm">
                           <div className="h-32 bg-gradient-to-r from-primary/80 to-secondary/80 relative overflow-hidden flex-shrink-0">
                             {school.bgImage ? (
                               <img 
@@ -605,33 +715,27 @@ const EcolesPartenaires = () => {
                             )}
                             <div className="absolute inset-0 bg-gradient-to-t from-black/60 to-transparent" />
                             
-                            {/* Logo - Correction du chemin */}
                             <div className="absolute -bottom-6 left-4 w-14 h-14 rounded-xl bg-white shadow-lg flex items-center justify-center border-4 border-white z-10 overflow-hidden p-1">
-                              {school.logo && typeof school.logo === 'string' ? (
-                                <span className="text-xl font-bold text-primary">{school.logo}</span>
-                              ) : (
-                                <img 
-                                  src={school.logo} 
-                                  alt={`${school.shortName} logo`}
-                                  className="w-full h-full object-contain"
-                                  onError={(e) => {
-                                    console.log(`Erreur de chargement du logo pour ${school.shortName}`);
-                                    e.currentTarget.style.display = 'none';
-                                    // Afficher le texte de remplacement
-                                    const parent = e.currentTarget.parentElement;
-                                    if (parent) {
-                                      const span = document.createElement('span');
-                                      span.className = 'text-xl font-bold text-primary';
-                                      span.textContent = school.shortName.charAt(0);
-                                      parent.appendChild(span);
-                                    }
-                                  }}
-                                />
-                              )}
+                              <img 
+                                src={school.logo} 
+                                alt={`${school.shortName} logo`}
+                                className="w-full h-full object-contain"
+                                onError={(e) => {
+                                  console.log(`Erreur de chargement du logo pour ${school.shortName}`);
+                                  e.currentTarget.style.display = 'none';
+                                  const parent = e.currentTarget.parentElement;
+                                  if (parent) {
+                                    const span = document.createElement('span');
+                                    span.className = 'text-xl font-bold text-primary';
+                                    span.textContent = school.shortName.charAt(0);
+                                    parent.appendChild(span);
+                                  }
+                                }}
+                              />
                             </div>
 
                             {school.featured && (
-                              <Badge className="absolute top-3 right-3 bg-accent text-white border-none z-10 text-[10px] px-1.5 py-0.5">
+                              <Badge className="absolute top-3 right-3 bg-gradient-to-r from-amber-500 to-orange-500 text-white border-none z-10 text-[10px] px-1.5 py-0.5">
                                 <Star className="w-2 h-2 mr-0.5 fill-current" />
                                 Partenaire
                               </Badge>
@@ -660,23 +764,21 @@ const EcolesPartenaires = () => {
                               {school.description}
                             </p>
 
-                            {/* Statistiques */}
                             <div className="grid grid-cols-3 gap-1 mb-2">
-                              <div className="text-center p-1 bg-muted/30 rounded">
+                              <div className="text-center p-1 bg-gradient-to-br from-primary/10 to-primary/5 rounded">
                                 <Users className="w-3 h-3 mx-auto mb-0.5 text-primary" />
                                 <p className="text-[9px] font-medium">{school.students.toLocaleString()}</p>
                               </div>
-                              <div className="text-center p-1 bg-muted/30 rounded">
+                              <div className="text-center p-1 bg-gradient-to-br from-accent/10 to-accent/5 rounded">
                                 <Award className="w-3 h-3 mx-auto mb-0.5 text-accent" />
                                 <p className="text-[9px] font-medium">{school.certified.toLocaleString()}</p>
                               </div>
-                              <div className="text-center p-1 bg-muted/30 rounded">
+                              <div className="text-center p-1 bg-gradient-to-br from-green-500/10 to-green-500/5 rounded">
                                 <BookOpen className="w-3 h-3 mx-auto mb-0.5 text-green-600" />
                                 <p className="text-[9px] font-medium">{school.completion}%</p>
                               </div>
                             </div>
 
-                            {/* Programmes */}
                             <div className="flex flex-wrap gap-1 mb-2">
                               {school.programs.slice(0, 2).map((program, i) => (
                                 <Badge key={i} variant="secondary" className="text-[7px] px-1 py-0 bg-primary/10 text-primary">
@@ -690,9 +792,8 @@ const EcolesPartenaires = () => {
                               )}
                             </div>
 
-                            {/* Bouton */}
                             <Link to={`/ecole/${school.id}`}>
-                              <Button size="sm" className="w-full h-7 text-xs gap-1 bg-primary hover:bg-primary/90">
+                              <Button size="sm" className="w-full h-7 text-xs gap-1 bg-gradient-to-r from-primary to-primary/90 hover:from-primary/90 hover:to-primary text-white border-0">
                                 Voir le profil
                                 <ChevronRight className="w-3 h-3" />
                               </Button>
@@ -704,7 +805,6 @@ const EcolesPartenaires = () => {
                   </motion.div>
                 </div>
 
-                {/* Pagination dots */}
                 {maxIndex > 0 && (
                   <div className="flex justify-center gap-1.5 mt-6">
                     {Array.from({ length: maxIndex + 1 }).map((_, index) => (
@@ -723,7 +823,6 @@ const EcolesPartenaires = () => {
                 )}
               </div>
 
-              {/* Indicateur de nombre d'écoles */}
               <motion.p
                 initial={{ opacity: 0 }}
                 animate={isInView ? { opacity: 1 } : {}}
@@ -734,7 +833,6 @@ const EcolesPartenaires = () => {
               </motion.p>
             </>
           ) : (
-            /* Message si aucun résultat */
             <div className="text-center py-8 bg-muted/30 rounded-xl border-2 border-dashed">
               <Building2 className="w-12 h-12 mx-auto mb-2 text-muted-foreground/50" />
               <h3 className="text-base font-semibold mb-1">Aucune école trouvée</h3>
@@ -745,10 +843,7 @@ const EcolesPartenaires = () => {
                 variant="outline" 
                 size="sm"
                 className="border-primary text-primary hover:bg-primary hover:text-white"
-                onClick={() => {
-                  setSearchQuery("");
-                  setFilterCity("Toutes");
-                }}
+                onClick={resetAllFilters}
               >
                 Réinitialiser les filtres
               </Button>
@@ -757,29 +852,84 @@ const EcolesPartenaires = () => {
         </div>
       </section>
 
-      {/* Section CTA */}
-      <section className="bg-[#1169D4] text-white py-10 relative overflow-hidden">
-        <div className="absolute inset-0 bg-grid-pattern opacity-5" />
-        <div className="container mx-auto px-4 text-center relative z-10">
-          <h2 className="text-xl md:text-2xl font-display font-bold mb-2">
-            Votre école n'est pas encore partenaire ?
-          </h2>
-          <p className="text-sm opacity-90 max-w-xl mx-auto mb-4">
-            Rejoignez le réseau PorteCV et valorisez vos étudiants.
-          </p>
-          <div className="flex flex-col sm:flex-row gap-3 justify-center">
-            <Link to="/devenir-partenaire">
-              <Button size="sm" className="gap-1.5 bg-accent hover:bg-accent/90 text-white border-none">
-                <Building2 className="w-4 h-4" />
-                Devenir partenaire
-              </Button>
-            </Link>
-            <Link to="/contact">
-              <Button size="sm" variant="outline" className="border-white/30 text-white hover:bg-white/10">
-                <Mail className="w-4 h-4 mr-1.5" />
-                Contact
-              </Button>
-            </Link>
+      {/* Section "Pourquoi devenir partenaire ?" style "For Schools" de About */}
+      <section className="py-16 lg:py-20 bg-gradient-to-br from-emerald-50/50 via-teal-50/30 to-cyan-50/50 dark:from-emerald-950/20 dark:via-teal-950/10 dark:to-cyan-950/20">
+        <div className="container mx-auto px-4">
+          <div className="grid lg:grid-cols-2 gap-12 items-center">
+            <div>
+              <motion.span 
+                initial={{ opacity: 0, x: -20 }}
+                whileInView={{ opacity: 1, x: 0 }}
+                viewport={{ once: true }}
+                className="inline-flex items-center gap-2 bg-gradient-to-r from-emerald-500/10 to-teal-500/10 border border-emerald-500/20 text-emerald-600 dark:text-emerald-400 text-sm font-semibold px-4 py-1.5 rounded-full mb-4"
+              >
+                <School className="w-4 h-4" />
+                Pour les écoles
+              </motion.span>
+              <h2 className="text-3xl lg:text-4xl font-display font-bold mb-6 text-foreground">
+                Votre école n'est pas encore partenaire ?
+              </h2>
+              <p className="text-muted-foreground mb-6">
+                Rejoignez notre réseau d'écoles partenaires et offrez à vos étudiants une plateforme 
+                unique pour valoriser leur parcours et booster leur employabilité.
+              </p>
+              <ul className="space-y-3 mb-8">
+                {[
+                  "Certification officielle des PorteCV",
+                  "Dashboard de suivi par promotion",
+                  "Statistiques d'insertion détaillées",
+                  "Connexion directe avec les recruteurs"
+                ].map((item, index) => (
+                  <motion.li 
+                    key={index} 
+                    className="flex items-center gap-3"
+                    initial={{ opacity: 0, x: -20 }}
+                    whileInView={{ opacity: 1, x: 0 }}
+                    viewport={{ once: true }}
+                    transition={{ delay: index * 0.1 }}
+                  >
+                    <div className="w-6 h-6 rounded-full bg-gradient-to-br from-emerald-500 to-teal-500 flex items-center justify-center flex-shrink-0 shadow-lg shadow-emerald-500/25">
+                      <CheckCircle2 className="w-4 h-4 text-white" />
+                    </div>
+                    <span className="text-foreground font-medium">{item}</span>
+                  </motion.li>
+                ))}
+              </ul>
+              <Link to="/devenir-partenaire">
+                <Button size="lg" className="gap-2 bg-gradient-to-r from-emerald-500 to-teal-500 hover:from-emerald-600 hover:to-teal-600 border-0 shadow-lg shadow-emerald-500/25">
+                  <Building2 className="w-5 h-5" />
+                  Devenir partenaire
+                  <ArrowRight className="w-5 h-5" />
+                </Button>
+              </Link>
+            </div>
+
+            <motion.div 
+              className="relative"
+              initial={{ opacity: 0, scale: 0.95 }}
+              whileInView={{ opacity: 1, scale: 1 }}
+              viewport={{ once: true }}
+            >
+              <Card className="p-8 border-0 shadow-2xl bg-gradient-to-br from-card via-card to-emerald-500/5 overflow-hidden">
+                <div className="absolute inset-0 bg-gradient-to-br from-white/80 to-transparent dark:from-white/5 pointer-events-none" />
+                <div className="relative text-center space-y-4">
+                  <div className="w-20 h-20 rounded-2xl bg-gradient-to-br from-emerald-500 to-teal-600 mx-auto flex items-center justify-center shadow-xl shadow-emerald-500/30">
+                    <GraduationCap className="w-10 h-10 text-white" />
+                  </div>
+                  <p className="text-xl font-bold text-foreground">Vous représentez une école ?</p>
+                  <p className="text-sm text-muted-foreground">
+                    Contactez-nous pour rejoindre notre réseau et offrir à vos étudiants 
+                    une visibilité unique auprès des recruteurs.
+                  </p>
+                  <Link to="/contact">
+                    <Button variant="outline" size="lg" className="border-2 border-emerald-500/30 hover:bg-emerald-500/10">
+                      <Mail className="w-4 h-4 mr-2" />
+                      Nous contacter
+                    </Button>
+                  </Link>
+                </div>
+              </Card>
+            </motion.div>
           </div>
         </div>
       </section>
@@ -792,7 +942,7 @@ const EcolesPartenaires = () => {
             animate={{ opacity: 1, scale: 1 }}
             exit={{ opacity: 0, scale: 0.8 }}
             onClick={scrollToTop}
-            className="fixed bottom-6 right-6 bg-primary text-white p-2 rounded-full shadow-lg hover:bg-primary/90 transition-colors z-50"
+            className="fixed bottom-6 right-6 bg-gradient-to-r from-primary to-accent text-white p-2 rounded-full shadow-lg hover:opacity-90 transition-opacity z-50"
             aria-label="Retour en haut"
           >
             <ChevronUp className="w-5 h-5" />
