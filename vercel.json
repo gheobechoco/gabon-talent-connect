@@ -8,5 +8,15 @@
       "destination": "/recruiter/top25",
       "permanent": true
     }
+  ],
+  "builds": [
+    {
+      "src": "package.json",
+      "use": "@vercel/static-build",
+      "config": {
+        "installCommand": "npm install --legacy-peer-deps",
+        "buildCommand": "npm run build"
+      }
+    }
   ]
 }
