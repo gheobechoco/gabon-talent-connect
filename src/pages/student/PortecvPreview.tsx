@@ -19,7 +19,6 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 
-// Import du type et composant de prévisualisation
 import { PreviewData } from "@/types/portfolio";
 import LivePreviewPanel from "@/components/portecv/wizard/LivePreviewPanel";
 
@@ -46,58 +45,86 @@ const PortecvPreview = () => {
     try {
       setLoading(true);
 
-      // Récupérer le PorteCV avec les infos de l'étudiant
+      // 1. Récupérer le PorteCV avec les infos de l'étudiant et de l'école
       const { data: portecv, error: portecvError } = await supabase
         .from("portecv")
         .select(`
           *,
-          students!inner(user_id, id)
+          students!inner (
+            id,
+            user_id,
+            school_id,
+            schools (
+              id,
+              name,
+              logo_url
+            )
+          )
         `)
         .eq("id", id)
         .single();
 
       if (portecvError) throw portecvError;
 
-      // Vérifier si l'utilisateur est le propriétaire
-      const isUserOwner = user?.id === portecv.students.user_id;
+      const student = portecv.students;
+      const school = student.schools;
+
+      // 2. Récupérer le profil pour la photo et le nom
+      const { data: profile } = await supabase
+        .from("profiles")
+        .select("avatar_url, first_name, last_name")
+        .eq("id", student.user_id)
+        .maybeSingle();
+
+      // 3. Vérifier si l'utilisateur est propriétaire
+      const isUserOwner = user?.id === student.user_id;
       setIsOwner(isUserOwner);
       setPortecvInfo(portecv);
 
-      // Construire l'URL publique
-      const url = `${window.location.origin}/portecv/${portecv.students.id}`;
+      // 4. URL publique
+      const url = `${window.location.origin}/portecv/${student.id}`;
       setPublicUrl(url);
 
-      // Récupérer les langues
-      const { data: languages } = await supabase
-        .from("portecv_languages")
-        .select("*")
-        .eq("portecv_id", portecv.id);
+      // 5. Récupérer langues, expériences, compétences
+      const [languesRes, experiencesRes, skillsRes] = await Promise.all([
+        supabase.from("portecv_languages").select("*").eq("portecv_id", portecv.id),
+        supabase.from("portecv_experience").select("*").eq("portecv_id", portecv.id),
+        supabase.from("portecv_skills").select("*").eq("portecv_id", portecv.id),
+      ]);
 
-      // Récupérer les expériences
-      const { data: experiences } = await supabase
-        .from("portecv_experience")
-        .select("*")
-        .eq("portecv_id", portecv.id);
+      const languages = languesRes.data || [];
+      const experiences = experiencesRes.data || [];
+      const skills = skillsRes.data || [];
 
-      // Récupérer les compétences
-      const { data: skills } = await supabase
-        .from("portecv_skills")
-        .select("*")
-        .eq("portecv_id", portecv.id);
+      // 6. Photo de profil (avatar_url du profil)
+      const photoUrl = profile?.avatar_url || "";
 
-      // Construire PreviewData
+      // 7. École
+      const organizationLogo = school?.logo_url || "";
+      const organizationName = school?.name || "";
+
+      // 8. Transformer les compétences en digitalSkills
+      const officeSuite = skills.map(skill => ({
+        name: skill.name,
+        description: "",
+        percentage: getPercentageFromLevel(skill.level),
+      }));
+
+      // 9. Construire previewData
       const preview: PreviewData = {
         hero: {
-          name: portecv.title?.toUpperCase() || "NOM PRÉNOM",
+          name: portecv.title?.toUpperCase() || `${profile?.first_name || ""} ${profile?.last_name || ""}`.toUpperCase().trim() || "NOM PRÉNOM",
           title: portecv.title || "",
           tagline: portecv.summary || "",
           isFreelance: false,
           roles: [],
           searchTypes: [],
-          projectsCount: experiences?.length || 0,
-          skillsCount: skills?.length || 0,
-          photoUrl: "",
+          projectsCount: experiences.length,
+          skillsCount: skills.length,
+          photoUrl,
           description: portecv.summary || "",
+          organizationLogo,
+          organizationName,
         },
         video: {
           url: "",
@@ -105,7 +132,7 @@ const PortecvPreview = () => {
           title: "Ma Présentation en Vidéo",
           subtitle: "Découvrez mon parcours",
         },
-        languages: (languages || []).map(lang => ({
+        languages: languages.map(lang => ({
           code: lang.name.slice(0, 2).toLowerCase(),
           name: lang.name,
           flag: getFlagForLanguage(lang.name),
@@ -115,10 +142,10 @@ const PortecvPreview = () => {
           isNative: lang.level.toLowerCase().includes("natif") || lang.level.toLowerCase().includes("native"),
         })),
         digitalSkills: {
-          officeSuite: [],
+          officeSuite,
           managementTools: [],
         },
-        experiences: (experiences || []).map(exp => ({
+        experiences: experiences.map(exp => ({
           company: exp.company,
           position: exp.position,
           period: formatPeriod(exp.start_date, exp.end_date),
@@ -157,6 +184,7 @@ const PortecvPreview = () => {
     }
   };
 
+  // Fonctions utilitaires
   const getFlagForLanguage = (language: string): string => {
     const flags: Record<string, string> = {
       "Français": "🇫🇷",
@@ -178,40 +206,34 @@ const PortecvPreview = () => {
     return `${startYear} - ${endYear}`;
   };
 
-  const handleShare = () => {
-    setShareDialogOpen(true);
+  const getPercentageFromLevel = (level?: string): number => {
+    const levels: Record<string, number> = {
+      "beginner": 40,
+      "intermediate": 60,
+      "advanced": 80,
+      "expert": 95,
+    };
+    return levels[level || "intermediate"] || 60;
   };
 
+  const handleShare = () => setShareDialogOpen(true);
   const handleCopyLink = () => {
     navigator.clipboard.writeText(publicUrl);
-    toast({
-      title: "✅ Lien copié !",
-      description: "Le lien de votre PorteCV a été copié dans le presse-papier",
-    });
+    toast({ title: "✅ Lien copié !", description: "Le lien de votre PorteCV a été copié dans le presse-papier" });
   };
 
   const handlePublish = async () => {
     if (!portecvInfo) return;
-
     try {
       await supabase
         .from("portecv")
         .update({ is_public: true, status: "published" })
         .eq("id", portecvInfo.id);
-
-      toast({
-        title: "🎉 PorteCV publié !",
-        description: "Votre PorteCV est maintenant visible publiquement",
-      });
-
+      toast({ title: "🎉 PorteCV publié !", description: "Votre PorteCV est maintenant visible publiquement" });
       fetchPorteCVData();
     } catch (error) {
       console.error("Error publishing:", error);
-      toast({
-        title: "Erreur",
-        description: "Impossible de publier le PorteCV",
-        variant: "destructive",
-      });
+      toast({ title: "Erreur", description: "Impossible de publier le PorteCV", variant: "destructive" });
     }
   };
 
@@ -231,9 +253,7 @@ const PortecvPreview = () => {
       <div className="min-h-screen bg-gradient-to-br from-slate-50 via-blue-50 to-indigo-50 flex items-center justify-center">
         <Card className="p-8 text-center max-w-md">
           <p className="text-muted-foreground mb-4">PorteCV non trouvé</p>
-          <Button onClick={() => navigate("/student/dashboard")}>
-            Retour au Dashboard
-          </Button>
+          <Button onClick={() => navigate("/student/dashboard")}>Retour au Dashboard</Button>
         </Card>
       </div>
     );
@@ -241,61 +261,52 @@ const PortecvPreview = () => {
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-slate-50 via-blue-50 to-indigo-50">
-      {/* Header fixe avec actions */}
+      {/* Header fixe avec actions - Version améliorée */}
       <motion.div
         initial={{ y: -100, opacity: 0 }}
         animate={{ y: 0, opacity: 1 }}
-        className="sticky top-0 z-50 bg-white/80 backdrop-blur-lg border-b border-slate-200/50 shadow-sm"
+        className="sticky top-0 z-50 bg-indigo-600 text-white shadow-md border-b border-indigo-400/20"
       >
-        <div className="container mx-auto px-4 py-3">
+        <div className="container mx-auto px-4 py-3 bg-primary/10 rounded-lg">
           <div className="flex items-center justify-between gap-4">
-            {/* Left: Back button */}
             <Button
               variant="ghost"
               onClick={() => navigate("/student/dashboard")}
-              className="gap-2"
+              className="gap-2 text-primary-foreground hover:bg-white/20"
             >
-              <ArrowLeft className="w-4 h-4" />
-              Retour
+              <ArrowLeft className="w-4 h-4" /> Retour
             </Button>
 
-            {/* Center: Status */}
             <div className="flex items-center gap-2">
               {portecvInfo?.is_public ? (
-                <Badge className="gap-1 bg-green-500">
-                  <Globe className="w-3 h-3" />
-                  Publié
+                <Badge className="gap-1 bg-green-500 text-white">
+                  <Globe className="w-3 h-3" /> Publié
                 </Badge>
               ) : (
-                <Badge variant="secondary" className="gap-1">
-                  <Lock className="w-3 h-3" />
-                  Brouillon
+                <Badge variant="secondary" className="gap-1 bg-white/20 text-white">
+                  <Lock className="w-3 h-3" /> Brouillon
                 </Badge>
               )}
-              <Badge variant="outline" className="font-mono">
+              <Badge variant="outline" className="font-mono border-white/30 text-white">
                 {portecvInfo?.completion_percentage || 0}%
               </Badge>
             </div>
 
-            {/* Right: Actions */}
             <div className="flex items-center gap-2">
               {isOwner && (
                 <>
                   {!portecvInfo?.is_public && (
-                    <Button onClick={handlePublish} className="gap-2">
-                      <Eye className="w-4 h-4" />
-                      Publier
+                    <Button onClick={handlePublish} className="gap-2 bg-white text-primary hover:bg-white/90">
+                      <Eye className="w-4 h-4" /> Publier
                     </Button>
                   )}
                   {portecvInfo?.is_public && (
-                    <Button onClick={handleShare} variant="outline" className="gap-2">
-                      <Share2 className="w-4 h-4" />
-                      Partager
+                    <Button onClick={handleShare} variant="outline" className="gap-2 border-white/30 text-white hover:bg-white/20">
+                      <Share2 className="w-4 h-4" /> Partager
                     </Button>
                   )}
-                  <Button onClick={() => navigate(`/portecv/edit/${id}`)} className="gap-2">
-                    <Edit className="w-4 h-4" />
-                    Modifier
+                  <Button onClick={() => navigate(`/portecv/edit/${id}`)} className="gap-2 bg-white text-primary hover:bg-white/90">
+                    <Edit className="w-4 h-4" /> Modifier
                   </Button>
                 </>
               )}
@@ -320,45 +331,20 @@ const PortecvPreview = () => {
       <Dialog open={shareDialogOpen} onOpenChange={setShareDialogOpen}>
         <DialogContent className="sm:max-w-md">
           <DialogHeader>
-            <DialogTitle className="flex items-center gap-2">
-              <Share2 className="w-5 h-5" />
-              Partager votre PorteCV
-            </DialogTitle>
-            <DialogDescription>
-              Partagez votre PorteCV avec des recruteurs et des entreprises
-            </DialogDescription>
+            <DialogTitle className="flex items-center gap-2"><Share2 className="w-5 h-5" /> Partager votre PorteCV</DialogTitle>
+            <DialogDescription>Partagez votre PorteCV avec des recruteurs et des entreprises</DialogDescription>
           </DialogHeader>
           <div className="space-y-4">
             <div className="flex items-center gap-2 p-3 bg-slate-50 rounded-lg border">
-              <input
-                type="text"
-                value={publicUrl}
-                readOnly
-                className="flex-1 bg-transparent text-sm outline-none"
-              />
-              <Button size="sm" onClick={handleCopyLink} className="shrink-0">
-                Copier
-              </Button>
+              <input type="text" value={publicUrl} readOnly className="flex-1 bg-transparent text-sm outline-none" />
+              <Button size="sm" onClick={handleCopyLink} className="shrink-0">Copier</Button>
             </div>
             <div className="flex gap-2">
-              <Button
-                variant="outline"
-                className="flex-1 gap-2"
-                onClick={() => window.open(publicUrl, "_blank")}
-              >
-                <ExternalLink className="w-4 h-4" />
-                Ouvrir
+              <Button variant="outline" className="flex-1 gap-2" onClick={() => window.open(publicUrl, "_blank")}>
+                <ExternalLink className="w-4 h-4" /> Ouvrir
               </Button>
-              <Button
-                variant="outline"
-                className="flex-1 gap-2"
-                onClick={() => {
-                  // TODO: Implémenter le téléchargement PDF
-                  toast({ title: "Fonctionnalité bientôt disponible" });
-                }}
-              >
-                <Download className="w-4 h-4" />
-                PDF
+              <Button variant="outline" className="flex-1 gap-2" onClick={() => toast({ title: "Fonctionnalité bientôt disponible" })}>
+                <Download className="w-4 h-4" /> PDF
               </Button>
             </div>
           </div>

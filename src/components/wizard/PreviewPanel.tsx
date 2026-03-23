@@ -169,23 +169,24 @@ export const PreviewPanel: React.FC = () => {
         </div>
       )}
 
-      {/* Documents Section */}
+      {/* Documents Section - Version améliorée */}
       {data.documents.length > 0 && (
         <div className="px-6 py-8 border-b border-slate-700">
-          <h2 className="text-2xl font-bold mb-4">Documents</h2>
+          <h2 className="text-2xl font-bold mb-4 text-white">Documents</h2>
           <div className="grid grid-cols-3 gap-4">
             {data.documents.map((doc, idx) => (
               <div
                 key={idx}
-                className={`bg-gradient-to-br ${doc.color} rounded-lg p-4 text-white aspect-square flex flex-col justify-between`}
+                className={`bg-gradient-to-br ${doc.color} rounded-lg p-4 text-white aspect-square flex flex-col justify-between shadow-lg`}
+                style={{ textShadow: "0 1px 2px rgba(0,0,0,0.3)" }}
               >
                 <div>
                   <p className="font-bold text-sm">{doc.title}</p>
-                  <Badge variant="secondary" className="text-xs mt-2">
+                  <Badge variant="secondary" className="text-xs mt-2 bg-black/30 text-white border-0">
                     {doc.badge}
                   </Badge>
                 </div>
-                <p className="text-xs text-gray-200">{doc.size}</p>
+                <p className="text-xs text-white/80">{doc.size}</p>
               </div>
             ))}
           </div>

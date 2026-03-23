@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import { useAuth } from "@/contexts/AuthContext";
 import { supabase } from "@/integrations/supabase/client";
@@ -7,11 +7,11 @@ import { Briefcase } from "lucide-react";
 export default function PorteCVEntryScreen() {
   const [progress, setProgress] = useState(0);
   const [checking, setChecking] = useState(true);
-  const [hasPorteCV, setHasPorteCV] = useState(false);
+  const [studentId, setStudentId] = useState<string | null>(null);
   const { user } = useAuth();
   const navigate = useNavigate();
 
-  // Vérifier si l'utilisateur a déjà un PorteCV
+  // Vérifier si l'utilisateur a un PorteCV et récupérer l'ID de l'étudiant
   useEffect(() => {
     const checkPorteCV = async () => {
       if (!user) return;
@@ -23,12 +23,7 @@ export default function PorteCVEntryScreen() {
           .single();
 
         if (student) {
-          const { data: portecv } = await supabase
-            .from("portecv")
-            .select("id")
-            .eq("student_id", student.id)
-            .maybeSingle();
-          setHasPorteCV(!!portecv);
+          setStudentId(student.id);
         }
       } catch (error) {
         console.error("Erreur lors de la vérification du PorteCV:", error);
@@ -48,9 +43,9 @@ export default function PorteCVEntryScreen() {
       setProgress((prev) => {
         if (prev >= 100) {
           clearInterval(timer);
-          // Redirection après chargement
-          if (hasPorteCV) {
-            navigate("/student/portecv/edit");
+          if (studentId) {
+            // Redirection vers la vue publique du PorteCV
+            navigate(`/portecv/${studentId}`);
           } else {
             navigate("/student/portecv/create");
           }
@@ -61,7 +56,7 @@ export default function PorteCVEntryScreen() {
     }, 30);
 
     return () => clearInterval(timer);
-  }, [checking, hasPorteCV, navigate]);
+  }, [checking, studentId, navigate]);
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center overflow-hidden">

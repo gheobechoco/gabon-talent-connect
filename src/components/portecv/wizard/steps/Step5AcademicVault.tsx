@@ -1,317 +1,497 @@
+import { useState, useRef, useEffect } from "react";
+import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { 
-  X, Plus, FileText, Upload, Calculator, Download, 
-  Eye, ExternalLink, Award, GraduationCap, FileCheck,
-  FileSignature, Star, Sparkles, Shield, ShieldCheck
+import { Textarea } from "@/components/ui/textarea";
+import {
+  Carousel,
+  CarouselContent,
+  CarouselItem,
+  CarouselNext,
+  CarouselPrevious,
+} from "@/components/ui/carousel";
+import {
+  FileText,
+  Plus,
+  Trash2,
+  Upload,
+  Download,
+  Eye,
+  X,
+  File,
+  Image,
+  Sheet,
+  Award,
+  GraduationCap,
+  FileCheck,
 } from "lucide-react";
-import { useState, useRef } from "react";
-import { motion, AnimatePresence } from "framer-motion";
+import { useToast } from "@/hooks/use-toast";
+import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
 
-interface Document {
+// Interface renommée pour éviter le conflit avec le type global Document
+interface AcademicDocument {
   title: string;
   type: string;
   description: string;
   size: string;
   badge: string;
   color: string;
-  fileUrl: string;
-  uploadedAt?: string;
-  verified?: boolean;
+  file?: File;
+  fileUrl?: string;
+  fileType?: string;
 }
 
-interface Step5Props {
-  data: { documents: Document[] };
-  onChange: (field: string, value: unknown) => void;
+interface Step5AcademicVaultProps {
+  data: {
+    documents: AcademicDocument[];
+  };
+  onChange: (field: string, value: AcademicDocument[]) => void;
 }
 
-const badgeOptions = [
-  { value: "Mis à jour", color: "bg-blue-500" },
-  { value: "Modèle", color: "bg-gray-500" },
-  { value: "Validé", color: "bg-green-500" },
-  { value: "Original", color: "bg-purple-500" },
-  { value: "Certifié", color: "bg-amber-500" },
-  { value: "Premium", color: "bg-gradient-to-r from-amber-500 to-yellow-500" }
+// Options pour les types de documents
+const documentTypes = [
+  "CV",
+  "Lettre de motivation",
+  "Diplôme",
+  "Certificat",
+  "Attestation",
+  "Recommandation",
+  "Projet",
+  "Relevé de notes",
+  "Autre",
 ];
 
+// Options pour les badges
+const badgeOptions = ["Mis à jour", "Nouveau", "Officiel", "Vérifié", "Validé"];
+
+// Couleurs disponibles
 const colorOptions = [
-  { value: "from-primary to-primary/80", label: "Bordeaux", class: "bg-primary" },
-  { value: "from-blue-500 to-blue-600", label: "Bleu", class: "bg-blue-500" },
-  { value: "from-green-500 to-green-600", label: "Vert", class: "bg-green-500" },
-  { value: "from-purple-500 to-purple-600", label: "Violet", class: "bg-purple-500" },
-  { value: "from-orange-500 to-orange-600", label: "Orange", class: "bg-orange-500" },
-  { value: "from-amber-500 to-yellow-500", label: "Or", class: "bg-amber-500" },
+  { value: "from-accent to-accent-light", label: "Accent", preview: "bg-accent" },
+  { value: "from-primary to-primary/80", label: "Primaire", preview: "bg-primary" },
+  { value: "from-emerald-500 to-emerald-400", label: "Vert", preview: "bg-emerald-500" },
+  { value: "from-amber-500 to-amber-400", label: "Or", preview: "bg-amber-500" },
+  { value: "from-purple-500 to-purple-400", label: "Violet", preview: "bg-purple-500" },
+  { value: "from-rose-500 to-rose-400", label: "Rose", preview: "bg-rose-500" },
 ];
 
-const typeOptions = [
-  "CV", "Lettre de motivation", "Diplôme", "Certificat", 
-  "Attestation", "Portfolio", "Recommandation", "Autre"
-];
+// Fonction pour obtenir l'icône adaptée selon le type de document
+const getDocumentIcon = (type: string) => {
+  const lowerType = type.toLowerCase();
+  if (lowerType.includes("diplôme") || lowerType.includes("certificat")) return Award;
+  if (lowerType.includes("relevé") || lowerType.includes("note")) return GraduationCap;
+  if (lowerType.includes("recommandation")) return FileCheck;
+  return FileText;
+};
 
-const Step5AcademicVault = ({ data, onChange }: Step5Props) => {
-  const [uploadingIndex, setUploadingIndex] = useState<number | null>(null);
-  const fileInputRefs = useRef<{ [key: number]: HTMLInputElement | null }>({});
+// Icône pour l'aperçu de fichier
+const getFileIcon = (fileName: string) => {
+  const ext = fileName.split('.').pop()?.toLowerCase();
+  if (ext === 'pdf') return <FileText className="w-4 h-4 text-red-500" />;
+  if (['jpg', 'jpeg', 'png', 'gif'].includes(ext || '')) return <Image className="w-4 h-4 text-blue-500" />;
+  if (['xls', 'xlsx'].includes(ext || '')) return <Sheet className="w-4 h-4 text-green-500" />;
+  if (['doc', 'docx'].includes(ext || '')) return <FileText className="w-4 h-4 text-blue-600" />;
+  return <File className="w-4 h-4 text-gray-500" />;
+};
 
-  const addDocument = () => {
-    onChange("documents", [...data.documents, {
-      title: "", 
-      type: "CV", 
-      description: "", 
-      size: "", 
-      badge: "Mis à jour",
-      color: "from-primary to-primary/80", 
-      fileUrl: "",
-      uploadedAt: new Date().toLocaleDateString(),
-      verified: false
-    }]);
+const Step5AcademicVault = ({ data, onChange }: Step5AcademicVaultProps) => {
+  const { toast } = useToast();
+  const [showAddForm, setShowAddForm] = useState(false);
+  const [newDoc, setNewDoc] = useState<Partial<AcademicDocument>>({
+    title: "",
+    type: "CV",
+    description: "",
+    size: "",
+    badge: "Nouveau",
+    color: "from-accent to-accent-light",
+  });
+  const [uploading, setUploading] = useState(false);
+  const [previewFile, setPreviewFile] = useState<{ name: string; url: string; type: string } | null>(null);
+  const fileInputRef = useRef<HTMLInputElement>(null);
+
+  // Nettoyer les URLs temporaires lors du démontage
+  useEffect(() => {
+    return () => {
+      data.documents.forEach(doc => {
+        if (doc.fileUrl) URL.revokeObjectURL(doc.fileUrl);
+      });
+    };
+  }, [data.documents]);
+
+  const handleFileSelect = (file: File) => {
+    // Vérification taille
+    const maxSize = 10 * 1024 * 1024;
+    if (file.size > maxSize) {
+      toast({
+        title: "Fichier trop volumineux",
+        description: "Taille maximum : 10MB",
+        variant: "destructive",
+      });
+      return false;
+    }
+
+    // Vérification type
+    const allowedExts = ['pdf', 'doc', 'docx', 'jpg', 'jpeg', 'png', 'xls', 'xlsx', 'ppt', 'pptx'];
+    const ext = file.name.split('.').pop()?.toLowerCase();
+    if (!ext || !allowedExts.includes(ext)) {
+      toast({
+        title: "Type de fichier non autorisé",
+        description: "Formats acceptés : PDF, DOC, DOCX, JPG, PNG, XLS, XLSX, PPT, PPTX",
+        variant: "destructive",
+      });
+      return false;
+    }
+
+    // Créer l'URL temporaire
+    const fileUrl = URL.createObjectURL(file);
+    setNewDoc(prev => ({
+      ...prev,
+      file,
+      fileUrl,
+      fileType: file.type,
+      size: `${(file.size / 1024).toFixed(0)} KB`,
+    }));
+    return true;
   };
 
-  const updateDocument = (index: number, field: string, value: string) => {
-    const updated = data.documents.map((doc, i) => i === index ? { ...doc, [field]: value } : doc);
-    onChange("documents", updated);
+  const triggerFileInput = () => {
+    fileInputRef.current?.click();
+  };
+
+  const addDocument = () => {
+    // Validation
+    if (!newDoc.title) {
+      toast({ title: "Titre requis", variant: "destructive" });
+      return;
+    }
+    if (!newDoc.file) {
+      toast({ title: "Fichier requis", variant: "destructive" });
+      return;
+    }
+
+    const docToAdd: AcademicDocument = {
+      title: newDoc.title,
+      type: newDoc.type || "CV",
+      description: newDoc.description || "",
+      size: newDoc.size || "",
+      badge: newDoc.badge || "Nouveau",
+      color: newDoc.color || "from-accent to-accent-light",
+      file: newDoc.file,
+      fileUrl: newDoc.fileUrl,
+      fileType: newDoc.fileType,
+    };
+    onChange("documents", [...data.documents, docToAdd]);
+    // Réinitialiser le formulaire
+    setNewDoc({
+      title: "",
+      type: "CV",
+      description: "",
+      size: "",
+      badge: "Nouveau",
+      color: "from-accent to-accent-light",
+    });
+    setShowAddForm(false);
+    toast({ title: "Document ajouté" });
   };
 
   const removeDocument = (index: number) => {
-    onChange("documents", data.documents.filter((_, i) => i !== index));
+    const docToRemove = data.documents[index];
+    if (docToRemove.fileUrl) URL.revokeObjectURL(docToRemove.fileUrl);
+    const newDocs = data.documents.filter((_, i) => i !== index);
+    onChange("documents", newDocs);
+    toast({ title: "Document supprimé" });
   };
 
-  const handleFileUpload = (index: number, event: React.ChangeEvent<HTMLInputElement>) => {
-    const file = event.target.files?.[0];
-    if (file) {
-      setUploadingIndex(index);
-      
-      // Simuler l'upload
-      setTimeout(() => {
-        const fileSize = (file.size / 1024 / 1024).toFixed(2) + " MB";
-        const fileUrl = URL.createObjectURL(file);
-        
-        updateDocument(index, "title", file.name.split('.')[0] || "Document");
-        updateDocument(index, "size", fileSize);
-        updateDocument(index, "fileUrl", fileUrl);
-        updateDocument(index, "uploadedAt", new Date().toLocaleDateString('fr-FR'));
-        
-        setUploadingIndex(null);
-      }, 1500);
+  const handlePreview = (doc: AcademicDocument) => {
+    if (doc.fileUrl) {
+      setPreviewFile({
+        name: doc.title,
+        url: doc.fileUrl,
+        type: doc.fileType || doc.file?.type || "unknown",
+      });
+    } else {
+      toast({ title: "Aucun fichier", variant: "destructive" });
     }
   };
 
-  const triggerFileUpload = (index: number) => {
-    fileInputRefs.current[index]?.click();
-  };
-
-  const getDocumentIcon = (type: string) => {
-    switch(type) {
-      case "CV": return <FileText className="w-6 h-6" />;
-      case "Diplôme": return <GraduationCap className="w-6 h-6" />;
-      case "Certificat": return <Award className="w-6 h-6" />;
-      case "Attestation": return <FileCheck className="w-6 h-6" />;
-      case "Recommandation": return <FileSignature className="w-6 h-6" />;
-      default: return <FileText className="w-6 h-6" />;
+  const handleDownload = (doc: AcademicDocument) => {
+    if (doc.file) {
+      const link = document.createElement('a');
+      const url = URL.createObjectURL(doc.file);
+      link.href = url;
+      link.download = doc.file.name;
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+      URL.revokeObjectURL(url);
+    } else if (doc.fileUrl) {
+      window.open(doc.fileUrl, '_blank');
+    } else {
+      toast({ title: "Fichier introuvable", variant: "destructive" });
     }
   };
+
+  const maxDocuments = 5;
+  const canAdd = data.documents.length < maxDocuments;
 
   return (
     <div className="space-y-6">
-      {/* Header */}
-      <div className="flex items-center justify-between pb-4 border-b">
-        <div className="flex items-center gap-3">
-          <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-amber-500 to-orange-500 flex items-center justify-center">
-            <FileText className="w-5 h-5 text-white" />
-          </div>
-          <div>
-            <h3 className="font-semibold">Documents Académiques</h3>
-            <p className="text-sm text-muted-foreground">CV, diplômes, certifications et attestations</p>
-          </div>
-        </div>
-        <Button onClick={addDocument} size="sm" className="gap-2">
-          <Plus className="w-4 h-4" /> Ajouter
-        </Button>
+      <div>
+        <h2 className="text-2xl font-bold mb-2">Documents académiques</h2>
+        <p className="text-muted-foreground">
+          Diplômes, attestations et certifications disponibles en téléchargement
+        </p>
       </div>
 
-      {/* Score info - Design amélioré */}
-      <Card className="p-5 bg-gradient-to-r from-primary/5 via-accent/5 to-primary/5 border-accent/30 relative overflow-hidden">
-        <div className="absolute inset-0 bg-grid-pattern opacity-5" />
-        <div className="relative z-10 flex items-center gap-4">
-          <div className="w-12 h-12 rounded-full bg-accent/20 flex items-center justify-center">
-            <Calculator className="w-6 h-6 text-accent" />
-          </div>
-          <div className="flex-1">
-            <p className="font-semibold text-sm flex items-center gap-2">
-              Calcul automatique du score de confiance
-              <Badge variant="outline" className="text-[10px] bg-accent/10">PorteCV</Badge>
-            </p>
-            <div className="grid grid-cols-4 gap-2 mt-2 text-xs">
-              <div className="flex items-center gap-1">
-                <div className="w-2 h-2 rounded-full bg-blue-500" />
-                <span>Formation 20%</span>
-              </div>
-              <div className="flex items-center gap-1">
-                <div className="w-2 h-2 rounded-full bg-green-500" />
-                <span>Pratique 35%</span>
-              </div>
-              <div className="flex items-center gap-1">
-                <div className="w-2 h-2 rounded-full bg-amber-500" />
-                <span>Certification 25%</span>
-              </div>
-              <div className="flex items-center gap-1">
-                <div className="w-2 h-2 rounded-full bg-purple-500" />
-                <span>Expérience 20%</span>
-              </div>
-            </div>
-          </div>
-        </div>
-      </Card>
-
-      {/* Liste des documents */}
+      {/* Liste des documents en carrousel */}
       {data.documents.length === 0 ? (
-        <Card className="p-12 text-center bg-muted/30 border-dashed">
-          <div className="w-20 h-20 mx-auto mb-4 rounded-full bg-muted flex items-center justify-center">
-            <Upload className="w-10 h-10 text-muted-foreground" />
-          </div>
-          <h4 className="font-semibold text-lg mb-2">Aucun document</h4>
-          <p className="text-sm text-muted-foreground max-w-sm mx-auto mb-6">
-            Ajoutez vos CV, diplômes, certifications et autres documents pour renforcer votre crédibilité
-          </p>
-          <Button onClick={addDocument} className="gap-2">
-            <Plus className="w-4 h-4" />
-            Ajouter mon premier document
+        <Card className="p-12 text-center border-dashed">
+          <FileText className="w-12 h-12 mx-auto text-muted-foreground mb-4" />
+          <p className="text-muted-foreground mb-4">Aucun document pour l'instant</p>
+          <Button onClick={() => setShowAddForm(true)} variant="outline">
+            <Plus className="w-4 h-4 mr-2" />
+            Ajouter un document
           </Button>
         </Card>
       ) : (
-        <AnimatePresence>
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-            {data.documents.map((doc, index) => (
-              <motion.div
-                key={index}
-                initial={{ opacity: 0, y: 20 }}
-                animate={{ opacity: 1, y: 0 }}
-                exit={{ opacity: 0, scale: 0.95 }}
-                transition={{ delay: index * 0.1 }}
-              >
-                <Card className="p-5 hover:shadow-lg transition-all group relative overflow-hidden">
-                  {/* Badge de vérification */}
-                  {doc.verified && (
-                    <div className="absolute top-3 right-3 z-10">
-                      <Badge className="bg-green-100 text-green-700 border-green-200 gap-1">
-                        <ShieldCheck className="w-3 h-3" />
-                        Vérifié
-                      </Badge>
-                    </div>
-                  )}
-
-                  <div className="flex items-start gap-4">
-                    {/* Icône du document */}
-                    <div className={`w-16 h-16 rounded-xl bg-gradient-to-br ${doc.color} flex items-center justify-center text-white shadow-lg shrink-0`}>
-                      {getDocumentIcon(doc.type)}
-                    </div>
-
-                    {/* Contenu */}
-                    <div className="flex-1 min-w-0">
-                      <div className="flex items-start justify-between gap-2">
-                        <div>
-                          <h4 className="font-semibold truncate">{doc.title || "Nouveau document"}</h4>
-                          <p className="text-sm text-muted-foreground">{doc.type}</p>
+        <div className="relative px-10 md:px-12">
+          <Carousel
+            opts={{ align: "start", loop: false }}
+            className="w-full"
+          >
+            <CarouselContent>
+              {data.documents.map((doc, idx) => {
+                const Icon = getDocumentIcon(doc.type);
+                return (
+                  <CarouselItem key={idx} className="md:basis-1/2 lg:basis-1/3">
+                    <Card className="h-full flex flex-col overflow-hidden border-0 shadow-md hover:shadow-lg transition-all">
+                      <div className="relative h-32 bg-gradient-to-br from-primary/20 to-accent/20 flex items-center justify-center p-4">
+                        <div className="absolute top-2 right-2">
+                          <Badge className={`bg-gradient-to-r ${doc.color} text-white border-0`}>
+                            {doc.badge}
+                          </Badge>
                         </div>
-                        <Button
-                          variant="ghost"
-                          size="icon"
-                          onClick={() => removeDocument(index)}
-                          className="h-8 w-8 opacity-0 group-hover:opacity-100 transition-opacity"
-                        >
-                          <X className="w-4 h-4" />
-                        </Button>
+                        <Icon className="w-12 h-12 text-primary" />
                       </div>
-
-                      {/* Badge */}
-                      <Badge className={`mt-2 ${badgeOptions.find(b => b.value === doc.badge)?.color} text-white`}>
-                        {doc.badge}
-                      </Badge>
-
-                      {/* Métadonnées */}
-                      <div className="flex items-center gap-3 mt-2 text-xs text-muted-foreground">
-                        {doc.size && (
-                          <span className="flex items-center gap-1">
-                            <FileText className="w-3 h-3" />
-                            {doc.size}
-                          </span>
+                      <div className="p-4 flex flex-col flex-1">
+                        <h3 className="font-bold text-lg mb-1">{doc.title}</h3>
+                        <p className="text-sm text-muted-foreground">{doc.type}</p>
+                        {doc.description && (
+                          <p className="text-sm mt-2 line-clamp-2">{doc.description}</p>
                         )}
-                        {doc.uploadedAt && (
-                          <span className="flex items-center gap-1">
-                            <Upload className="w-3 h-3" />
-                            {doc.uploadedAt}
-                          </span>
-                        )}
-                      </div>
-
-                      {/* Actions */}
-                      {doc.fileUrl ? (
-                        <div className="flex gap-2 mt-3">
-                          <a href={doc.fileUrl} download className="flex-1">
-                            <Button size="sm" variant="outline" className="w-full gap-2">
-                              <Download className="w-4 h-4" />
-                              Télécharger
-                            </Button>
-                          </a>
-                          <a href={doc.fileUrl} target="_blank" rel="noopener noreferrer" className="flex-1">
-                            <Button size="sm" variant="outline" className="w-full gap-2">
+                        <div className="flex items-center justify-between mt-4 pt-2 border-t border-border">
+                          <span className="text-xs text-muted-foreground">{doc.size}</span>
+                          <div className="flex gap-1">
+                            <Button variant="ghost" size="icon" onClick={() => handlePreview(doc)}>
                               <Eye className="w-4 h-4" />
-                              Voir
                             </Button>
-                          </a>
+                            <Button variant="ghost" size="icon" onClick={() => handleDownload(doc)}>
+                              <Download className="w-4 h-4" />
+                            </Button>
+                            <Button
+                              variant="ghost"
+                              size="icon"
+                              onClick={() => removeDocument(idx)}
+                              className="text-destructive hover:text-destructive"
+                            >
+                              <Trash2 className="w-4 h-4" />
+                            </Button>
+                          </div>
                         </div>
-                      ) : (
-                        <div className="mt-3">
-                          <input
-                            ref={(el) => (fileInputRefs.current[index] = el)}
-                            type="file"
-                            accept=".pdf,.doc,.docx,.jpg,.png"
-                            onChange={(e) => handleFileUpload(index, e)}
-                            className="hidden"
-                          />
-                          <Button
-                            size="sm"
-                            variant="outline"
-                            onClick={() => triggerFileUpload(index)}
-                            className="w-full gap-2 border-dashed"
-                            disabled={uploadingIndex === index}
-                          >
-                            {uploadingIndex === index ? (
-                              <>
-                                <div className="w-4 h-4 border-2 border-primary border-t-transparent rounded-full animate-spin" />
-                                Upload en cours...
-                              </>
-                            ) : (
-                              <>
-                                <Upload className="w-4 h-4" />
-                                Télécharger un fichier
-                              </>
-                            )}
-                          </Button>
-                        </div>
-                      )}
-                    </div>
-                  </div>
-                </Card>
-              </motion.div>
-            ))}
-          </div>
-        </AnimatePresence>
+                      </div>
+                    </Card>
+                  </CarouselItem>
+                );
+              })}
+            </CarouselContent>
+            <CarouselPrevious className="-left-8" />
+            <CarouselNext className="-right-8" />
+          </Carousel>
+        </div>
       )}
 
-      {/* Bouton ajouter supplémentaire */}
-      {data.documents.length > 0 && (
-        <Button 
-          variant="outline" 
-          onClick={addDocument}
-          className="w-full border-dashed gap-2"
-        >
-          <Plus className="w-4 h-4" />
-          Ajouter un autre document
-        </Button>
+      {/* Bouton Ajouter si formulaire masqué */}
+      {!showAddForm && canAdd && data.documents.length > 0 && (
+        <div className="flex justify-center mt-4">
+          <Button variant="outline" onClick={() => setShowAddForm(true)}>
+            <Plus className="w-4 h-4 mr-2" />
+            Ajouter un document
+          </Button>
+        </div>
+      )}
+
+      {/* Formulaire d'ajout */}
+      {showAddForm && (
+        <Card className="p-6 border-2 border-primary/20">
+          <div className="flex justify-between items-center mb-4">
+            <h3 className="text-lg font-semibold">Nouveau document</h3>
+            <Button variant="ghost" size="icon" onClick={() => setShowAddForm(false)}>
+              <X className="w-4 h-4" />
+            </Button>
+          </div>
+
+          <div className="space-y-4">
+            <div>
+              <Label>Titre *</Label>
+              <Input
+                placeholder="Curriculum Vitae"
+                value={newDoc.title}
+                onChange={(e) => setNewDoc({ ...newDoc, title: e.target.value })}
+              />
+            </div>
+
+            <div className="grid grid-cols-2 gap-4">
+              <div>
+                <Label>Type</Label>
+                <select
+                  value={newDoc.type}
+                  onChange={(e) => setNewDoc({ ...newDoc, type: e.target.value })}
+                  className="w-full h-10 px-3 rounded-md border border-input bg-background"
+                >
+                  {documentTypes.map(t => (
+                    <option key={t} value={t}>{t}</option>
+                  ))}
+                </select>
+              </div>
+              <div>
+                <Label>Badge</Label>
+                <select
+                  value={newDoc.badge}
+                  onChange={(e) => setNewDoc({ ...newDoc, badge: e.target.value })}
+                  className="w-full h-10 px-3 rounded-md border border-input bg-background"
+                >
+                  {badgeOptions.map(b => (
+                    <option key={b} value={b}>{b}</option>
+                  ))}
+                </select>
+              </div>
+            </div>
+
+            <div>
+              <Label>Description</Label>
+              <Textarea
+                placeholder="Description du document..."
+                value={newDoc.description}
+                onChange={(e) => setNewDoc({ ...newDoc, description: e.target.value })}
+                rows={2}
+              />
+            </div>
+
+            <div>
+              <Label>Couleur</Label>
+              <div className="flex gap-2 mt-2">
+                {colorOptions.map(color => (
+                  <button
+                    key={color.value}
+                    type="button"
+                    className={`w-8 h-8 rounded-full ${color.preview} border-2 transition-all ${
+                      newDoc.color === color.value
+                        ? "border-foreground scale-110"
+                        : "border-transparent"
+                    }`}
+                    onClick={() => setNewDoc({ ...newDoc, color: color.value })}
+                    title={color.label}
+                  />
+                ))}
+              </div>
+            </div>
+
+            <div>
+              <Label>Fichier *</Label>
+              <div className="border-2 border-dashed rounded-lg p-4 text-center mt-1">
+                <input
+                  ref={fileInputRef}
+                  type="file"
+                  className="hidden"
+                  accept=".pdf,.doc,.docx,.jpg,.jpeg,.png,.xls,.xlsx,.ppt,.pptx"
+                  onChange={(e) => {
+                    const file = e.target.files?.[0];
+                    if (file) handleFileSelect(file);
+                  }}
+                />
+                {newDoc.file ? (
+                  <div className="flex items-center justify-between p-2 bg-muted/50 rounded">
+                    <div className="flex items-center gap-2">
+                      {getFileIcon(newDoc.file.name)}
+                      <span className="text-sm truncate max-w-[150px]">{newDoc.file.name}</span>
+                    </div>
+                    <Button
+                      variant="ghost"
+                      size="sm"
+                      onClick={() => {
+                        if (newDoc.fileUrl) URL.revokeObjectURL(newDoc.fileUrl);
+                        setNewDoc({ ...newDoc, file: undefined, fileUrl: undefined, size: "" });
+                      }}
+                    >
+                      <X className="w-4 h-4" />
+                    </Button>
+                  </div>
+                ) : (
+                  <Button
+                    variant="outline"
+                    onClick={triggerFileInput}
+                    disabled={uploading}
+                    className="w-full"
+                  >
+                    <Upload className="w-4 h-4 mr-2" />
+                    Choisir un fichier
+                  </Button>
+                )}
+                <p className="text-xs text-muted-foreground mt-2">
+                  PDF, DOC, Images, XLS • Max 10MB
+                </p>
+              </div>
+            </div>
+
+            <div className="flex justify-end gap-2 pt-4">
+              <Button variant="outline" onClick={() => setShowAddForm(false)}>
+                Annuler
+              </Button>
+              <Button onClick={addDocument}>
+                <Plus className="w-4 h-4 mr-2" />
+                Ajouter
+              </Button>
+            </div>
+          </div>
+        </Card>
+      )}
+
+      {/* Modal de prévisualisation */}
+      {previewFile && (
+        <Dialog open={!!previewFile} onOpenChange={() => setPreviewFile(null)}>
+          <DialogContent className="max-w-4xl">
+            <DialogHeader>
+              <DialogTitle className="flex items-center gap-2">
+                {getFileIcon(previewFile.name)}
+                {previewFile.name}
+              </DialogTitle>
+            </DialogHeader>
+            <div className="mt-4 overflow-auto max-h-[70vh]">
+              {previewFile.type === 'pdf' ? (
+                <iframe src={previewFile.url} className="w-full h-[70vh]" title={previewFile.name} />
+              ) : ['jpg', 'jpeg', 'png', 'gif'].includes(previewFile.type) ? (
+                <img src={previewFile.url} alt={previewFile.name} className="max-w-full mx-auto" />
+              ) : (
+                <div className="text-center py-12">
+                  <File className="w-16 h-16 mx-auto mb-4 text-muted-foreground" />
+                  <p className="mb-4">Ce type de fichier ne peut pas être prévisualisé</p>
+                  <Button asChild>
+                    <a href={previewFile.url} download={previewFile.name}>
+                      <Download className="w-4 h-4 mr-2" />
+                      Télécharger
+                    </a>
+                  </Button>
+                </div>
+              )}
+            </div>
+          </DialogContent>
+        </Dialog>
       )}
     </div>
   );

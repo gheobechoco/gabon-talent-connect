@@ -41,7 +41,6 @@ const Step1HeroIdentity = ({ data, onChange }: Step1Props) => {
   const [photoPreview, setPhotoPreview] = useState<string | null>(data.photoUrl || null);
   const fileInputRef = useRef<HTMLInputElement>(null);
 
-  // Mettre à jour la prévisualisation quand data.photoUrl change
   useEffect(() => {
     setPhotoPreview(data.photoUrl || null);
   }, [data.photoUrl]);
@@ -68,18 +67,14 @@ const Step1HeroIdentity = ({ data, onChange }: Step1Props) => {
   const handlePhotoUpload = (event: React.ChangeEvent<HTMLInputElement>) => {
     const file = event.target.files?.[0];
     if (file) {
-      // Vérifier le type de fichier
       if (!file.type.startsWith('image/')) {
         alert('Veuillez sélectionner une image (JPEG, PNG, etc.)');
         return;
       }
-
-      // Vérifier la taille (max 5MB)
       if (file.size > 5 * 1024 * 1024) {
         alert('L\'image ne doit pas dépasser 5MB');
         return;
       }
-
       const reader = new FileReader();
       reader.onloadend = () => {
         const result = reader.result as string;
@@ -115,17 +110,14 @@ const Step1HeroIdentity = ({ data, onChange }: Step1Props) => {
         </div>
       </div>
 
-      {/* Photo Upload - Design amélioré avec badges */}
+      {/* Photo Upload */}
       <Card className="p-6 bg-gradient-to-br from-gray-900 to-gray-800 text-white relative overflow-hidden border-0">
         <div className="absolute inset-0 bg-gradient-to-br from-white/5 to-transparent backdrop-blur-[2px]" />
-        
         <div className="relative z-10">
           <Label className="text-white/80 text-xs uppercase tracking-wider mb-4 block">
             Photo de profil
           </Label>
-
           <div className="flex items-start gap-6">
-            {/* Zone photo avec badges - Exactement comme dans l'image */}
             <div className="relative shrink-0">
               <div 
                 className="w-32 h-40 rounded-2xl bg-gradient-to-br from-[hsl(215,25%,25%)] to-[hsl(215,25%,20%)] p-1 shadow-2xl cursor-pointer transition-transform hover:scale-105"
@@ -143,7 +135,6 @@ const Step1HeroIdentity = ({ data, onChange }: Step1Props) => {
                 </div>
               </div>
 
-              {/* Badge Projets - comme dans l'image */}
               <motion.div
                 initial={{ scale: 0 }}
                 animate={{ scale: 1 }}
@@ -154,7 +145,6 @@ const Step1HeroIdentity = ({ data, onChange }: Step1Props) => {
                 <p className="text-[7px] text-gray-600">Projets</p>
               </motion.div>
 
-              {/* Badge Compétences - comme dans l'image */}
               <motion.div
                 initial={{ scale: 0 }}
                 animate={{ scale: 1 }}
@@ -165,7 +155,6 @@ const Step1HeroIdentity = ({ data, onChange }: Step1Props) => {
                 <p className="text-[7px] opacity-80 text-center">Compétences</p>
               </motion.div>
 
-              {/* Bouton suppression si photo existante */}
               {photoPreview && (
                 <button
                   onClick={removePhoto}
@@ -176,7 +165,6 @@ const Step1HeroIdentity = ({ data, onChange }: Step1Props) => {
               )}
             </div>
 
-            {/* Options d'upload */}
             <div className="flex-1 space-y-3">
               <input
                 ref={fileInputRef}
@@ -185,7 +173,6 @@ const Step1HeroIdentity = ({ data, onChange }: Step1Props) => {
                 onChange={handlePhotoUpload}
                 className="hidden"
               />
-              
               <Button 
                 type="button" 
                 variant="secondary"
@@ -195,7 +182,6 @@ const Step1HeroIdentity = ({ data, onChange }: Step1Props) => {
                 <Upload className="w-4 h-4" />
                 {photoPreview ? "Changer la photo" : "Télécharger une photo"}
               </Button>
-              
               <p className="text-xs text-white/50">
                 Format carré recommandé • Photo professionnelle • Max 5 Mo
               </p>
@@ -207,12 +193,12 @@ const Step1HeroIdentity = ({ data, onChange }: Step1Props) => {
       {/* Name - Full width with emphasis */}
       <Card className="p-5">
         <div className="space-y-2">
-          <Label htmlFor="name" className="text-base font-semibold flex items-center gap-2">
+          <Label htmlFor="hero_name" className="text-base font-semibold flex items-center gap-2">
             <User className="w-4 h-4 text-primary" />
             Nom complet <span className="text-destructive">*</span>
           </Label>
           <Input
-            id="name"
+            id="hero_name"
             placeholder="SERGENT LAZARE PRINCE"
             value={data.name}
             onChange={(e) => onChange("name", e.target.value.toUpperCase())}
@@ -224,15 +210,32 @@ const Step1HeroIdentity = ({ data, onChange }: Step1Props) => {
         </div>
       </Card>
 
+      {/* Title */}
+      <Card className="p-5">
+        <div className="space-y-2">
+          <Label htmlFor="hero_title" className="text-base font-semibold">
+            Titre professionnel <span className="text-destructive">*</span>
+          </Label>
+          <Input
+            id="hero_title"
+            placeholder="Étudiant en Communication"
+            value={data.title}
+            onChange={(e) => onChange("title", e.target.value)}
+            maxLength={60}
+          />
+          <div className="text-xs text-muted-foreground text-right">{data.title.length}/60</div>
+        </div>
+      </Card>
+
       {/* Tagline */}
       <Card className="p-5">
         <div className="space-y-2">
-          <Label htmlFor="tagline" className="text-base font-semibold">
+          <Label htmlFor="hero_tagline" className="text-base font-semibold">
             Phare d'accroche <span className="text-destructive">*</span>
           </Label>
           <div className="relative">
             <Textarea
-              id="tagline"
+              id="hero_tagline"
               placeholder="De l'idée au projet, du potentiel à l'opportunité"
               value={data.tagline}
               onChange={(e) => onChange("tagline", e.target.value)}
@@ -247,15 +250,15 @@ const Step1HeroIdentity = ({ data, onChange }: Step1Props) => {
         </div>
       </Card>
 
-      {/* Description personnelle */}
+      {/* Description */}
       <Card className="p-5">
         <div className="space-y-2">
-          <Label htmlFor="description" className="text-base font-semibold">
+          <Label htmlFor="hero_description" className="text-base font-semibold">
             Présentation <span className="text-destructive">*</span>
           </Label>
           <div className="relative">
             <Textarea
-              id="description"
+              id="hero_description"
               placeholder="Étudiant passionné et déterminé, je transforme mes compétences académiques en solutions concrètes avec une vision claire : contribuer à des projets innovants et développer mon expertise professionnelle."
               value={data.description}
               onChange={(e) => onChange("description", e.target.value)}
