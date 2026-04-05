@@ -128,6 +128,8 @@ export interface PreviewData {
     skillsCount: number;
     photoUrl: string;
     description: string;
+    organizationLogo?: string;   // Nouveau : logo de l'école
+    organizationName?: string;   // Nouveau : nom de l'école
   };
   video: {
     url: string;

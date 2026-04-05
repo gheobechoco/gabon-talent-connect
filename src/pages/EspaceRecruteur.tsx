@@ -1,4 +1,7 @@
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
+import { motion } from "framer-motion";
+import { useCart } from "@/hooks/useCart";
+import { useToast } from "@/hooks/use-toast";
 import Header from "@/components/layout/Header";
 import Footer from "@/components/layout/Footer";
 import PricingCard from "@/components/recruteur/PricingCard";
@@ -12,6 +15,10 @@ import { Button } from "@/components/ui/button";
 import { ArrowRight, Search, FileText, Briefcase, Sparkles } from "lucide-react";
 
 const EspaceRecruteur = () => {
+  const navigate = useNavigate();
+  const { addToCart } = useCart();
+  const { toast } = useToast();
+
   // Pricing plans data
   const pricingPlans = [
     {
@@ -89,9 +96,35 @@ const EspaceRecruteur = () => {
     },
   ];
 
-  const handleAddToCart = (item: string) => {
-    console.log("Added to cart:", item);
-    // Toast notification could be added here
+  // Gestionnaire pour les plans d'annonces
+  const handlePlanClick = (plan: typeof pricingPlans[0]) => {
+    if (plan.isFree) {
+      // Plan Basic → redirection vers la page de publication d'annonce
+      navigate("/recruiter/post-job");
+      toast({
+        title: "Publication gratuite",
+        description: "Vous allez pouvoir publier votre annonce Basic",
+      });
+    } else {
+      // Plans payants → ajout au panier
+      addToCart("job_posting", plan.name, plan.priceFCFA ?? 0);
+      toast({
+        title: "Ajouté au panier",
+        description: `${plan.name} a été ajouté à votre panier.`,
+      });
+    }
+  };
+
+  // Gestionnaire pour les packs CV
+  const handlePackAdd = (packName: string) => {
+    const pack = cvPacks.find(p => p.name === packName);
+    if (pack) {
+      addToCart("cv_pack", packName, pack.priceFCFA);
+      toast({
+        title: "Ajouté au panier",
+        description: `${packName} a été ajouté à votre panier.`,
+      });
+    }
   };
 
   return (
@@ -172,7 +205,7 @@ const EspaceRecruteur = () => {
               >
                 <PricingCard
                   {...plan}
-                  onAddToCart={() => handleAddToCart(plan.name)}
+                  onAddToCart={() => handlePlanClick(plan)}
                 />
               </div>
             ))}
@@ -196,7 +229,7 @@ const EspaceRecruteur = () => {
           <div className="max-w-4xl mx-auto">
             <CVPackTable
               packs={cvPacks}
-              onAddToCart={(packName) => handleAddToCart(packName)}
+              onAddToCart={handlePackAdd}
             />
           </div>
         </div>

@@ -4,7 +4,6 @@ import { motion, AnimatePresence } from "framer-motion";
 import { useAuth } from "@/contexts/AuthContext";
 import Header from "@/components/layout/Header";
 import Footer from "@/components/layout/Footer";
-import PaymentMethods from "@/components/checkout/PaymentMethods";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
@@ -36,6 +35,10 @@ import {
   Loader2,
 } from "lucide-react";
 
+// Import des logos pour les paiements mobiles
+import airtelMoney from "@/assets/airtel-money.png";
+import moovMoney from "@/assets/moov-money.png";
+
 const steps = [
   { id: 1, label: "INFORMATIONS", icon: Info },
   { id: 2, label: "PROFIL", icon: UserCheck },
@@ -66,6 +69,7 @@ const PostJob = () => {
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [visibility, setVisibility] = useState("standard");
   const [publishSuccess, setPublishSuccess] = useState(false);
+  const [selectedPaymentMethod, setSelectedPaymentMethod] = useState<string>("airtel");
 
   const [formData, setFormData] = useState({
     title: "",
@@ -130,7 +134,7 @@ const PostJob = () => {
           total_amount: price,
           currency: "XAF",
           status: "pending",
-          payment_method: paymentMethod || "card",
+          payment_method: paymentMethod || "airtel",
         }).select("id").single();
 
         if (order) {
@@ -144,7 +148,6 @@ const PostJob = () => {
         }
       }
 
-      // Celebrate!
       setPublishSuccess(true);
       fireConfetti();
       setTimeout(() => fireSideConfetti(), 400);
@@ -192,7 +195,6 @@ const PostJob = () => {
               Votre annonce {visibility !== "standard" ? `${visibility === "premium" ? "Premium" : "VIP"} ` : ""}a été publiée avec succès !
             </p>
             
-            {/* CTAs - Prochaines étapes */}
             <div className="bg-card/50 backdrop-blur rounded-xl p-4 mb-6 border">
               <p className="text-sm font-medium text-foreground mb-3">🚀 Et maintenant ?</p>
               <div className="flex flex-col sm:flex-row gap-3 justify-center">
@@ -316,7 +318,6 @@ const PostJob = () => {
                   </div>
                 </div>
 
-                {/* Score slider */}
                 <Card className="p-4 bg-muted/30 border-border">
                   <div className="flex items-center justify-between mb-2">
                     <span className="text-xs font-semibold uppercase text-muted-foreground">Score de matching requis</span>
@@ -335,7 +336,6 @@ const PostJob = () => {
                   </p>
                 </Card>
 
-                {/* Skills */}
                 <div className="space-y-2">
                   <Label className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">Compétences clés</Label>
                   <div className="flex flex-wrap gap-2">
@@ -393,7 +393,6 @@ const PostJob = () => {
                   </RadioGroup>
                 </div>
 
-                {/* Languages */}
                 <div className="space-y-2">
                   <Label className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">Langues</Label>
                   <div className="flex flex-wrap gap-2">
@@ -409,7 +408,6 @@ const PostJob = () => {
                   </div>
                 </div>
 
-                {/* Soft skills */}
                 <div className="space-y-2">
                   <Label className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">Qualités recherchées</Label>
                   <div className="flex flex-wrap gap-2">
@@ -429,7 +427,6 @@ const PostJob = () => {
                   </div>
                 </div>
 
-                {/* Questions */}
                 <div className="space-y-2">
                   <div className="flex items-center justify-between">
                     <Label className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">Questions de candidature</Label>
@@ -460,7 +457,6 @@ const PostJob = () => {
 
             {currentStep === 3 && (
               <div className="space-y-5">
-                {/* Summary card */}
                 <div>
                   <Label className="text-xs font-semibold uppercase tracking-wider text-muted-foreground mb-2 block">Aperçu de l'offre</Label>
                   <Card className="p-4 rounded-xl">
@@ -481,7 +477,6 @@ const PostJob = () => {
                   </Card>
                 </div>
 
-                {/* Targeting */}
                 <div>
                   <Label className="text-xs font-semibold uppercase tracking-wider text-muted-foreground mb-2 block">Ciblage des talents</Label>
                   <Card className="p-5 rounded-xl bg-gradient-to-r from-primary to-primary-light text-primary-foreground">
@@ -496,7 +491,6 @@ const PostJob = () => {
                   </Card>
                 </div>
 
-                {/* Visibility */}
                 <div>
                   <Label className="text-xs font-semibold uppercase tracking-wider text-muted-foreground mb-2 block">Choix de visibilité</Label>
                   <div className="space-y-3">
@@ -547,12 +541,69 @@ const PostJob = () => {
                   </div>
                 </Card>
 
-                {/* Payment methods */}
-                <PaymentMethods
-                  onPaymentSelect={(method, phone) => handlePublish(method, phone)}
-                  isProcessing={isSubmitting}
-                  totalAmount={visibilityPrices[visibility]}
-                />
+                {/* Payment methods - uniquement Airtel Money et Moov Money */}
+                <div className="space-y-4">
+                  <Label className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">Mode de paiement</Label>
+                  <div className="space-y-3">
+                    {/* Airtel Money */}
+                    <button
+                      onClick={() => setSelectedPaymentMethod("airtel")}
+                      className={`w-full flex items-center gap-4 p-4 rounded-xl border-2 transition-colors ${
+                        selectedPaymentMethod === "airtel"
+                          ? "border-accent bg-accent/5"
+                          : "border-border hover:border-accent/30"
+                      }`}
+                    >
+                      <div className="w-12 h-12 rounded-full bg-white flex items-center justify-center p-2">
+                        <img src={airtelMoney} alt="Airtel Money" className="w-10 h-10 object-contain" />
+                      </div>
+                      <div className="flex-1 text-left">
+                        <p className="font-semibold text-foreground">Airtel Money</p>
+                        <p className="text-xs text-muted-foreground">Paiement mobile Airtel</p>
+                      </div>
+                      <div className={`w-5 h-5 rounded-full border-2 ${selectedPaymentMethod === "airtel" ? "border-accent bg-accent" : "border-muted-foreground"}`}>
+                        {selectedPaymentMethod === "airtel" && <Check className="w-4 h-4 text-white" />}
+                      </div>
+                    </button>
+
+                    {/* Moov Money */}
+                    <button
+                      onClick={() => setSelectedPaymentMethod("moov")}
+                      className={`w-full flex items-center gap-4 p-4 rounded-xl border-2 transition-colors ${
+                        selectedPaymentMethod === "moov"
+                          ? "border-accent bg-accent/5"
+                          : "border-border hover:border-accent/30"
+                      }`}
+                    >
+                      <div className="w-12 h-12 rounded-full bg-white flex items-center justify-center p-2">
+                        <img src={moovMoney} alt="Moov Money" className="w-10 h-10 object-contain" />
+                      </div>
+                      <div className="flex-1 text-left">
+                        <p className="font-semibold text-foreground">Moov Money</p>
+                        <p className="text-xs text-muted-foreground">Paiement mobile Moov</p>
+                      </div>
+                      <div className={`w-5 h-5 rounded-full border-2 ${selectedPaymentMethod === "moov" ? "border-accent bg-accent" : "border-muted-foreground"}`}>
+                        {selectedPaymentMethod === "moov" && <Check className="w-4 h-4 text-white" />}
+                      </div>
+                    </button>
+                  </div>
+                </div>
+
+                <Button
+                  onClick={() => handlePublish(selectedPaymentMethod)}
+                  disabled={isSubmitting}
+                  className="w-full h-12 text-base gap-2"
+                >
+                  {isSubmitting ? (
+                    <>
+                      <Loader2 className="w-5 h-5 animate-spin" /> Traitement en cours...
+                    </>
+                  ) : (
+                    <>
+                      <Send className="w-5 h-5" /> Payer {new Intl.NumberFormat("fr-FR").format(visibilityPrices[visibility])} FCFA
+                    </>
+                  )}
+                </Button>
               </div>
             )}
           </motion.div>

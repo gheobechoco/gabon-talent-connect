@@ -1,5 +1,7 @@
 import { Button } from "@/components/ui/button";
 import { Info, ShoppingCart, CreditCard } from "lucide-react";
+import airtelMoney from "@/assets/airtel-money.png";
+import moovMoney from "@/assets/moov-money.png";
 
 interface CVPack {
   name: string;
@@ -14,12 +16,10 @@ interface CVPackTableProps {
 }
 
 const CVPackTable = ({ packs, onAddToCart }: CVPackTableProps) => {
+  // Uniquement les deux méthodes de paiement mobile gabonaises
   const paymentMethods = [
-    { name: "VISA", className: "bg-[#1A1F71]" },
-    { name: "Mastercard", className: "bg-[#EB001B]" },
-    { name: "PayPal", className: "bg-[#003087]" },
-    { name: "Airtel Money", className: "bg-[#ED1C24]" },
-    { name: "Orange Money", className: "bg-[#FF6600]" },
+    { name: "Airtel Money", logo: airtelMoney },
+    { name: "Moov Money", logo: moovMoney },
   ];
 
   return (
@@ -95,21 +95,22 @@ const CVPackTable = ({ packs, onAddToCart }: CVPackTableProps) => {
         </table>
       </div>
 
-      {/* Payment Methods */}
+      {/* Payment Methods – uniquement Airtel Money et Moov Money */}
       <div className="px-6 py-4 bg-muted/50 border-t border-border">
         <div className="flex flex-wrap items-center gap-3">
           <span className="text-sm text-muted-foreground flex items-center gap-2">
             <CreditCard className="w-4 h-4" />
-            Nous acceptons :
+            Paiement mobile :
           </span>
-          <div className="flex flex-wrap gap-2">
+          <div className="flex flex-wrap gap-3">
             {paymentMethods.map((method, index) => (
-              <span
+              <img
                 key={index}
-                className={`px-3 py-1 rounded text-xs font-semibold text-white ${method.className}`}
-              >
-                {method.name}
-              </span>
+                src={method.logo}
+                alt={method.name}
+                className="h-8 w-auto object-contain"
+                title={method.name}
+              />
             ))}
           </div>
         </div>

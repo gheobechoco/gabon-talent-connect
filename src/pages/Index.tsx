@@ -1,7 +1,7 @@
 import { Link } from "react-router-dom";
 import { QRCodeSVG } from "qrcode.react";
 import { motion, useScroll, useTransform } from "framer-motion";
-import { useTheme } from "next-themes"; // Ajout pour le thème
+import { useTheme } from "next-themes";
 import Header from "@/components/layout/Header";
 import Footer from "@/components/layout/Footer";
 import SearchBar from "@/components/SearchBar";
@@ -112,16 +112,14 @@ const stats = [
 const Index = () => {
   useGsapScroll();
   const { hasRole } = useAuth();
-  const { theme } = useTheme(); // Récupération du thème
+  const { theme } = useTheme();
   const isRecruiter = hasRole("recruiter");
 
-  // Hooks pour l'effet de parallaxe
   const { scrollY } = useScroll();
   const y1 = useTransform(scrollY, [0, 500], [0, 100]);
   const y2 = useTransform(scrollY, [0, 500], [0, -100]);
 
-  // Couleur du QR code en fonction du thème
-  const qrCodeColor = theme === 'dark' ? '#ffffff' : '#1e293b'; // blanc en sombre, gris foncé en clair
+  const qrCodeColor = theme === 'dark' ? '#ffffff' : '#1e293b';
 
   return (
     <div className="min-h-screen bg-background flex flex-col">
@@ -135,7 +133,6 @@ const Index = () => {
           style={{ backgroundImage: `url(${heroBg})` }}
         />
 
-        {/* Decorative elements */}
         <motion.div
           className="absolute top-20 right-10 w-64 h-64 bg-accent/20 rounded-full blur-3xl"
           style={{ y: y1 }}
@@ -215,7 +212,6 @@ const Index = () => {
             </motion.div>
           </motion.div>
 
-          {/* Search Bar */}
           <motion.div
             className="max-w-5xl mx-auto"
             initial={{ opacity: 0, y: 30 }}
@@ -258,7 +254,7 @@ const Index = () => {
           <CompanyCarousel />
 
           <div className="flex justify-center mt-8">
-            <Link to="/espace-recruteur">
+            <Link to="/entreprises">
               <Button
                 size="lg"
                 className="gap-2 px-8 py-3 rounded-full bg-primary text-white font-semibold shadow-md hover:bg-primary/90 transition-all duration-300"
@@ -467,9 +463,8 @@ const Index = () => {
             <div className="relative">
               <div className="aspect-square max-w-md mx-auto bg-gradient-to-br from-primary/5 to-accent/5 rounded-3xl p-8 flex items-center justify-center">
                 <div className="w-72 bg-card rounded-2xl shadow-lg flex flex-col items-center justify-center p-6 border border-border">
-                  {/* QR Code avec couleur adaptative */}
                   <QRCodeSVG
-                    value={`${window.location.origin}/portecv/geoff-mouelet`} // Lien modifié
+                    value={`${window.location.origin}/portecv/geoff-mouelet`}
                     size={160}
                     bgColor="transparent"
                     fgColor={qrCodeColor}
@@ -477,7 +472,6 @@ const Index = () => {
                     includeMargin={false}
                     className="mb-4"
                   />
-                  {/* Nom modifié */}
                   <p className="text-sm font-semibold text-foreground">Geoff El-Roy MOUELET</p>
                   <p className="text-xs text-muted-foreground">Master en Informatique</p>
                   <p className="text-[10px] text-primary mt-1 font-mono truncate max-w-full">
@@ -485,8 +479,6 @@ const Index = () => {
                   </p>
                 </div>
               </div>
-
-              {/* Floating elements */}
               <div className="absolute top-4 right-4 bg-success text-primary-foreground text-xs font-semibold px-3 py-1.5 rounded-full animate-float">
                 ✓ Certifié
               </div>

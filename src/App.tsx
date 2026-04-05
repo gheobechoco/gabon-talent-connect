@@ -19,6 +19,7 @@ import CGU from "./pages/CGU";
 import DevenirPartenaire from "./pages/DevenirPartenaire";
 import EcolesPartenaires from "./pages/EcolesPartenaires";
 import EcoleDetail from "./pages/EcoleDetail";
+import Entreprises from "./pages/Entreprises";
 import Privacy from "./pages/Privacy";
 import MentionsLegales from "./pages/MentionsLegales";
 import Jobs from "./pages/Jobs";
@@ -26,6 +27,7 @@ import PorteCVPublic from "./pages/PorteCVPublic";
 import News from "./pages/News";
 import NotFound from "./pages/NotFound";
 import ApplyJob from "./pages/ApplyJob";
+import CompanyDetail from "./pages/CompanyDetail";
 
 // Dashboard unifié
 import Dashboard from "./pages/Dashboard";
@@ -103,10 +105,13 @@ const App = () => (
             <Route path="/jobs" element={<Jobs />} />
             <Route path="/jobs/:jobId" element={<JobDetail />} />
             <Route path="/jobs/:jobId/apply" element={<ApplyJob />} />
+            <Route path="/entreprise/:companyId" element={<CompanyDetail />} />
+            <Route path="/entreprises" element={<Entreprises />} />  {/* AJOUT */}
             <Route path="/cvtheque" element={<CVTheque />} />
             <Route path="/cvtheque/25-meilleurs" element={<Top25 />} />
             <Route path="/ecoles-partenaires" element={<EcolesPartenaires />} />
             <Route path="/ecole/:id" element={<EcoleDetail />} />
+            
             <Route path="/portecv/:studentId" element={<PorteCVPublic />} />
             <Route path="/espace-recruteur" element={<EspaceRecruteur />} />
             <Route path="/news" element={<News />} />

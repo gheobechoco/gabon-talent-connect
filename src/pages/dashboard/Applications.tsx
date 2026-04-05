@@ -1,6 +1,7 @@
 import { useState } from "react";
-import { motion, AnimatePresence } from "framer-motion";
+import { motion } from "framer-motion";
 import { Link } from "react-router-dom";
+import { useToast } from "@/hooks/use-toast";
 import Header from "@/components/layout/Header";
 import Footer from "@/components/layout/Footer";
 import { Button } from "@/components/ui/button";
@@ -16,7 +17,6 @@ import {
   Clock, 
   XCircle,
   AlertCircle,
-  ChevronRight,
   FileText,
   Download,
   MessageSquare,
@@ -112,8 +112,8 @@ const statusIcons = {
 };
 
 const Applications = () => {
-  const [applications] = useState(mockApplications);
-  const [selectedApp, setSelectedApp] = useState<string | null>(null);
+  const [applications, setApplications] = useState(mockApplications);
+  const { toast } = useToast();
 
   const stats = {
     total: applications.length,
@@ -122,11 +122,37 @@ const Applications = () => {
     accepted: applications.filter(a => a.status === "accepted").length,
   };
 
+  const handleConfirmInterview = (appId: string) => {
+    toast({
+      title: "Entretien confirmé",
+      description: "Vous avez confirmé votre participation à l'entretien.",
+    });
+    // Ici vous pouvez appeler une API pour mettre à jour le statut
+  };
+
+  const handleDownloadContract = (appId: string) => {
+    toast({
+      title: "Téléchargement du contrat",
+      description: "Le contrat est en cours de téléchargement.",
+    });
+    // Simuler un téléchargement de fichier
+    const link = document.createElement('a');
+    link.href = '#'; // À remplacer par l'URL réelle du contrat
+    link.download = 'contrat.pdf';
+    link.click();
+  };
+
+  const handleViewCoverLetter = (appId: string) => {
+    toast({
+      title: "Lettre de motivation",
+      description: "Affichage de la lettre de motivation (fonctionnalité à venir).",
+    });
+  };
+
   return (
     <div className="min-h-screen bg-muted/30 flex flex-col">
       <Header />
 
-      {/* Hero Section */}
       <section className="gradient-hero py-12">
         <div className="container mx-auto px-4 text-center">
           <Badge className="bg-accent/20 text-accent-foreground border-0 mb-4">
@@ -141,7 +167,6 @@ const Applications = () => {
         </div>
       </section>
 
-      {/* Stats Cards */}
       <section className="container mx-auto px-4 -mt-8 relative z-10">
         <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
           <Card className="p-4 text-center">
@@ -163,7 +188,6 @@ const Applications = () => {
         </div>
       </section>
 
-      {/* Applications List */}
       <section className="py-12">
         <div className="container mx-auto px-4 max-w-3xl">
           <Tabs defaultValue="all" className="mb-6">
@@ -177,31 +201,66 @@ const Applications = () => {
 
             <TabsContent value="all" className="mt-6 space-y-4">
               {applications.map((app, index) => (
-                <ApplicationCard key={app.id} application={app} index={index} />
+                <ApplicationCard 
+                  key={app.id} 
+                  application={app} 
+                  index={index}
+                  onConfirm={handleConfirmInterview}
+                  onDownloadContract={handleDownloadContract}
+                  onViewCoverLetter={handleViewCoverLetter}
+                />
               ))}
             </TabsContent>
 
             <TabsContent value="pending" className="mt-6 space-y-4">
               {applications.filter(a => a.status === "pending").map((app, index) => (
-                <ApplicationCard key={app.id} application={app} index={index} />
+                <ApplicationCard 
+                  key={app.id} 
+                  application={app} 
+                  index={index}
+                  onConfirm={handleConfirmInterview}
+                  onDownloadContract={handleDownloadContract}
+                  onViewCoverLetter={handleViewCoverLetter}
+                />
               ))}
             </TabsContent>
 
             <TabsContent value="interview" className="mt-6 space-y-4">
               {applications.filter(a => a.status === "interview").map((app, index) => (
-                <ApplicationCard key={app.id} application={app} index={index} />
+                <ApplicationCard 
+                  key={app.id} 
+                  application={app} 
+                  index={index}
+                  onConfirm={handleConfirmInterview}
+                  onDownloadContract={handleDownloadContract}
+                  onViewCoverLetter={handleViewCoverLetter}
+                />
               ))}
             </TabsContent>
 
             <TabsContent value="accepted" className="mt-6 space-y-4">
               {applications.filter(a => a.status === "accepted").map((app, index) => (
-                <ApplicationCard key={app.id} application={app} index={index} />
+                <ApplicationCard 
+                  key={app.id} 
+                  application={app} 
+                  index={index}
+                  onConfirm={handleConfirmInterview}
+                  onDownloadContract={handleDownloadContract}
+                  onViewCoverLetter={handleViewCoverLetter}
+                />
               ))}
             </TabsContent>
 
             <TabsContent value="rejected" className="mt-6 space-y-4">
               {applications.filter(a => a.status === "rejected").map((app, index) => (
-                <ApplicationCard key={app.id} application={app} index={index} />
+                <ApplicationCard 
+                  key={app.id} 
+                  application={app} 
+                  index={index}
+                  onConfirm={handleConfirmInterview}
+                  onDownloadContract={handleDownloadContract}
+                  onViewCoverLetter={handleViewCoverLetter}
+                />
               ))}
             </TabsContent>
           </Tabs>
@@ -213,7 +272,19 @@ const Applications = () => {
   );
 };
 
-const ApplicationCard = ({ application, index }: { application: any; index: number }) => {
+const ApplicationCard = ({ 
+  application, 
+  index,
+  onConfirm,
+  onDownloadContract,
+  onViewCoverLetter
+}: { 
+  application: any; 
+  index: number;
+  onConfirm: (appId: string) => void;
+  onDownloadContract: (appId: string) => void;
+  onViewCoverLetter: (appId: string) => void;
+}) => {
   const StatusIcon = statusIcons[application.status as keyof typeof statusIcons];
 
   return (
@@ -224,13 +295,11 @@ const ApplicationCard = ({ application, index }: { application: any; index: numb
     >
       <Card className="p-5 hover:shadow-lg transition-all">
         <div className="flex items-start gap-4">
-          {/* Icon */}
           <div className="w-12 h-12 rounded-xl bg-accent/10 flex items-center justify-center shrink-0">
             <Briefcase className="w-6 h-6 text-accent" />
           </div>
 
           <div className="flex-1 min-w-0">
-            {/* Header */}
             <div className="flex items-start justify-between gap-2">
               <div>
                 <h3 className="font-semibold text-foreground">{application.jobTitle}</h3>
@@ -242,7 +311,6 @@ const ApplicationCard = ({ application, index }: { application: any; index: numb
               </Badge>
             </div>
 
-            {/* Details */}
             <div className="flex flex-wrap items-center gap-3 mt-2 text-xs text-muted-foreground">
               <span className="flex items-center gap-1">
                 <MapPin className="w-3 h-3" /> {application.location}
@@ -256,7 +324,6 @@ const ApplicationCard = ({ application, index }: { application: any; index: numb
               </Badge>
             </div>
 
-            {/* Next Step */}
             {application.nextStep && (
               <div className="mt-3 p-2 bg-accent/5 rounded-lg border border-accent/20">
                 <p className="text-xs font-medium text-accent flex items-center gap-1">
@@ -267,7 +334,6 @@ const ApplicationCard = ({ application, index }: { application: any; index: numb
               </div>
             )}
 
-            {/* Actions */}
             <div className="flex items-center gap-2 mt-4">
               <Link to={`/jobs/${application.jobId}`}>
                 <Button size="sm" variant="outline" className="gap-1">
@@ -277,21 +343,34 @@ const ApplicationCard = ({ application, index }: { application: any; index: numb
               </Link>
               
               {application.coverLetter && (
-                <Button size="sm" variant="ghost" className="gap-1">
+                <Button 
+                  size="sm" 
+                  variant="ghost" 
+                  className="gap-1"
+                  onClick={() => onViewCoverLetter(application.id)}
+                >
                   <FileText className="w-3 h-3" />
                   Lettre
                 </Button>
               )}
               
               {application.status === "interview" && (
-                <Button size="sm" className="bg-accent hover:bg-accent/90 text-accent-foreground gap-1">
+                <Button 
+                  size="sm" 
+                  className="bg-accent hover:bg-accent/90 text-accent-foreground gap-1"
+                  onClick={() => onConfirm(application.id)}
+                >
                   <Send className="w-3 h-3" />
                   Confirmer
                 </Button>
               )}
               
               {application.status === "accepted" && (
-                <Button size="sm" className="bg-success hover:bg-success/90 text-success-foreground gap-1">
+                <Button 
+                  size="sm" 
+                  className="bg-success hover:bg-success/90 text-success-foreground gap-1"
+                  onClick={() => onDownloadContract(application.id)}
+                >
                   <Download className="w-3 h-3" />
                   Contrat
                 </Button>

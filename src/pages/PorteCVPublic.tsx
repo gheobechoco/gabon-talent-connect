@@ -459,31 +459,37 @@ const PorteCVPublic = () => {
           </motion.div>
         )}
       </AnimatePresence>
-      <header className="sticky top-0 z-50 bg-white/95 backdrop-blur-sm border-b border-border">
+      
+      {/* Header modifié */}
+      <header className="sticky top-0 z-50 bg-gradient-to-r from-blue-900/90 to-indigo-900/90 backdrop-blur-sm border-b border-white/20">
         <div className="container mx-auto px-4 py-3">
           <div className="flex items-center justify-between">
-            <Link to="/dashboard" className="flex items-center gap-2 text-muted-foreground hover:text-foreground transition-colors">
+            <Link to="/dashboard" className="flex items-center gap-2 text-white/90 hover:text-white transition-colors">
               <ArrowLeft className="w-5 h-5" />
               <span className="hidden sm:inline">Retour</span>
             </Link>
-            <Badge variant="outline" className="font-semibold">PorteCV Premium</Badge>
+            <Badge variant="outline" className="border-white/30 text-white bg-white/10 font-semibold">
+              PorteCV Premium
+            </Badge>
             <div className="flex items-center gap-2">
               {isOwner && (
-                <Button variant="outline" size="sm" onClick={() => navigate(`/portecv/edit/${portecvId}`)} className="gap-2">
+                <Button variant="outline" size="sm" onClick={() => navigate(`/portecv/edit/${portecvId}`)} className="gap-2 border-white/30 text-white hover:bg-white/20">
                   <Edit className="w-4 h-4" /> Modifier
                 </Button>
               )}
-              <Button variant="ghost" size="icon" onClick={handleShare}>
+              <Button variant="ghost" size="icon" onClick={handleShare} className="text-white hover:bg-white/20">
                 <Share2 className="w-5 h-5" />
               </Button>
-              <Button variant="ghost" size="icon" onClick={() => window.print()}>
+              <Button variant="ghost" size="icon" onClick={() => window.print()} className="text-white hover:bg-white/20">
                 <Printer className="w-5 h-5" />
               </Button>
               <DropdownMenu>
                 <DropdownMenuTrigger asChild>
-                  <Button variant="ghost" size="icon"><MoreVertical className="w-5 h-5" /></Button>
+                  <Button variant="ghost" size="icon" className="text-white hover:bg-white/20">
+                    <MoreVertical className="w-5 h-5" />
+                  </Button>
                 </DropdownMenuTrigger>
-                <DropdownMenuContent align="end">
+                <DropdownMenuContent align="end" className="bg-popover border-border">
                   <DropdownMenuItem><Flag className="w-4 h-4 mr-2" />Signaler</DropdownMenuItem>
                   <DropdownMenuItem><Star className="w-4 h-4 mr-2" />Ajouter aux favoris</DropdownMenuItem>
                   <DropdownMenuItem><Download className="w-4 h-4 mr-2" />Exporter PDF</DropdownMenuItem>
