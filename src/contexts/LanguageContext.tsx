@@ -12,7 +12,6 @@ interface LanguageContextType {
 
 const LanguageContext = createContext<LanguageContextType | undefined>(undefined);
 
-// Traductions complètes pour toute la plateforme
 const translations: Record<Language, Record<string, string>> = {
   fr: {
     // Navigation
@@ -29,7 +28,7 @@ const translations: Record<Language, Record<string, string>> = {
     "nav.statistics": "Statistiques",
     "nav.about": "À propos",
     "nav.contact": "Contact",
-    
+
     // Auth
     "auth.signin": "Se connecter",
     "auth.signout": "Déconnexion",
@@ -64,7 +63,7 @@ const translations: Record<Language, Record<string, string>> = {
     "auth.avatar.required": "Avatar requis",
     "auth.avatar.required.desc": "Veuillez choisir un avatar ou importer une photo",
     "auth.footer": "© 2025 PorteCV — Tous droits réservés",
-    
+
     // Dashboard
     "dashboard.welcome": "Bienvenue sur votre tableau de bord",
     "dashboard.hello": "Bonjour",
@@ -89,7 +88,8 @@ const translations: Record<Language, Record<string, string>> = {
     "dashboard.manageportecv": "Gérer mon PorteCV",
     "dashboard.mycertifications": "Mes certifications",
     "dashboard.error": "Erreur lors du chargement des données",
-    
+    "dashboard.mydashboard": "Mon tableau de bord",
+
     // CTA
     "cta.createportecv": "Créer mon PorteCV",
     "cta.learn more": "En savoir plus",
@@ -99,18 +99,18 @@ const translations: Record<Language, Record<string, string>> = {
     "cta.cancel": "Annuler",
     "cta.delete": "Supprimer",
     "cta.add": "Ajouter",
-    
+
     // Spaces
     "space.school": "Espace École",
     "space.recruiter": "Espace Recruteur",
     "space.student": "Espace Étudiant",
-    
+
     // Status
     "status.pending": "En attente",
     "status.interview": "Entretien",
     "status.accepted": "Accepté",
     "status.rejected": "Rejeté",
-    
+
     // Common
     "common.loading": "Chargement...",
     "common.search": "Rechercher",
@@ -136,7 +136,7 @@ const translations: Record<Language, Record<string, string>> = {
     "common.address": "Adresse",
     "common.website": "Site web",
     "common.social": "Réseaux sociaux",
-    
+
     // Footer
     "footer.about": "À propos",
     "footer.terms": "CGU",
@@ -144,6 +144,122 @@ const translations: Record<Language, Record<string, string>> = {
     "footer.legal": "Mentions légales",
     "footer.contact": "Nous contacter",
     "footer.rights": "Tous droits réservés",
+    "footer.brand_desc": "La première plateforme gabonaise de CV académiques certifiés. Connectez talents, écoles et recruteurs.",
+    "footer.jobs_by_sector": "Offres par métier",
+    "footer.jobs_by_level": "Par niveau",
+    "footer.resources": "Ressources",
+    "footer.copyright": "© {year} PorteCV. Tous droits réservés. Made à Port-Gentil, Gabon.",
+    "footer.sector.it": "Informatique & Numérique",
+    "footer.sector.sales": "Commerce & Vente",
+    "footer.sector.marketing": "Marketing & Communication",
+    "footer.sector.finance": "Gestion & Finance",
+    "footer.sector.logistics": "Logistique & Transport",
+    "footer.sector.hr": "Ressources Humaines",
+    "footer.level.internship": "Stage & Alternance",
+    "footer.level.licence": "Licence (Bac+3)",
+    "footer.level.master": "Master (Bac+5)",
+    "footer.level.permanent": "CDI & CDD",
+    "footer.level.top25": "Top 25 PorteCV",
+    "footer.level.cvtheque": "CVthèque",
+    "footer.res.about": "Qui sommes-nous ?",
+    "footer.res.faq": "FAQ",
+    "footer.res.contact": "Contact",
+    "footer.res.schools": "Écoles partenaires",
+    "footer.res.partner": "Devenir partenaire",
+    "footer.res.recruiter": "Espace Recruteur",
+    "footer.legal.terms": "Conditions d'utilisation",
+    "footer.legal.privacy": "Politique de confidentialité",
+    "footer.legal.mentions": "Mentions légales",
+
+    // Index / Hero
+    "hero.badge": "La plateforme n°1 de l'emploi junior au Gabon",
+    "hero.title_start": "Le CV académique certifié qui connecte les",
+    "hero.title_highlight": "talents gabonais",
+    "hero.title_end": "à leur premier emploi",
+    "hero.subtitle": "Créez votre PorteCV Premium, faites-le certifier par votre école, et accédez aux meilleures opportunités du marché gabonais.",
+    "hero.cta_student": "Créer mon PorteCV",
+    "hero.cta_recruiter": "Espace Recruteur",
+
+    // Stats
+    "stats.portecv": "PorteCV certifiés",
+    "stats.portecv_sub": "Profils vérifiés par nos écoles",
+    "stats.companies": "Entreprises partenaires",
+    "stats.companies_sub": "Qui recrutent activement",
+    "stats.schools": "Écoles affiliées",
+    "stats.schools_sub": "Dans tout le Gabon",
+    "stats.placement": "Taux de placement",
+    "stats.placement_sub": "En moins de 6 mois",
+    "stats.trend.portecv": "+29% vs mois dernier",
+    "stats.trend.companies": "+3 nouvelles entreprises",
+    "stats.trend.schools": "UOB & ESGI ce mois",
+    "stats.trend.placement": "+4 points ce mois",
+
+    // Companies section
+    "companies.title": "Les entreprises qui recrutent",
+    "companies.subtitle": "Rejoignez les entreprises leaders qui font confiance à PorteCV pour trouver leurs futurs talents",
+    "companies.cta": "Voir toutes les entreprises",
+
+    // Value propositions
+    "values.title": "Engagés pour l'emploi au Gabon",
+    "values.subtitle": "Une plateforme pensée pour chaque acteur de l'écosystème emploi gabonais",
+    "values.student.title": "Étudiants & Diplômés",
+    "values.student.subtitle": "Votre premier emploi commence ici",
+    "values.student.f1": "Créez votre PorteCV en 30 minutes",
+    "values.student.f2": "Certification officielle par votre école",
+    "values.student.f3": "Accès gratuit et illimité aux offres",
+    "values.student.f4": "Assistant IA pour optimiser votre profil",
+    "values.student.cta": "Créer mon PorteCV",
+    "values.recruiter.title": "Entreprises",
+    "values.recruiter.subtitle": "Recrutez les meilleurs juniors",
+    "values.recruiter.f1": "Vue Recruteur Express en 10 secondes",
+    "values.recruiter.f2": "Profils certifiés et vérifiés",
+    "values.recruiter.f3": "Matching intelligent par compétences",
+    "values.recruiter.f4": "Tableau de bord de suivi candidatures",
+    "values.recruiter.cta": "Découvrir nos offres",
+    "values.school.title": "Écoles & Universités",
+    "values.school.subtitle": "Suivez l'insertion de vos étudiants",
+    "values.school.f1": "Dashboard de suivi par promotion",
+    "values.school.f2": "Certification officielle des PorteCV",
+    "values.school.f3": "Statistiques d'insertion par filière",
+    "values.school.f4": "Connexion directe avec les recruteurs",
+    "values.school.cta": "Devenir partenaire",
+
+    // How it works
+    "howit.title": "Comment ça marche ?",
+    "howit.subtitle": "Un processus simple et guidé pour créer votre PorteCV certifié",
+    "howit.step1.title": "Créez votre compte",
+    "howit.step1.desc": "Inscrivez-vous gratuitement avec votre email académique",
+    "howit.step2.title": "Remplissez votre PorteCV",
+    "howit.step2.desc": "Notre assistant IA vous guide étape par étape",
+    "howit.step3.title": "Faites-le certifier",
+    "howit.step3.desc": "Votre école valide officiellement vos informations",
+    "howit.step4.title": "Décrochez votre emploi",
+    "howit.step4.desc": "Les recruteurs vous contactent directement",
+
+    // QR section
+    "qr.badge": "Innovation",
+    "qr.title": "Du CV papier au PorteCV numérique en un scan",
+    "qr.desc": "Générez un QR code unique pour votre PorteCV. Les recruteurs lors des job dating peuvent scanner votre CV papier et accéder instantanément à votre profil complet en ligne.",
+    "qr.f1": "QR code personnalisé et sécurisé",
+    "qr.f2": "Accès instantané à votre profil numérique",
+    "qr.f3": "Statistiques de consultation en temps réel",
+    "qr.f4": "Parfait pour les salons et événements",
+    "qr.cta": "Générer mon QR code",
+    "qr.certified": "✓ Certifié",
+
+    // CTA section
+    "cta.recruiter.title": "Prêt à trouver vos futurs talents ?",
+    "cta.student.title": "Prêt à lancer votre carrière ?",
+    "cta.recruiter.desc": "Publiez vos annonces et accédez à notre base de talents certifiés pour recruter les meilleurs profils gabonais.",
+    "cta.student.desc": "Rejoignez les milliers d'étudiants gabonais qui ont déjà créé leur PorteCV et accédé à de nouvelles opportunités professionnelles.",
+    "cta.recruiter.button": "Publier une annonce",
+    "cta.student.button": "Créer mon PorteCV gratuitement",
+    "cta.learnmore": "En savoir plus",
+
+    // Header
+    "header.signout": "Déconnexion",
+    "header.school_space": "Espace École",
+    "header.signin": "Se connecter",
   },
   en: {
     // Navigation
@@ -160,7 +276,7 @@ const translations: Record<Language, Record<string, string>> = {
     "nav.statistics": "Statistics",
     "nav.about": "About",
     "nav.contact": "Contact",
-    
+
     // Auth
     "auth.signin": "Sign In",
     "auth.signout": "Sign Out",
@@ -195,7 +311,7 @@ const translations: Record<Language, Record<string, string>> = {
     "auth.avatar.required": "Avatar required",
     "auth.avatar.required.desc": "Please choose an avatar or upload a photo",
     "auth.footer": "© 2025 PorteCV — All rights reserved",
-    
+
     // Dashboard
     "dashboard.welcome": "Welcome to your dashboard",
     "dashboard.hello": "Hello",
@@ -220,7 +336,8 @@ const translations: Record<Language, Record<string, string>> = {
     "dashboard.manageportecv": "Manage my PorteCV",
     "dashboard.mycertifications": "My certifications",
     "dashboard.error": "Error loading data",
-    
+    "dashboard.mydashboard": "My dashboard",
+
     // CTA
     "cta.createportecv": "Create my PorteCV",
     "cta.learn more": "Learn more",
@@ -230,18 +347,18 @@ const translations: Record<Language, Record<string, string>> = {
     "cta.cancel": "Cancel",
     "cta.delete": "Delete",
     "cta.add": "Add",
-    
+
     // Spaces
     "space.school": "School Space",
     "space.recruiter": "Recruiter Space",
     "space.student": "Student Space",
-    
+
     // Status
     "status.pending": "Pending",
     "status.interview": "Interview",
     "status.accepted": "Accepted",
     "status.rejected": "Rejected",
-    
+
     // Common
     "common.loading": "Loading...",
     "common.search": "Search",
@@ -267,7 +384,7 @@ const translations: Record<Language, Record<string, string>> = {
     "common.address": "Address",
     "common.website": "Website",
     "common.social": "Social networks",
-    
+
     // Footer
     "footer.about": "About",
     "footer.terms": "Terms",
@@ -275,6 +392,122 @@ const translations: Record<Language, Record<string, string>> = {
     "footer.legal": "Legal",
     "footer.contact": "Contact us",
     "footer.rights": "All rights reserved",
+    "footer.brand_desc": "The first Gabonese platform for certified academic CVs. Connect talent, schools and recruiters.",
+    "footer.jobs_by_sector": "Jobs by sector",
+    "footer.jobs_by_level": "By level",
+    "footer.resources": "Resources",
+    "footer.copyright": "© {year} PorteCV. All rights reserved. Made in Port-Gentil, Gabon.",
+    "footer.sector.it": "IT & Digital",
+    "footer.sector.sales": "Sales & Retail",
+    "footer.sector.marketing": "Marketing & Communications",
+    "footer.sector.finance": "Finance & Management",
+    "footer.sector.logistics": "Logistics & Transport",
+    "footer.sector.hr": "Human Resources",
+    "footer.level.internship": "Internships & Work-study",
+    "footer.level.licence": "Bachelor's (Bac+3)",
+    "footer.level.master": "Master's (Bac+5)",
+    "footer.level.permanent": "Full-time & Contract",
+    "footer.level.top25": "Top 25 PorteCV",
+    "footer.level.cvtheque": "CV Library",
+    "footer.res.about": "About us",
+    "footer.res.faq": "FAQ",
+    "footer.res.contact": "Contact",
+    "footer.res.schools": "Partner Schools",
+    "footer.res.partner": "Become a partner",
+    "footer.res.recruiter": "Recruiter Space",
+    "footer.legal.terms": "Terms of Service",
+    "footer.legal.privacy": "Privacy Policy",
+    "footer.legal.mentions": "Legal Notice",
+
+    // Index / Hero
+    "hero.badge": "The #1 platform for junior employment in Gabon",
+    "hero.title_start": "The certified academic CV that connects",
+    "hero.title_highlight": "Gabonese talent",
+    "hero.title_end": "to their first job",
+    "hero.subtitle": "Create your Premium PorteCV, get it certified by your school, and access the best opportunities in the Gabonese market.",
+    "hero.cta_student": "Create my PorteCV",
+    "hero.cta_recruiter": "Recruiter Space",
+
+    // Stats
+    "stats.portecv": "Certified PorteCVs",
+    "stats.portecv_sub": "Profiles verified by our schools",
+    "stats.companies": "Partner companies",
+    "stats.companies_sub": "Actively recruiting",
+    "stats.schools": "Affiliated schools",
+    "stats.schools_sub": "Across Gabon",
+    "stats.placement": "Placement rate",
+    "stats.placement_sub": "Within 6 months",
+    "stats.trend.portecv": "+29% vs last month",
+    "stats.trend.companies": "+3 new companies",
+    "stats.trend.schools": "UOB & ESGI this month",
+    "stats.trend.placement": "+4 points this month",
+
+    // Companies section
+    "companies.title": "Companies that are hiring",
+    "companies.subtitle": "Join the leading companies that trust PorteCV to find their future talent",
+    "companies.cta": "See all companies",
+
+    // Value propositions
+    "values.title": "Committed to employment in Gabon",
+    "values.subtitle": "A platform designed for every actor in the Gabonese employment ecosystem",
+    "values.student.title": "Students & Graduates",
+    "values.student.subtitle": "Your first job starts here",
+    "values.student.f1": "Create your PorteCV in 30 minutes",
+    "values.student.f2": "Official certification by your school",
+    "values.student.f3": "Free and unlimited access to job offers",
+    "values.student.f4": "AI assistant to optimize your profile",
+    "values.student.cta": "Create my PorteCV",
+    "values.recruiter.title": "Companies",
+    "values.recruiter.subtitle": "Recruit the best juniors",
+    "values.recruiter.f1": "Express Recruiter View in 10 seconds",
+    "values.recruiter.f2": "Certified and verified profiles",
+    "values.recruiter.f3": "Smart skill-based matching",
+    "values.recruiter.f4": "Application tracking dashboard",
+    "values.recruiter.cta": "Discover our offers",
+    "values.school.title": "Schools & Universities",
+    "values.school.subtitle": "Track your students' employability",
+    "values.school.f1": "Tracking dashboard by class year",
+    "values.school.f2": "Official PorteCV certification",
+    "values.school.f3": "Employability statistics by field",
+    "values.school.f4": "Direct connection with recruiters",
+    "values.school.cta": "Become a partner",
+
+    // How it works
+    "howit.title": "How does it work?",
+    "howit.subtitle": "A simple, guided process to create your certified PorteCV",
+    "howit.step1.title": "Create your account",
+    "howit.step1.desc": "Sign up for free with your academic email",
+    "howit.step2.title": "Fill in your PorteCV",
+    "howit.step2.desc": "Our AI assistant guides you step by step",
+    "howit.step3.title": "Get it certified",
+    "howit.step3.desc": "Your school officially validates your information",
+    "howit.step4.title": "Land your job",
+    "howit.step4.desc": "Recruiters contact you directly",
+
+    // QR section
+    "qr.badge": "Innovation",
+    "qr.title": "From paper CV to digital PorteCV in one scan",
+    "qr.desc": "Generate a unique QR code for your PorteCV. Recruiters at job fairs can scan your paper CV and instantly access your full online profile.",
+    "qr.f1": "Personalized and secure QR code",
+    "qr.f2": "Instant access to your digital profile",
+    "qr.f3": "Real-time viewing statistics",
+    "qr.f4": "Perfect for fairs and events",
+    "qr.cta": "Generate my QR code",
+    "qr.certified": "✓ Certified",
+
+    // CTA section
+    "cta.recruiter.title": "Ready to find your future talent?",
+    "cta.student.title": "Ready to launch your career?",
+    "cta.recruiter.desc": "Post your job listings and access our certified talent pool to recruit the best Gabonese profiles.",
+    "cta.student.desc": "Join the thousands of Gabonese students who have already created their PorteCV and accessed new professional opportunities.",
+    "cta.recruiter.button": "Post a job listing",
+    "cta.student.button": "Create my PorteCV for free",
+    "cta.learnmore": "Learn more",
+
+    // Header
+    "header.signout": "Sign out",
+    "header.school_space": "School Space",
+    "header.signin": "Sign in",
   },
 };
 
@@ -283,7 +516,6 @@ export const LanguageProvider: React.FC<{ children: React.ReactNode }> = ({ chil
   const [language, setLanguageState] = useState<Language>("fr");
 
   useEffect(() => {
-    // Charger la préférence de langue depuis localStorage ou DB
     const loadLanguage = async () => {
       const savedLang = localStorage.getItem("language") as Language | null;
       if (savedLang) {
