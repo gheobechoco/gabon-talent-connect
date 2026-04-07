@@ -13,6 +13,7 @@ import { Button } from "@/components/ui/button";
 import heroBg from "@/assets/hero-bg.jpg";
 import { useGsapScroll } from "@/hooks/useGsapScroll";
 import { useAuth } from "@/contexts/AuthContext";
+import { useLanguage } from "@/contexts/LanguageContext";
 import {
   GraduationCap,
   Building2,
@@ -30,88 +31,10 @@ import {
   Briefcase,
 } from "lucide-react";
 
-const stats = [
-  {
-    value: "2,547",
-    label: "PorteCV certifiés",
-    sublabel: "Profils vérifiés par nos écoles",
-    preview: {
-      thisMonth: "+127",
-      lastMonth: "+98",
-      trend: "up" as const,
-      trendLabel: "+29% vs mois dernier",
-      sparkData: [
-        { label: "Sep", value: 68 },
-        { label: "Oct", value: 84 },
-        { label: "Nov", value: 79 },
-        { label: "Déc", value: 91 },
-        { label: "Jan", value: 98 },
-        { label: "Fév", value: 127 },
-      ],
-    },
-  },
-  {
-    value: "152",
-    label: "Entreprises partenaires",
-    sublabel: "Qui recrutent activement",
-    preview: {
-      thisMonth: "+8",
-      lastMonth: "+5",
-      trend: "up" as const,
-      trendLabel: "+3 nouvelles entreprises",
-      sparkData: [
-        { label: "Sep", value: 3 },
-        { label: "Oct", value: 4 },
-        { label: "Nov", value: 6 },
-        { label: "Déc", value: 5 },
-        { label: "Jan", value: 5 },
-        { label: "Fév", value: 8 },
-      ],
-    },
-  },
-  {
-    value: "45",
-    label: "Écoles affiliées",
-    sublabel: "Dans tout le Gabon",
-    preview: {
-      thisMonth: "+2",
-      lastMonth: "+1",
-      trend: "up" as const,
-      trendLabel: "UOB & ESGI ce mois",
-      sparkData: [
-        { label: "Sep", value: 1 },
-        { label: "Oct", value: 0 },
-        { label: "Nov", value: 2 },
-        { label: "Déc", value: 1 },
-        { label: "Jan", value: 1 },
-        { label: "Fév", value: 2 },
-      ],
-    },
-  },
-  {
-    value: "89%",
-    label: "Taux de placement",
-    sublabel: "En moins de 6 mois",
-    preview: {
-      thisMonth: "91%",
-      lastMonth: "87%",
-      trend: "up" as const,
-      trendLabel: "+4 points ce mois",
-      sparkData: [
-        { label: "Sep", value: 82 },
-        { label: "Oct", value: 84 },
-        { label: "Nov", value: 85 },
-        { label: "Déc", value: 86 },
-        { label: "Jan", value: 87 },
-        { label: "Fév", value: 91 },
-      ],
-    },
-  },
-];
-
 const Index = () => {
   useGsapScroll();
   const { hasRole } = useAuth();
+  const { t } = useLanguage();
   const { theme } = useTheme();
   const isRecruiter = hasRole("recruiter");
 
@@ -120,6 +43,119 @@ const Index = () => {
   const y2 = useTransform(scrollY, [0, 500], [0, -100]);
 
   const qrCodeColor = theme === 'dark' ? '#ffffff' : '#1e293b';
+
+  const stats = [
+    {
+      value: "2,547",
+      label: t("stats.portecv"),
+      sublabel: t("stats.portecv_sub"),
+      preview: {
+        thisMonth: "+127",
+        lastMonth: "+98",
+        trend: "up" as const,
+        trendLabel: t("stats.trend.portecv"),
+        sparkData: [
+          { label: "Sep", value: 68 },
+          { label: "Oct", value: 84 },
+          { label: "Nov", value: 79 },
+          { label: "Déc", value: 91 },
+          { label: "Jan", value: 98 },
+          { label: "Fév", value: 127 },
+        ],
+      },
+    },
+    {
+      value: "152",
+      label: t("stats.companies"),
+      sublabel: t("stats.companies_sub"),
+      preview: {
+        thisMonth: "+8",
+        lastMonth: "+5",
+        trend: "up" as const,
+        trendLabel: t("stats.trend.companies"),
+        sparkData: [
+          { label: "Sep", value: 3 },
+          { label: "Oct", value: 4 },
+          { label: "Nov", value: 6 },
+          { label: "Déc", value: 5 },
+          { label: "Jan", value: 5 },
+          { label: "Fév", value: 8 },
+        ],
+      },
+    },
+    {
+      value: "45",
+      label: t("stats.schools"),
+      sublabel: t("stats.schools_sub"),
+      preview: {
+        thisMonth: "+2",
+        lastMonth: "+1",
+        trend: "up" as const,
+        trendLabel: t("stats.trend.schools"),
+        sparkData: [
+          { label: "Sep", value: 1 },
+          { label: "Oct", value: 0 },
+          { label: "Nov", value: 2 },
+          { label: "Déc", value: 1 },
+          { label: "Jan", value: 1 },
+          { label: "Fév", value: 2 },
+        ],
+      },
+    },
+    {
+      value: "89%",
+      label: t("stats.placement"),
+      sublabel: t("stats.placement_sub"),
+      preview: {
+        thisMonth: "91%",
+        lastMonth: "87%",
+        trend: "up" as const,
+        trendLabel: t("stats.trend.placement"),
+        sparkData: [
+          { label: "Sep", value: 82 },
+          { label: "Oct", value: 84 },
+          { label: "Nov", value: 85 },
+          { label: "Déc", value: 86 },
+          { label: "Jan", value: 87 },
+          { label: "Fév", value: 91 },
+        ],
+      },
+    },
+  ];
+
+  const howItWorksSteps = [
+    {
+      icon: Users,
+      step: "01",
+      title: t("howit.step1.title"),
+      description: t("howit.step1.desc"),
+    },
+    {
+      icon: FileCheck,
+      step: "02",
+      title: t("howit.step2.title"),
+      description: t("howit.step2.desc"),
+    },
+    {
+      icon: CheckCircle2,
+      step: "03",
+      title: t("howit.step3.title"),
+      description: t("howit.step3.desc"),
+    },
+    {
+      icon: Handshake,
+      step: "04",
+      title: t("howit.step4.title"),
+      description: t("howit.step4.desc"),
+    },
+  ];
+
+  const qrFeatures = [
+    t("qr.f1"),
+    t("qr.f2"),
+    t("qr.f3"),
+    t("qr.f4"),
+  ];
 
   return (
     <div className="min-h-screen bg-background flex flex-col">
@@ -161,7 +197,7 @@ const Index = () => {
             >
               <Sparkles className="w-4 h-4 text-accent" />
               <span className="text-sm font-medium text-primary-foreground">
-                La plateforme n°1 de l'emploi junior au Gabon
+                {t("hero.badge")}
               </span>
             </motion.div>
 
@@ -171,9 +207,9 @@ const Index = () => {
               animate={{ opacity: 1, y: 0 }}
               transition={{ delay: 0.3, duration: 0.8 }}
             >
-              Le CV académique certifié qui connecte les{" "}
-              <span className="text-accent">talents gabonais</span>{" "}
-              à leur premier emploi
+              {t("hero.title_start")}{" "}
+              <span className="text-accent">{t("hero.title_highlight")}</span>{" "}
+              {t("hero.title_end")}
             </motion.h1>
 
             <motion.p
@@ -182,8 +218,7 @@ const Index = () => {
               animate={{ opacity: 1 }}
               transition={{ delay: 0.5, duration: 0.8 }}
             >
-              Créez votre PorteCV Premium, faites-le certifier par votre école,
-              et accédez aux meilleures opportunités du marché gabonais.
+              {t("hero.subtitle")}
             </motion.p>
 
             <motion.div
@@ -196,7 +231,7 @@ const Index = () => {
                 <motion.div whileHover={{ scale: 1.05 }} whileTap={{ scale: 0.98 }}>
                   <Button variant="hero" size="xl" className="gap-2">
                     <GraduationCap className="w-5 h-5" />
-                    Créer mon PorteCV
+                    {t("hero.cta_student")}
                     <ArrowRight className="w-5 h-5" />
                   </Button>
                 </motion.div>
@@ -205,7 +240,7 @@ const Index = () => {
                 <motion.div whileHover={{ scale: 1.05 }} whileTap={{ scale: 0.98 }}>
                   <Button variant="hero-outline" size="xl" className="gap-2">
                     <Building2 className="w-5 h-5" />
-                    Espace Recruteur
+                    {t("hero.cta_recruiter")}
                   </Button>
                 </motion.div>
               </Link>
@@ -244,10 +279,10 @@ const Index = () => {
         <div className="container mx-auto px-4">
           <div className="text-center mb-10">
             <h2 className="font-display text-3xl lg:text-4xl font-bold text-foreground mb-4">
-              Les entreprises qui recrutent
+              {t("companies.title")}
             </h2>
             <p className="text-muted-foreground max-w-2xl mx-auto">
-              Rejoignez les entreprises leaders qui font confiance à PorteCV pour trouver leurs futurs talents
+              {t("companies.subtitle")}
             </p>
           </div>
 
@@ -259,7 +294,7 @@ const Index = () => {
                 size="lg"
                 className="gap-2 px-8 py-3 rounded-full bg-primary text-white font-semibold shadow-md hover:bg-primary/90 transition-all duration-300"
               >
-                Voir toutes les entreprises
+                {t("companies.cta")}
                 <ArrowRight className="w-4 h-4" />
               </Button>
             </Link>
@@ -278,10 +313,10 @@ const Index = () => {
             transition={{ duration: 0.5 }}
           >
             <h2 className="font-display text-3xl lg:text-4xl font-bold text-foreground mb-4">
-              Engagés pour l'emploi au Gabon
+              {t("values.title")}
             </h2>
             <p className="text-muted-foreground max-w-2xl mx-auto">
-              Une plateforme pensée pour chaque acteur de l'écosystème emploi gabonais
+              {t("values.subtitle")}
             </p>
           </motion.div>
 
@@ -289,15 +324,15 @@ const Index = () => {
             <div className="gsap-value-card">
               <ValueCard
                 icon={GraduationCap}
-                title="Étudiants & Diplômés"
-                subtitle="Votre premier emploi commence ici"
+                title={t("values.student.title")}
+                subtitle={t("values.student.subtitle")}
                 features={[
-                  "Créez votre PorteCV en 30 minutes",
-                  "Certification officielle par votre école",
-                  "Accès gratuit et illimité aux offres",
-                  "Assistant IA pour optimiser votre profil",
+                  t("values.student.f1"),
+                  t("values.student.f2"),
+                  t("values.student.f3"),
+                  t("values.student.f4"),
                 ]}
-                ctaLabel="Créer mon PorteCV"
+                ctaLabel={t("values.student.cta")}
                 ctaHref="/student/portecv/create"
                 variant="student"
                 index={0}
@@ -307,15 +342,15 @@ const Index = () => {
             <div className="gsap-value-card">
               <ValueCard
                 icon={Building2}
-                title="Entreprises"
-                subtitle="Recrutez les meilleurs juniors"
+                title={t("values.recruiter.title")}
+                subtitle={t("values.recruiter.subtitle")}
                 features={[
-                  "Vue Recruteur Express en 10 secondes",
-                  "Profils certifiés et vérifiés",
-                  "Matching intelligent par compétences",
-                  "Tableau de bord de suivi candidatures",
+                  t("values.recruiter.f1"),
+                  t("values.recruiter.f2"),
+                  t("values.recruiter.f3"),
+                  t("values.recruiter.f4"),
                 ]}
-                ctaLabel="Découvrir nos offres"
+                ctaLabel={t("values.recruiter.cta")}
                 ctaHref="/espace-recruteur"
                 variant="recruiter"
                 index={1}
@@ -325,15 +360,15 @@ const Index = () => {
             <div className="gsap-value-card">
               <ValueCard
                 icon={School}
-                title="Écoles & Universités"
-                subtitle="Suivez l'insertion de vos étudiants"
+                title={t("values.school.title")}
+                subtitle={t("values.school.subtitle")}
                 features={[
-                  "Dashboard de suivi par promotion",
-                  "Certification officielle des PorteCV",
-                  "Statistiques d'insertion par filière",
-                  "Connexion directe avec les recruteurs",
+                  t("values.school.f1"),
+                  t("values.school.f2"),
+                  t("values.school.f3"),
+                  t("values.school.f4"),
                 ]}
-                ctaLabel="Devenir partenaire"
+                ctaLabel={t("values.school.cta")}
                 ctaHref="/devenir-partenaire"
                 variant="school"
                 index={2}
@@ -354,40 +389,15 @@ const Index = () => {
             transition={{ duration: 0.5 }}
           >
             <h2 className="font-display text-3xl lg:text-4xl font-bold mb-4">
-              Comment ça marche ?
+              {t("howit.title")}
             </h2>
             <p className="text-secondary-foreground/80 max-w-2xl mx-auto">
-              Un processus simple et guidé pour créer votre PorteCV certifié
+              {t("howit.subtitle")}
             </p>
           </motion.div>
 
           <div className="grid md:grid-cols-4 gap-6 lg:gap-8">
-            {[
-              {
-                icon: Users,
-                step: "01",
-                title: "Créez votre compte",
-                description: "Inscrivez-vous gratuitement avec votre email académique",
-              },
-              {
-                icon: FileCheck,
-                step: "02",
-                title: "Remplissez votre PorteCV",
-                description: "Notre assistant IA vous guide étape par étape",
-              },
-              {
-                icon: CheckCircle2,
-                step: "03",
-                title: "Faites-le certifier",
-                description: "Votre école valide officiellement vos informations",
-              },
-              {
-                icon: Handshake,
-                step: "04",
-                title: "Décrochez votre emploi",
-                description: "Les recruteurs vous contactent directement",
-              },
-            ].map((item, index) => (
+            {howItWorksSteps.map((item, index) => (
               <motion.div
                 key={index}
                 className="text-center group cursor-pointer"
@@ -432,22 +442,16 @@ const Index = () => {
           <div className="grid lg:grid-cols-2 gap-12 items-center">
             <div>
               <span className="inline-block bg-accent/10 text-accent-foreground text-sm font-semibold px-4 py-1.5 rounded-full mb-4">
-                Innovation
+                {t("qr.badge")}
               </span>
               <h2 className="font-display text-3xl lg:text-4xl font-bold text-foreground mb-6">
-                Du CV papier au PorteCV numérique en un scan
+                {t("qr.title")}
               </h2>
               <p className="text-muted-foreground mb-6">
-                Générez un QR code unique pour votre PorteCV. Les recruteurs lors des job dating
-                peuvent scanner votre CV papier et accéder instantanément à votre profil complet en ligne.
+                {t("qr.desc")}
               </p>
               <ul className="space-y-3 mb-8">
-                {[
-                  "QR code personnalisé et sécurisé",
-                  "Accès instantané à votre profil numérique",
-                  "Statistiques de consultation en temps réel",
-                  "Parfait pour les salons et événements",
-                ].map((item, index) => (
+                {qrFeatures.map((item, index) => (
                   <li key={index} className="flex items-center gap-3 text-foreground">
                     <CheckCircle2 className="w-5 h-5 text-success flex-shrink-0" />
                     {item}
@@ -457,7 +461,7 @@ const Index = () => {
               <Link to="/student/portecv/create">
                 <Button size="lg" className="gap-2">
                   <QrCode className="w-5 h-5" />
-                  Générer mon QR code
+                  {t("qr.cta")}
                 </Button>
               </Link>
             </div>
@@ -482,7 +486,7 @@ const Index = () => {
                 </div>
               </div>
               <div className="absolute top-4 right-4 bg-success text-primary-foreground text-xs font-semibold px-3 py-1.5 rounded-full animate-float">
-                ✓ Certifié
+                {t("qr.certified")}
               </div>
             </div>
           </div>
@@ -493,34 +497,30 @@ const Index = () => {
       <section className="py-16 lg:py-24 gradient-hero gsap-cta">
         <div className="container mx-auto px-4 text-center">
           <h2 className="font-display text-3xl lg:text-4xl font-bold text-primary-foreground mb-6">
-            {isRecruiter
-              ? "Prêt à trouver vos futurs talents ?"
-              : "Prêt à lancer votre carrière ?"}
+            {isRecruiter ? t("cta.recruiter.title") : t("cta.student.title")}
           </h2>
           <p className="text-lg text-primary-foreground/90 mb-8 max-w-2xl mx-auto">
-            {isRecruiter
-              ? "Publiez vos annonces et accédez à notre base de talents certifiés pour recruter les meilleurs profils gabonais."
-              : "Rejoignez les milliers d'étudiants gabonais qui ont déjà créé leur PorteCV et accédé à de nouvelles opportunités professionnelles."}
+            {isRecruiter ? t("cta.recruiter.desc") : t("cta.student.desc")}
           </p>
           <div className="flex flex-col sm:flex-row items-center justify-center gap-4">
             {isRecruiter ? (
               <Link to="/recruiter/post-job">
                 <Button variant="hero" size="xl" className="gap-2">
                   <Briefcase className="w-5 h-5" />
-                  Publier une annonce
+                  {t("cta.recruiter.button")}
                   <ArrowRight className="w-5 h-5" />
                 </Button>
               </Link>
             ) : (
               <Link to="/student/portecv/create">
                 <Button variant="hero" size="xl" className="gap-2">
-                  Créer mon PorteCV gratuitement
+                  {t("cta.student.button")}
                   <ArrowRight className="w-5 h-5" />
                 </Button>
               </Link>
             )}
             <Link to="/about">
-              <Button variant="hero-outline" size="xl">En savoir plus</Button>
+              <Button variant="hero-outline" size="xl">{t("cta.learnmore")}</Button>
             </Link>
           </div>
         </div>
