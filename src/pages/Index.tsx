@@ -454,10 +454,12 @@ const Index = () => {
                   </li>
                 ))}
               </ul>
-              <Button size="lg" className="gap-2">
-                <QrCode className="w-5 h-5" />
-                Générer mon QR code
-              </Button>
+              <Link to="/student/portecv/create">
+                <Button size="lg" className="gap-2">
+                  <QrCode className="w-5 h-5" />
+                  Générer mon QR code
+                </Button>
+              </Link>
             </div>
 
             <div className="relative">
