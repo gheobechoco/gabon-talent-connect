@@ -428,8 +428,8 @@ const PorteCVPublic = () => {
     setShowLoading(false);
   }, []);
 
-  if (loading) {
-    return <LoadingScreen onLoadingComplete={() => {}} />;
+  if (loading && !data) {
+    return null; // Don't show a second loading screen - AnimatePresence handles it
   }
 
   if (!data) {
@@ -461,7 +461,7 @@ const PorteCVPublic = () => {
       </AnimatePresence>
       
       {/* Header modifié */}
-      <header className="sticky top-0 z-50 bg-gradient-to-r from-blue-900/90 to-indigo-900/90 backdrop-blur-sm border-b border-white/20">
+      <header className="sticky top-0 z-50 bg-gradient-to-r from-[hsl(215,28%,17%)/0.95] via-[hsl(215,25%,22%)/0.95] to-[hsl(215,28%,17%)/0.95] backdrop-blur-md border-b border-white/10">
         <div className="container mx-auto px-4 py-3">
           <div className="flex items-center justify-between">
             <Link to="/dashboard" className="flex items-center gap-2 text-white/90 hover:text-white transition-colors">
