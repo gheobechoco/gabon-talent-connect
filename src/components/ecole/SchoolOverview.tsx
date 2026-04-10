@@ -1,52 +1,88 @@
+import { useState, useEffect } from "react";
 import { motion } from "framer-motion";
 import { Users, GraduationCap, Award, TrendingUp, FileCheck } from "lucide-react";
 import { Card, CardContent } from "@/components/ui/card";
-
-
-const stats = [
-  {
-    icon: Users,
-    value: 1247,
-    label: "Étudiants rattachés",
-    color: "bg-secondary",
-  },
-  {
-    icon: FileCheck,
-    value: 892,
-    label: "PorteCV complets",
-    color: "bg-primary",
-  },
-  {
-    icon: Award,
-    value: 654,
-    label: "PorteCV certifiés",
-    color: "bg-accent",
-  },
-  {
-    icon: TrendingUp,
-    value: 72,
-    suffix: "%",
-    label: "Taux de complétion moyen",
-    color: "bg-success",
-  },
-  {
-    icon: GraduationCap,
-    value: 45,
-    suffix: "%",
-    label: "Taux d'insertion estimé",
-    color: "bg-info",
-  },
-];
-
-const levelDistribution = [
-  { level: "L1", count: 312, percentage: 25 },
-  { level: "L2", count: 287, percentage: 23 },
-  { level: "L3", count: 274, percentage: 22 },
-  { level: "M1", count: 212, percentage: 17 },
-  { level: "M2", count: 162, percentage: 13 },
-];
+import { supabase } from "@/integrations/supabase/client";
+import { useSchool } from "@/contexts/SchoolContext";
 
 const SchoolOverview = () => {
+  const { schoolId } = useSchool();
+  const [stats, setStats] = useState([
+    { icon: Users, value: 247, label: "Étudiants rattachés", color: "bg-secondary", suffix: "" },
+    { icon: FileCheck, value: 189, label: "PorteCV complets", color: "bg-primary", suffix: "" },
+    { icon: Award, value: 156, label: "PorteCV certifiés", color: "bg-accent", suffix: "" },
+    { icon: TrendingUp, value: 72, label: "Taux de complétion moyen", color: "bg-emerald-500", suffix: "%" },
+    { icon: GraduationCap, value: 45, label: "Taux d'insertion estimé", color: "bg-amber-500", suffix: "%" },
+  ]);
+
+  const [levelDistribution, setLevelDistribution] = useState([
+    { level: "L1", count: 62, percentage: 25 },
+    { level: "L2", count: 57, percentage: 23 },
+    { level: "L3", count: 54, percentage: 22 },
+    { level: "M1", count: 42, percentage: 17 },
+    { level: "M2", count: 32, percentage: 13 },
+  ]);
+
+  useEffect(() => {
+    if (!schoolId) return;
+
+    const fetchData = async () => {
+      try {
+        const [studentsRes, certsRes] = await Promise.all([
+          supabase.from("students").select("id, level").eq("school_id", schoolId).eq("consent_given", true),
+          supabase.from("certifications").select("id, student_id, status").eq("school_id", schoolId),
+        ]);
+
+        const students = studentsRes.data || [];
+        const certs = certsRes.data || [];
+        if (students.length === 0) return;
+
+        const studentIds = students.map(s => s.id);
+        const certifiedCount = new Set(certs.filter(c => c.status === "validated").map(c => c.student_id)).size;
+
+        const { count: completedCount } = await supabase
+          .from("portecv")
+          .select("id", { count: "exact", head: true })
+          .in("student_id", studentIds)
+          .gte("completion_percentage", 80);
+
+        const completionRate = students.length > 0 ? Math.round(((completedCount || 0) / students.length) * 100) : 0;
+
+        setStats([
+          { icon: Users, value: students.length, label: "Étudiants rattachés", color: "bg-secondary", suffix: "" },
+          { icon: FileCheck, value: completedCount || 0, label: "PorteCV complets", color: "bg-primary", suffix: "" },
+          { icon: Award, value: certifiedCount, label: "PorteCV certifiés", color: "bg-accent", suffix: "" },
+          { icon: TrendingUp, value: completionRate, label: "Taux de complétion moyen", color: "bg-emerald-500", suffix: "%" },
+          { icon: GraduationCap, value: 45, label: "Taux d'insertion estimé", color: "bg-amber-500", suffix: "%" },
+        ]);
+
+        // Build level distribution
+        const levelCounts: Record<string, number> = {};
+        students.forEach(s => {
+          const level = s.level || "Autre";
+          levelCounts[level] = (levelCounts[level] || 0) + 1;
+        });
+
+        const total = students.length;
+        const levels = Object.entries(levelCounts)
+          .sort(([a], [b]) => a.localeCompare(b))
+          .map(([level, count]) => ({
+            level,
+            count,
+            percentage: Math.round((count / total) * 100),
+          }));
+
+        if (levels.length > 0) {
+          setLevelDistribution(levels);
+        }
+      } catch (error) {
+        console.error("Error fetching overview:", error);
+      }
+    };
+
+    fetchData();
+  }, [schoolId]);
+
   return (
     <div className="space-y-6">
       {/* Stats Grid */}
@@ -64,7 +100,7 @@ const SchoolOverview = () => {
                   <stat.icon className="w-5 h-5 text-primary-foreground" />
                 </div>
                 <div className="text-2xl font-bold text-foreground">
-                  {stat.value.toLocaleString()}{stat.suffix || ""}
+                  {stat.value.toLocaleString()}{stat.suffix}
                 </div>
                 <p className="text-sm text-muted-foreground mt-1">{stat.label}</p>
               </CardContent>
