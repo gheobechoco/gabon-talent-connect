@@ -252,7 +252,7 @@ const PorteCVPublic = () => {
           .from("portecv")
           .select(`
             *,
-            students!inner(id, user_id, field_of_study, level)
+            students!inner(id, user_id, field_of_study, level, school_id)
           `)
           .eq("id", studentId)
           .eq("is_public", true)
