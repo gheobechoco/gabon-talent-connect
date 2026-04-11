@@ -307,13 +307,26 @@ const PorteCVPublic = () => {
         supabase.from("portecv_skills").select("*").eq("portecv_id", portecvData.id),
       ]);
 
-      // Fetch certification
+      // Fetch certification and school info
       const { data: certData } = await supabase
         .from("certifications")
-        .select("*, schools(name)")
+        .select("*, schools(name, logo_url)")
         .eq("portecv_id", portecvData.id)
         .eq("status", "certified")
         .limit(1);
+
+      // Fetch school info if student has a school
+      let schoolLogoUrl: string | undefined;
+      let schoolName: string | undefined;
+      if (portecvData.students?.school_id) {
+        const { data: schoolData } = await supabase
+          .from("schools")
+          .select("name, logo_url")
+          .eq("id", portecvData.students.school_id)
+          .single();
+        schoolLogoUrl = schoolData?.logo_url || undefined;
+        schoolName = schoolData?.name || undefined;
+      }
 
       const fullName = `${profileData?.first_name || ""} ${profileData?.last_name || ""}`.trim();
       const initials = `${(profileData?.first_name || "")[0] || ""}${(profileData?.last_name || "")[0] || ""}`.toUpperCase();
