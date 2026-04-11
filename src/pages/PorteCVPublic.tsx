@@ -37,6 +37,8 @@ interface PorteCVData {
       projects: number;
       experience: string;
     };
+    schoolLogoUrl?: string;
+    schoolName?: string;
   };
   video: {
     videoUrl?: string;
