@@ -264,7 +264,7 @@ const PorteCVPublic = () => {
             .from("portecv")
             .select(`
               *,
-              students!inner(id, user_id, field_of_study, level)
+              students!inner(id, user_id, field_of_study, level, school_id)
             `)
             .eq("student_id", studentId)
             .eq("is_public", true)
@@ -367,6 +367,8 @@ const PorteCVPublic = () => {
             projects: Math.max(skillCount, 1),
             experience: `${experiences.length}+ mois`,
           },
+          schoolLogoUrl,
+          schoolName,
         },
         video: {
           videoTitle: "Ma présentation en vidéo",
