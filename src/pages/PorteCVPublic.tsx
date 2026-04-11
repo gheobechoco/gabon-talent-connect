@@ -162,6 +162,8 @@ const PorteCVPublic = () => {
                 projects: demoProfile.experiences.length + 1,
                 experience: `${demoProfile.experiences.length * 6}+ mois`,
               },
+              schoolLogoUrl: "https://images.unsplash.com/photo-1562774053-701939374585?w=100&h=100&fit=crop",
+              schoolName: demoProfile.certifie ? "Université Omar Bongo" : undefined,
             },
             video: {
               videoTitle: "Ma présentation en vidéo",
