@@ -116,6 +116,7 @@ const App = () => (
             
             <Route path="/portecv/:studentId" element={<PorteCVPublic />} />
             <Route path="/espace-recruteur" element={<EspaceRecruteur />} />
+            <Route path="/contact-commercial" element={<ContactCommercial />} />
             <Route path="/news" element={<News />} />
 
             {/* ═══════ Dashboard unifié (redirige selon rôle) ═══════ */}
@@ -140,6 +141,7 @@ const App = () => (
 
             {/* ═══════ Routes étudiant protégées ═══════ */}
             <Route path="/student/portecv" element={<RequireAuth><RequireRole allowedRoles={["student"]}><PorteCVEntryScreen /></RequireRole></RequireAuth>} />
+            <Route path="/student/portecv/select" element={<RequireAuth><RequireRole allowedRoles={["student"]}><PorteCVSelect /></RequireRole></RequireAuth>} />
             <Route path="/student/portecv/create" element={<RequireAuth><RequireRole allowedRoles={["student"]}><PorteCVCreate /></RequireRole></RequireAuth>} />
             <Route path="/student/portecv/success/:id" element={<RequireAuth><RequireRole allowedRoles={["student"]}><PorteCVSuccess /></RequireRole></RequireAuth>} />
             <Route path="/portecv/edit" element={<RequireAuth><RequireRole allowedRoles={["student"]}><PorteCVEdit /></RequireRole></RequireAuth>} />
