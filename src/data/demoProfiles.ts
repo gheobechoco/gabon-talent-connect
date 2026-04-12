@@ -12,6 +12,9 @@ export interface DemoProfile {
   photo: string;
   filiere: string;
   level: string;
+  portecvType: "premium" | "medium"; // Type de PorteCV
+  schoolName?: string;
+  schoolLogoUrl?: string;
   languages: Array<{ code: string; name: string; level: string }>;
   experiences: Array<{ company: string; role: string; period: string; result: string }>;
   description?: string;
