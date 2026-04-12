@@ -44,6 +44,7 @@ import Applications from "./pages/dashboard/Applications";
 
 // Pages étudiant
 import PorteCVEntryScreen from "./pages/student/PorteCVEntryScreen";
+import PorteCVSelect from "./pages/student/PorteCVSelect";
 import PorteCVCreate from "./pages/student/PorteCVCreate";
 import PorteCVSuccess from "./pages/student/PorteCVSuccess";
 import PorteCVEdit from "./pages/student/PorteCVEdit";
@@ -52,6 +53,7 @@ import CertificationRequest from "./pages/student/CertificationRequest";
 import StudentCertifications from "./pages/student/StudentCertifications";
 import StudentSettings from "./pages/student/StudentSettings";
 import PublierAnnonce from "./pages/PublierAnnonce";
+import ContactCommercial from "./pages/ContactCommercial";
 
 // Pages espace-ecole (privé avec layout)
 import SchoolLayout from "./components/layout/SchoolLayout";
