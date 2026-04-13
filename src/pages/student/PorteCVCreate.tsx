@@ -257,6 +257,7 @@ const PorteCVCreate = () => {
       }
 
       await saveMetadata(portecvId, false);
+      localStorage.setItem("portecv_form_data", JSON.stringify({ ...formData, portecvType: "premium" }));
       localStorage.setItem("portecv_documents", JSON.stringify(formData.documents));
       toast({ title: "💾 Brouillon enregistré", description: "Votre PorteCV a été sauvegardé" });
     } catch (error: any) {
@@ -322,6 +323,7 @@ const PorteCVCreate = () => {
       }
 
       await saveMetadata(portecvId, true);
+      localStorage.setItem("portecv_form_data", JSON.stringify({ ...formData, portecvType: "premium" }));
       localStorage.setItem("portecv_documents", JSON.stringify(formData.documents));
 
       fireConfetti();
