@@ -103,7 +103,7 @@ const QUICK_ACTIONS: Record<string, QuickAction[]> = {
     { icon: <Bell className="w-4 h-4" />, label: "Mes candidatures reçues", description: "Voir les nouvelles postulations", href: "/recruiter/dashboard" },
   ],
   student: [
-    { icon: <FileText className="w-4 h-4" />, label: "Créer mon PorteCV", description: "Démarrez en 30 min guidé", badge: "Gratuit", badgeColor: "bg-primary/10 text-primary", href: "/student/portecv/create" },
+    { icon: <FileText className="w-4 h-4" />, label: "Créer mon PorteCV", description: "Démarrez en 30 min guidé", badge: "Gratuit", badgeColor: "bg-primary/10 text-primary", href: "/student/portecv/select" },
     { icon: <Briefcase className="w-4 h-4" />, label: "Postuler à une offre", description: "Offres disponibles maintenant", badge: "12 nouvelles", href: "/jobs" },
     { icon: <Award className="w-4 h-4" />, label: "Demander une certification", description: "Faire valider mon profil", href: "/student/certifications" },
     { icon: <Eye className="w-4 h-4" />, label: "Voir mes candidatures", description: "Statut de mes postulations", href: "/dashboard/applications" },
@@ -116,7 +116,7 @@ const QUICK_ACTIONS: Record<string, QuickAction[]> = {
     { icon: <BookOpen className="w-4 h-4" />, label: "Gérer mes étudiants", description: "Voir les profils de ma promo", href: "/school/students" },
   ],
   guest: [
-    { icon: <FileText className="w-4 h-4" />, label: "Créer mon PorteCV", description: "Gratuit, en 30 minutes", badge: "Nouveau", badgeColor: "bg-accent/20 text-accent-foreground", href: "/student/portecv/create" },
+    { icon: <FileText className="w-4 h-4" />, label: "Créer mon PorteCV", description: "Gratuit, en 30 minutes", badge: "Nouveau", badgeColor: "bg-accent/20 text-accent-foreground", href: "/student/portecv/select" },
     { icon: <Briefcase className="w-4 h-4" />, label: "Explorer les offres d'emploi", description: "Postes ouverts au Gabon", href: "/jobs" },
     { icon: <Building2 className="w-4 h-4" />, label: "Espace Recruteur", description: "Accéder à la CVthèque", href: "/espace-recruteur" },
     { icon: <GraduationCap className="w-4 h-4" />, label: "Espace École", description: "Suivre vos étudiants", href: "/espace-ecole" },
@@ -137,7 +137,7 @@ const CONTEXTUAL_MAP: Array<{ keys: string[]; actions: QuickAction[] }> = [
     keys: ["invit", "inviter", "candidat"],
     actions: [
       { icon: <Send className="w-4 h-4" />, label: "Inviter un candidat à postuler", description: "Envoyer un lien d'offre", badge: "Recruteur", href: "/recruiter/post-job" },
-      { icon: <UserPlus className="w-4 h-4" />, label: "Partager mon PorteCV", description: "Envoyer le lien QR code", badge: "Profil", href: "/student/portecv/create" },
+      { icon: <UserPlus className="w-4 h-4" />, label: "Partager mon PorteCV", description: "Envoyer le lien QR code", badge: "Profil", href: "/student/portecv/select" },
     ],
   },
   {
@@ -164,7 +164,7 @@ const CONTEXTUAL_MAP: Array<{ keys: string[]; actions: QuickAction[] }> = [
   {
     keys: ["cv", "portecv", "profil", "portfolio"],
     actions: [
-      { icon: <FileText className="w-4 h-4" />, label: "Créer mon PorteCV", description: "Profil certifié en 30 min", badge: "Action", href: "/student/portecv/create" },
+      { icon: <FileText className="w-4 h-4" />, label: "Créer mon PorteCV", description: "Profil certifié en 30 min", badge: "Action", href: "/student/portecv/select" },
       { icon: <Eye className="w-4 h-4" />, label: "Parcourir la CVthèque", description: "2 500+ profils vérifiés", badge: "Recherche", href: "/recruiter/cvtheque" },
     ],
   },

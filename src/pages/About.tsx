@@ -204,7 +204,7 @@ const About = () => {
               transition={{ delay: 0.4, duration: 0.5 }}
               className="flex flex-col sm:flex-row items-center justify-center gap-4"
             >
-              <Link to="/student/portecv/create">
+              <Link to="/student/portecv/select">
                 <Button size="xl" className="gap-2 bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-600 hover:to-orange-600 text-white shadow-xl shadow-amber-500/25 border-0">
                   <GraduationCap className="w-5 h-5" />
                   Créer mon PorteCV
@@ -568,7 +568,7 @@ const About = () => {
             Que vous soyez étudiant, école ou entreprise, il y a une place pour vous sur PorteCV.
           </p>
           <div className="flex flex-col sm:flex-row items-center justify-center gap-4">
-            <Link to="/student/portecv/create">
+            <Link to="/student/portecv/select">
               <Button size="xl" className="gap-2 bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-600 hover:to-orange-600 text-white shadow-xl shadow-amber-500/25 border-0">
                 <GraduationCap className="w-5 h-5" />
                 Créer mon PorteCV
