@@ -227,7 +227,7 @@ const Index = () => {
               animate={{ opacity: 1, y: 0 }}
               transition={{ delay: 0.7, duration: 0.5 }}
             >
-              <Link to="/student/portecv/create">
+              <Link to="/student/portecv/select">
                 <motion.div whileHover={{ scale: 1.05 }} whileTap={{ scale: 0.98 }}>
                   <Button variant="hero" size="xl" className="gap-2">
                     <GraduationCap className="w-5 h-5" />
@@ -333,7 +333,7 @@ const Index = () => {
                   t("values.student.f4"),
                 ]}
                 ctaLabel={t("values.student.cta")}
-                ctaHref="/student/portecv/create"
+                ctaHref="/student/portecv/select"
                 variant="student"
                 index={0}
               />
@@ -458,7 +458,7 @@ const Index = () => {
                   </li>
                 ))}
               </ul>
-              <Link to="/student/portecv/create">
+              <Link to="/student/portecv/select">
                 <Button size="lg" className="gap-2">
                   <QrCode className="w-5 h-5" />
                   {t("qr.cta")}
@@ -512,7 +512,7 @@ const Index = () => {
                 </Button>
               </Link>
             ) : (
-              <Link to="/student/portecv/create">
+              <Link to="/student/portecv/select">
                 <Button variant="hero" size="xl" className="gap-2">
                   {t("cta.student.button")}
                   <ArrowRight className="w-5 h-5" />
