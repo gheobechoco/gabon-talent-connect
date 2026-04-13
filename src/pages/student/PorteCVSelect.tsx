@@ -77,7 +77,7 @@ const PorteCVSelect = () => {
                     </li>
                   ))}
                 </ul>
-                <Button onClick={() => navigate("/student/portecv/create?type=premium")} className="w-full gap-2 bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-600 hover:to-orange-600 text-white" size="lg">
+                <Button onClick={() => navigate("/student/portecv/create")} className="w-full gap-2 bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-600 hover:to-orange-600 text-white" size="lg">
                   Créer mon PorteCV Premium <ArrowRight className="w-4 h-4" />
                 </Button>
               </div>
@@ -110,7 +110,7 @@ const PorteCVSelect = () => {
                     </li>
                   ))}
                 </ul>
-                <Button onClick={() => navigate("/student/portecv/create?type=medium")} className="w-full gap-2 bg-gradient-to-r from-blue-500 to-cyan-500 hover:from-blue-600 hover:to-cyan-600 text-white" size="lg">
+                <Button onClick={() => navigate("/student/portecv/create-medium")} className="w-full gap-2 bg-gradient-to-r from-blue-500 to-cyan-500 hover:from-blue-600 hover:to-cyan-600 text-white" size="lg">
                   Créer mon PorteCV Medium <ArrowRight className="w-4 h-4" />
                 </Button>
               </div>
