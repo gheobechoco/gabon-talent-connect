@@ -1,3 +1,4 @@
+// src/hooks/useCart.ts
 import { useState, useEffect } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/contexts/AuthContext";
@@ -22,7 +23,6 @@ export const useCart = () => {
 
   const fetchCart = async () => {
     if (!user) return;
-    
     setIsLoading(true);
     try {
       const { data, error } = await supabase
@@ -30,7 +30,6 @@ export const useCart = () => {
         .select("*")
         .eq("user_id", user.id)
         .order("created_at", { ascending: false });
-
       if (error) throw error;
       setItems(data || []);
     } catch (error) {
@@ -41,14 +40,25 @@ export const useCart = () => {
   };
 
   useEffect(() => {
-    if (user) {
-      fetchCart();
-    } else {
-      setItems([]);
-    }
+    if (user) fetchCart();
+    else setItems([]);
   }, [user]);
 
-  const addToCart = async (itemType: string, itemName: string, unitPrice: number, quantity = 1) => {
+  /**
+   * Ajoute un article au panier.
+   * @param baseType - Type de base ("cv" ou "job_posting")
+   * @param itemName - Nom de l'article
+   * @param unitPrice - Prix unitaire HT
+   * @param quantity - Quantité (défaut 1)
+   * @param variant - Pour les CV : "medium" ou "premium" (optionnel)
+   */
+  const addToCart = async (
+    baseType: string,
+    itemName: string,
+    unitPrice: number,
+    quantity = 1,
+    variant?: "medium" | "premium"
+  ) => {
     if (!user) {
       toast({
         title: "Connexion requise",
@@ -58,7 +68,15 @@ export const useCart = () => {
       return false;
     }
 
-    // Validate input data
+    // Construire item_type en fonction du variant
+    let itemType = baseType;
+    if (baseType === "cv" && variant) {
+      itemType = `cv_${variant}`; // "cv_medium" ou "cv_premium"
+    } else if (baseType === "job_posting") {
+      itemType = "job_posting";
+    }
+
+    // Validation
     const validation = validateWithSchema(cartItemSchema, {
       itemType,
       itemName,
@@ -78,15 +96,13 @@ export const useCart = () => {
     const validatedData = validation.data;
 
     try {
-      // Check if item already exists in cart
+      // Vérifier si un article identique existe déjà (même item_type et item_name)
       const existingItem = items.find(
         (item) => item.item_type === itemType && item.item_name === itemName
       );
 
       if (existingItem) {
         const newQuantity = existingItem.quantity + quantity;
-        
-        // Validate new quantity
         if (newQuantity > 100) {
           toast({
             title: "Limite atteinte",
@@ -95,12 +111,10 @@ export const useCart = () => {
           });
           return false;
         }
-
         const { error } = await supabase
           .from("cart_items")
           .update({ quantity: newQuantity })
           .eq("id", existingItem.id);
-
         if (error) throw error;
       } else {
         const { error } = await supabase
@@ -112,7 +126,6 @@ export const useCart = () => {
             unit_price: validatedData.unitPrice,
             quantity: validatedData.quantity,
           });
-
         if (error) throw error;
       }
 
@@ -139,24 +152,16 @@ export const useCart = () => {
         .from("cart_items")
         .delete()
         .eq("id", itemId);
-
       if (error) throw error;
       await fetchCart();
-      toast({
-        title: "Article supprimé",
-        description: "L'article a été retiré du panier",
-      });
+      toast({ title: "Article supprimé", description: "L'article a été retiré du panier" });
     } catch (error) {
       console.error("Error removing from cart:", error);
     }
   };
 
   const updateQuantity = async (itemId: string, quantity: number) => {
-    if (quantity < 1) {
-      return removeFromCart(itemId);
-    }
-
-    // Validate quantity
+    if (quantity < 1) return removeFromCart(itemId);
     if (!Number.isInteger(quantity) || quantity > 100) {
       toast({
         title: "Erreur de validation",
@@ -165,13 +170,11 @@ export const useCart = () => {
       });
       return;
     }
-
     try {
       const { error } = await supabase
         .from("cart_items")
         .update({ quantity })
         .eq("id", itemId);
-
       if (error) throw error;
       await fetchCart();
     } catch (error) {
@@ -181,13 +184,11 @@ export const useCart = () => {
 
   const clearCart = async () => {
     if (!user) return;
-
     try {
       const { error } = await supabase
         .from("cart_items")
         .delete()
         .eq("user_id", user.id);
-
       if (error) throw error;
       setItems([]);
     } catch (error) {
@@ -195,11 +196,7 @@ export const useCart = () => {
     }
   };
 
-  const totalAmount = items.reduce(
-    (sum, item) => sum + item.unit_price * item.quantity,
-    0
-  );
-
+  const totalAmount = items.reduce((sum, item) => sum + item.unit_price * item.quantity, 0);
   const itemCount = items.reduce((sum, item) => sum + item.quantity, 0);
 
   return {

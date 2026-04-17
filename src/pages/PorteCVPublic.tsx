@@ -1,3 +1,4 @@
+// src/pages/PorteCVPublic.tsx
 import { useEffect, useState, useCallback } from "react";
 import { useParams, Link, useNavigate } from "react-router-dom";
 import { motion, AnimatePresence } from "framer-motion";
@@ -14,7 +15,7 @@ import {
 import { supabase } from "@/integrations/supabase/client";
 import { useToast } from "@/hooks/use-toast";
 import { useAuth } from "@/contexts/AuthContext";
-import { getDemoProfileById, isUUID } from "@/data/demoProfiles";
+import { getDemoProfileById, isUUID, DemoProfile } from "@/data/demoProfiles";
 
 import HeroSection from "@/components/portecv/public/HeroSection";
 import VideoLanguagesSection from "@/components/portecv/public/VideoLanguagesSection";
@@ -122,6 +123,7 @@ interface PorteCVData {
     schoolName: string;
     verified: boolean;
   };
+  portecvType?: "premium" | "medium";
 }
 
 const PorteCVPublic = () => {
@@ -134,6 +136,7 @@ const PorteCVPublic = () => {
   const [showLoading, setShowLoading] = useState(true);
   const [isOwner, setIsOwner] = useState(false);
   const [portecvId, setPortecvId] = useState<string | null>(null);
+  const [portecvType, setPortecvType] = useState<"premium" | "medium">("medium");
 
   useEffect(() => {
     const fetchPorteCV = async () => {
@@ -142,12 +145,12 @@ const PorteCVPublic = () => {
         return;
       }
 
-      // Check if this is a demo profile (non-UUID ID)
+      // Cas démo (non-UUID)
       if (!isUUID(studentId)) {
         const demoProfile = getDemoProfileById(studentId);
         if (demoProfile) {
           const flagMap: Record<string, string> = {
-            "FR": "🇫🇷", "GB": "🇬🇧", "ES": "🇪🇸", "DE": "🇩🇪", "PT": "🇵🇹", "CN": "🇨🇳", "SA": "🇸🇦"
+            FR: "🇫🇷", GB: "🇬🇧", ES: "🇪🇸", DE: "🇩🇪", PT: "🇵🇹", CN: "🇨🇳", SA: "🇸🇦",
           };
           const demoData: PorteCVData = {
             hero: {
@@ -162,13 +165,13 @@ const PorteCVPublic = () => {
                 projects: demoProfile.experiences.length + 1,
                 experience: `${demoProfile.experiences.length * 6}+ mois`,
               },
-              schoolLogoUrl: "https://images.unsplash.com/photo-1562774053-701939374585?w=100&h=100&fit=crop",
-              schoolName: demoProfile.certifie ? "Université Omar Bongo" : undefined,
+              schoolLogoUrl: demoProfile.schoolLogoUrl || "https://images.unsplash.com/photo-1562774053-701939374585?w=100&h=100&fit=crop",
+              schoolName: demoProfile.schoolName || (demoProfile.certifie ? "Université Omar Bongo" : undefined),
             },
             video: {
               videoTitle: "Ma présentation en vidéo",
               videoSubtitle: "Découvrez mon parcours et mes ambitions",
-              languages: demoProfile.languages.map(l => ({
+              languages: demoProfile.languages.map((l) => ({
                 code: l.code.toLowerCase(),
                 name: l.name,
                 flag: flagMap[l.code] || "🌐",
@@ -226,19 +229,23 @@ const PorteCVPublic = () => {
             },
             footer: {
               name: demoProfile.name,
-              initials: demoProfile.name.split(" ").map(n => n[0]).join("").toUpperCase(),
+              initials: demoProfile.name.split(" ").map((n) => n[0]).join("").toUpperCase(),
               description: demoProfile.description || "Étudiant passionné transformant ses compétences en opportunités.",
               email: demoProfile.email || "",
               phone: demoProfile.phone || "",
               location: demoProfile.localisation + ", Gabon",
               developerCredit: "Gabon Talent Connect",
             },
-            schoolCertification: demoProfile.certifie ? {
-              schoolName: "Université Omar Bongo",
-              verified: true,
-            } : undefined,
+            schoolCertification: demoProfile.certifie
+              ? {
+                  schoolName: demoProfile.schoolName || "Université Omar Bongo",
+                  verified: true,
+                }
+              : undefined,
+            portecvType: demoProfile.portecvType,
           };
           setData(demoData);
+          setPortecvType(demoProfile.portecvType || "medium");
           setLoading(false);
           return;
         }
@@ -246,26 +253,29 @@ const PorteCVPublic = () => {
         return;
       }
 
+      // Cas réel (UUID)
       try {
-        // Try fetching by portecv ID first
         const { data: portecvData, error } = await supabase
           .from("portecv")
-          .select(`
+          .select(
+            `
             *,
             students!inner(id, user_id, field_of_study, level, school_id)
-          `)
+          `
+          )
           .eq("id", studentId)
           .eq("is_public", true)
           .single();
 
         if (error || !portecvData) {
-          // Try by student_id
           const { data: byStudent, error: err2 } = await supabase
             .from("portecv")
-            .select(`
+            .select(
+              `
               *,
               students!inner(id, user_id, field_of_study, level, school_id)
-            `)
+            `
+            )
             .eq("student_id", studentId)
             .eq("is_public", true)
             .single();
@@ -287,27 +297,24 @@ const PorteCVPublic = () => {
 
     const buildData = async (portecvData: any) => {
       setPortecvId(portecvData.id);
-      
-      // Check ownership
+      setPortecvType(portecvData.type || "medium");
+
       if (user && portecvData.students?.user_id === user.id) {
         setIsOwner(true);
       }
 
-      // Fetch profile info
       const { data: profileData } = await supabase
         .from("profiles")
         .select("*")
         .eq("id", portecvData.students.user_id)
         .single();
 
-      // Fetch related data in parallel
       const [languagesRes, experiencesRes, skillsRes] = await Promise.all([
         supabase.from("portecv_languages").select("*").eq("portecv_id", portecvData.id),
         supabase.from("portecv_experience").select("*").eq("portecv_id", portecvData.id),
         supabase.from("portecv_skills").select("*").eq("portecv_id", portecvData.id),
       ]);
 
-      // Fetch certification and school info
       const { data: certData } = await supabase
         .from("certifications")
         .select("*, schools(name, logo_url)")
@@ -315,7 +322,6 @@ const PorteCVPublic = () => {
         .eq("status", "certified")
         .limit(1);
 
-      // Fetch school info if student has a school
       let schoolLogoUrl: string | undefined;
       let schoolName: string | undefined;
       if (portecvData.students?.school_id) {
@@ -351,7 +357,7 @@ const PorteCVPublic = () => {
         achievements: exp.description ? [{ icon: "✅", text: exp.description }] : [],
       }));
 
-      const skills = (skillsRes.data || []);
+      const skills = skillsRes.data || [];
       const skillCount = skills.length;
 
       const portecvResult: PorteCVData = {
@@ -373,9 +379,7 @@ const PorteCVPublic = () => {
         video: {
           videoTitle: "Ma présentation en vidéo",
           videoSubtitle: "Découvrez mon parcours et mes ambitions",
-          languages: languages.length > 0 ? languages : [
-            { code: "fr", name: "Français", flag: "🇫🇷", level: "C2 - Natif" },
-          ],
+          languages: languages.length > 0 ? languages : [{ code: "fr", name: "Français", flag: "🇫🇷", level: "C2 - Natif" }],
         },
         skills: {
           profile: {
@@ -403,6 +407,7 @@ const PorteCVPublic = () => {
           location: "Gabon",
           developerCredit: "Gabon Talent Connect",
         },
+        portecvType: portecvData.type || "medium",
       };
 
       if (certData && certData.length > 0) {
@@ -421,8 +426,13 @@ const PorteCVPublic = () => {
 
   const getFlagForLanguage = (name: string) => {
     const flags: Record<string, string> = {
-      "Français": "🇫🇷", "Anglais": "🇬🇧", "Espagnol": "🇪🇸",
-      "Portugais": "🇵🇹", "Allemand": "🇩🇪", "Chinois": "🇨🇳", "Arabe": "🇸🇦",
+      Français: "🇫🇷",
+      Anglais: "🇬🇧",
+      Espagnol: "🇪🇸",
+      Portugais: "🇵🇹",
+      Allemand: "🇩🇪",
+      Chinois: "🇨🇳",
+      Arabe: "🇸🇦",
     };
     return flags[name] || "🌐";
   };
@@ -448,7 +458,7 @@ const PorteCVPublic = () => {
   }, []);
 
   if (loading && !data) {
-    return null; // Don't show a second loading screen - AnimatePresence handles it
+    return null;
   }
 
   if (!data) {
@@ -469,17 +479,12 @@ const PorteCVPublic = () => {
     <div className="min-h-screen bg-background">
       <AnimatePresence>
         {showLoading && (
-          <motion.div
-            key="loading"
-            exit={{ opacity: 0 }}
-            transition={{ duration: 0.5 }}
-          >
+          <motion.div exit={{ opacity: 0 }} transition={{ duration: 0.5 }}>
             <LoadingScreen onLoadingComplete={handleLoadingComplete} />
           </motion.div>
         )}
       </AnimatePresence>
-      
-      {/* Header modifié */}
+
       <header className="sticky top-0 z-50 bg-gradient-to-r from-[hsl(215,28%,17%)/0.95] via-[hsl(215,25%,22%)/0.95] to-[hsl(215,28%,17%)/0.95] backdrop-blur-md border-b border-white/10">
         <div className="container mx-auto px-4 py-3">
           <div className="flex items-center justify-between">
@@ -487,12 +492,22 @@ const PorteCVPublic = () => {
               <ArrowLeft className="w-5 h-5" />
               <span className="hidden sm:inline">Retour</span>
             </Link>
-            <Badge variant="outline" className="border-white/30 text-white bg-white/10 font-semibold">
-              PorteCV Premium
+            <Badge
+              variant="outline"
+              className={`border-white/30 text-white font-semibold ${
+                portecvType === "premium" ? "bg-amber-500/20" : "bg-blue-500/20"
+              }`}
+            >
+              {portecvType === "premium" ? "PorteCV Premium" : "PorteCV Medium"}
             </Badge>
             <div className="flex items-center gap-2">
               {isOwner && (
-                <Button variant="outline" size="sm" onClick={() => navigate(`/portecv/edit/${portecvId}`)} className="gap-2 border-white/30 text-white hover:bg-white/20">
+                <Button
+                  variant="outline"
+                  size="sm"
+                  onClick={() => navigate(`/portecv/edit/${portecvId}`)}
+                  className="gap-2 border-white/30 text-white hover:bg-white/20"
+                >
                   <Edit className="w-4 h-4" /> Modifier
                 </Button>
               )}
@@ -509,9 +524,15 @@ const PorteCVPublic = () => {
                   </Button>
                 </DropdownMenuTrigger>
                 <DropdownMenuContent align="end" className="bg-popover border-border">
-                  <DropdownMenuItem><Flag className="w-4 h-4 mr-2" />Signaler</DropdownMenuItem>
-                  <DropdownMenuItem><Star className="w-4 h-4 mr-2" />Ajouter aux favoris</DropdownMenuItem>
-                  <DropdownMenuItem><Download className="w-4 h-4 mr-2" />Exporter PDF</DropdownMenuItem>
+                  <DropdownMenuItem>
+                    <Flag className="w-4 h-4 mr-2" />Signaler
+                  </DropdownMenuItem>
+                  <DropdownMenuItem>
+                    <Star className="w-4 h-4 mr-2" />Ajouter aux favoris
+                  </DropdownMenuItem>
+                  <DropdownMenuItem>
+                    <Download className="w-4 h-4 mr-2" />Exporter PDF
+                  </DropdownMenuItem>
                 </DropdownMenuContent>
               </DropdownMenu>
             </div>
@@ -520,12 +541,24 @@ const PorteCVPublic = () => {
       </header>
 
       <main>
-        <section id="hero"><HeroSection data={data.hero} /></section>
-        <section id="video"><VideoLanguagesSection data={data.video} /></section>
-        <section id="skills"><SkillsSection data={data.skills} /></section>
-        <section id="experiences"><ExperiencesSection data={data.experiences} /></section>
-        <section id="documents"><DocumentsSection data={data.documents} /></section>
-        <section id="contact"><ContactCTASection data={data.contact} /></section>
+        <section id="hero">
+          <HeroSection data={data.hero} />
+        </section>
+        <section id="video">
+          <VideoLanguagesSection data={data.video} />
+        </section>
+        <section id="skills">
+          <SkillsSection data={data.skills} />
+        </section>
+        <section id="experiences">
+          <ExperiencesSection data={data.experiences} />
+        </section>
+        <section id="documents">
+          <DocumentsSection data={data.documents} />
+        </section>
+        <section id="contact">
+          <ContactCTASection data={data.contact} />
+        </section>
       </main>
 
       <PorteCVFooter data={data.footer} />

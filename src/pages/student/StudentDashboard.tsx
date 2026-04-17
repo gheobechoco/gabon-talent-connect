@@ -1,3 +1,4 @@
+// src/pages/StudentDashboard.tsx
 import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
@@ -6,11 +7,11 @@ import { Button } from "@/components/ui/button";
 import { Progress } from "@/components/ui/progress";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
-import { 
-  FileText, 
-  Briefcase, 
-  Award, 
-  TrendingUp, 
+import {
+  FileText,
+  Briefcase,
+  Award,
+  TrendingUp,
   Plus,
   Eye,
   Edit,
@@ -22,7 +23,7 @@ import {
   ArrowRight,
   Search,
   Settings,
-  ExternalLink
+  ExternalLink,
 } from "lucide-react";
 import { motion } from "framer-motion";
 import { ChartContainer, ChartTooltip, ChartTooltipContent } from "@/components/ui/chart";
@@ -44,6 +45,7 @@ interface PorteCVData {
   completion_percentage: number | null;
   status: string | null;
   is_public: boolean | null;
+  type: "medium" | "premium";
 }
 
 interface ApplicationData {
@@ -71,7 +73,7 @@ const StudentDashboard = () => {
     totalApplications: 0,
     pending: 0,
     interviews: 0,
-    offers: 0
+    offers: 0,
   });
 
   useEffect(() => {
@@ -107,14 +109,18 @@ const StudentDashboard = () => {
         // Fetch PorteCV
         const { data: portecvData } = await supabase
           .from("portecv")
-          .select("*, student_id")
+          .select("*, student_id, type")
           .eq("student_id", studentData.id)
           .order("created_at", { ascending: false })
           .limit(1)
-          .single();
+          .maybeSingle();
 
         if (portecvData) {
-          setPortecv({ ...portecvData, student_id: studentData.id });
+          setPortecv({
+            ...portecvData,
+            student_id: studentData.id,
+            type: portecvData.type || "medium",
+          });
         }
 
         // Fetch applications with job details
@@ -135,15 +141,15 @@ const StudentDashboard = () => {
 
         // Calculate stats
         const totalApps = applicationsData?.length || 0;
-        const pending = applicationsData?.filter(a => a.status === "pending").length || 0;
-        const interviews = applicationsData?.filter(a => a.status === "interview").length || 0;
-        const offers = applicationsData?.filter(a => a.status === "accepted").length || 0;
+        const pending = applicationsData?.filter((a) => a.status === "pending").length || 0;
+        const interviews = applicationsData?.filter((a) => a.status === "interview").length || 0;
+        const offers = applicationsData?.filter((a) => a.status === "accepted").length || 0;
 
         setStats({
           totalApplications: totalApps,
           pending,
           interviews,
-          offers
+          offers,
         });
       }
     } catch (error) {
@@ -161,19 +167,27 @@ const StudentDashboard = () => {
 
   const getStatusColor = (status: string | null) => {
     switch (status) {
-      case "accepted": return "text-green-600 bg-green-50";
-      case "interview": return "text-blue-600 bg-blue-50";
-      case "rejected": return "text-red-600 bg-red-50";
-      default: return "text-yellow-600 bg-yellow-50";
+      case "accepted":
+        return "text-green-600 bg-green-50";
+      case "interview":
+        return "text-blue-600 bg-blue-50";
+      case "rejected":
+        return "text-red-600 bg-red-50";
+      default:
+        return "text-yellow-600 bg-yellow-50";
     }
   };
 
   const getStatusIcon = (status: string | null) => {
     switch (status) {
-      case "accepted": return <CheckCircle2 className="h-4 w-4" />;
-      case "interview": return <Send className="h-4 w-4" />;
-      case "rejected": return <XCircle className="h-4 w-4" />;
-      default: return <Clock className="h-4 w-4" />;
+      case "accepted":
+        return <CheckCircle2 className="h-4 w-4" />;
+      case "interview":
+        return <Send className="h-4 w-4" />;
+      case "rejected":
+        return <XCircle className="h-4 w-4" />;
+      default:
+        return <Clock className="h-4 w-4" />;
     }
   };
 
@@ -213,9 +227,7 @@ const StudentDashboard = () => {
                 <h1 className="text-2xl md:text-3xl font-bold text-foreground">
                   {t("dashboard.hello")}, {profile?.first_name || "Étudiant"} 👋
                 </h1>
-                <p className="text-sm text-muted-foreground mt-0.5">
-                  {t("dashboard.welcome")}
-                </p>
+                <p className="text-sm text-muted-foreground mt-0.5">{t("dashboard.welcome")}</p>
               </div>
             </div>
             {!portecv && (
@@ -322,16 +334,23 @@ const StudentDashboard = () => {
                           <Badge variant="outline" className="font-mono text-xs">
                             {portecv.completion_percentage || 0}%
                           </Badge>
+                          <Badge
+                            className={`${
+                              portecv.type === "premium" ? "bg-amber-500" : "bg-blue-500"
+                            } text-white text-xs`}
+                          >
+                            {portecv.type === "premium" ? "Premium" : "Medium"}
+                          </Badge>
                         </div>
                       </div>
                     </div>
-                    
+
                     {!portecv.is_public && (
                       <>
                         <Progress value={portecv.completion_percentage || 0} className="h-2" />
                         <p className="text-xs text-muted-foreground">
-                          {portecv.completion_percentage === 100 
-                            ? "✨ Votre PorteCV est prêt à être publié !" 
+                          {portecv.completion_percentage === 100
+                            ? "✨ Votre PorteCV est prêt à être publié !"
                             : `Complétez encore ${100 - (portecv.completion_percentage || 0)}% pour publier`}
                         </p>
                       </>
@@ -340,22 +359,36 @@ const StudentDashboard = () => {
                     <div className="flex gap-2 pt-2">
                       {portecv.is_public ? (
                         <>
-                          <Button onClick={() => navigate(`/portecv/preview/${portecv.id}`)} className="gap-2 flex-1">
+                          <Button
+                            onClick={() => navigate(`/portecv/preview/${portecv.id}`)}
+                            className="gap-2 flex-1"
+                          >
                             <Eye className="h-4 w-4" />
                             {t("dashboard.view")}
                           </Button>
-                          <Button onClick={() => navigate(`/portecv/edit/${portecv.id}`)} variant="outline" className="gap-2">
+                          <Button
+                            onClick={() => navigate(`/portecv/edit/${portecv.id}`)}
+                            variant="outline"
+                            className="gap-2"
+                          >
                             <Edit className="h-4 w-4" />
                             {t("dashboard.edit")}
                           </Button>
                         </>
                       ) : (
                         <>
-                          <Button onClick={() => navigate(`/portecv/preview/${portecv.id}`)} variant="outline" className="gap-2 flex-1">
+                          <Button
+                            onClick={() => navigate(`/portecv/preview/${portecv.id}`)}
+                            variant="outline"
+                            className="gap-2 flex-1"
+                          >
                             <Eye className="h-4 w-4" />
                             Aperçu
                           </Button>
-                          <Button onClick={() => navigate(`/portecv/edit/${portecv.id}`)} className="gap-2 flex-1">
+                          <Button
+                            onClick={() => navigate(`/portecv/edit/${portecv.id}`)}
+                            className="gap-2 flex-1"
+                          >
                             <Edit className="h-4 w-4" />
                             Continuer
                           </Button>
@@ -369,9 +402,7 @@ const StudentDashboard = () => {
                       <FileText className="h-8 w-8 text-primary" />
                     </div>
                     <h4 className="font-semibold mb-1 text-base">{t("dashboard.noportecv")}</h4>
-                    <p className="text-xs text-muted-foreground mb-4">
-                      {t("dashboard.createportecv.desc")}
-                    </p>
+                    <p className="text-xs text-muted-foreground mb-4">{t("dashboard.createportecv.desc")}</p>
                     <Button onClick={() => navigate("/student/portecv/select")} className="gap-2">
                       <Plus className="h-4 w-4" />
                       {t("cta.createportecv")}
@@ -400,7 +431,9 @@ const StudentDashboard = () => {
                         <div className="flex items-center gap-3">
                           <Avatar className="h-9 w-9 border-2 border-background shadow-sm">
                             <AvatarImage src={app.job_posting?.company?.logo_url || undefined} />
-                            <AvatarFallback className="text-xs">{app.job_posting?.company?.name?.[0] || "E"}</AvatarFallback>
+                            <AvatarFallback className="text-xs">
+                              {app.job_posting?.company?.name?.[0] || "E"}
+                            </AvatarFallback>
                           </Avatar>
                           <div>
                             <p className="font-medium text-sm">{app.job_posting?.title}</p>
@@ -454,12 +487,7 @@ const StudentDashboard = () => {
                 >
                   <ResponsiveContainer width="100%" height="100%">
                     <BarChart data={chartData}>
-                      <XAxis
-                        dataKey="name"
-                        tick={{ fontSize: 11 }}
-                        tickLine={false}
-                        axisLine={false}
-                      />
+                      <XAxis dataKey="name" tick={{ fontSize: 11 }} tickLine={false} axisLine={false} />
                       <YAxis hide />
                       <ChartTooltip content={<ChartTooltipContent />} />
                       <Bar dataKey="value" radius={[8, 8, 0, 0]}>
@@ -481,7 +509,13 @@ const StudentDashboard = () => {
               <motion.div whileHover={{ scale: 1.02 }} whileTap={{ scale: 0.98 }}>
                 <Card
                   className="border-0 shadow-sm cursor-pointer overflow-hidden group hover:shadow-md transition-all duration-200"
-                  onClick={() => portecv ? navigate(`/portecv/edit/${portecv.id}`) : navigate("/student/portecv/select")}
+                  onClick={() => {
+                    if (portecv) {
+                      navigate(`/portecv/edit/${portecv.id}`);
+                    } else {
+                      navigate("/student/portecv/select");
+                    }
+                  }}
                 >
                   <CardContent className="p-0">
                     <div className="flex items-center gap-4 p-4 bg-gradient-to-r from-primary/5 to-primary/10 group-hover:from-primary/10 group-hover:to-primary/15 transition-colors">
@@ -503,7 +537,9 @@ const StudentDashboard = () => {
               {/* Voir le PorteCV publié */}
               <motion.div whileHover={{ scale: 1.02 }} whileTap={{ scale: 0.98 }}>
                 <Card
-                  className={`border-0 shadow-sm overflow-hidden group transition-all duration-200 ${portecv?.is_public && studentId ? "cursor-pointer hover:shadow-md" : "opacity-60 cursor-not-allowed"}`}
+                  className={`border-0 shadow-sm overflow-hidden group transition-all duration-200 ${
+                    portecv?.is_public && studentId ? "cursor-pointer hover:shadow-md" : "opacity-60 cursor-not-allowed"
+                  }`}
                   onClick={() => portecv?.is_public && studentId && window.open(`/portecv/${studentId}`, "_blank")}
                 >
                   <CardContent className="p-0">

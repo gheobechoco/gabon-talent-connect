@@ -1,3 +1,4 @@
+// src/pages/PorteCVEdit.tsx
 import { useState, useEffect } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import { motion, AnimatePresence } from "framer-motion";
@@ -12,13 +13,11 @@ import { Progress } from "@/components/ui/progress";
 import { useToast } from "@/hooks/use-toast";
 import { Save, Rocket, Sparkles, ChevronLeft, ChevronRight, ArrowLeft } from "lucide-react";
 
-// Import des types
 import { PortfolioData, PreviewData, DEFAULT_PORTFOLIO } from "@/types/portfolio";
-
-// Import des composants du wizard
 import WizardSidebar from "@/components/portecv/wizard/WizardSidebar";
 import WizardMobileProgress from "@/components/portecv/wizard/WizardMobileProgress";
 import LivePreviewPanel from "@/components/portecv/wizard/LivePreviewPanel";
+import MediumLivePreview from "@/components/portecv/wizard/MediumLivePreview";
 import Step1HeroIdentity from "@/components/portecv/wizard/steps/Step1HeroIdentity";
 import Step2VideoLinguistics from "@/components/portecv/wizard/steps/Step2VideoLinguistics";
 import Step3SkillsManagement from "@/components/portecv/wizard/steps/Step3SkillsManagement";
@@ -36,7 +35,7 @@ const steps = [
 ];
 
 const PorteCVEdit = () => {
-  const { id } = useParams(); // Récupère l'ID du PorteCV à modifier
+  const { id } = useParams();
   const { user, profile, isLoading: authLoading } = useAuth();
   const navigate = useNavigate();
   const { toast } = useToast();
@@ -48,6 +47,7 @@ const PorteCVEdit = () => {
   const [portecvId, setPortecvId] = useState<string | null>(null);
   const [studentId, setStudentId] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
+  const [portecvType, setPortecvType] = useState<"medium" | "premium">("medium");
   const [formData, setFormData] = useState<PortfolioData>(DEFAULT_PORTFOLIO);
 
   useEffect(() => {
@@ -58,7 +58,7 @@ const PorteCVEdit = () => {
 
   useEffect(() => {
     if (profile) {
-      setFormData(prev => ({
+      setFormData((prev) => ({
         ...prev,
         hero: {
           ...prev.hero,
@@ -77,7 +77,6 @@ const PorteCVEdit = () => {
     if (user && id) {
       fetchPorteCV();
     } else if (user && !id) {
-      // Si pas d'ID, rediriger vers la création
       navigate("/student/portecv/select");
     }
   }, [user, id]);
@@ -85,20 +84,20 @@ const PorteCVEdit = () => {
   const fetchPorteCV = async () => {
     try {
       setLoading(true);
-      
-      // Récupérer le PorteCV avec l'ID fourni
+
       const { data: portecv, error: portecvError } = await supabase
         .from("portecv")
-        .select(`
+        .select(
+          `
           *,
           students!inner(user_id)
-        `)
+        `
+        )
         .eq("id", id)
         .single();
 
       if (portecvError) throw portecvError;
 
-      // Vérifier que l'utilisateur est bien le propriétaire
       if (portecv.students.user_id !== user!.id) {
         toast({ title: "Accès non autorisé", description: "Vous ne pouvez pas modifier ce PorteCV", variant: "destructive" });
         navigate("/student/dashboard");
@@ -107,9 +106,9 @@ const PorteCVEdit = () => {
 
       setPortecvId(portecv.id);
       setStudentId(portecv.student_id);
+      setPortecvType(portecv.type || "medium");
 
-      // Mettre à jour les données de base avec toutes les infos du PorteCV
-      setFormData(prev => ({
+      setFormData((prev) => ({
         ...prev,
         hero: {
           ...prev.hero,
@@ -119,21 +118,20 @@ const PorteCVEdit = () => {
         },
       }));
 
-      // Marquer l'étape 1 comme complétée si on a des données
       if (portecv.title || portecv.summary) {
-        setCompletedSteps(prev => [...prev, 1]);
+        setCompletedSteps((prev) => [...prev, 1]);
       }
 
-      // Récupérer les langues
-      const { data: languages } = await supabase
-        .from("portecv_languages")
-        .select("*")
-        .eq("portecv_id", portecv.id);
-      
-      if (languages && languages.length > 0) {
-        setFormData(prev => ({
+      const [languagesRes, experiencesRes, skillsRes] = await Promise.all([
+        supabase.from("portecv_languages").select("*").eq("portecv_id", portecv.id),
+        supabase.from("portecv_experience").select("*").eq("portecv_id", portecv.id),
+        supabase.from("portecv_skills").select("*").eq("portecv_id", portecv.id),
+      ]);
+
+      if (languagesRes.data && languagesRes.data.length > 0) {
+        setFormData((prev) => ({
           ...prev,
-          languages: languages.map(l => ({
+          languages: languagesRes.data.map((l: any) => ({
             code: l.name.slice(0, 2).toLowerCase(),
             name: l.name,
             flag: getFlagForLanguage(l.name),
@@ -143,19 +141,13 @@ const PorteCVEdit = () => {
             isNative: l.level === "native",
           })),
         }));
-        setCompletedSteps(prev => [...prev, 2]);
+        setCompletedSteps((prev) => [...prev, 2]);
       }
 
-      // Récupérer les expériences
-      const { data: experiences } = await supabase
-        .from("portecv_experience")
-        .select("*")
-        .eq("portecv_id", portecv.id);
-      
-      if (experiences && experiences.length > 0) {
-        setFormData(prev => ({
+      if (experiencesRes.data && experiencesRes.data.length > 0) {
+        setFormData((prev) => ({
           ...prev,
-          experiences: experiences.map(exp => ({
+          experiences: experiencesRes.data.map((exp: any) => ({
             company: exp.company,
             position: exp.position,
             period: formatPeriod(exp.start_date, exp.end_date),
@@ -165,39 +157,26 @@ const PorteCVEdit = () => {
             result: "",
           })),
         }));
-        setCompletedSteps(prev => [...prev, 4]);
+        setCompletedSteps((prev) => [...prev, 4]);
       }
 
-      // Récupérer les compétences
-      const { data: skills } = await supabase
-        .from("portecv_skills")
-        .select("*")
-        .eq("portecv_id", portecv.id);
-      
-      if (skills && skills.length > 0) {
-        // Distribuer les compétences entre officeSuite et managementTools
-        const officeSuite = skills.slice(0, Math.floor(skills.length / 2)).map(s => ({
+      if (skillsRes.data && skillsRes.data.length > 0) {
+        const officeSuite = skillsRes.data.slice(0, Math.floor(skillsRes.data.length / 2)).map((s: any) => ({
           name: s.name,
           description: "",
           percentage: getPercentageFromLevel(s.level),
         }));
-        
-        const managementTools = skills.slice(Math.floor(skills.length / 2)).map(s => ({
+        const managementTools = skillsRes.data.slice(Math.floor(skillsRes.data.length / 2)).map((s: any) => ({
           name: s.name,
           description: "",
           percentage: getPercentageFromLevel(s.level),
         }));
-
-        setFormData(prev => ({
+        setFormData((prev) => ({
           ...prev,
-          digitalSkills: {
-            officeSuite,
-            managementTools,
-          },
+          digitalSkills: { officeSuite, managementTools },
         }));
-        setCompletedSteps(prev => [...prev, 3]);
+        setCompletedSteps((prev) => [...prev, 3]);
       }
-
     } catch (error) {
       console.error("Error fetching PorteCV:", error);
       toast({ title: "Erreur", description: "Impossible de charger le PorteCV", variant: "destructive" });
@@ -207,16 +186,15 @@ const PorteCVEdit = () => {
     }
   };
 
-  // Fonctions utilitaires
   const getFlagForLanguage = (language: string): string => {
     const flags: Record<string, string> = {
-      "Français": "🇫🇷",
-      "Anglais": "🇬🇧",
-      "Espagnol": "🇪🇸",
-      "Portugais": "🇵🇹",
-      "Allemand": "🇩🇪",
-      "Chinois": "🇨🇳",
-      "Arabe": "🇸🇦",
+      Français: "🇫🇷",
+      Anglais: "🇬🇧",
+      Espagnol: "🇪🇸",
+      Portugais: "🇵🇹",
+      Allemand: "🇩🇪",
+      Chinois: "🇨🇳",
+      Arabe: "🇸🇦",
     };
     return flags[language] || "🌐";
   };
@@ -231,30 +209,30 @@ const PorteCVEdit = () => {
 
   const getPercentageFromLevel = (level?: string): number => {
     const levels: Record<string, number> = {
-      "beginner": 40,
-      "intermediate": 60,
-      "advanced": 80,
-      "expert": 95,
+      beginner: 40,
+      intermediate: 60,
+      advanced: 80,
+      expert: 95,
     };
     return levels[level || "intermediate"] || 60;
   };
 
   const updateField = (field: string, value: unknown) => {
-    setFormData(prev => ({ ...prev, [field]: value }));
+    setFormData((prev) => ({ ...prev, [field]: value }));
   };
 
   const handleNext = () => {
     if (currentStep < 6) {
       if (!completedSteps.includes(currentStep)) {
-        setCompletedSteps(prev => [...prev, currentStep]);
+        setCompletedSteps((prev) => [...prev, currentStep]);
       }
-      setCurrentStep(prev => prev + 1);
+      setCurrentStep((prev) => prev + 1);
     }
   };
 
   const handleBack = () => {
     if (currentStep > 1) {
-      setCurrentStep(prev => prev - 1);
+      setCurrentStep((prev) => prev - 1);
     }
   };
 
@@ -279,10 +257,8 @@ const PorteCVEdit = () => {
       toast({ title: "Erreur", description: "PorteCV non trouvé", variant: "destructive" });
       return;
     }
-
     setIsSaving(true);
     try {
-      // Mettre à jour le PorteCV principal
       await supabase
         .from("portecv")
         .update({
@@ -292,11 +268,10 @@ const PorteCVEdit = () => {
         })
         .eq("id", portecvId);
 
-      // Mettre à jour les langues
       await supabase.from("portecv_languages").delete().eq("portecv_id", portecvId);
       if (formData.languages.length > 0) {
         await supabase.from("portecv_languages").insert(
-          formData.languages.map(lang => ({
+          formData.languages.map((lang) => ({
             portecv_id: portecvId,
             name: lang.name,
             level: lang.level,
@@ -304,11 +279,10 @@ const PorteCVEdit = () => {
         );
       }
 
-      // Mettre à jour les expériences
       await supabase.from("portecv_experience").delete().eq("portecv_id", portecvId);
       if (formData.experiences.length > 0) {
         await supabase.from("portecv_experience").insert(
-          formData.experiences.map(exp => ({
+          formData.experiences.map((exp) => ({
             portecv_id: portecvId,
             company: exp.company,
             position: exp.position,
@@ -318,7 +292,6 @@ const PorteCVEdit = () => {
         );
       }
 
-      // Mettre à jour les compétences
       await supabase.from("portecv_skills").delete().eq("portecv_id", portecvId);
       const allSkills = [
         ...formData.digitalSkills.officeSuite,
@@ -326,7 +299,7 @@ const PorteCVEdit = () => {
       ];
       if (allSkills.length > 0) {
         await supabase.from("portecv_skills").insert(
-          allSkills.map(skill => ({
+          allSkills.map((skill) => ({
             portecv_id: portecvId,
             name: skill.name,
             level: getLevelFromPercentage(skill.percentage),
@@ -351,20 +324,17 @@ const PorteCVEdit = () => {
   };
 
   const handlePublish = async () => {
-    // Validation des champs obligatoires
     if (!formData.hero.name || !formData.hero.title) {
-      toast({ 
-        title: "⚠️ Informations manquantes", 
+      toast({
+        title: "⚠️ Informations manquantes",
         description: "Veuillez renseigner votre nom et votre titre avant de publier",
-        variant: "destructive" 
+        variant: "destructive",
       });
       return;
     }
-
     setIsPublishing(true);
     try {
       await handleSave();
-      
       if (portecvId) {
         await supabase
           .from("portecv")
@@ -375,7 +345,6 @@ const PorteCVEdit = () => {
           })
           .eq("id", portecvId);
       }
-
       toast({ title: "🎉 PorteCV publié !", description: "Votre profil est maintenant visible publiquement" });
       navigate(`/portecv/${studentId}`);
     } catch (error) {
@@ -392,7 +361,7 @@ const PorteCVEdit = () => {
         return (
           <Step1HeroIdentity
             data={{ ...formData.hero, photoUrl: formData.hero.photoUrl || "" }}
-            onChange={(field, value) => setFormData(prev => ({ ...prev, hero: { ...prev.hero, [field]: value } }))}
+            onChange={(field, value) => setFormData((prev) => ({ ...prev, hero: { ...prev.hero, [field]: value } }))}
           />
         );
       case 2:
@@ -442,7 +411,6 @@ const PorteCVEdit = () => {
     }
   };
 
-  // Conversion pour le LivePreviewPanel
   const previewData: PreviewData = {
     hero: {
       name: formData.hero.name,
@@ -459,7 +427,7 @@ const PorteCVEdit = () => {
     video: formData.video,
     languages: formData.languages,
     digitalSkills: formData.digitalSkills,
-    experiences: formData.experiences.map(exp => ({
+    experiences: formData.experiences.map((exp) => ({
       company: exp.company,
       position: exp.position,
       period: exp.period,
@@ -468,7 +436,7 @@ const PorteCVEdit = () => {
       imageUrl: exp.imageUrl,
       description: exp.description,
     })),
-    documents: formData.documents.map(doc => ({
+    documents: formData.documents.map((doc) => ({
       title: doc.title,
       type: doc.type,
       badge: doc.badge,
@@ -505,7 +473,6 @@ const PorteCVEdit = () => {
     <div className="min-h-screen bg-background flex flex-col">
       <Header />
       <main className="flex-1 container mx-auto px-4 py-8">
-        {/* Bouton retour */}
         <div className="mb-4">
           <Button variant="ghost" onClick={() => navigate(-1)} className="gap-2">
             <ArrowLeft className="w-4 h-4" /> Retour
@@ -517,38 +484,29 @@ const PorteCVEdit = () => {
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.5 }}
         >
-          {/* Header avec progression - CORRIGÉ pour l'édition */}
           <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-6">
             <div>
               <h1 className="text-3xl font-display font-bold flex items-center gap-2">
-                Modifier mon PorteCV Premium <Sparkles className="w-6 h-6 text-accent" />
+                Modifier mon PorteCV {portecvType === "premium" ? "Premium" : "Medium"}{" "}
+                {portecvType === "premium" && <Sparkles className="w-6 h-6 text-accent" />}
               </h1>
-              <p className="text-muted-foreground">
-                Mettez à jour votre profil en 6 étapes
-              </p>
+              <p className="text-muted-foreground">Mettez à jour votre profil en 6 étapes</p>
             </div>
             <div className="flex items-center gap-3">
               <Badge variant="secondary" className="text-lg px-4 py-2">
                 {completionPercentage}% complété
               </Badge>
-              <Button
-                variant="outline"
-                onClick={handleSave}
-                disabled={isSaving}
-                className="gap-2"
-              >
+              <Button variant="outline" onClick={handleSave} disabled={isSaving} className="gap-2">
                 <Save className="w-4 h-4" />
                 {isSaving ? "Sauvegarde..." : "Enregistrer"}
               </Button>
             </div>
           </div>
 
-          {/* Barre de progression */}
           <div className="mb-6">
             <Progress value={completionPercentage} className="h-2" />
           </div>
 
-          {/* Progress mobile */}
           <WizardMobileProgress
             steps={steps}
             currentStep={currentStep}
@@ -556,9 +514,7 @@ const PorteCVEdit = () => {
             onStepClick={setCurrentStep}
           />
 
-          {/* Layout principal */}
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
-            {/* Sidebar - cachée sur mobile */}
             <div className="hidden lg:block lg:col-span-3">
               <WizardSidebar
                 steps={steps}
@@ -568,7 +524,6 @@ const PorteCVEdit = () => {
               />
             </div>
 
-            {/* Formulaire */}
             <div className="lg:col-span-5">
               <Card className="p-6 shadow-lg border-2 border-primary/10">
                 <AnimatePresence mode="wait">
@@ -583,18 +538,11 @@ const PorteCVEdit = () => {
                   </motion.div>
                 </AnimatePresence>
 
-                {/* Navigation */}
                 <div className="flex justify-between mt-8 pt-6 border-t">
-                  <Button
-                    variant="outline"
-                    onClick={handleBack}
-                    disabled={currentStep === 1}
-                    className="gap-2"
-                  >
+                  <Button variant="outline" onClick={handleBack} disabled={currentStep === 1} className="gap-2">
                     <ChevronLeft className="w-4 h-4" />
                     Retour
                   </Button>
-
                   {currentStep === steps.length ? (
                     <Button
                       onClick={handlePublish}
@@ -614,9 +562,13 @@ const PorteCVEdit = () => {
               </Card>
             </div>
 
-            {/* Live Preview - caché sur mobile/tablette */}
+            {/* Live Preview - conditionnel selon le type */}
             <div className="hidden lg:block lg:col-span-4">
-              <LivePreviewPanel data={previewData} />
+              {portecvType === "premium" ? (
+                <LivePreviewPanel data={previewData} />
+              ) : (
+                <MediumLivePreview data={previewData} />
+              )}
             </div>
           </div>
         </motion.div>

@@ -1,3 +1,4 @@
+// src/pages/CVTheque.tsx
 import { useState, useRef, useCallback, useEffect } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { Link, useNavigate } from "react-router-dom";
@@ -13,25 +14,44 @@ import { useCart } from "@/hooks/useCart";
 import { useToast } from "@/hooks/use-toast";
 import GlassIcon from "@/components/ui/GlassIcon";
 import {
-  Search, Filter, MapPin, Calendar, CheckCircle2, ChevronDown, X, RotateCcw,
-  Library, Heart, Play, Pause, Square, Volume2, Star, Award, Briefcase, Globe,
-  BarChart3, UserCheck, Eye, School, ShoppingCart
+  Search,
+  Filter,
+  MapPin,
+  Calendar,
+  CheckCircle2,
+  ChevronDown,
+  X,
+  RotateCcw,
+  Library,
+  Heart,
+  Play,
+  Pause,
+  Star,
+  Award,
+  Briefcase,
+  Globe,
+  BarChart3,
+  UserCheck,
+  Eye,
+  School,
+  ShoppingCart,
 } from "lucide-react";
 import { demoProfiles, DemoProfile as OriginalDemoProfile } from "@/data/demoProfiles";
 
-// Étendre le type DemoProfile pour inclure les propriétés optionnelles dont nous avons besoin
+// Prix unitaires selon le type de PorteCV
+const INDIVIDUAL_CV_PRICE_MEDIUM = 5000;
+const INDIVIDUAL_CV_PRICE_PREMIUM = 9000;
+
+// Étendre le type DemoProfile pour inclure les propriétés supplémentaires
 interface ExtendedDemoProfile extends OriginalDemoProfile {
   videoId?: string;
   ecole?: string;
+  portecvType: "premium" | "medium";
 }
 
-// Utiliser le type étendu
 const allProfiles = demoProfiles as ExtendedDemoProfile[];
 
-// Prix unitaire pour un CV sélectionné individuellement (en FCFA)
-const INDIVIDUAL_CV_PRICE = 5000;
-
-// Images de couverture
+// Images de couverture (exemple – adaptez selon vos besoins)
 const coverImages = [
   "https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=600&h=300&fit=crop",
   "https://images.unsplash.com/photo-1500648767791-00dcc994a43e?w=600&h=300&fit=crop",
@@ -46,17 +66,34 @@ const filiereOptions = ["Toutes", "Informatique", "Commerce", "Gestion", "Market
 const dispoOptions = ["Toutes", "Immédiate", "Stage", "Alternance", "CDI", "CDD"];
 const locOptions = ["Toutes", "Libreville", "Port-Gentil", "Franceville", "Oyem", "Moanda"];
 const ITEMS_PER_PAGE = 6;
-const diplomeOptions = ["Tous", ...new Set(allProfiles.map(p => p.diplome))];
+const diplomeOptions = ["Tous", ...new Set(allProfiles.map((p) => p.diplome))];
 
 const getFlagEmoji = (code: string) => {
   const flags: Record<string, string> = {
-    fr: "🇫🇷", en: "🇬🇧", es: "🇪🇸", de: "🇩🇪", it: "🇮🇹", pt: "🇵🇹", zh: "🇨🇳", ar: "🇸🇦", ru: "🇷🇺", ja: "🇯🇵",
+    fr: "🇫🇷",
+    en: "🇬🇧",
+    es: "🇪🇸",
+    de: "🇩🇪",
+    it: "🇮🇹",
+    pt: "🇵🇹",
+    zh: "🇨🇳",
+    ar: "🇸🇦",
+    ru: "🇷🇺",
+    ja: "🇯🇵",
   };
   return flags[code.toLowerCase()] || "🌐";
 };
 
-// ─── Comparison Modal (inchangé) ─────────────────────────────────────
-const ComparisonModal = ({ open, onClose, profiles }: { open: boolean; onClose: () => void; profiles: ExtendedDemoProfile[] }) => {
+// Composant de comparaison (inchangé)
+const ComparisonModal = ({
+  open,
+  onClose,
+  profiles,
+}: {
+  open: boolean;
+  onClose: () => void;
+  profiles: ExtendedDemoProfile[];
+}) => {
   const navigate = useNavigate();
   const { user } = useAuth();
   const { toast } = useToast();
@@ -77,8 +114,8 @@ const ComparisonModal = ({ open, onClose, profiles }: { open: boolean; onClose: 
     { label: "Localisation", icon: <MapPin className="w-4 h-4" />, get: (p: ExtendedDemoProfile) => p.localisation },
     { label: "Disponibilité", icon: <Calendar className="w-4 h-4" />, get: (p: ExtendedDemoProfile) => p.disponibilite },
     { label: "Score", icon: <Star className="w-4 h-4" />, get: (p: ExtendedDemoProfile) => `${p.score}%` },
-    { label: "Certifié", icon: <CheckCircle2 className="w-4 h-4" />, get: (p: ExtendedDemoProfile) => p.certifie ? "✅ Oui" : "❌ Non" },
-    { label: "Langues", icon: <Globe className="w-4 h-4" />, get: (p: ExtendedDemoProfile) => p.languages.map(l => `${l.name} (${l.level})`).join(", ") },
+    { label: "Certifié", icon: <CheckCircle2 className="w-4 h-4" />, get: (p: ExtendedDemoProfile) => (p.certifie ? "✅ Oui" : "❌ Non") },
+    { label: "Langues", icon: <Globe className="w-4 h-4" />, get: (p: ExtendedDemoProfile) => p.languages.map((l) => `${l.name} (${l.level})`).join(", ") },
     { label: "Domaines", icon: <Briefcase className="w-4 h-4" />, get: (p: ExtendedDemoProfile) => p.domaines.join(", ") },
     { label: "Expériences", icon: <UserCheck className="w-4 h-4" />, get: (p: ExtendedDemoProfile) => `${p.experiences.length} expérience(s)` },
   ];
@@ -94,7 +131,6 @@ const ComparisonModal = ({ open, onClose, profiles }: { open: boolean; onClose: 
         </DialogHeader>
         <ScrollArea className="max-h-[75vh]">
           <div className="p-6 pt-4">
-            {/* Profile headers */}
             <div className="grid gap-4" style={{ gridTemplateColumns: `180px repeat(${profiles.length}, 1fr)` }}>
               <div />
               {profiles.map((p, i) => (
@@ -112,13 +148,10 @@ const ComparisonModal = ({ open, onClose, profiles }: { open: boolean; onClose: 
                 </motion.div>
               ))}
             </div>
-            {/* Comparison rows */}
             <div className="mt-6 space-y-0">
               {criteriaRows.map((row, rowIdx) => {
-                const values = profiles.map(p => row.get(p));
-                const bestIdx = row.label === "Score" && values.length > 0
-                  ? values.indexOf(values.reduce((a, b) => (parseInt(a) > parseInt(b) ? a : b)))
-                  : -1;
+                const values = profiles.map((p) => row.get(p));
+                const bestIdx = row.label === "Score" && values.length > 0 ? values.indexOf(values.reduce((a, b) => (parseInt(a) > parseInt(b) ? a : b))) : -1;
                 return (
                   <motion.div
                     key={row.label}
@@ -128,9 +161,7 @@ const ComparisonModal = ({ open, onClose, profiles }: { open: boolean; onClose: 
                     className={`grid gap-4 py-3 px-3 rounded-lg ${rowIdx % 2 === 0 ? "bg-muted/30" : ""}`}
                     style={{ gridTemplateColumns: `180px repeat(${profiles.length}, 1fr)` }}
                   >
-                    <div className="flex items-center gap-2 text-sm font-medium text-muted-foreground">
-                      {row.icon}{row.label}
-                    </div>
+                    <div className="flex items-center gap-2 text-sm font-medium text-muted-foreground">{row.icon}{row.label}</div>
                     {values.map((val, colIdx) => (
                       <div key={colIdx} className={`text-sm text-center ${bestIdx === colIdx ? "font-bold text-primary" : "text-foreground"}`}>
                         {val}
@@ -141,7 +172,6 @@ const ComparisonModal = ({ open, onClose, profiles }: { open: boolean; onClose: 
                 );
               })}
             </div>
-            {/* Score visualization */}
             <div className="mt-6 p-4 rounded-xl bg-muted/30 border border-border">
               <p className="text-sm font-semibold text-foreground mb-3 flex items-center gap-2">
                 <Star className="w-4 h-4 text-accent" /> Score global
@@ -159,7 +189,7 @@ const ComparisonModal = ({ open, onClose, profiles }: { open: boolean; onClose: 
               </div>
             </div>
             <div className="flex gap-3 mt-6 justify-end">
-              {profiles.map(p => (
+              {profiles.map((p) => (
                 <Button key={p.id} variant="outline" size="sm" className="rounded-full gap-1 text-xs" onClick={() => handleViewProfile(p.id)}>
                   Voir {p.name.split(" ")[0]}
                 </Button>
@@ -172,7 +202,7 @@ const ComparisonModal = ({ open, onClose, profiles }: { open: boolean; onClose: 
   );
 };
 
-// ─── Main Component ───────────────────────────────────────────────────
+// Composant principal
 const CVTheque = () => {
   const { user, primaryRole } = useAuth();
   const navigate = useNavigate();
@@ -196,6 +226,7 @@ const CVTheque = () => {
 
   // Individual CV selection for cart
   const [selectedCvIds, setSelectedCvIds] = useState<Set<string>>(new Set());
+  const [selectedCvTypes, setSelectedCvTypes] = useState<Record<string, "medium" | "premium">>({});
 
   // Audio playback state
   const [playingLanguage, setPlayingLanguage] = useState<{ profileId: string; langCode: string } | null>(null);
@@ -242,19 +273,28 @@ const CVTheque = () => {
 
   const handleLoadMore = () => {
     setIsLoading(true);
-    setTimeout(() => { setDisplayCount(prev => prev + ITEMS_PER_PAGE); setIsLoading(false); }, 800);
+    setTimeout(() => {
+      setDisplayCount((prev) => prev + ITEMS_PER_PAGE);
+      setIsLoading(false);
+    }, 800);
   };
 
   const handleToggleFavorite = (profile: ExtendedDemoProfile, e: React.MouseEvent) => {
     e.preventDefault();
     e.stopPropagation();
-    if (!user) { toast({ title: "Connexion requise", description: "Connectez-vous pour ajouter des profils aux favoris", variant: "destructive" }); return; }
-    if (!isRecruiter) { toast({ title: "Action réservée", description: "Seuls les recruteurs peuvent ajouter des profils aux favoris", variant: "destructive" }); return; }
+    if (!user) {
+      toast({ title: "Connexion requise", description: "Connectez-vous pour ajouter des profils aux favoris", variant: "destructive" });
+      return;
+    }
+    if (!isRecruiter) {
+      toast({ title: "Action réservée", description: "Seuls les recruteurs peuvent ajouter des profils aux favoris", variant: "destructive" });
+      return;
+    }
     toggleSave(profile.id, { title: profile.name, company: profile.diplome, location: profile.localisation, contractType: profile.disponibilite, salary: "À discuter" });
   };
 
   const toggleSelect = (id: string) => {
-    setSelectedIds(prev => {
+    setSelectedIds((prev) => {
       const next = new Set(prev);
       if (next.has(id)) next.delete(id);
       else {
@@ -268,17 +308,18 @@ const CVTheque = () => {
     });
   };
 
-  const toggleSelectForCart = (id: string) => {
+  const toggleSelectForCart = (id: string, type: "medium" | "premium") => {
     if (!isRecruiter) {
       toast({ title: "Action réservée", description: "Seuls les recruteurs peuvent sélectionner des profils", variant: "destructive" });
       return;
     }
-    setSelectedCvIds(prev => {
+    setSelectedCvIds((prev) => {
       const next = new Set(prev);
       if (next.has(id)) next.delete(id);
       else next.add(id);
       return next;
     });
+    setSelectedCvTypes((prev) => ({ ...prev, [id]: type }));
   };
 
   const handleAddSelectedToCart = () => {
@@ -293,32 +334,26 @@ const CVTheque = () => {
     }
     if (selectedCvIds.size === 0) return;
 
-    // Ajouter chaque profil sélectionné au panier
-    let success = true;
-    selectedCvIds.forEach(id => {
-      const profile = allProfiles.find(p => p.id === id);
+    let totalPrice = 0;
+    selectedCvIds.forEach((id) => {
+      const profile = allProfiles.find((p) => p.id === id);
       if (profile) {
-        addToCart("cv_single", profile.name, INDIVIDUAL_CV_PRICE);
-      } else {
-        success = false;
+        const type = selectedCvTypes[id] || profile.portecvType;
+        const price = type === "premium" ? INDIVIDUAL_CV_PRICE_PREMIUM : INDIVIDUAL_CV_PRICE_MEDIUM;
+        addToCart("cv", profile.name, price, 1, type);
+        totalPrice += price;
       }
     });
-    if (success) {
-      toast({
-        title: "Ajouté au panier",
-        description: `${selectedCvIds.size} CV ont été ajoutés à votre panier.`,
-      });
-      setSelectedCvIds(new Set());
-    } else {
-      toast({
-        title: "Erreur",
-        description: "Certains profils n'ont pas pu être ajoutés.",
-        variant: "destructive",
-      });
-    }
+
+    toast({
+      title: "Ajouté au panier",
+      description: `${selectedCvIds.size} CV ont été ajoutés à votre panier. Total : ${totalPrice.toLocaleString("fr-FR")} FCFA`,
+    });
+    setSelectedCvIds(new Set());
+    setSelectedCvTypes({});
   };
 
-  const selectedProfiles = allProfiles.filter(p => selectedIds.has(p.id));
+  const selectedProfiles = allProfiles.filter((p) => selectedIds.has(p.id));
   const handleLaunchComparison = () => {
     if (selectedIds.size < 2) {
       toast({ title: "Sélection insuffisante", description: "Sélectionnez au moins 2 profils pour comparer", variant: "destructive" });
@@ -329,7 +364,7 @@ const CVTheque = () => {
 
   const getLevelCount = (level: string) => {
     if (level === "Tous") return allProfiles.length;
-    return allProfiles.filter(p => p.level === level).length;
+    return allProfiles.filter((p) => p.level === level).length;
   };
 
   // Audio
@@ -346,7 +381,7 @@ const CVTheque = () => {
     stopSpeech();
     const text = `Bonjour, je m'appelle ${profile.name}. Je parle ${lang.name} au niveau ${lang.level}.`;
     const utterance = new SpeechSynthesisUtterance(text);
-    utterance.lang = lang.code === 'fr' ? 'fr-FR' : lang.code === 'en' ? 'en-US' : lang.code === 'es' ? 'es-ES' : 'fr-FR';
+    utterance.lang = lang.code === "fr" ? "fr-FR" : lang.code === "en" ? "en-US" : lang.code === "es" ? "es-ES" : "fr-FR";
     utterance.rate = 0.9;
     utterance.onend = () => setPlayingLanguage(null);
     utterance.onerror = () => setPlayingLanguage(null);
@@ -369,7 +404,10 @@ const CVTheque = () => {
             {niveauTabs.map((tab) => (
               <button
                 key={tab}
-                onClick={() => { setNiveau(tab); setDisplayCount(ITEMS_PER_PAGE); }}
+                onClick={() => {
+                  setNiveau(tab);
+                  setDisplayCount(ITEMS_PER_PAGE);
+                }}
                 className={`flex items-center gap-2 px-4 py-2 rounded-full text-sm font-medium whitespace-nowrap border transition-all ${
                   niveau === tab ? "bg-accent text-accent-foreground border-accent shadow-sm" : "bg-card text-foreground border-border hover:bg-muted"
                 }`}
@@ -434,7 +472,11 @@ const CVTheque = () => {
                           onChange={(e) => f.setter(e.target.value)}
                           className="w-full h-10 px-3 rounded-xl border border-border bg-background text-foreground text-sm focus:outline-none focus:ring-2 focus:ring-primary/30 appearance-none cursor-pointer"
                         >
-                          {f.options.map((o) => <option key={o} value={o}>{o}</option>)}
+                          {f.options.map((o) => (
+                            <option key={o} value={o}>
+                              {o}
+                            </option>
+                          ))}
                         </select>
                       </div>
                     ))}
@@ -443,7 +485,9 @@ const CVTheque = () => {
                     <button onClick={resetFilters} className="text-sm text-muted-foreground hover:text-foreground flex items-center gap-1.5">
                       <RotateCcw className="w-3.5 h-3.5" /> Réinitialiser
                     </button>
-                    <Button size="sm" className="rounded-full px-5" onClick={() => setShowFilters(false)}>Appliquer</Button>
+                    <Button size="sm" className="rounded-full px-5" onClick={() => setShowFilters(false)}>
+                      Appliquer
+                    </Button>
                   </div>
                 </motion.div>
               )}
@@ -456,13 +500,17 @@ const CVTheque = () => {
           <div className="container mx-auto px-4 mt-4">
             <div className="flex items-center justify-between bg-card rounded-xl p-3 shadow-sm border border-border">
               <div className="flex items-center gap-2">
-                <Heart className={`w-4 h-4 ${favoriteCount > 0 ? 'fill-accent text-accent' : 'text-muted-foreground'}`} />
+                <Heart className={`w-4 h-4 ${favoriteCount > 0 ? "fill-accent text-accent" : "text-muted-foreground"}`} />
                 <span className="text-sm font-medium">Mes favoris</span>
               </div>
               <Link to="/recruiter/favoris">
                 <Button variant="outline" size="sm" className="gap-2 rounded-full text-xs">
                   Voir mes favoris
-                  {favoriteCount > 0 && <Badge variant="secondary" className="ml-1 bg-accent text-white text-xs">{favoriteCount}</Badge>}
+                  {favoriteCount > 0 && (
+                    <Badge variant="secondary" className="ml-1 bg-accent text-white text-xs">
+                      {favoriteCount}
+                    </Badge>
+                  )}
                 </Button>
               </Link>
             </div>
@@ -489,7 +537,9 @@ const CVTheque = () => {
               <Library className="w-16 h-16 mx-auto mb-4 text-muted-foreground/50" />
               <h3 className="text-xl font-semibold mb-2">Aucun profil trouvé</h3>
               <p className="text-muted-foreground mb-4">Aucun profil ne correspond à vos critères.</p>
-              <Button onClick={resetFilters} variant="outline">Réinitialiser les filtres</Button>
+              <Button onClick={resetFilters} variant="outline">
+                Réinitialiser les filtres
+              </Button>
             </div>
           ) : (
             <>
@@ -497,6 +547,7 @@ const CVTheque = () => {
                 {displayedProfiles.map((p, i) => {
                   const isSelected = selectedIds.has(p.id);
                   const isSelectedForCart = selectedCvIds.has(p.id);
+                  const profileType = p.portecvType;
                   return (
                     <motion.div
                       key={p.id}
@@ -523,7 +574,7 @@ const CVTheque = () => {
                       {isRecruiter && (
                         <div className="absolute top-3 right-12 z-20">
                           <button
-                            onClick={() => toggleSelectForCart(p.id)}
+                            onClick={() => toggleSelectForCart(p.id, profileType)}
                             className={`w-7 h-7 rounded-lg flex items-center justify-center transition-all border-2 ${
                               isSelectedForCart
                                 ? "bg-accent border-accent text-accent-foreground shadow-md"
@@ -547,12 +598,18 @@ const CVTheque = () => {
                         </button>
                       )}
 
-                      <div className={`bg-card rounded-2xl shadow-md hover:shadow-xl transition-all border-2 overflow-hidden ${
-                        isSelected ? "border-accent ring-2 ring-accent/20" : "border-border"
-                      }`}>
+                      <div
+                        className={`bg-card rounded-2xl shadow-md hover:shadow-xl transition-all border-2 overflow-hidden ${
+                          isSelected ? "border-accent ring-2 ring-accent/20" : "border-border"
+                        }`}
+                      >
                         {/* Section Vidéo */}
                         <div className="relative aspect-video bg-muted overflow-hidden group/video">
-                          <img src={coverImages[i % coverImages.length]} alt="Cover" className="w-full h-full object-cover transition-transform group-hover/video:scale-105 duration-500" />
+                          <img
+                            src={coverImages[i % coverImages.length]}
+                            alt="Cover"
+                            className="w-full h-full object-cover transition-transform group-hover/video:scale-105 duration-500"
+                          />
                           <div className="absolute inset-0 bg-gradient-to-t from-black/40 to-transparent" />
                           <div className="absolute inset-0 flex items-center justify-center">
                             <div className="w-12 h-12 bg-accent rounded-full flex items-center justify-center shadow-lg hover:scale-110 transition-transform cursor-pointer">
@@ -561,7 +618,7 @@ const CVTheque = () => {
                           </div>
                           <iframe
                             className="absolute inset-0 w-full h-full opacity-0 group-hover/video:opacity-100 transition-opacity pointer-events-none group-hover/video:pointer-events-auto"
-                            src={`https://www.youtube.com/embed/${p.videoId || 'dQw4w9WgXcQ'}`}
+                            src={`https://www.youtube.com/embed/${p.videoId || "dQw4w9WgXcQ"}`}
                             title="Présentation vidéo"
                             allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
                             allowFullScreen
@@ -584,11 +641,22 @@ const CVTheque = () => {
                                 </div>
                               )}
                             </div>
-                            {p.certifie && (
-                              <Badge className="bg-accent text-accent-foreground border-0 text-[10px] px-2 py-0.5 rounded-full shrink-0 shadow-sm">
-                                <CheckCircle2 className="w-3 h-3 mr-1" /> Certifié
+                            <div className="flex flex-col items-end gap-1">
+                              {p.certifie && (
+                                <Badge className="bg-accent text-accent-foreground border-0 text-[10px] px-2 py-0.5 rounded-full shadow-sm">
+                                  <CheckCircle2 className="w-3 h-3 mr-1" /> Certifié
+                                </Badge>
+                              )}
+                              <Badge
+                                className={`text-[10px] px-2 py-0.5 rounded-full ${
+                                  profileType === "premium"
+                                    ? "bg-amber-500/20 text-amber-700"
+                                    : "bg-blue-500/20 text-blue-700"
+                                }`}
+                              >
+                                {profileType === "premium" ? "Premium" : "Medium"}
                               </Badge>
-                            )}
+                            </div>
                           </div>
 
                           {/* Section Langues */}
@@ -605,7 +673,10 @@ const CVTheque = () => {
                                       <span>{getFlagEmoji(lang.code)}</span>
                                       <span className="text-foreground">{lang.code}</span>
                                       <span className="text-muted-foreground text-[10px]">{lang.level}</span>
-                                      <button onClick={() => playLanguage(p, lang)} className="ml-1 p-0.5 rounded-full hover:bg-accent/10 transition-colors">
+                                      <button
+                                        onClick={() => playLanguage(p, lang)}
+                                        className="ml-1 p-0.5 rounded-full hover:bg-accent/10 transition-colors"
+                                      >
                                         {isPlaying ? <Pause className="w-3 h-3 text-accent" /> : <Play className="w-3 h-3 text-accent" />}
                                       </button>
                                     </div>
@@ -625,7 +696,9 @@ const CVTheque = () => {
                                 {p.experiences.slice(0, 2).map((exp, idx) => (
                                   <div key={idx} className="bg-muted/30 p-2 rounded-lg border border-border">
                                     <p className="text-xs font-medium text-foreground">{exp.company}</p>
-                                    <p className="text-[10px] text-muted-foreground">{exp.role} — {exp.period}</p>
+                                    <p className="text-[10px] text-muted-foreground">
+                                      {exp.role} — {exp.period}
+                                    </p>
                                     {exp.result && (
                                       <span className="text-[10px] text-emerald-600 dark:text-emerald-400 font-medium">{exp.result}</span>
                                     )}
@@ -637,14 +710,21 @@ const CVTheque = () => {
 
                           {/* Score et bouton Voir */}
                           <div className="flex items-center justify-between mt-3 pt-3 border-t border-border">
-                            <span className={`text-sm font-bold px-3 py-1 rounded-full ${
-                              p.score >= 90 ? "bg-emerald-100 text-emerald-700 dark:bg-emerald-900/30 dark:text-emerald-400" :
-                              p.score >= 80 ? "bg-blue-100 text-blue-700 dark:bg-blue-900/30 dark:text-blue-400" :
-                              "bg-amber-100 text-amber-700 dark:bg-amber-900/30 dark:text-amber-400"
-                            }`}>
+                            <span
+                              className={`text-sm font-bold px-3 py-1 rounded-full ${
+                                p.score >= 90
+                                  ? "bg-emerald-100 text-emerald-700 dark:bg-emerald-900/30 dark:text-emerald-400"
+                                  : p.score >= 80
+                                  ? "bg-blue-100 text-blue-700 dark:bg-blue-900/30 dark:text-blue-400"
+                                  : "bg-amber-100 text-amber-700 dark:bg-amber-900/30 dark:text-amber-400"
+                              }`}
+                            >
                               {p.score}%
                             </span>
-                            <button onClick={() => handleViewProfile(p.id)} className="px-4 py-2 rounded-full bg-primary text-primary-foreground text-xs font-medium hover:bg-primary/90 transition-colors flex items-center gap-1.5 shadow-sm">
+                            <button
+                              onClick={() => handleViewProfile(p.id)}
+                              className="px-4 py-2 rounded-full bg-primary text-primary-foreground text-xs font-medium hover:bg-primary/90 transition-colors flex items-center gap-1.5 shadow-sm"
+                            >
                               <Eye className="w-3.5 h-3.5" /> Voir PorteCV
                             </button>
                           </div>
@@ -666,14 +746,22 @@ const CVTheque = () => {
                   <motion.button
                     onClick={handleLaunchComparison}
                     className={`flex items-center gap-2 px-6 py-3 rounded-full shadow-xl font-medium text-sm transition-all ${
-                      selectedIds.size >= 2 ? "bg-primary text-primary-foreground hover:shadow-2xl hover:scale-105" : "bg-accent text-accent-foreground hover:shadow-2xl hover:scale-105"
+                      selectedIds.size >= 2
+                        ? "bg-primary text-primary-foreground hover:shadow-2xl hover:scale-105"
+                        : "bg-accent text-accent-foreground hover:shadow-2xl hover:scale-105"
                     }`}
                     whileHover={{ scale: 1.05 }}
                     whileTap={{ scale: 0.95 }}
                   >
                     <BarChart3 className="w-4 h-4" />
-                    {selectedIds.size >= 2 ? `Comparer ${selectedIds.size} profils` : selectedIds.size === 1 ? "Sélectionnez 1 profil de plus" : "⭐ Sélectionnez des profils à comparer"}
-                    {selectedIds.size > 0 && <Badge className="bg-white/20 text-inherit border-0 ml-1">{selectedIds.size}/4</Badge>}
+                    {selectedIds.size >= 2
+                      ? `Comparer ${selectedIds.size} profils`
+                      : selectedIds.size === 1
+                      ? "Sélectionnez 1 profil de plus"
+                      : "⭐ Sélectionnez des profils à comparer"}
+                    {selectedIds.size > 0 && (
+                      <Badge className="bg-white/20 text-inherit border-0 ml-1">{selectedIds.size}/4</Badge>
+                    )}
                   </motion.button>
                 </motion.div>
               </AnimatePresence>
@@ -693,7 +781,7 @@ const CVTheque = () => {
                       className="bg-accent hover:bg-accent/90 text-accent-foreground shadow-xl font-medium gap-2 px-6 py-3 rounded-full"
                     >
                       <ShoppingCart className="w-4 h-4" />
-                      Ajouter {selectedCvIds.size} CV au panier ({selectedCvIds.size * INDIVIDUAL_CV_PRICE} FCFA)
+                      Ajouter {selectedCvIds.size} CV au panier
                     </Button>
                   </motion.div>
                 </AnimatePresence>
@@ -703,7 +791,13 @@ const CVTheque = () => {
               {hasMore && (
                 <div className="text-center mt-8 mb-16">
                   <Button onClick={handleLoadMore} disabled={isLoading} variant="outline" className="px-8 py-5 rounded-full font-medium">
-                    {isLoading ? <><span className="animate-spin mr-2">⏳</span>Chargement...</> : <>Charger plus de profils ({filtered.length - displayedProfiles.length} restants)</>}
+                    {isLoading ? (
+                      <>
+                        <span className="animate-spin mr-2">⏳</span>Chargement...
+                      </>
+                    ) : (
+                      <>Charger plus de profils ({filtered.length - displayedProfiles.length} restants)</>
+                    )}
                   </Button>
                 </div>
               )}
@@ -712,7 +806,6 @@ const CVTheque = () => {
         </div>
       </main>
       <Footer />
-
       <ComparisonModal open={showComparison} onClose={() => setShowComparison(false)} profiles={selectedProfiles} />
     </div>
   );
