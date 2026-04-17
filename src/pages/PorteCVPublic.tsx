@@ -37,6 +37,8 @@ interface PorteCVData {
       projects: number;
       experience: string;
     };
+    schoolLogoUrl?: string;
+    schoolName?: string;
   };
   video: {
     videoUrl?: string;
@@ -160,6 +162,8 @@ const PorteCVPublic = () => {
                 projects: demoProfile.experiences.length + 1,
                 experience: `${demoProfile.experiences.length * 6}+ mois`,
               },
+              schoolLogoUrl: "https://images.unsplash.com/photo-1562774053-701939374585?w=100&h=100&fit=crop",
+              schoolName: demoProfile.certifie ? "Université Omar Bongo" : undefined,
             },
             video: {
               videoTitle: "Ma présentation en vidéo",
@@ -248,7 +252,7 @@ const PorteCVPublic = () => {
           .from("portecv")
           .select(`
             *,
-            students!inner(id, user_id, field_of_study, level)
+            students!inner(id, user_id, field_of_study, level, school_id)
           `)
           .eq("id", studentId)
           .eq("is_public", true)
@@ -260,7 +264,7 @@ const PorteCVPublic = () => {
             .from("portecv")
             .select(`
               *,
-              students!inner(id, user_id, field_of_study, level)
+              students!inner(id, user_id, field_of_study, level, school_id)
             `)
             .eq("student_id", studentId)
             .eq("is_public", true)
@@ -303,13 +307,26 @@ const PorteCVPublic = () => {
         supabase.from("portecv_skills").select("*").eq("portecv_id", portecvData.id),
       ]);
 
-      // Fetch certification
+      // Fetch certification and school info
       const { data: certData } = await supabase
         .from("certifications")
-        .select("*, schools(name)")
+        .select("*, schools(name, logo_url)")
         .eq("portecv_id", portecvData.id)
         .eq("status", "certified")
         .limit(1);
+
+      // Fetch school info if student has a school
+      let schoolLogoUrl: string | undefined;
+      let schoolName: string | undefined;
+      if (portecvData.students?.school_id) {
+        const { data: schoolData } = await supabase
+          .from("schools")
+          .select("name, logo_url")
+          .eq("id", portecvData.students.school_id)
+          .single();
+        schoolLogoUrl = schoolData?.logo_url || undefined;
+        schoolName = schoolData?.name || undefined;
+      }
 
       const fullName = `${profileData?.first_name || ""} ${profileData?.last_name || ""}`.trim();
       const initials = `${(profileData?.first_name || "")[0] || ""}${(profileData?.last_name || "")[0] || ""}`.toUpperCase();
@@ -350,6 +367,8 @@ const PorteCVPublic = () => {
             projects: Math.max(skillCount, 1),
             experience: `${experiences.length}+ mois`,
           },
+          schoolLogoUrl,
+          schoolName,
         },
         video: {
           videoTitle: "Ma présentation en vidéo",
@@ -428,8 +447,8 @@ const PorteCVPublic = () => {
     setShowLoading(false);
   }, []);
 
-  if (loading) {
-    return <LoadingScreen onLoadingComplete={() => {}} />;
+  if (loading && !data) {
+    return null; // Don't show a second loading screen - AnimatePresence handles it
   }
 
   if (!data) {
@@ -461,7 +480,7 @@ const PorteCVPublic = () => {
       </AnimatePresence>
       
       {/* Header modifié */}
-      <header className="sticky top-0 z-50 bg-gradient-to-r from-blue-900/90 to-indigo-900/90 backdrop-blur-sm border-b border-white/20">
+      <header className="sticky top-0 z-50 bg-gradient-to-r from-[hsl(215,28%,17%)/0.95] via-[hsl(215,25%,22%)/0.95] to-[hsl(215,28%,17%)/0.95] backdrop-blur-md border-b border-white/10">
         <div className="container mx-auto px-4 py-3">
           <div className="flex items-center justify-between">
             <Link to="/dashboard" className="flex items-center gap-2 text-white/90 hover:text-white transition-colors">

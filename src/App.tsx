@@ -44,7 +44,9 @@ import Applications from "./pages/dashboard/Applications";
 
 // Pages étudiant
 import PorteCVEntryScreen from "./pages/student/PorteCVEntryScreen";
+import PorteCVSelect from "./pages/student/PorteCVSelect";
 import PorteCVCreate from "./pages/student/PorteCVCreate";
+import PorteCVCreateMedium from "./pages/student/PorteCVCreateMedium";
 import PorteCVSuccess from "./pages/student/PorteCVSuccess";
 import PorteCVEdit from "./pages/student/PorteCVEdit";
 import PortecvPreview from "./pages/student/PortecvPreview";
@@ -52,6 +54,7 @@ import CertificationRequest from "./pages/student/CertificationRequest";
 import StudentCertifications from "./pages/student/StudentCertifications";
 import StudentSettings from "./pages/student/StudentSettings";
 import PublierAnnonce from "./pages/PublierAnnonce";
+import ContactCommercial from "./pages/ContactCommercial";
 
 // Pages espace-ecole (privé avec layout)
 import SchoolLayout from "./components/layout/SchoolLayout";
@@ -114,6 +117,7 @@ const App = () => (
             
             <Route path="/portecv/:studentId" element={<PorteCVPublic />} />
             <Route path="/espace-recruteur" element={<EspaceRecruteur />} />
+            <Route path="/contact-commercial" element={<ContactCommercial />} />
             <Route path="/news" element={<News />} />
 
             {/* ═══════ Dashboard unifié (redirige selon rôle) ═══════ */}
@@ -138,7 +142,9 @@ const App = () => (
 
             {/* ═══════ Routes étudiant protégées ═══════ */}
             <Route path="/student/portecv" element={<RequireAuth><RequireRole allowedRoles={["student"]}><PorteCVEntryScreen /></RequireRole></RequireAuth>} />
+            <Route path="/student/portecv/select" element={<RequireAuth><RequireRole allowedRoles={["student"]}><PorteCVSelect /></RequireRole></RequireAuth>} />
             <Route path="/student/portecv/create" element={<RequireAuth><RequireRole allowedRoles={["student"]}><PorteCVCreate /></RequireRole></RequireAuth>} />
+            <Route path="/student/portecv/create-medium" element={<RequireAuth><RequireRole allowedRoles={["student"]}><PorteCVCreateMedium /></RequireRole></RequireAuth>} />
             <Route path="/student/portecv/success/:id" element={<RequireAuth><RequireRole allowedRoles={["student"]}><PorteCVSuccess /></RequireRole></RequireAuth>} />
             <Route path="/portecv/edit" element={<RequireAuth><RequireRole allowedRoles={["student"]}><PorteCVEdit /></RequireRole></RequireAuth>} />
             <Route path="/portecv/edit/:id" element={<RequireAuth><RequireRole allowedRoles={["student"]}><PorteCVEdit /></RequireRole></RequireAuth>} />

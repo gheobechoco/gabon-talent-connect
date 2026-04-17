@@ -3,6 +3,7 @@ import { Button } from "@/components/ui/button";
 import { Menu, X, User, Building2, GraduationCap, LogOut, ShoppingCart } from "lucide-react";
 import { Link, useNavigate } from "react-router-dom";
 import { useAuth } from "@/contexts/AuthContext";
+import { useLanguage } from "@/contexts/LanguageContext";
 import { useCart } from "@/hooks/useCart";
 import { Badge } from "@/components/ui/badge";
 import { NotificationBell } from "@/components/notifications/NotificationBell";
@@ -13,6 +14,7 @@ const Header = () => {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const [isScrolled, setIsScrolled] = useState(false);
   const { user, profile, primaryRole, signOut } = useAuth();
+  const { t } = useLanguage();
   const { itemCount } = useCart();
   const navigate = useNavigate();
 
@@ -25,41 +27,41 @@ const Header = () => {
   }, []);
 
   const getNavLinks = () => {
-    const base = [{ label: "Accueil", href: "/" }];
+    const base = [{ label: t("nav.home"), href: "/" }];
 
     if (!user) {
       return [
         ...base,
-        { label: "Offres d'emploi", href: "/jobs" },
-        { label: "CVthèque", href: "/cvtheque" },
-        { label: "Écoles partenaires", href: "/ecoles-partenaires" },
+        { label: t("nav.jobs"), href: "/jobs" },
+        { label: t("nav.cvtheque"), href: "/cvtheque" },
+        { label: t("nav.schools"), href: "/ecoles-partenaires" },
       ];
     }
 
     if (primaryRole === "student") {
       return [
         ...base,
-        { label: "Offres d'emploi", href: "/jobs" },
-        { label: "Mon PorteCV", href: "/student/portecv" },
-        { label: "Mes candidatures", href: "/dashboard/applications" },
+        { label: t("nav.jobs"), href: "/jobs" },
+        { label: t("nav.myportecv"), href: "/student/portecv" },
+        { label: t("nav.applications"), href: "/dashboard/applications" },
       ];
     }
 
     if (primaryRole === "recruiter") {
       return [
         ...base,
-        { label: "CVthèque", href: "/cvtheque" },
-        { label: "Top 25", href: "/recruiter/top25" },
-        { label: "Publier une offre", href: "/recruiter/post-job" },
+        { label: t("nav.cvtheque"), href: "/cvtheque" },
+        { label: t("nav.top25"), href: "/recruiter/top25" },
+        { label: t("nav.postjob"), href: "/recruiter/post-job" },
       ];
     }
 
     if (primaryRole === "school") {
       return [
         ...base,
-        { label: "Mes étudiants", href: "/espace-ecole/etudiants" },
-        { label: "Certifications", href: "/espace-ecole/certifications" },
-        { label: "Statistiques", href: "/espace-ecole/statistiques" },
+        { label: t("nav.students"), href: "/espace-ecole/etudiants" },
+        { label: t("nav.certifications"), href: "/espace-ecole/certifications" },
+        { label: t("nav.statistics"), href: "/espace-ecole/statistiques" },
       ];
     }
 
@@ -131,12 +133,12 @@ const Header = () => {
                     {primaryRole === "student" && <User className="w-4 h-4" />}
                     {primaryRole === "recruiter" && <Building2 className="w-4 h-4" />}
                     {primaryRole === "school" && <GraduationCap className="w-4 h-4" />}
-                    {profile?.first_name || "Mon espace"}
+                    {profile?.first_name || t("auth.myspace")}
                   </Button>
                 </Link>
                 <Button variant="ghost" size="sm" onClick={handleSignOut} className="gap-2">
                   <LogOut className="w-4 h-4" />
-                  Déconnexion
+                  {t("header.signout")}
                 </Button>
               </>
             ) : (
@@ -144,15 +146,14 @@ const Header = () => {
                 <Link to="/espace-ecole">
                   <Button variant="ghost" size="sm" className="gap-2">
                     <GraduationCap className="w-4 h-4" />
-                    Espace École
+                    {t("header.school_space")}
                   </Button>
                 </Link>
                 <Link to="/auth">
                   <Button variant="ghost" size="sm">
-                    Se connecter
+                    {t("header.signin")}
                   </Button>
                 </Link>
-                {/* Le bouton "Créer mon PorteCV" a été supprimé */}
               </>
             )}
           </div>
@@ -182,27 +183,30 @@ const Header = () => {
                 </Link>
               ))}
             </nav>
+            <div className="flex items-center gap-2 px-4 mb-4">
+              <ThemeToggle />
+              <LanguageToggle />
+            </div>
             <div className="flex flex-col gap-2 px-4">
               {user ? (
                 <>
                   <Link to={primaryRole === "recruiter" ? "/recruiter/dashboard" : primaryRole === "school" ? "/espace-ecole" : "/student/dashboard"} onClick={() => setIsMenuOpen(false)}>
                     <Button variant="outline" className="w-full justify-center gap-2">
-                      Mon tableau de bord
+                      {t("dashboard.mydashboard")}
                     </Button>
                   </Link>
                   <Button variant="ghost" className="w-full justify-center gap-2" onClick={handleSignOut}>
                     <LogOut className="w-4 h-4" />
-                    Déconnexion
+                    {t("header.signout")}
                   </Button>
                 </>
               ) : (
                 <>
                   <Link to="/auth" onClick={() => setIsMenuOpen(false)}>
                     <Button variant="ghost" className="w-full justify-center">
-                      Se connecter
+                      {t("header.signin")}
                     </Button>
                   </Link>
-                  {/* Le bouton mobile "Créer mon PorteCV" a été supprimé */}
                 </>
               )}
             </div>

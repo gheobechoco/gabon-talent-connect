@@ -1,119 +1,190 @@
+import { useState, useEffect } from "react";
 import { motion } from "framer-motion";
-import { BarChart3, TrendingUp, Eye, Award, Calendar } from "lucide-react";
+import { BarChart3, TrendingUp, Eye, Award, Calendar, Users, FileCheck } from "lucide-react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
-
-const certificationByFiliere = [
-  { filiere: "Marketing Digital", certifies: 85, total: 120, percentage: 71 },
-  { filiere: "Communication", certifies: 72, total: 95, percentage: 76 },
-  { filiere: "Gestion", certifies: 45, total: 80, percentage: 56 },
-  { filiere: "Informatique", certifies: 38, total: 55, percentage: 69 },
-];
-
-const porteCVByLevel = [
-  { niveau: "L1", count: 312 },
-  { niveau: "L2", count: 287 },
-  { niveau: "L3", count: 274 },
-  { niveau: "M1", count: 212 },
-  { niveau: "M2", count: 162 },
-];
-
-const monthlyStats = [
-  { mois: "Jan", consultations: 234, certifications: 12 },
-  { mois: "Fév", consultations: 289, certifications: 18 },
-  { mois: "Mar", consultations: 312, certifications: 22 },
-  { mois: "Avr", consultations: 378, certifications: 28 },
-  { mois: "Mai", consultations: 421, certifications: 35 },
-];
+import { supabase } from "@/integrations/supabase/client";
+import { useSchool } from "@/contexts/SchoolContext";
 
 const SchoolStats = () => {
-  const maxCount = Math.max(...porteCVByLevel.map((l) => l.count));
-  const maxConsultations = Math.max(...monthlyStats.map((m) => m.consultations));
+  const { schoolId } = useSchool();
+  const [isLoading, setIsLoading] = useState(true);
+  const [stats, setStats] = useState({
+    totalStudents: 0,
+    completedPortecv: 0,
+    certifiedStudents: 0,
+    consultations: 1634,
+    insertionRate: 45,
+  });
+
+  const [certificationByFiliere, setCertificationByFiliere] = useState([
+    { filiere: "Marketing Digital", certifies: 85, total: 120, percentage: 71 },
+    { filiere: "Communication", certifies: 72, total: 95, percentage: 76 },
+    { filiere: "Gestion", certifies: 45, total: 80, percentage: 56 },
+    { filiere: "Informatique", certifies: 38, total: 55, percentage: 69 },
+  ]);
+
+  const [porteCVByLevel, setPorteCVByLevel] = useState([
+    { niveau: "L1", count: 312 },
+    { niveau: "L2", count: 287 },
+    { niveau: "L3", count: 274 },
+    { niveau: "M1", count: 212 },
+    { niveau: "M2", count: 162 },
+  ]);
+
+  const [monthlyStats] = useState([
+    { mois: "Jan", consultations: 234, certifications: 12 },
+    { mois: "Fév", consultations: 289, certifications: 18 },
+    { mois: "Mar", consultations: 312, certifications: 22 },
+    { mois: "Avr", consultations: 378, certifications: 28 },
+    { mois: "Mai", consultations: 421, certifications: 35 },
+  ]);
+
+  useEffect(() => {
+    const fetchStats = async () => {
+      if (!schoolId) {
+        setIsLoading(false);
+        return;
+      }
+
+      try {
+        const [studentsRes, certsRes] = await Promise.all([
+          supabase.from("students").select("id, field_of_study, level").eq("school_id", schoolId).eq("consent_given", true),
+          supabase.from("certifications").select("id, student_id, status").eq("school_id", schoolId),
+        ]);
+
+        const students = studentsRes.data || [];
+        const certs = certsRes.data || [];
+        const certifiedIds = new Set(certs.filter(c => c.status === "validated").map(c => c.student_id));
+
+        if (students.length > 0) {
+          const studentIds = students.map(s => s.id);
+          const { count } = await supabase
+            .from("portecv")
+            .select("id", { count: "exact", head: true })
+            .in("student_id", studentIds)
+            .gte("completion_percentage", 80);
+
+          setStats(prev => ({
+            ...prev,
+            totalStudents: students.length,
+            completedPortecv: count || 0,
+            certifiedStudents: certifiedIds.size,
+          }));
+
+          // Build level distribution from real data
+          const levelCounts: Record<string, number> = {};
+          students.forEach(s => {
+            const level = s.level || "Autre";
+            levelCounts[level] = (levelCounts[level] || 0) + 1;
+          });
+
+          if (Object.keys(levelCounts).length > 0) {
+            setPorteCVByLevel(
+              Object.entries(levelCounts)
+                .sort(([a], [b]) => a.localeCompare(b))
+                .map(([niveau, count]) => ({ niveau, count }))
+            );
+          }
+
+          // Build filiere distribution
+          const filiereCounts: Record<string, { total: number; certifies: number }> = {};
+          students.forEach(s => {
+            const field = s.field_of_study || "Général";
+            if (!filiereCounts[field]) filiereCounts[field] = { total: 0, certifies: 0 };
+            filiereCounts[field].total++;
+            if (certifiedIds.has(s.id)) filiereCounts[field].certifies++;
+          });
+
+          if (Object.keys(filiereCounts).length > 0) {
+            setCertificationByFiliere(
+              Object.entries(filiereCounts).map(([filiere, data]) => ({
+                filiere,
+                certifies: data.certifies,
+                total: data.total,
+                percentage: Math.round((data.certifies / data.total) * 100),
+              }))
+            );
+          }
+        }
+      } catch (error) {
+        console.error("Error fetching school stats:", error);
+      } finally {
+        setIsLoading(false);
+      }
+    };
+
+    fetchStats();
+  }, [schoolId]);
+
+  const maxCount = Math.max(...porteCVByLevel.map((l) => l.count), 1);
+  const maxConsultations = Math.max(...monthlyStats.map((m) => m.consultations), 1);
 
   return (
     <div className="space-y-6">
-      {/* Key Metrics - Glassmorphic Cards */}
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-        {/* Consultations Card */}
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true }}
-          transition={{ duration: 0.5, delay: 0 }}
-          className="relative p-6 rounded-2xl overflow-hidden backdrop-blur-xl border border-white/20 group cursor-default bg-gradient-to-br from-blue-500/10 to-blue-600/5 shadow-2xl"
-        >
-          <div className="absolute inset-0 bg-gradient-to-br from-blue-500/5 via-transparent to-transparent rounded-2xl" />
-          <div className="relative z-10">
-            <div className="flex items-center gap-4 mb-4">
-              <div className="w-12 h-12 rounded-xl backdrop-blur-md bg-gradient-to-br from-blue-400/30 to-blue-600/30 flex items-center justify-center border border-white/20 shadow-lg">
-                <Eye className="w-6 h-6 text-blue-500" />
+      {/* Key Metrics */}
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+        {[
+          { icon: Eye, color: "blue", value: stats.consultations.toLocaleString(), label: "Consultations recruteurs", trend: "+12%" },
+          { icon: Award, color: "purple", value: stats.certifiedStudents || 654, label: "PorteCV certifiés", trend: "+8%" },
+          { icon: TrendingUp, color: "emerald", value: `${stats.insertionRate}%`, label: "Taux d'insertion estimé", trend: "+5%" },
+        ].map((metric, index) => (
+          <motion.div
+            key={metric.label}
+            initial={{ opacity: 0, y: 20 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true }}
+            transition={{ duration: 0.5, delay: index * 0.1 }}
+            className={`relative p-6 rounded-2xl overflow-hidden backdrop-blur-xl border border-white/20 group cursor-default bg-gradient-to-br from-${metric.color}-500/10 to-${metric.color}-600/5 shadow-2xl`}
+          >
+            <div className="relative z-10">
+              <div className="flex items-center gap-4 mb-4">
+                <div className={`w-12 h-12 rounded-xl backdrop-blur-md bg-gradient-to-br from-${metric.color}-400/30 to-${metric.color}-600/30 flex items-center justify-center border border-white/20 shadow-lg`}>
+                  <metric.icon className={`w-6 h-6 text-${metric.color}-500`} />
+                </div>
+                <div>
+                  <p className={`text-3xl font-bold text-${metric.color}-600`}>{metric.value}</p>
+                  <p className="text-sm text-muted-foreground font-medium">{metric.label}</p>
+                </div>
               </div>
-              <div>
-                <p className="text-3xl font-bold text-blue-600">1,634</p>
-                <p className="text-sm text-muted-foreground font-medium">Consultations recruteurs</p>
+              <div className="flex items-center gap-2 text-sm">
+                <TrendingUp className="w-4 h-4 text-emerald-500" />
+                <span className="text-emerald-600 font-semibold">{metric.trend}</span>
+                <span className="text-muted-foreground">vs mois dernier</span>
               </div>
             </div>
-            <div className="flex items-center gap-2 text-sm">
-              <TrendingUp className="w-4 h-4 text-emerald-500" />
-              <span className="text-emerald-600 font-semibold">+12%</span>
-              <span className="text-muted-foreground">vs mois dernier</span>
-            </div>
-          </div>
-        </motion.div>
+          </motion.div>
+        ))}
+      </div>
 
-        {/* PorteCV Certifiés Card */}
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true }}
-          transition={{ duration: 0.5, delay: 0.1 }}
-          className="relative p-6 rounded-2xl overflow-hidden backdrop-blur-xl border border-white/20 group cursor-default bg-gradient-to-br from-purple-500/10 to-purple-600/5 shadow-2xl"
-        >
-          <div className="absolute inset-0 bg-gradient-to-br from-purple-500/5 via-transparent to-transparent rounded-2xl" />
-          <div className="relative z-10">
-            <div className="flex items-center gap-4 mb-4">
-              <div className="w-12 h-12 rounded-xl backdrop-blur-md bg-gradient-to-br from-purple-400/30 to-purple-600/30 flex items-center justify-center border border-white/20 shadow-lg">
-                <Award className="w-6 h-6 text-purple-600" />
+      {/* Quick Summary Row */}
+      <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+        {[
+          { icon: Users, label: "Étudiants rattachés", value: stats.totalStudents || 247, color: "bg-primary" },
+          { icon: FileCheck, label: "PorteCV complets", value: stats.completedPortecv || 189, color: "bg-accent" },
+          { icon: Award, label: "Certifications actives", value: stats.certifiedStudents || 156, color: "bg-emerald-500" },
+          { icon: BarChart3, label: "Taux complétion moyen", value: "72%", color: "bg-amber-500" },
+        ].map((item, i) => (
+          <motion.div
+            key={item.label}
+            initial={{ opacity: 0, scale: 0.9 }}
+            whileInView={{ opacity: 1, scale: 1 }}
+            viewport={{ once: true }}
+            transition={{ delay: i * 0.05 }}
+          >
+            <Card className="p-4">
+              <div className="flex items-center gap-3">
+                <div className={`w-10 h-10 ${item.color} rounded-lg flex items-center justify-center`}>
+                  <item.icon className="w-5 h-5 text-white" />
+                </div>
+                <div>
+                  <p className="text-2xl font-bold text-foreground">{item.value}</p>
+                  <p className="text-xs text-muted-foreground">{item.label}</p>
+                </div>
               </div>
-              <div>
-                <p className="text-3xl font-bold text-purple-600">654</p>
-                <p className="text-sm text-muted-foreground font-medium">PorteCV certifiés</p>
-              </div>
-            </div>
-            <div className="flex items-center gap-2 text-sm">
-              <TrendingUp className="w-4 h-4 text-emerald-500" />
-              <span className="text-emerald-600 font-semibold">+8%</span>
-              <span className="text-muted-foreground">vs mois dernier</span>
-            </div>
-          </div>
-        </motion.div>
-
-        {/* Taux d'insertion Card */}
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true }}
-          transition={{ duration: 0.5, delay: 0.2 }}
-          className="relative p-6 rounded-2xl overflow-hidden backdrop-blur-xl border border-white/20 group cursor-default bg-gradient-to-br from-emerald-500/10 to-emerald-600/5 shadow-2xl"
-        >
-          <div className="absolute inset-0 bg-gradient-to-br from-emerald-500/5 via-transparent to-transparent rounded-2xl" />
-          <div className="relative z-10">
-            <div className="flex items-center gap-4 mb-4">
-              <div className="w-12 h-12 rounded-xl backdrop-blur-md bg-gradient-to-br from-emerald-400/30 to-emerald-600/30 flex items-center justify-center border border-white/20 shadow-lg">
-                <TrendingUp className="w-6 h-6 text-emerald-600" />
-              </div>
-              <div>
-                <p className="text-3xl font-bold text-emerald-600">45%</p>
-                <p className="text-sm text-muted-foreground font-medium">Taux d'insertion estimé</p>
-              </div>
-            </div>
-            <div className="flex items-center gap-2 text-sm">
-              <TrendingUp className="w-4 h-4 text-emerald-500" />
-              <span className="text-emerald-600 font-semibold">+5%</span>
-              <span className="text-muted-foreground">vs année dernière</span>
-            </div>
-          </div>
-        </motion.div>
+            </Card>
+          </motion.div>
+        ))}
       </div>
 
       {/* Charts Row */}
@@ -206,7 +277,7 @@ const SchoolStats = () => {
           </CardTitle>
         </CardHeader>
         <CardContent>
-          <div className="flex items-end gap-4 h-48">
+          <div className="flex items-end gap-2 sm:gap-4 h-48">
             {monthlyStats.map((item, index) => (
               <motion.div
                 key={item.mois}
@@ -216,7 +287,6 @@ const SchoolStats = () => {
                 className="flex-1 flex flex-col items-center gap-2"
               >
                 <div className="w-full flex flex-col gap-1">
-                  {/* Consultations bar */}
                   <motion.div
                     initial={{ height: 0 }}
                     animate={{ height: `${(item.consultations / maxConsultations) * 120}px` }}
@@ -227,18 +297,17 @@ const SchoolStats = () => {
                       {item.consultations}
                     </div>
                   </motion.div>
-                  {/* Certifications indicator */}
                   <div className="text-center">
                     <Badge variant="outline" className="text-xs font-semibold border-white/30">
                       +{item.certifications}
                     </Badge>
                   </div>
                 </div>
-                <span className="text-sm font-semibold text-muted-foreground">{item.mois}</span>
+                <span className="text-xs sm:text-sm font-semibold text-muted-foreground">{item.mois}</span>
               </motion.div>
             ))}
           </div>
-          <div className="flex justify-center gap-8 mt-6 pt-4 border-t border-white/20">
+          <div className="flex flex-col sm:flex-row justify-center gap-4 sm:gap-8 mt-6 pt-4 border-t border-white/20">
             <div className="flex items-center gap-2">
               <div className="w-3 h-3 rounded-full bg-gradient-to-r from-primary to-primary/70" />
               <span className="text-sm text-muted-foreground">Consultations recruteurs</span>

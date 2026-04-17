@@ -78,7 +78,7 @@ const PorteCVEdit = () => {
       fetchPorteCV();
     } else if (user && !id) {
       // Si pas d'ID, rediriger vers la création
-      navigate("/student/portecv/create");
+      navigate("/student/portecv/select");
     }
   }, [user, id]);
 

@@ -219,7 +219,7 @@ const StudentDashboard = () => {
               </div>
             </div>
             {!portecv && (
-              <Button onClick={() => navigate("/portecv/create")} size="lg" className="gap-2 shadow-lg">
+              <Button onClick={() => navigate("/student/portecv/select")} size="lg" className="gap-2 shadow-lg">
                 <Plus className="h-5 w-5" />
                 {t("cta.createportecv")}
               </Button>
@@ -372,7 +372,7 @@ const StudentDashboard = () => {
                     <p className="text-xs text-muted-foreground mb-4">
                       {t("dashboard.createportecv.desc")}
                     </p>
-                    <Button onClick={() => navigate("/portecv/create")} className="gap-2">
+                    <Button onClick={() => navigate("/student/portecv/select")} className="gap-2">
                       <Plus className="h-4 w-4" />
                       {t("cta.createportecv")}
                     </Button>
@@ -481,7 +481,7 @@ const StudentDashboard = () => {
               <motion.div whileHover={{ scale: 1.02 }} whileTap={{ scale: 0.98 }}>
                 <Card
                   className="border-0 shadow-sm cursor-pointer overflow-hidden group hover:shadow-md transition-all duration-200"
-                  onClick={() => portecv ? navigate(`/portecv/edit/${portecv.id}`) : navigate("/student/portecv/create")}
+                  onClick={() => portecv ? navigate(`/portecv/edit/${portecv.id}`) : navigate("/student/portecv/select")}
                 >
                   <CardContent className="p-0">
                     <div className="flex items-center gap-4 p-4 bg-gradient-to-r from-primary/5 to-primary/10 group-hover:from-primary/10 group-hover:to-primary/15 transition-colors">

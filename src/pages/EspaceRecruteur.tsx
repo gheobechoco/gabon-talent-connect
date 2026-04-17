@@ -250,7 +250,7 @@ const EspaceRecruteur = () => {
           <CompanyCarousel />
 
           <div className="text-center mt-10">
-            <Button variant="outline" size="lg" className="gap-2">
+            <Button variant="outline" size="lg" className="gap-2" onClick={() => navigate("/auth")}>
               <Briefcase className="w-5 h-5" />
               Rejoindre ces entreprises
             </Button>
@@ -278,11 +278,11 @@ const EspaceRecruteur = () => {
             pour trouver des profils qualifiés et certifiés.
           </p>
           <div className="flex flex-col sm:flex-row items-center justify-center gap-4">
-            <Button variant="hero" size="xl" className="gap-2">
+            <Button variant="hero" size="xl" className="gap-2" onClick={() => navigate("/auth")}>
               Commencer maintenant
               <ArrowRight className="w-5 h-5" />
             </Button>
-            <Button variant="hero-outline" size="xl">
+            <Button variant="hero-outline" size="xl" onClick={() => navigate("/contact-commercial")}>
               Contacter l'équipe commerciale
             </Button>
           </div>
