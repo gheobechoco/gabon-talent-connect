@@ -17,7 +17,7 @@
       video: { url: string; title?: string; subtitle?: string };
       languages: Array<{ code: string; name: string; level: string; flag?: string; audioTranscript?: string }>;
       digitalSkills: { officeSuite: Array<{ name: string; description?: string; percentage: number }>; managementTools: Array<{ name: string; description?: string; percentage: number }> };
-      experiences: Array<{ company: string; position: string; period: string; result: string; description: string; skills?: Array<{ name: string; percentage: number }> }>;
+      experiences: Array<{ company: string; position: string; period: string; result: string; description?: string; skills?: Array<{ name: string; percentage: number }>; imageUrl?: string }>;
       documents: Array<{ title: string; type: string; description: string; badge: string; size?: string; color?: string }>;
       footer: { email: string; phone: string; location: string };
       appointment: { title: string; subtitle?: string };
