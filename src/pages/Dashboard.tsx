@@ -37,6 +37,7 @@ import {
   Upload,
   ArrowUpRight,
 } from "lucide-react";
+import ProfilePhotoCard from "@/components/dashboard/ProfilePhotoCard";
 
 // ─── Animation variants ───────────────────────────────────────────────
 const container = {
@@ -618,19 +619,22 @@ const Dashboard = () => {
           className="mb-8"
         >
           <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
-            <div>
-              <div className="flex items-center gap-3 mb-1">
-                <h1 className="text-2xl md:text-3xl font-display font-bold text-foreground">
-                  Bonjour, {profile?.first_name || "Utilisateur"} !
-                </h1>
-                <Badge variant="secondary" className="gap-1 bg-primary/10 text-primary border-0">
-                  {getRoleIcon()}
-                  {getRoleLabel()}
-                </Badge>
+            <div className="flex items-center gap-4 flex-wrap">
+              <ProfilePhotoCard />
+              <div>
+                <div className="flex items-center gap-3 mb-1 flex-wrap">
+                  <h1 className="text-xl sm:text-2xl md:text-3xl font-display font-bold text-foreground">
+                    Bonjour, {profile?.first_name || "Utilisateur"} !
+                  </h1>
+                  <Badge variant="secondary" className="gap-1 bg-primary/10 text-primary border-0">
+                    {getRoleIcon()}
+                    {getRoleLabel()}
+                  </Badge>
+                </div>
+                <p className="text-sm text-muted-foreground">
+                  Bienvenue sur votre tableau de bord PorteCV
+                </p>
               </div>
-              <p className="text-sm text-muted-foreground">
-                Bienvenue sur votre tableau de bord PorteCV
-              </p>
             </div>
 
             {/* Decorative glass icons */}

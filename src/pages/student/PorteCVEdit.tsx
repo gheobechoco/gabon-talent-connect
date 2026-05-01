@@ -106,7 +106,18 @@ const PorteCVEdit = () => {
 
       setPortecvId(portecv.id);
       setStudentId(portecv.student_id);
-      setPortecvType(portecv.type || "medium");
+      // type column does not exist in DB; fall back to localStorage
+      let storedType: "medium" | "premium" = "medium";
+      try {
+        const raw = localStorage.getItem("portecv_form_data");
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (parsed?.portecvType === "premium" || parsed?.portecvType === "medium") {
+            storedType = parsed.portecvType;
+          }
+        }
+      } catch {}
+      setPortecvType(storedType);
 
       setFormData((prev) => ({
         ...prev,

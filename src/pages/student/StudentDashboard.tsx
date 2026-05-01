@@ -109,18 +109,29 @@ const StudentDashboard = () => {
         // Fetch PorteCV
         const { data: portecvData } = await supabase
           .from("portecv")
-          .select("*, student_id, type")
+          .select("*")
           .eq("student_id", studentData.id)
           .order("created_at", { ascending: false })
           .limit(1)
           .maybeSingle();
 
         if (portecvData) {
+          // Type is not stored in DB; read from localStorage fallback
+          let storedType: "medium" | "premium" = "medium";
+          try {
+            const raw = localStorage.getItem("portecv_form_data");
+            if (raw) {
+              const parsed = JSON.parse(raw);
+              if (parsed?.portecvType === "premium" || parsed?.portecvType === "medium") {
+                storedType = parsed.portecvType;
+              }
+            }
+          } catch {}
           setPortecv({
             ...portecvData,
             student_id: studentData.id,
-            type: portecvData.type || "medium",
-          });
+            type: storedType,
+          } as any);
         }
 
         // Fetch applications with job details
