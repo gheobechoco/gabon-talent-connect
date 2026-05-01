@@ -227,10 +227,7 @@ const EspaceRecruteur = () => {
           </div>
 
           <div className="max-w-4xl mx-auto">
-            <CVPackTable
-              packs={cvPacks}
-              onAddToCart={handlePackAdd}
-            />
+            <CVPackTable />
           </div>
         </div>
       </section>
