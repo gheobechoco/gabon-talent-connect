@@ -220,17 +220,17 @@ const PorteCVCreateMedium = () => {
   return (
     <div className="min-h-screen bg-background">
       <Header />
-      <main className="container mx-auto px-4 py-6">
+      <main className="container mx-auto px-3 sm:px-4 py-4 sm:py-6">
         <div className="max-w-7xl mx-auto">
-          <div className="flex items-center justify-between mb-6">
+          <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 mb-4 sm:mb-6">
             <div>
-              <h1 className="text-2xl font-bold flex items-center gap-2">
-                <span className="w-8 h-8 rounded-lg bg-blue-500 flex items-center justify-center text-white text-sm font-bold">M</span>
-                Créer mon PorteCV Medium
+              <h1 className="text-xl sm:text-2xl font-bold flex items-center gap-2">
+                <span className="w-7 h-7 sm:w-8 sm:h-8 rounded-lg bg-blue-500 flex items-center justify-center text-white text-sm font-bold">M</span>
+                <span className="truncate">Créer mon PorteCV Medium</span>
               </h1>
-              <p className="text-muted-foreground text-sm">Design épuré et professionnel en 6 étapes</p>
+              <p className="text-muted-foreground text-xs sm:text-sm">Design épuré et professionnel en 6 étapes</p>
             </div>
-            <Button variant="outline" onClick={handleSave} disabled={isSaving}>
+            <Button variant="outline" size="sm" onClick={handleSave} disabled={isSaving} className="self-start sm:self-auto">
               <Save className="w-4 h-4 mr-2" /> Enregistrer
             </Button>
           </div>
