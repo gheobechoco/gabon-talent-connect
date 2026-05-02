@@ -202,7 +202,7 @@ const Index = () => {
             </motion.div>
 
             <motion.h1
-              className="font-display text-4xl md:text-5xl lg:text-6xl font-bold text-primary-foreground mb-6 leading-tight"
+              className="font-display text-3xl sm:text-4xl md:text-5xl lg:text-6xl font-bold text-primary-foreground mb-4 md:mb-6 leading-tight px-2"
               initial={{ opacity: 0, y: 20 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ delay: 0.3, duration: 0.8 }}
@@ -213,7 +213,7 @@ const Index = () => {
             </motion.h1>
 
             <motion.p
-              className="text-lg lg:text-xl text-primary-foreground/90 mb-8 max-w-2xl mx-auto"
+              className="text-base md:text-lg lg:text-xl text-primary-foreground/90 mb-6 md:mb-8 max-w-2xl mx-auto px-2"
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
               transition={{ delay: 0.5, duration: 0.8 }}
@@ -222,23 +222,23 @@ const Index = () => {
             </motion.p>
 
             <motion.div
-              className="flex flex-col sm:flex-row items-center justify-center gap-4 mb-12"
+              className="flex flex-col sm:flex-row items-stretch sm:items-center justify-center gap-3 sm:gap-4 mb-8 md:mb-12 px-4 sm:px-0"
               initial={{ opacity: 0, y: 20 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ delay: 0.7, duration: 0.5 }}
             >
-              <Link to="/student/portecv/select">
-                <motion.div whileHover={{ scale: 1.05 }} whileTap={{ scale: 0.98 }}>
-                  <Button variant="hero" size="xl" className="gap-2">
+              <Link to="/student/portecv/select" className="w-full sm:w-auto">
+                <motion.div whileHover={{ scale: 1.05 }} whileTap={{ scale: 0.98 }} className="w-full">
+                  <Button variant="hero" size="xl" className="gap-2 w-full sm:w-auto">
                     <GraduationCap className="w-5 h-5" />
                     {t("hero.cta_student")}
                     <ArrowRight className="w-5 h-5" />
                   </Button>
                 </motion.div>
               </Link>
-              <Link to="/espace-recruteur">
-                <motion.div whileHover={{ scale: 1.05 }} whileTap={{ scale: 0.98 }}>
-                  <Button variant="hero-outline" size="xl" className="gap-2">
+              <Link to="/espace-recruteur" className="w-full sm:w-auto">
+                <motion.div whileHover={{ scale: 1.05 }} whileTap={{ scale: 0.98 }} className="w-full">
+                  <Button variant="hero-outline" size="xl" className="gap-2 w-full sm:w-auto">
                     <Building2 className="w-5 h-5" />
                     {t("hero.cta_recruiter")}
                   </Button>

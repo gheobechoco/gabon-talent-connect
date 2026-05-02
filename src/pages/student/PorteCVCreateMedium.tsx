@@ -220,30 +220,30 @@ const PorteCVCreateMedium = () => {
   return (
     <div className="min-h-screen bg-background">
       <Header />
-      <main className="container mx-auto px-4 py-6">
+      <main className="container mx-auto px-3 sm:px-4 py-4 sm:py-6">
         <div className="max-w-7xl mx-auto">
-          <div className="flex items-center justify-between mb-6">
+          <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 mb-4 sm:mb-6">
             <div>
-              <h1 className="text-2xl font-bold flex items-center gap-2">
-                <span className="w-8 h-8 rounded-lg bg-blue-500 flex items-center justify-center text-white text-sm font-bold">M</span>
-                Créer mon PorteCV Medium
+              <h1 className="text-xl sm:text-2xl font-bold flex items-center gap-2">
+                <span className="w-7 h-7 sm:w-8 sm:h-8 rounded-lg bg-blue-500 flex items-center justify-center text-white text-sm font-bold">M</span>
+                <span className="truncate">Créer mon PorteCV Medium</span>
               </h1>
-              <p className="text-muted-foreground text-sm">Design épuré et professionnel en 6 étapes</p>
+              <p className="text-muted-foreground text-xs sm:text-sm">Design épuré et professionnel en 6 étapes</p>
             </div>
-            <Button variant="outline" onClick={handleSave} disabled={isSaving}>
+            <Button variant="outline" size="sm" onClick={handleSave} disabled={isSaving} className="self-start sm:self-auto">
               <Save className="w-4 h-4 mr-2" /> Enregistrer
             </Button>
           </div>
 
           <WizardMobileProgress steps={sidebarSteps} currentStep={currentStep} completedSteps={completedSteps} onStepClick={setCurrentStep} />
 
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
-            <div className="lg:col-span-3">
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 lg:gap-6">
+            <div className="hidden lg:block lg:col-span-3">
               <WizardSidebar steps={sidebarSteps} currentStep={currentStep} completedSteps={completedSteps} onStepClick={setCurrentStep} />
             </div>
 
             <div className="lg:col-span-5">
-              <div className="bg-card rounded-2xl shadow-lg border p-6">
+              <div className="bg-card rounded-2xl shadow-lg border p-4 sm:p-6">
                 <AnimatePresence mode="wait">
                   <motion.div key={currentStep} initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -10 }} transition={{ duration: 0.2 }}>
                     {renderStep()}
@@ -257,17 +257,17 @@ const PorteCVCreateMedium = () => {
                   </div>
                 )}
 
-                <div className="flex justify-between mt-8 pt-6 border-t">
-                  <Button variant="outline" onClick={handleBack} disabled={currentStep === 1}>
-                    <ChevronLeft className="w-4 h-4 mr-1" /> Retour
+                <div className="flex justify-between gap-2 mt-6 sm:mt-8 pt-4 sm:pt-6 border-t">
+                  <Button variant="outline" size="sm" onClick={handleBack} disabled={currentStep === 1}>
+                    <ChevronLeft className="w-4 h-4 sm:mr-1" /> <span className="hidden sm:inline">Retour</span>
                   </Button>
                   {currentStep < 6 ? (
-                    <Button onClick={handleNext} disabled={isNextDisabled} className="gap-1 bg-gradient-to-r from-blue-500 to-cyan-500 hover:from-blue-600 hover:to-cyan-600 text-white">
+                    <Button onClick={handleNext} disabled={isNextDisabled} size="sm" className="gap-1 bg-gradient-to-r from-blue-500 to-cyan-500 hover:from-blue-600 hover:to-cyan-600 text-white">
                       Continuer <ChevronRight className="w-4 h-4" />
                     </Button>
                   ) : (
-                    <Button onClick={handlePublish} disabled={isSaving} className="bg-gradient-to-r from-blue-500 to-cyan-500 gap-2 text-white">
-                      <Rocket className="w-4 h-4" /> Publier mon PorteCV
+                    <Button onClick={handlePublish} disabled={isSaving} size="sm" className="bg-gradient-to-r from-blue-500 to-cyan-500 gap-2 text-white">
+                      <Rocket className="w-4 h-4" /> <span className="hidden sm:inline">Publier mon PorteCV</span><span className="sm:hidden">Publier</span>
                     </Button>
                   )}
                 </div>

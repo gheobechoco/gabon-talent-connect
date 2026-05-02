@@ -36,21 +36,21 @@ const PorteCVSelect = () => {
   return (
     <div className="min-h-screen bg-background">
       <Header />
-      <main className="container mx-auto px-4 py-12 md:py-20">
-        <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} className="text-center mb-16">
-          <Badge className="mb-4 bg-primary/10 text-primary border-primary/20 px-4 py-1">
+      <main className="container mx-auto px-4 py-8 md:py-20">
+        <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} className="text-center mb-10 md:mb-16">
+          <Badge className="mb-4 bg-primary/10 text-primary border-primary/20 px-3 py-1 text-xs md:text-sm">
             <Sparkles className="w-3.5 h-3.5 mr-1.5" />
             Choisissez votre style
           </Badge>
-          <h1 className="text-3xl md:text-5xl font-bold text-foreground mb-4">
+          <h1 className="text-2xl sm:text-3xl md:text-5xl font-bold text-foreground mb-3 md:mb-4 px-2">
             Quel PorteCV souhaitez-vous créer ?
           </h1>
-          <p className="text-lg text-muted-foreground max-w-2xl mx-auto">
+          <p className="text-base md:text-lg text-muted-foreground max-w-2xl mx-auto px-2">
             Deux designs professionnels adaptés à votre profil. Chaque PorteCV est entièrement personnalisable.
           </p>
         </motion.div>
 
-        <div className="grid md:grid-cols-2 gap-8 max-w-5xl mx-auto">
+        <div className="grid md:grid-cols-2 gap-6 md:gap-8 max-w-5xl mx-auto">
           {/* Premium Card */}
           <motion.div initial={{ opacity: 0, x: -30 }} animate={{ opacity: 1, x: 0 }} transition={{ delay: 0.1 }} className="relative group">
             <div className="absolute -inset-0.5 bg-gradient-to-r from-amber-500 to-orange-500 rounded-2xl opacity-20 group-hover:opacity-40 transition-opacity blur-sm" />
@@ -119,10 +119,10 @@ const PorteCVSelect = () => {
         </div>
 
         {/* Comparison table */}
-        <motion.div initial={{ opacity: 0, y: 30 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.4 }} className="mt-20 max-w-4xl mx-auto">
-          <h2 className="text-2xl font-bold text-center text-foreground mb-8">Comparaison des fonctionnalités</h2>
-          <div className="bg-card border border-border rounded-2xl overflow-hidden">
-            <table className="w-full">
+        <motion.div initial={{ opacity: 0, y: 30 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.4 }} className="mt-12 md:mt-20 max-w-4xl mx-auto">
+          <h2 className="text-xl md:text-2xl font-bold text-center text-foreground mb-6 md:mb-8 px-2">Comparaison des fonctionnalités</h2>
+          <div className="bg-card border border-border rounded-2xl overflow-x-auto">
+            <table className="w-full min-w-[480px] text-sm md:text-base">
               <thead>
                 <tr className="border-b border-border">
                   <th className="text-left p-4 text-muted-foreground font-medium">Fonctionnalité</th>
