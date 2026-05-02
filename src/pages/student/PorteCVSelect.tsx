@@ -119,10 +119,10 @@ const PorteCVSelect = () => {
         </div>
 
         {/* Comparison table */}
-        <motion.div initial={{ opacity: 0, y: 30 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.4 }} className="mt-20 max-w-4xl mx-auto">
-          <h2 className="text-2xl font-bold text-center text-foreground mb-8">Comparaison des fonctionnalités</h2>
-          <div className="bg-card border border-border rounded-2xl overflow-hidden">
-            <table className="w-full">
+        <motion.div initial={{ opacity: 0, y: 30 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.4 }} className="mt-12 md:mt-20 max-w-4xl mx-auto">
+          <h2 className="text-xl md:text-2xl font-bold text-center text-foreground mb-6 md:mb-8 px-2">Comparaison des fonctionnalités</h2>
+          <div className="bg-card border border-border rounded-2xl overflow-x-auto">
+            <table className="w-full min-w-[480px] text-sm md:text-base">
               <thead>
                 <tr className="border-b border-border">
                   <th className="text-left p-4 text-muted-foreground font-medium">Fonctionnalité</th>
