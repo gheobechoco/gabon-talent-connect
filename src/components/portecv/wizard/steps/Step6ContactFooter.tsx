@@ -9,8 +9,9 @@ import {
   MapPin, Phone, Mail, Calendar, MessageCircle, Linkedin,
   User, Globe, Clock, Bell, CheckCircle2, ArrowRight,
   Share2, Download, ExternalLink, Copy, Sparkles,
-  ChevronRight, Play, Star, Film, Languages
+  ChevronRight, Play, Star, Film, Languages, HelpCircle
 } from "lucide-react";
+import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
 import { useState } from "react";
 import { motion } from "framer-motion";
 
@@ -136,23 +137,35 @@ const Step6ContactFooter = ({ data, onChange }: Step6Props) => {
         
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
           <div className="space-y-2">
-            <Label className="text-sm">Titre de la section</Label>
-            <Input
-              placeholder="Prêt à Me Rencontrer ?"
-              value={data.appointment.title}
-              onChange={(e) => updateAppointment("title", e.target.value)}
-            />
+            <Label className="text-sm flex items-center gap-2">
+              Titre de la section
+              <TooltipProvider><Tooltip>
+                <TooltipTrigger asChild><HelpCircle className="w-3.5 h-3.5 text-muted-foreground cursor-help" /></TooltipTrigger>
+                <TooltipContent>Texte fixe non modifiable, garant de la cohérence du PorteCV.</TooltipContent>
+              </Tooltip></TooltipProvider>
+            </Label>
+            <Input value="Prêt à Me Rencontrer ?" readOnly className="bg-muted cursor-not-allowed" />
           </div>
           <div className="space-y-2">
-            <Label className="text-sm">Sous-titre</Label>
-            <Input
-              placeholder="Planifiez un entretien..."
-              value={data.appointment.subtitle}
-              onChange={(e) => updateAppointment("subtitle", e.target.value)}
-            />
+            <Label className="text-sm flex items-center gap-2">
+              Sous-titre
+              <TooltipProvider><Tooltip>
+                <TooltipTrigger asChild><HelpCircle className="w-3.5 h-3.5 text-muted-foreground cursor-help" /></TooltipTrigger>
+                <TooltipContent>Texte fixe non modifiable.</TooltipContent>
+              </Tooltip></TooltipProvider>
+            </Label>
+            <Input value="Planifiez un entretien directement depuis mon portfolio" readOnly className="bg-muted cursor-not-allowed" />
           </div>
           <div className="space-y-2">
-            <Label className="text-sm">Lien Calendly</Label>
+            <Label className="text-sm flex items-center gap-2">
+              Lien Calendly
+              <TooltipProvider><Tooltip>
+                <TooltipTrigger asChild><HelpCircle className="w-3.5 h-3.5 text-muted-foreground cursor-help" /></TooltipTrigger>
+                <TooltipContent className="max-w-xs">
+                  Collez l'URL publique de votre Calendly (ex. https://calendly.com/votre-nom). Les recruteurs pourront réserver un créneau.
+                </TooltipContent>
+              </Tooltip></TooltipProvider>
+            </Label>
             <div className="flex gap-2">
               <Input
                 placeholder="https://calendly.com/votre-nom"
@@ -388,12 +401,14 @@ const Step6ContactFooter = ({ data, onChange }: Step6Props) => {
           </div>
 
           <div>
-            <Label className="text-sm">Crédit développeur</Label>
-            <Input
-              placeholder="Geoff MOUELET"
-              value={data.footer.developerCredit}
-              onChange={(e) => updateFooter("developerCredit", e.target.value)}
-            />
+            <Label className="text-sm flex items-center gap-2">
+              Crédit développeur
+              <TooltipProvider><Tooltip>
+                <TooltipTrigger asChild><HelpCircle className="w-3.5 h-3.5 text-muted-foreground cursor-help" /></TooltipTrigger>
+                <TooltipContent>Champ réservé non modifiable.</TooltipContent>
+              </Tooltip></TooltipProvider>
+            </Label>
+            <Input value="Geoff MOUELET" readOnly className="bg-muted cursor-not-allowed" />
           </div>
         </div>
       </Card>

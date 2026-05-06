@@ -9,8 +9,9 @@ import { Switch } from "@/components/ui/switch";
 import { 
   X, Plus, Play, Globe, Video, Languages, Upload, Mic, FileAudio,
   Film, Music, Volume2, CheckCircle2, Download, ArrowRight,
-  ChevronRight
+  ChevronRight, HelpCircle
 } from "lucide-react";
+import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
 import { useRef, useState } from "react";
 import { motion } from "framer-motion";
 
@@ -142,6 +143,16 @@ const Step2VideoLinguistics = ({ data, onChange }: Step2Props) => {
               <Label htmlFor="videoUrl" className="text-sm font-medium flex items-center gap-2">
                 <Play className="w-4 h-4 text-red-500" />
                 Lien Vidéo (YouTube/Vimeo)
+                <TooltipProvider>
+                  <Tooltip>
+                    <TooltipTrigger asChild>
+                      <HelpCircle className="w-3.5 h-3.5 text-muted-foreground cursor-help" />
+                    </TooltipTrigger>
+                    <TooltipContent className="max-w-xs">
+                      Collez l'URL <strong>embed</strong> de votre vidéo (ex. https://www.youtube.com/embed/XXXX). Présentez-vous en 2-3 minutes.
+                    </TooltipContent>
+                  </Tooltip>
+                </TooltipProvider>
               </Label>
               <div className="relative">
                 <Play className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
@@ -173,22 +184,31 @@ const Step2VideoLinguistics = ({ data, onChange }: Step2Props) => {
               </motion.div>
             )}
 
+            {/* Titre & sous-titre : champs réservés (readonly) — texte fixe pour cohérence visuelle */}
             <div className="space-y-2">
-              <Label>Titre de la vidéo</Label>
-              <Input
-                placeholder="Ma Présentation en Vidéo"
-                value={data.video.title}
-                onChange={(e) => updateVideo("title", e.target.value)}
-              />
+              <Label className="flex items-center gap-2">
+                Titre de la section
+                <TooltipProvider>
+                  <Tooltip>
+                    <TooltipTrigger asChild><HelpCircle className="w-3.5 h-3.5 text-muted-foreground cursor-help" /></TooltipTrigger>
+                    <TooltipContent>Texte fixe non modifiable, garant de la cohérence du PorteCV.</TooltipContent>
+                  </Tooltip>
+                </TooltipProvider>
+              </Label>
+              <Input value="Ma Présentation en Vidéo" readOnly className="bg-muted cursor-not-allowed" />
             </div>
 
             <div className="space-y-2">
-              <Label>Sous-titre</Label>
-              <Input
-                placeholder="Découvrez mon parcours et mes ambitions"
-                value={data.video.subtitle}
-                onChange={(e) => updateVideo("subtitle", e.target.value)}
-              />
+              <Label className="flex items-center gap-2">
+                Sous-titre
+                <TooltipProvider>
+                  <Tooltip>
+                    <TooltipTrigger asChild><HelpCircle className="w-3.5 h-3.5 text-muted-foreground cursor-help" /></TooltipTrigger>
+                    <TooltipContent>Texte fixe non modifiable.</TooltipContent>
+                  </Tooltip>
+                </TooltipProvider>
+              </Label>
+              <Input value="Découvrez mon parcours" readOnly className="bg-muted cursor-not-allowed" />
             </div>
 
             <div className="space-y-2">

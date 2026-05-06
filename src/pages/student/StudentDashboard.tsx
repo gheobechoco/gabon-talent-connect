@@ -30,6 +30,7 @@ import { ChartContainer, ChartTooltip, ChartTooltipContent } from "@/components/
 import { BarChart, Bar, XAxis, YAxis, ResponsiveContainer, Cell } from "recharts";
 import { toast } from "sonner";
 import { useLanguage } from "@/contexts/LanguageContext";
+import { getProfileScore } from "@/lib/profileScore";
 
 interface ProfileData {
   first_name: string;
@@ -344,6 +345,9 @@ const StudentDashboard = () => {
                           )}
                           <Badge variant="outline" className="font-mono text-xs">
                             {portecv.completion_percentage || 0}%
+                          </Badge>
+                          <Badge variant="outline" className="font-mono text-xs bg-primary/5 border-primary/30 text-primary">
+                            Score {getProfileScore({ completion: portecv.completion_percentage ?? 0 })}%
                           </Badge>
                           <Badge
                             className={`${

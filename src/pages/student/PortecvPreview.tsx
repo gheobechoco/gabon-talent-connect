@@ -6,7 +6,7 @@ import { useAuth } from "@/contexts/AuthContext";
 import { useToast } from "@/hooks/use-toast";
 import { 
   ArrowLeft, Edit, Share2, Download, Eye, 
-  Loader2, Lock, Globe, ExternalLink 
+  Loader2, Lock, Globe, ExternalLink, Linkedin, Twitter
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -21,6 +21,7 @@ import {
 
 import { PreviewData } from "@/types/portfolio";
 import LivePreviewPanel from "@/components/portecv/wizard/LivePreviewPanel";
+import { getProfileScore } from "@/lib/profileScore";
 
 const PortecvPreview = () => {
   const { id } = useParams<{ id: string }>();
@@ -222,6 +223,40 @@ const PortecvPreview = () => {
     toast({ title: "✅ Lien copié !", description: "Le lien de votre PorteCV a été copié dans le presse-papier" });
   };
 
+  // Génération PDF avec html2canvas + jspdf
+  const handleDownloadPDF = async () => {
+    const el = document.getElementById("portecv-preview-root");
+    if (!el) {
+      toast({ title: "Erreur", description: "Contenu introuvable", variant: "destructive" });
+      return;
+    }
+    toast({ title: "📄 Génération du PDF…" });
+    try {
+      const html2canvas = (await import("html2canvas")).default;
+      const { jsPDF } = await import("jspdf");
+      const canvas = await html2canvas(el, { scale: 2, useCORS: true, logging: false });
+      const pdf = new jsPDF("p", "mm", "a4");
+      const w = pdf.internal.pageSize.getWidth();
+      const h = (canvas.height * w) / canvas.width;
+      pdf.addImage(canvas.toDataURL("image/png"), "PNG", 0, 0, w, h);
+      pdf.save(`${previewData?.hero.name || "portecv"}.pdf`);
+    } catch (e) {
+      console.error(e);
+      toast({ title: "Erreur PDF", description: "Impossible de générer le PDF", variant: "destructive" });
+    }
+  };
+
+  // Partage social avec encodeURIComponent
+  const shareOnLinkedIn = () => {
+    const url = encodeURIComponent(publicUrl);
+    window.open(`https://www.linkedin.com/sharing/share-offsite/?url=${url}`, "_blank");
+  };
+  const shareOnTwitter = () => {
+    const url = encodeURIComponent(publicUrl);
+    const text = encodeURIComponent("Découvrez mon PorteCV certifié");
+    window.open(`https://twitter.com/intent/tweet?url=${url}&text=${text}`, "_blank");
+  };
+
   const handlePublish = async () => {
     if (!portecvInfo) return;
     try {
@@ -236,6 +271,15 @@ const PortecvPreview = () => {
       toast({ title: "Erreur", description: "Impossible de publier le PorteCV", variant: "destructive" });
     }
   };
+
+  // Score profil cohérent (utilisé dans le badge)
+  const profileScore = previewData ? getProfileScore({
+    completion: portecvInfo?.completion_percentage,
+    certifications: 0,
+    proofs: previewData.documents?.length,
+    experiences: previewData.experiences?.length,
+    languages: previewData.languages?.length,
+  }) : 0;
 
   if (loading) {
     return (
@@ -288,7 +332,7 @@ const PortecvPreview = () => {
                 </Badge>
               )}
               <Badge variant="outline" className="font-mono border-white/30 text-white">
-                {portecvInfo?.completion_percentage || 0}%
+                {profileScore}% Profil
               </Badge>
             </div>
 
@@ -316,8 +360,9 @@ const PortecvPreview = () => {
       </motion.div>
 
       {/* Preview content */}
-      <div className="container mx-auto px-4 py-8">
+      <div className="container mx-auto px-2 md:px-4 py-4 md:py-8">
         <motion.div
+          id="portecv-preview-root"
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ delay: 0.2 }}
@@ -339,11 +384,17 @@ const PortecvPreview = () => {
               <input type="text" value={publicUrl} readOnly className="flex-1 bg-transparent text-sm outline-none" />
               <Button size="sm" onClick={handleCopyLink} className="shrink-0">Copier</Button>
             </div>
-            <div className="flex gap-2">
-              <Button variant="outline" className="flex-1 gap-2" onClick={() => window.open(publicUrl, "_blank")}>
+            <div className="grid grid-cols-2 gap-2">
+              <Button variant="outline" onClick={shareOnLinkedIn} className="gap-2">
+                <Linkedin className="w-4 h-4 text-[#0077B5]" /> LinkedIn
+              </Button>
+              <Button variant="outline" onClick={shareOnTwitter} className="gap-2">
+                <Twitter className="w-4 h-4 text-[#1DA1F2]" /> Twitter
+              </Button>
+              <Button variant="outline" className="gap-2" onClick={() => window.open(publicUrl, "_blank")}>
                 <ExternalLink className="w-4 h-4" /> Ouvrir
               </Button>
-              <Button variant="outline" className="flex-1 gap-2" onClick={() => toast({ title: "Fonctionnalité bientôt disponible" })}>
+              <Button variant="outline" className="gap-2" onClick={handleDownloadPDF}>
                 <Download className="w-4 h-4" /> PDF
               </Button>
             </div>

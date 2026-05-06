@@ -10,8 +10,9 @@ import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Progress } from "@/components/ui/progress";
+import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { useToast } from "@/hooks/use-toast";
-import { Save, Rocket, Sparkles, ChevronLeft, ChevronRight, ArrowLeft } from "lucide-react";
+import { Save, Rocket, Sparkles, ChevronLeft, ChevronRight, ArrowLeft, AlertTriangle } from "lucide-react";
 
 import { PortfolioData, PreviewData, DEFAULT_PORTFOLIO } from "@/types/portfolio";
 import WizardSidebar from "@/components/portecv/wizard/WizardSidebar";
@@ -472,6 +473,25 @@ const PorteCVEdit = () => {
 
   const completionPercentage = calculateCompletion();
 
+  // Liste les champs / étapes manquants pour guider l'étudiant
+  const getMissingFields = (): { label: string; step: number }[] => {
+    const m: { label: string; step: number }[] = [];
+    if (!formData.hero.name) m.push({ label: "Nom complet", step: 1 });
+    if (!formData.hero.title) m.push({ label: "Titre professionnel", step: 1 });
+    if (!formData.hero.tagline) m.push({ label: "Accroche", step: 1 });
+    if (!formData.hero.photoUrl) m.push({ label: "Photo de profil", step: 1 });
+    if (!formData.video?.url) m.push({ label: "Vidéo de présentation", step: 2 });
+    if (!formData.languages?.length) m.push({ label: "Au moins une langue", step: 2 });
+    if (!formData.digitalSkills?.officeSuite?.length && !formData.digitalSkills?.managementTools?.length)
+      m.push({ label: "Au moins une compétence", step: 3 });
+    if (!formData.experiences?.length) m.push({ label: "Au moins une expérience", step: 4 });
+    if (!formData.documents?.length) m.push({ label: "Au moins un document", step: 5 });
+    if (!formData.footer?.email) m.push({ label: "Email de contact", step: 6 });
+    if (!formData.footer?.phone) m.push({ label: "Téléphone de contact", step: 6 });
+    return m;
+  };
+  const missingFields = getMissingFields();
+
   if (authLoading || loading) {
     return (
       <div className="min-h-screen bg-background flex items-center justify-center">
@@ -525,7 +545,32 @@ const PorteCVEdit = () => {
             onStepClick={setCurrentStep}
           />
 
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
+          {/* Alerte des champs manquants */}
+          {missingFields.length > 0 && (
+            <Alert className="mb-4 border-amber-500/50 bg-amber-50 dark:bg-amber-950/20">
+              <AlertTriangle className="h-4 w-4 text-amber-600" />
+              <AlertTitle className="text-amber-900 dark:text-amber-200">
+                {missingFields.length} élément(s) à compléter
+              </AlertTitle>
+              <AlertDescription>
+                <ul className="mt-2 grid grid-cols-1 sm:grid-cols-2 gap-1 text-sm">
+                  {missingFields.map((f) => (
+                    <li key={f.label}>
+                      <button
+                        type="button"
+                        onClick={() => setCurrentStep(f.step)}
+                        className="text-left underline hover:text-primary"
+                      >
+                        {f.label} <span className="text-muted-foreground">(étape {f.step})</span>
+                      </button>
+                    </li>
+                  ))}
+                </ul>
+              </AlertDescription>
+            </Alert>
+          )}
+
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 lg:gap-6">
             <div className="hidden lg:block lg:col-span-3">
               <WizardSidebar
                 steps={steps}

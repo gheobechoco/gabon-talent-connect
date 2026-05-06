@@ -6,7 +6,7 @@ import { supabase } from "@/integrations/supabase/client";
 import Header from "@/components/layout/Header";
 import { Button } from "@/components/ui/button";
 import { useToast } from "@/hooks/use-toast";
-import { ChevronLeft, ChevronRight, Save, Rocket, AlertCircle } from "lucide-react";
+import { ChevronLeft, ChevronRight, Save, Rocket, AlertCircle, LogOut } from "lucide-react";
 import { useConfetti } from "@/hooks/useConfetti";
 
 import WizardSidebar from "@/components/portecv/wizard/WizardSidebar";
@@ -154,6 +154,12 @@ const PorteCVCreate = () => {
   };
 
   const handleBack = () => currentStep > 1 && setCurrentStep(prev => prev - 1);
+
+  // Quitter : enregistre puis retour au dashboard
+  const handleExit = async () => {
+    try { await handleSave(); } catch {}
+    navigate("/student/dashboard");
+  };
 
   // ----- Sauvegarde des métadonnées (langues, expériences, compétences) -----
   const saveMetadata = async (portecvId: string, isPublished: boolean) => {
@@ -356,30 +362,35 @@ const PorteCVCreate = () => {
   return (
     <div className="min-h-screen bg-background">
       <Header />
-      <main className="container mx-auto px-4 py-6">
+      <main className="container mx-auto px-2 md:px-4 py-4 md:py-6">
         <div className="max-w-7xl mx-auto">
           {/* Header */}
-          <div className="flex items-center justify-between mb-6">
+          <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 mb-4 md:mb-6">
             <div>
-              <h1 className="text-2xl font-bold">Créer mon PorteCV Premium</h1>
-              <p className="text-muted-foreground text-sm">Assistant 6 étapes vers le succès</p>
+              <h1 className="text-xl sm:text-2xl font-bold">Créer mon PorteCV Premium</h1>
+              <p className="text-muted-foreground text-xs sm:text-sm">Assistant 6 étapes vers le succès</p>
             </div>
-            <Button variant="outline" onClick={handleSave} disabled={isSaving}>
-              <Save className="w-4 h-4 mr-2" /> Enregistrer
-            </Button>
+            <div className="flex gap-2 self-start sm:self-auto">
+              <Button variant="outline" size="sm" onClick={handleSave} disabled={isSaving}>
+                <Save className="w-4 h-4 mr-2" /> Enregistrer
+              </Button>
+              <Button variant="ghost" size="sm" onClick={handleExit}>
+                <LogOut className="w-4 h-4 mr-2" /> Quitter
+              </Button>
+            </div>
           </div>
 
           {/* Mobile progress */}
           <WizardMobileProgress steps={steps} currentStep={currentStep} completedSteps={completedSteps} onStepClick={setCurrentStep} />
 
           {/* Main layout */}
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
-            <div className="lg:col-span-3">
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 lg:gap-6">
+            <div className="hidden lg:block lg:col-span-3">
               <WizardSidebar steps={steps} currentStep={currentStep} completedSteps={completedSteps} onStepClick={setCurrentStep} />
             </div>
 
             <div className="lg:col-span-5">
-              <div className="bg-card rounded-2xl shadow-lg border p-6">
+              <div className="bg-card rounded-2xl shadow-lg border p-4 md:p-6">
                 <AnimatePresence mode="wait">
                   <motion.div key={currentStep} initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -10 }} transition={{ duration: 0.2 }}>
                     {renderStep()}
