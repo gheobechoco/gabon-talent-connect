@@ -14,6 +14,8 @@ import {
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
 import { useRef, useState } from "react";
 import { motion } from "framer-motion";
+import { supabase } from "@/integrations/supabase/client";
+import { toast } from "sonner";
 
 interface Language {
   code: string;
@@ -65,7 +67,30 @@ const levelOptions = [
 
 const Step2VideoLinguistics = ({ data, onChange }: Step2Props) => {
   const [activeLanguage, setActiveLanguage] = useState(0);
+  const [isTranscribing, setIsTranscribing] = useState(false);
   const audioInputRefs = useRef<{ [key: string]: HTMLInputElement | null }>({});
+
+  const handleGenerateTranscript = async () => {
+    if (!data.video.url) {
+      toast.error("Ajoutez d'abord l'URL de votre vidéo");
+      return;
+    }
+    setIsTranscribing(true);
+    try {
+      const { data: res, error } = await supabase.functions.invoke("transcribe-video", {
+        body: { video_url: data.video.url, context: data.video.transcript || "" },
+      });
+      if (error) throw error;
+      if (res?.transcript) {
+        updateVideo("transcript", res.transcript);
+        toast.success("Transcription générée !");
+      }
+    } catch (e: any) {
+      toast.error("Échec de la génération", { description: e.message });
+    } finally {
+      setIsTranscribing(false);
+    }
+  };
 
   const addLanguage = (code: string) => {
     const langOption = languageOptions.find(l => l.code === code);
@@ -212,7 +237,20 @@ const Step2VideoLinguistics = ({ data, onChange }: Step2Props) => {
             </div>
 
             <div className="space-y-2">
-              <Label>Transcription</Label>
+              <div className="flex items-center justify-between">
+                <Label>Transcription</Label>
+                <Button
+                  type="button"
+                  size="sm"
+                  variant="outline"
+                  onClick={handleGenerateTranscript}
+                  disabled={isTranscribing || !data.video.url}
+                  className="gap-2 text-xs"
+                >
+                  <Mic className="w-3.5 h-3.5" />
+                  {isTranscribing ? "Génération..." : "Générer avec l'IA"}
+                </Button>
+              </div>
               <Textarea
                 placeholder="Transcrivez le contenu de votre vidéo..."
                 value={data.video.transcript}
