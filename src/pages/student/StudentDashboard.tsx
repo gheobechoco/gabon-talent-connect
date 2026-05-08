@@ -31,6 +31,7 @@ import { BarChart, Bar, XAxis, YAxis, ResponsiveContainer, Cell } from "recharts
 import { toast } from "sonner";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { getProfileScore } from "@/lib/profileScore";
+import QRCodeCard from "@/components/dashboard/QRCodeCard";
 
 interface ProfileData {
   first_name: string;
