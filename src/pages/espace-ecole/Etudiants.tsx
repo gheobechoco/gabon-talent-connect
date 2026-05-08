@@ -1,5 +1,6 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import { Link } from "react-router-dom";
+import Papa from "papaparse";
 import { motion } from "framer-motion";
 import { useAuth } from "@/contexts/AuthContext";
 import { useSchool } from "@/contexts/SchoolContext";
@@ -38,6 +39,45 @@ const EcoleEtudiants = () => {
   const [showCertDialog, setShowCertDialog] = useState(false);
   const [certStudent, setCertStudent] = useState<StudentWithProfile | null>(null);
   const [isCertifying, setIsCertifying] = useState(false);
+  const [isImporting, setIsImporting] = useState(false);
+  const importInputRef = useRef<HTMLInputElement | null>(null);
+
+  const handleImportCSV = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file || !schoolId) return;
+    setIsImporting(true);
+    Papa.parse(file, {
+      header: true, skipEmptyLines: true,
+      complete: async (results) => {
+        try {
+          let linked = 0, notFound = 0;
+          for (const row of results.data as Record<string, string>[]) {
+            const email = (row.email || row.Email || row.EMAIL || "").trim().toLowerCase();
+            if (!email) continue;
+            const { data: prof } = await supabase.from("profiles").select("id").eq("email", email).maybeSingle();
+            if (!prof) { notFound++; continue; }
+            const { error } = await supabase.from("students")
+              .update({ school_id: schoolId, matricule: row.matricule || row.Matricule || null })
+              .eq("user_id", prof.id);
+            if (!error) linked++;
+          }
+          toast({ title: "Import terminé", description: `${linked} étudiant(s) lié(s), ${notFound} email(s) introuvable(s)` });
+          fetchStudents();
+        } catch (err) {
+          console.error(err);
+          toast({ title: "Erreur", description: "Import partiellement échoué", variant: "destructive" });
+        } finally {
+          setIsImporting(false);
+          if (importInputRef.current) importInputRef.current.value = "";
+        }
+      },
+      error: (err) => {
+        console.error(err);
+        toast({ title: "Erreur CSV", description: err.message, variant: "destructive" });
+        setIsImporting(false);
+      },
+    });
+  };
 
   useEffect(() => {
     if (schoolId) fetchStudents();
@@ -154,10 +194,17 @@ const EcoleEtudiants = () => {
           </h1>
           <p className="text-muted-foreground text-sm">{students.length} étudiant{students.length > 1 ? "s" : ""}</p>
         </div>
-        <div className="flex gap-3">
-          <Link to="/espace-ecole/etudiants/import">
-            <Button className="gap-2"><Upload className="w-4 h-4" />Importer CSV</Button>
-          </Link>
+        <div className="flex gap-3 flex-wrap">
+          <input
+            ref={importInputRef}
+            type="file"
+            accept=".csv"
+            className="hidden"
+            onChange={handleImportCSV}
+          />
+          <Button className="gap-2" onClick={() => importInputRef.current?.click()} disabled={isImporting}>
+            <Upload className="w-4 h-4" />{isImporting ? "Import..." : "Importer CSV"}
+          </Button>
           <Button variant="outline" className="gap-2" onClick={handleExportCSV}>
             <Download className="w-4 h-4" />Exporter CSV
           </Button>

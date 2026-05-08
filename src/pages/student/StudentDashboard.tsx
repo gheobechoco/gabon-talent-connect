@@ -31,6 +31,7 @@ import { BarChart, Bar, XAxis, YAxis, ResponsiveContainer, Cell } from "recharts
 import { toast } from "sonner";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { getProfileScore } from "@/lib/profileScore";
+import QRCodeCard from "@/components/dashboard/QRCodeCard";
 
 interface ProfileData {
   first_name: string;
@@ -515,6 +516,9 @@ const StudentDashboard = () => {
                 </ChartContainer>
               </CardContent>
             </Card>
+
+            {/* QR Code */}
+            {portecv && <QRCodeCard portecvId={portecv.id} isPublic={!!portecv.is_public} />}
 
             {/* Quick Actions */}
             <div className="space-y-3">
