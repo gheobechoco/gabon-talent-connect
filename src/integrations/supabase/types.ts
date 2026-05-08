@@ -44,6 +44,41 @@ export type Database = {
         }
         Relationships: []
       }
+      certification_documents: {
+        Row: {
+          certification_id: string
+          created_at: string | null
+          document_name: string | null
+          document_url: string
+          id: string
+          proof_type: string
+        }
+        Insert: {
+          certification_id: string
+          created_at?: string | null
+          document_name?: string | null
+          document_url: string
+          id?: string
+          proof_type?: string
+        }
+        Update: {
+          certification_id?: string
+          created_at?: string | null
+          document_name?: string | null
+          document_url?: string
+          id?: string
+          proof_type?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "certification_documents_certification_id_fkey"
+            columns: ["certification_id"]
+            isOneToOne: false
+            referencedRelation: "certifications"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       certifications: {
         Row: {
           badge_id: string | null
@@ -694,6 +729,38 @@ export type Database = {
         }
         Relationships: []
       }
+      qr_codes: {
+        Row: {
+          created_at: string | null
+          id: string
+          portecv_id: string
+          qr_code_url: string
+          target_url: string
+        }
+        Insert: {
+          created_at?: string | null
+          id?: string
+          portecv_id: string
+          qr_code_url: string
+          target_url: string
+        }
+        Update: {
+          created_at?: string | null
+          id?: string
+          portecv_id?: string
+          qr_code_url?: string
+          target_url?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "qr_codes_portecv_id_fkey"
+            columns: ["portecv_id"]
+            isOneToOne: true
+            referencedRelation: "portecv"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       school_admins: {
         Row: {
           created_at: string | null
@@ -770,6 +837,44 @@ export type Database = {
           website?: string | null
         }
         Relationships: []
+      }
+      skill_proofs: {
+        Row: {
+          created_at: string | null
+          id: string
+          proof_type: string
+          proof_url: string | null
+          skill_name: string
+          student_id: string
+          validated: boolean | null
+        }
+        Insert: {
+          created_at?: string | null
+          id?: string
+          proof_type: string
+          proof_url?: string | null
+          skill_name: string
+          student_id: string
+          validated?: boolean | null
+        }
+        Update: {
+          created_at?: string | null
+          id?: string
+          proof_type?: string
+          proof_url?: string | null
+          skill_name?: string
+          student_id?: string
+          validated?: boolean | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "skill_proofs_student_id_fkey"
+            columns: ["student_id"]
+            isOneToOne: false
+            referencedRelation: "students"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       students: {
         Row: {
