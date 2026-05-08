@@ -517,6 +517,9 @@ const StudentDashboard = () => {
               </CardContent>
             </Card>
 
+            {/* QR Code */}
+            {portecv && <QRCodeCard portecvId={portecv.id} isPublic={!!portecv.is_public} />}
+
             {/* Quick Actions */}
             <div className="space-y-3">
               <h3 className="text-base font-semibold text-foreground px-1">{t("dashboard.quickactions")}</h3>
