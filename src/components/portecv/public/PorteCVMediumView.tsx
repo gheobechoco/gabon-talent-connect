@@ -431,10 +431,10 @@ const PorteCVMediumView: React.FC<Props> = ({ data }) => {
             <div>
               <h4 className="font-semibold text-foreground mb-4">Navigation</h4>
               <ul className="space-y-2 text-sm text-muted-foreground">
-                <li><a href="#" className="hover:text-primary">Présentation</a></li>
-                <li><a href="#" className="hover:text-primary">Compétences</a></li>
-                <li><a href="#" className="hover:text-primary">Documents</a></li>
-                <li><a href="#" className="hover:text-primary">Contact</a></li>
+                <li><a href="#hero" className="hover:text-primary">Présentation</a></li>
+                <li><a href="#skills" className="hover:text-primary">Compétences</a></li>
+                <li><a href="#documents" className="hover:text-primary">Documents</a></li>
+                <li><a href="#contact" className="hover:text-primary">Contact</a></li>
               </ul>
             </div>
           </div>

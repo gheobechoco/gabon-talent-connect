@@ -73,13 +73,13 @@ const Step4ExperiencesPro = ({ data, onChange, availableSkills = [] }: Step4Prop
     if (file) {
       // Vérifier le type de fichier
       if (!file.type.startsWith('image/')) {
-        alert('Veuillez sélectionner une image (JPEG, PNG, etc.)');
+        toast.error('Veuillez sélectionner une image (JPEG, PNG, etc.)');
         return;
       }
 
       // Vérifier la taille (max 5MB)
       if (file.size > 5 * 1024 * 1024) {
-        alert('L\'image ne doit pas dépasser 5MB');
+        toast.error("L'image ne doit pas dépasser 5MB");
         return;
       }
 

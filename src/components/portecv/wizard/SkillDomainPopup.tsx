@@ -198,8 +198,8 @@ const SkillDomainPopup = ({ isOpen, onClose, domain, onUpdate }: SkillDomainPopu
     onUpdate({ ...domain, testimonies: domain.testimonies.filter((_, i) => i !== index) });
   };
 
-  // Demande de témoignage
-  const sendTestimonyRequest = () => {
+  // Demande de témoignage — persiste en DB (testimony_requests)
+  const sendTestimonyRequest = async () => {
     if (!requestForm.name || !requestForm.email || !requestForm.role) {
       toast({
         title: "Champs requis",
@@ -209,16 +209,44 @@ const SkillDomainPopup = ({ isOpen, onClose, domain, onUpdate }: SkillDomainPopu
       return;
     }
 
-    // Simulation d'envoi d'email (à connecter avec votre API)
-    console.log("Demande de témoignage envoyée :", requestForm);
-    
-    toast({
-      title: "Demande envoyée",
-      description: "Un email a été envoyé pour solliciter un témoignage",
-    });
-    
-    setShowRequestForm(false);
-    setRequestForm({ name: "", email: "", role: "", company: "", message: "" });
+    try {
+      const { data: { user } } = await supabase.auth.getUser();
+      if (!user) throw new Error("Non authentifié");
+
+      const { data: student } = await supabase
+        .from("students")
+        .select("id")
+        .eq("user_id", user.id)
+        .maybeSingle();
+
+      if (!student) throw new Error("Profil étudiant introuvable");
+
+      const token = crypto.randomUUID();
+      const { error } = await supabase.from("testimony_requests").insert({
+        student_id: student.id,
+        requester_name: requestForm.name,
+        requester_email: requestForm.email,
+        requester_role: requestForm.role,
+        company: requestForm.company || null,
+        message: requestForm.message || null,
+        token,
+        status: "pending",
+      });
+      if (error) throw error;
+
+      toast({
+        title: "Demande envoyée",
+        description: "La demande de témoignage a été enregistrée.",
+      });
+      setShowRequestForm(false);
+      setRequestForm({ name: "", email: "", role: "", company: "", message: "" });
+    } catch (e: any) {
+      toast({
+        title: "Erreur",
+        description: e.message || "Impossible d'envoyer la demande",
+        variant: "destructive",
+      });
+    }
   };
 
   // Prévisualisation de fichier
