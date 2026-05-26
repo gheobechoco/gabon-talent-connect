@@ -125,12 +125,12 @@ const Step2VideoLinguistics = ({ data, onChange }: Step2Props) => {
     const file = event.target.files?.[0];
     if (file) {
       if (!file.type.startsWith('audio/')) {
-        alert('Veuillez sélectionner un fichier audio');
+        toast.error('Veuillez sélectionner un fichier audio');
         return;
       }
 
       if (file.size > 10 * 1024 * 1024) {
-        alert('L\'audio ne doit pas dépasser 10MB');
+        toast.error("L'audio ne doit pas dépasser 10MB");
         return;
       }
 

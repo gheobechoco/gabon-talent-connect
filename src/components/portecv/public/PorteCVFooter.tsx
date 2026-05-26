@@ -195,9 +195,9 @@ const PorteCVFooter = ({ data }: FooterProps) => {
             </p>
             <p>
               Développé par{" "}
-              <a href="#" className="text-primary hover:underline">
+              <span className="text-primary">
                 {data.developerCredit || "Geoff MOUELET"}
-              </a>
+              </span>
             </p>
           </div>
         </div>

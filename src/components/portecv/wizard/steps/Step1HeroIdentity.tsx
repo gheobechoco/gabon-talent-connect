@@ -1,3 +1,4 @@
+import { toast } from "sonner";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
@@ -68,11 +69,11 @@ const Step1HeroIdentity = ({ data, onChange }: Step1Props) => {
     const file = event.target.files?.[0];
     if (file) {
       if (!file.type.startsWith('image/')) {
-        alert('Veuillez sélectionner une image (JPEG, PNG, etc.)');
+        toast.error('Veuillez sélectionner une image (JPEG, PNG, etc.)');
         return;
       }
       if (file.size > 5 * 1024 * 1024) {
-        alert('L\'image ne doit pas dépasser 5MB');
+        toast.error("L'image ne doit pas dépasser 5MB");
         return;
       }
       const reader = new FileReader();

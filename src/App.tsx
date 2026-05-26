@@ -41,6 +41,7 @@ import Favorites from "./pages/recruiter/Favorites";
 import EditJob from "./pages/recruiter/EditJob";
 import JobDetail from "./pages/recruiter/JobDetail";
 import Applications from "./pages/dashboard/Applications";
+import Calendrier from "./pages/Calendrier";
 
 // Pages étudiant
 import PorteCVEntryScreen from "./pages/student/PorteCVEntryScreen";
@@ -119,6 +120,7 @@ const App = () => (
             <Route path="/espace-recruteur" element={<EspaceRecruteur />} />
             <Route path="/contact-commercial" element={<ContactCommercial />} />
             <Route path="/news" element={<News />} />
+            <Route path="/calendrier" element={<RequireAuth><Calendrier /></RequireAuth>} />
 
             {/* ═══════ Dashboard unifié (redirige selon rôle) ═══════ */}
             <Route path="/dashboard" element={<RequireAuth><Dashboard /></RequireAuth>} />
