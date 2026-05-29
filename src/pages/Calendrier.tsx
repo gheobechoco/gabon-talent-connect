@@ -244,8 +244,8 @@ const Calendrier = () => {
                     hasEvents ? 'bg-muted/30' : ''
                   }`}
                   onClick={() => {
-                    const dateStr = `${selectedDate.getFullYear()}-${String(selectedDate.getMonth() + 1).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
-                    console.log("Sélectionner date:", dateStr);
+                    const newDate = new Date(selectedDate.getFullYear(), selectedDate.getMonth(), day);
+                    setSelectedDate(newDate);
                   }}
                 >
                   <div className="h-full flex flex-col items-center justify-start">
