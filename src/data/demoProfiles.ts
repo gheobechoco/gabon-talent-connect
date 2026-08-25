@@ -1,4 +1,10 @@
 // Demo profiles data shared between CVthèque and PorteCV preview
+import student1 from "@/assets/students/student-1.jpg";
+import student2 from "@/assets/students/student-2.jpg";
+import student3 from "@/assets/students/student-3.jpg";
+import student4 from "@/assets/students/student-4.jpg";
+import student5 from "@/assets/students/student-5.jpg";
+import student6 from "@/assets/students/student-6.jpg";
 export interface DemoProfile {
   id: string;
   name: string;
@@ -36,7 +42,7 @@ export const demoProfiles: DemoProfile[] = [
     domaines: ["Management stratégique", "Audit Interne"],
     score: 92,
     certifie: true,
-    photo: "https://images.unsplash.com/photo-1580489944761-15a19d654956?w=400",
+    photo: student1,
     filiere: "Commerce",
     level: "Master 2",
     portecvType: "premium",
@@ -76,7 +82,7 @@ export const demoProfiles: DemoProfile[] = [
     domaines: ["Ingénierie Systèmes", "Cyber-sécurité"],
     score: 85,
     certifie: true,
-    photo: "https://images.unsplash.com/photo-1500648767791-00dcc994a43e?w=400",
+    photo: student2,
     filiere: "Informatique",
     level: "Master 1",
     portecvType: "medium",
@@ -114,7 +120,7 @@ export const demoProfiles: DemoProfile[] = [
     domaines: ["Droit & Fiscalité", "Ressources Humaines"],
     score: 78,
     certifie: true,
-    photo: "https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=400",
+    photo: student3,
     filiere: "Droit",
     level: "Licence 3",
     portecvType: "premium",
@@ -151,7 +157,7 @@ export const demoProfiles: DemoProfile[] = [
     domaines: ["Communication", "Gestion de projet"],
     score: 80,
     certifie: true,
-    photo: "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=400",
+    photo: student4,
     filiere: "Gestion",
     level: "Licence 2",
     portecvType: "medium",
@@ -184,7 +190,7 @@ export const demoProfiles: DemoProfile[] = [
     domaines: ["Excel", "Anglais", "Négociation"],
     score: 74,
     certifie: true,
-    photo: "https://images.unsplash.com/photo-1573497019940-1c28c88b4f3e?w=400",
+    photo: student5,
     filiere: "Commerce",
     level: "Licence 1",
     portecvType: "premium",
@@ -218,7 +224,7 @@ export const demoProfiles: DemoProfile[] = [
     domaines: ["AutoCAD", "BIM", "Métré"],
     score: 98,
     certifie: true,
-    photo: "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=400",
+    photo: student4,
     filiere: "Informatique",
     level: "Licence 3",
     portecvType: "premium",
@@ -258,7 +264,7 @@ export const demoProfiles: DemoProfile[] = [
     domaines: ["Marketing Digital", "Community Management"],
     score: 88,
     certifie: true,
-    photo: "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=400",
+    photo: student4,
     filiere: "Marketing",
     level: "Master 1",
     portecvType: "medium",
@@ -293,7 +299,7 @@ export const demoProfiles: DemoProfile[] = [
     domaines: ["Communication", "Relations Publiques"],
     score: 82,
     certifie: true,
-    photo: "https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=400",
+    photo: student3,
     filiere: "Communication",
     level: "Licence 3",
     portecvType: "medium",
@@ -326,7 +332,7 @@ export const demoProfiles: DemoProfile[] = [
     domaines: ["Finance", "Comptabilité", "Audit"],
     score: 91,
     certifie: true,
-    photo: "https://images.unsplash.com/photo-1500648767791-00dcc994a43e?w=400",
+    photo: student2,
     filiere: "Finance",
     level: "Master 2",
     portecvType: "premium",
@@ -364,7 +370,7 @@ export const demoProfiles: DemoProfile[] = [
     domaines: ["Ressources Humaines", "Recrutement"],
     score: 76,
     certifie: true,
-    photo: "https://images.unsplash.com/photo-1580489944761-15a19d654956?w=400",
+    photo: student1,
     filiere: "RH",
     level: "Licence 2",
     portecvType: "medium",
@@ -397,7 +403,7 @@ export const demoProfiles: DemoProfile[] = [
     domaines: ["Développement", "Base de données"],
     score: 89,
     certifie: true,
-    photo: "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=400",
+    photo: student4,
     filiere: "Informatique",
     level: "Master 1",
     portecvType: "premium",
@@ -435,7 +441,7 @@ export const demoProfiles: DemoProfile[] = [
     domaines: ["Marketing Stratégique", "Branding"],
     score: 93,
     certifie: true,
-    photo: "https://images.unsplash.com/photo-1573497019940-1c28c88b4f3e?w=400",
+    photo: student5,
     filiere: "Marketing",
     level: "Master 2",
     portecvType: "premium",
