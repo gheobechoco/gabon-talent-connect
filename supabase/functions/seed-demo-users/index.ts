@@ -61,10 +61,14 @@ Deno.serve(async (req) => {
       if (u.role === "school") {
         const { data: school } = await admin.from("schools").select("id").limit(1).maybeSingle();
         if (school) {
-          await admin.from("school_admins").upsert(
-            { user_id: found.id, school_id: school.id },
-            { onConflict: "user_id,school_id" },
-          );
+          const { data: link } = await admin
+            .from("school_admins")
+            .select("id")
+            .eq("user_id", found.id)
+            .maybeSingle();
+          if (!link) {
+            await admin.from("school_admins").insert({ user_id: found.id, school_id: school.id, position: "Directeur" });
+          }
         }
       }
     }
