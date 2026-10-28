@@ -78,12 +78,13 @@ const HeroSection = ({ data }: HeroSectionProps) => {
   }, [hasAnimated]);
 
   const renderTagline = () => {
-    const tagline = data.tagline || "De l'idée au projet, du potentiel à l'opportunité";
+    // Comme le modèle Premium : accroche courte. Les longues bios restent dans la description.
+    const tagline = data.tagline && data.tagline.length <= 70 ? data.tagline : "De l'idée au projet, du potentiel à l'opportunité";
     if (tagline.includes("l'opportunité")) {
       const parts = tagline.split("l'opportunité");
       return (
         <>
-          {parts[0]}<span className="text-accent italic font-semibold animate-pulse">l'opportunité</span>{parts[1] || ""}
+          {parts[0]}<span className="text-accent animate-pulse">l'opportunité</span>{parts[1] || ""}
         </>
       );
     }
@@ -93,41 +94,13 @@ const HeroSection = ({ data }: HeroSectionProps) => {
   return (
     <section ref={sectionRef} className="relative min-h-screen flex items-center justify-center overflow-hidden">
       {/* Background gradient */}
-      <div className="absolute inset-0 bg-gradient-to-br from-[hsl(215,25%,13%)] via-[hsl(215,25%,18%)] to-[hsl(215,25%,13%)] z-0">
+      <div className="absolute inset-0 bg-gradient-to-br from-primary via-[hsl(215,25%,27%)] to-primary z-0">
         <div className="absolute inset-0 bg-[radial-gradient(circle_at_30%_50%,rgba(239,68,68,0.1),transparent_50%)]" />
         <div className="absolute inset-0 bg-[radial-gradient(circle_at_70%_50%,rgba(239,68,68,0.05),transparent_50%)]" />
       </div>
 
       {/* Floating dots animation */}
       <FloatingDots color="239, 68, 68" opacity={0.5} density={50} />
-
-      {/* Top navigation bar */}
-      <div className="absolute top-0 left-0 right-0 border-b border-white/10 z-20">
-        <div className="container mx-auto px-4 py-3">
-          <div className="flex items-center justify-between">
-            <div className="flex items-center gap-3">
-              {data.schoolLogoUrl ? (
-                <img src={data.schoolLogoUrl} alt={data.schoolName || "École"} className="w-9 h-9 rounded-full object-cover bg-white" />
-              ) : (
-                <div className="w-9 h-9 bg-accent rounded-full flex items-center justify-center font-bold text-xs text-white">
-                  {data.name ? data.name.split(" ").map(n => n[0]).join("").slice(0, 2) : "SL"}
-                </div>
-              )}
-              <div>
-                <p className="font-semibold text-sm text-white">{data.name?.split(" ").slice(0, 2).join(" ") || "Votre Nom"}</p>
-                <p className="text-[11px] text-white/60 truncate max-w-[200px]">{data.description?.slice(0, 50)}...</p>
-              </div>
-            </div>
-            <div className="hidden md:flex gap-6 text-sm">
-              {["Présentation", "Compétences", "Documents", "Rendez-vous"].map((item) => (
-                <a key={item} href={`#${item.toLowerCase()}`} className="text-white/70 hover:text-white transition-colors">
-                  {item}
-                </a>
-              ))}
-            </div>
-          </div>
-        </div>
-      </div>
 
       {/* Main hero content */}
       <div className="container mx-auto px-4 py-20 relative z-10">
@@ -150,7 +123,7 @@ const HeroSection = ({ data }: HeroSectionProps) => {
             </motion.div>
 
             {/* Name - Large uppercase like premium */}
-            <h2 className="text-5xl md:text-6xl lg:text-7xl xl:text-8xl font-extrabold leading-none tracking-tight uppercase">
+            <h2 className="text-5xl md:text-6xl lg:text-8xl font-extrabold leading-none mb-2 uppercase">
               {data.name || "VOTRE NOM"}
             </h2>
 

@@ -476,7 +476,7 @@ const PorteCVPublic = () => {
   }
 
   return (
-    <div className="min-h-screen bg-background">
+    <div className={`min-h-screen bg-background ${portecvType === "premium" ? "premium-theme" : ""}`}>
       <AnimatePresence>
         {showLoading && (
           <motion.div exit={{ opacity: 0 }} transition={{ duration: 0.5 }}>
@@ -485,7 +485,7 @@ const PorteCVPublic = () => {
         )}
       </AnimatePresence>
 
-      <header className="sticky top-0 z-50 bg-gradient-to-r from-[hsl(215,28%,17%)/0.95] via-[hsl(215,25%,22%)/0.95] to-[hsl(215,28%,17%)/0.95] backdrop-blur-md border-b border-white/10">
+      <header className="sticky top-0 z-50 bg-[hsl(215,28%,17%)]/95 backdrop-blur-md border-b border-white/10">
         <div className="container mx-auto px-4 py-3">
           <div className="flex items-center justify-between">
             <Link to="/dashboard" className="flex items-center gap-2 text-white/90 hover:text-white transition-colors">
@@ -495,7 +495,7 @@ const PorteCVPublic = () => {
             <Badge
               variant="outline"
               className={`border-white/30 text-white font-semibold ${
-                portecvType === "premium" ? "bg-amber-500/20" : "bg-blue-500/20"
+                portecvType === "premium" ? "bg-accent/20" : "bg-primary/20"
               }`}
             >
               {portecvType === "premium" ? "PorteCV Premium" : "PorteCV Medium"}
