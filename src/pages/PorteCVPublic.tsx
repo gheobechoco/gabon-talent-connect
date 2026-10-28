@@ -476,7 +476,7 @@ const PorteCVPublic = () => {
   }
 
   return (
-    <div className="min-h-screen bg-background">
+    <div className={`min-h-screen bg-background ${portecvType === "premium" ? "premium-theme" : ""}`}>
       <AnimatePresence>
         {showLoading && (
           <motion.div exit={{ opacity: 0 }} transition={{ duration: 0.5 }}>
@@ -495,7 +495,7 @@ const PorteCVPublic = () => {
             <Badge
               variant="outline"
               className={`border-white/30 text-white font-semibold ${
-                portecvType === "premium" ? "bg-amber-500/20" : "bg-blue-500/20"
+                portecvType === "premium" ? "bg-accent/20" : "bg-primary/20"
               }`}
             >
               {portecvType === "premium" ? "PorteCV Premium" : "PorteCV Medium"}
