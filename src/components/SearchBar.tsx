@@ -276,8 +276,15 @@ const SearchBar = ({ variant = "default" }: SearchBarProps) => {
     const handler = (e: MouseEvent) => {
       if (containerRef.current && !containerRef.current.contains(e.target as Node)) setIsFocused(false);
     };
+    const keyHandler = (e: KeyboardEvent) => {
+      if (e.key === "Escape") { setIsFocused(false); inputRef.current?.blur(); }
+    };
     document.addEventListener("mousedown", handler);
-    return () => document.removeEventListener("mousedown", handler);
+    document.addEventListener("keydown", keyHandler);
+    return () => {
+      document.removeEventListener("mousedown", handler);
+      document.removeEventListener("keydown", keyHandler);
+    };
   }, []);
 
   const handleActionClick = (action: QuickAction) => {
@@ -393,6 +400,17 @@ const SearchBar = ({ variant = "default" }: SearchBarProps) => {
             transition={{ duration: 0.18 }}
             className="absolute inset-x-0 top-[calc(100%+0.5rem)] z-50 rounded-xl border border-border bg-card shadow-xl overflow-hidden"
           >
+            <div className="flex items-center justify-between px-4 py-2 border-b border-border bg-muted/40">
+              <span className="text-xs font-medium text-muted-foreground">Recherche · Search</span>
+              <button
+                type="button"
+                aria-label="Fermer la recherche"
+                onClick={() => { setIsFocused(false); setKeyword(""); inputRef.current?.blur(); }}
+                className="flex items-center gap-1 text-xs font-medium text-muted-foreground hover:text-foreground px-2 py-1 rounded-md hover:bg-muted transition-colors"
+              >
+                <X className="w-3.5 h-3.5" /> Fermer
+              </button>
+            </div>
             <div className="max-h-[520px] overflow-y-auto p-2">
 
               {/* ════ LIVE RESULTS (2+ chars typed) ════ */}
