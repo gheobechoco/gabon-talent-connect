@@ -1,13 +1,10 @@
-import { useState, useMemo } from "react";
+import { useState, useMemo, useRef } from "react";
 import { motion } from "framer-motion";
 import {
   ShoppingCart, Truck, MessageSquare, Monitor, Briefcase,
-  GraduationCap, Calendar, BarChart3, Clock, Zap, FileText,
+  GraduationCap, Calendar, BarChart3, Clock, Zap, FileText, ChevronLeft, ChevronRight,
 } from "lucide-react";
 import { Card } from "@/components/ui/card";
-import {
-  Select, SelectContent, SelectItem, SelectTrigger, SelectValue,
-} from "@/components/ui/select";
 import DomainDetailModal, { type DomainDetail } from "./DomainDetailModal";
 
 interface Domain {
@@ -109,6 +106,7 @@ const defaultDomains: Domain[] = [
 ];
 
 const SkillsSection = ({ data }: SkillsSectionProps) => {
+  const scrollRef = useRef<HTMLDivElement>(null);
   const [selectedDomain, setSelectedDomain] = useState<string>("all");
   const [modalOpen, setModalOpen] = useState(false);
   const [selectedDetail, setSelectedDetail] = useState<DomainDetail | null>(null);
@@ -186,22 +184,59 @@ const SkillsSection = ({ data }: SkillsSectionProps) => {
         </motion.div>
 
         {/* Filter */}
-        <motion.div initial={{ opacity: 0, y: 20 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} transition={{ delay: 0.2 }} className="flex justify-center mb-8">
-          <div className="text-center">
-            <p className="text-sm text-accent mb-3 font-medium">Filtrer par domaine professionnel</p>
-            <Select value={selectedDomain} onValueChange={setSelectedDomain}>
-              <SelectTrigger className="w-72 bg-card">
-                <SelectValue placeholder="Tous les domaines" />
-              </SelectTrigger>
-              <SelectContent>
-                <SelectItem value="all">
-                  <span className="flex items-center gap-2"><Zap className="w-4 h-4" /> Tous les domaines</span>
-                </SelectItem>
-                {domains.map((domain) => (
-                  <SelectItem key={domain.id} value={domain.id}>{domain.name}</SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
+        <motion.div initial={{ opacity: 0, y: 20 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} transition={{ delay: 0.2 }} className="mb-8">
+          <p className="text-sm text-accent mb-3 font-medium text-center">Filtrer par domaine professionnel</p>
+          <div className="flex items-center gap-2 max-w-4xl mx-auto">
+            <button
+              type="button"
+              aria-label="Défiler les domaines vers la gauche"
+              onClick={() => scrollRef.current?.scrollBy({ left: -300, behavior: "smooth" })}
+              className="shrink-0 w-9 h-9 rounded-full bg-card border border-border flex items-center justify-center text-foreground hover:bg-accent hover:text-accent-foreground transition-colors shadow-sm"
+            >
+              <ChevronLeft className="w-4 h-4" />
+            </button>
+            <div
+              ref={scrollRef}
+              className="flex gap-2 overflow-x-auto scroll-smooth px-1 py-1 flex-1 min-w-0 [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden"
+            >
+              <button
+                type="button"
+                onClick={() => setSelectedDomain("all")}
+                className={`shrink-0 px-4 py-2 rounded-full text-sm font-medium transition-all duration-200 flex items-center gap-2 ${
+                  selectedDomain === "all"
+                    ? "bg-accent text-accent-foreground shadow-md scale-105"
+                    : "bg-card border border-border text-foreground hover:border-accent hover:text-accent"
+                }`}
+              >
+                <Zap className="w-4 h-4" /> Tous les domaines
+              </button>
+              {domains.map((domain) => {
+                const color = getDomainColor(domain);
+                const active = selectedDomain === domain.id;
+                return (
+                  <button
+                    key={domain.id}
+                    type="button"
+                    onClick={() => setSelectedDomain(active ? "all" : domain.id)}
+                    className={`shrink-0 px-4 py-2 rounded-full text-sm font-medium transition-all duration-200 whitespace-nowrap ${
+                      active
+                        ? `bg-gradient-to-r ${color} text-white shadow-md scale-105`
+                        : "bg-card border border-border text-foreground hover:border-accent hover:text-accent"
+                    }`}
+                  >
+                    {domain.name}
+                  </button>
+                );
+              })}
+            </div>
+            <button
+              type="button"
+              aria-label="Défiler les domaines vers la droite"
+              onClick={() => scrollRef.current?.scrollBy({ left: 300, behavior: "smooth" })}
+              className="shrink-0 w-9 h-9 rounded-full bg-card border border-border flex items-center justify-center text-foreground hover:bg-accent hover:text-accent-foreground transition-colors shadow-sm"
+            >
+              <ChevronRight className="w-4 h-4" />
+            </button>
           </div>
         </motion.div>
 
