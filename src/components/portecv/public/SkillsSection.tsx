@@ -1,13 +1,10 @@
-import { useState, useMemo } from "react";
+import { useState, useMemo, useRef } from "react";
 import { motion } from "framer-motion";
 import {
   ShoppingCart, Truck, MessageSquare, Monitor, Briefcase,
-  GraduationCap, Calendar, BarChart3, Clock, Zap, FileText,
+  GraduationCap, Calendar, BarChart3, Clock, Zap, FileText, ChevronLeft, ChevronRight,
 } from "lucide-react";
 import { Card } from "@/components/ui/card";
-import {
-  Select, SelectContent, SelectItem, SelectTrigger, SelectValue,
-} from "@/components/ui/select";
 import DomainDetailModal, { type DomainDetail } from "./DomainDetailModal";
 
 interface Domain {
@@ -109,6 +106,7 @@ const defaultDomains: Domain[] = [
 ];
 
 const SkillsSection = ({ data }: SkillsSectionProps) => {
+  const scrollRef = useRef<HTMLDivElement>(null);
   const [selectedDomain, setSelectedDomain] = useState<string>("all");
   const [modalOpen, setModalOpen] = useState(false);
   const [selectedDetail, setSelectedDetail] = useState<DomainDetail | null>(null);
