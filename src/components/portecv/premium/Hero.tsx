@@ -1,8 +1,8 @@
-import heroImage from "@/assets/student-hero.jpg";
+import defaultHero from "@/assets/premium-student-hero.jpg";
 import { useEffect, useRef, useState } from "react";
 import counterUp from "counterup2";
 
-const roles = [
+const defaultRoles = [
   "Informatique",
   "Marketing Digital", 
   "Design Graphique",
@@ -10,14 +10,29 @@ const roles = [
   "Communication"
 ];
 
-const searchTypes = [
+const defaultSearch = [
   "Stage",
   "Alternance", 
   "Job étudiant",
   "Mission freelance"
 ];
 
-export default function Hero() {
+export interface PremiumHeroProps {
+  name: string;
+  roles?: string[];
+  searchTypes?: string[];
+  description?: string;
+  photoUrl?: string;
+  projects?: number;
+  skills?: number;
+  schoolName?: string;
+  schoolLogoUrl?: string;
+}
+
+export default function Hero({ name, roles: r, searchTypes: st, description, photoUrl, projects = 12, skills = 15, schoolName, schoolLogoUrl }: PremiumHeroProps) {
+  const roles = r && r.length ? r : defaultRoles;
+  const searchTypes = st && st.length ? st : defaultSearch;
+  const heroImage = photoUrl || defaultHero;
   const [currentRole, setCurrentRole] = useState(0);
   const [currentSearch, setCurrentSearch] = useState(0);
 
@@ -77,10 +92,16 @@ export default function Hero() {
                 PortCV Étudiant Professionnel
               </span>
             </div>
+            {schoolName && (
+              <div className="flex items-center gap-3">
+                {schoolLogoUrl && <img src={schoolLogoUrl} alt={schoolName} className="w-10 h-10 rounded-full bg-white object-contain p-1" />}
+                <span className="text-sm text-gray-200">{schoolName}</span>
+              </div>
+            )}
 
             {/* Nom en priorité maximale */}
             <h2 className="text-6xl lg:text-8xl font-extrabold leading-none mb-2">
-              SERGENT LAZARE PRINCE
+              {name.toUpperCase()}
             </h2>
 
             {/* Titre accrocheur */}
@@ -107,9 +128,7 @@ export default function Hero() {
 
             {/* Description */}
             <p className="text-lg text-gray-300 leading-relaxed max-w-xl pb-16">
-              Étudiant passionné et déterminé, je transforme mes compétences académiques 
-              en solutions concrètes avec une vision claire : contribuer à des projets 
-              innovants et développer mon expertise professionnelle.
+              {description || "Étudiant passionné et déterminé, je transforme mes compétences académiques en solutions concrètes avec une vision claire : contribuer à des projets innovants et développer mon expertise professionnelle."}
             </p>
           </div>
 
@@ -119,20 +138,20 @@ export default function Hero() {
             <div className="relative bg-white/10 backdrop-blur-md rounded-3xl p-2 border border-white/20 shadow-2xl">
               <img
                 src={heroImage}
-                alt="Jean Louis Nguema - Student professional portrait"
+                alt={`${name} - portrait`}
                 className="w-full h-auto rounded-2xl shadow-xl"
               />
             </div>
             {/* Floating badges */}
             <div className="absolute -top-6 -right-6 bg-white rounded-2xl px-6 py-3 shadow-xl animate-float">
               <div className="text-center">
-                <div ref={projetsRef} className="text-3xl font-bold text-primary">12+</div>
+                <div ref={projetsRef} className="text-3xl font-bold text-primary">{projects}+</div>
                 <div className="text-sm text-muted-foreground">Projets</div>
               </div>
             </div>
             <div className="absolute -bottom-6 -left-6 bg-accent rounded-2xl px-6 py-3 shadow-accent animate-float" style={{ animationDelay: "1s" }}>
               <div className="text-center">
-                <div ref={competencesRef} className="text-3xl font-bold text-white">15+</div>
+                <div ref={competencesRef} className="text-3xl font-bold text-white">{skills}+</div>
                 <div className="text-sm text-white/90">Compétences</div>
               </div>
             </div>
