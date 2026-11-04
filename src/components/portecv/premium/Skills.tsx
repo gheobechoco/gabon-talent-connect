@@ -2,7 +2,7 @@ import { Monitor, Briefcase, ShoppingCart, MessageSquare, Truck, FileText, Zap }
 import { useEffect, useRef, useState, useMemo, useCallback } from "react";
 import counterUp from "counterup2";
 import FloatingDots from "./FloatingDots";
-import { calculateAllLevels } from "@/lib/skillsUtils";
+import { calculateAllLevels } from "./skillsUtils";
 import DomaineModal from "./skills/DomaineModal";
 import {
   Carousel,
@@ -20,7 +20,7 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 
-const experiences = [
+const defaultExperiences = [
   {
     title: "Restaurant Chez Maman Gabonaise",
     role: "Serveur & Gestion de Salle",
@@ -80,11 +80,21 @@ function AnimatedPercent({ value, trigger }: { value: number; trigger: boolean }
   return <span ref={ref}>{value}</span>;
 }
 
-export default function Skills() {
+export interface PremiumExperience { title: string; role: string; period: string; result?: string; image?: string; skills?: { name: string; level: number }[] }
+export interface PremiumDomain { name: string; subdomains: { name: string; skills: { name: string; description?: string; level?: number; certification?: boolean; evidence?: string[] }[] }[] }
+
+const expImages = [
+  "https://images.unsplash.com/photo-1517248135467-4c7edcad34c4?w=400&h=250&fit=crop",
+  "https://images.unsplash.com/photo-1556761175-4b46a572b786?w=400&h=250&fit=crop",
+  "https://images.unsplash.com/photo-1540575467063-178a50c2df87?w=400&h=250&fit=crop",
+];
+
+export default function Skills({ domains, experiences: expInput }: { domains?: PremiumDomain[]; experiences?: PremiumExperience[] }) {
+  const experiences = (expInput && expInput.length ? expInput : defaultExperiences).map((e, i) => ({ ...e, image: e.image || expImages[i % expImages.length] }));
   const sectionRef = useRef<HTMLDivElement>(null);
   const [hasAnimated, setHasAnimated] = useState(false);
 
-  const calculatedDomains = useMemo(() => calculateAllLevels(), []);
+  const calculatedDomains = useMemo(() => (domains && domains.length ? (domains as any) : calculateAllLevels()), [domains]);
   const [modalOpen, setModalOpen] = useState(false);
   const [selectedDomain, setSelectedDomain] = useState<typeof calculatedDomains[0] | null>(null);
   
@@ -271,7 +281,7 @@ export default function Skills() {
                           <p className="text-xs text-white/60">{exp.period}</p>
                           <div className="pt-2 border-t border-white/20 mt-2">
                             <p className="text-sm font-semibold text-accent">
-                              → Résultat : {exp.result}
+                              {exp.result ? <>→ Résultat : {exp.result}</> : null}
                             </p>
                           </div>
                         </div>
