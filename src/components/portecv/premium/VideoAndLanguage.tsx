@@ -3,7 +3,7 @@ import { Play, Pause, Square, Volume2, FileText } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import FloatingDots from "./FloatingDots";
 
-const languages = [
+const defaultLanguages = [
   {
     code: "fr",
     name: "Français",
@@ -33,8 +33,17 @@ const languages = [
   },
 ];
 
-export default function VideoAndLanguage() {
-  const [selectedLanguage, setSelectedLanguage] = useState(languages[0]);
+export interface PremiumLanguage { code: string; name: string; flag: string; level: string; speechLang?: string; transcription?: string }
+
+const speechMap: Record<string, string> = { fr: "fr-FR", en: "en-GB", an: "en-GB", es: "es-ES", de: "de-DE", al: "de-DE", pt: "pt-PT", po: "pt-PT", zh: "zh-CN", ch: "zh-CN", ar: "ar-SA" };
+
+export default function VideoAndLanguage({ languages: input, videoUrl, studentName }: { languages?: PremiumLanguage[]; videoUrl?: string; studentName?: string }) {
+  const languages = (input && input.length ? input : defaultLanguages).map((l) => ({
+    ...l,
+    speechLang: l.speechLang || speechMap[l.code.toLowerCase().slice(0, 2)] || "fr-FR",
+    transcription: l.transcription || (studentName ? `Bonjour, je m'appelle ${studentName}. Je maîtrise le ${l.name} au niveau ${l.level}. Je suis motivé à mettre mes compétences au service de projets ambitieux.` : defaultLanguages[0].transcription),
+  }));
+  const [selectedLanguage, setSelectedLanguage] = useState(() => languages[0]);
   const [isPlaying, setIsPlaying] = useState(false);
   const [highlightIndex, setHighlightIndex] = useState(-1);
   const utteranceRef = useRef<SpeechSynthesisUtterance | null>(null);
@@ -116,7 +125,7 @@ export default function VideoAndLanguage() {
               </div>
               <iframe
                 className="absolute inset-0 w-full h-full opacity-0 group-hover:opacity-100 transition-opacity"
-                src="https://www.youtube.com/embed/dQw4w9WgXcQ"
+                src={toEmbed(videoUrl) || "https://www.youtube.com/embed/dQw4w9WgXcQ"}
                 title="Présentation vidéo"
                 allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
                 allowFullScreen
@@ -217,4 +226,10 @@ export default function VideoAndLanguage() {
       </div>
     </section>
   );
+}
+
+function toEmbed(url?: string) {
+  if (!url) return undefined;
+  const m = url.match(/(?:youtu\.be\/|v=|embed\/)([\w-]{11})/);
+  return m ? `https://www.youtube.com/embed/${m[1]}` : url;
 }
