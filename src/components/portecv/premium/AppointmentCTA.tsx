@@ -1,6 +1,5 @@
 import { Calendar, Mail } from "lucide-react";
-import { Button } from "./ui/button";
-import { useNavigate } from "react-router-dom";
+import { Button } from "@/components/ui/button";
 
 // Icône WhatsApp personnalisée (lucide-react n'a pas d'icône WhatsApp)
 const WhatsAppIcon = ({ className }: { className?: string }) => (
@@ -13,11 +12,15 @@ const WhatsAppIcon = ({ className }: { className?: string }) => (
   </svg>
 );
 
-export default function AppointmentCTA() {
-  const navigate = useNavigate();
+export default function AppointmentCTA({ email, whatsapp, calendlyUrl }: { email?: string; whatsapp?: string; calendlyUrl?: string }) {
+  const wa = (whatsapp || "").replace(/\D/g, "");
+  const book = () => {
+    if (calendlyUrl) window.open(calendlyUrl, "_blank");
+    else if (email) window.location.href = `mailto:${email}?subject=Demande%20d%27entretien`;
+  };
 
   return (
-    <section className="py-20 bg-gradient-to-br from-primary via-primary-light to-accent relative overflow-hidden">
+    <section id="appointment" className="py-20 bg-gradient-to-br from-primary via-primary-light to-accent relative overflow-hidden">
       {/* Decorative elements */}
       <div className="absolute inset-0 bg-[radial-gradient(circle_at_30%_50%,rgba(255,255,255,0.1),transparent_50%)]"></div>
       <div className="absolute inset-0 bg-[radial-gradient(circle_at_70%_50%,rgba(255,255,255,0.05),transparent_50%)]"></div>
@@ -45,7 +48,7 @@ export default function AppointmentCTA() {
             <div className="flex flex-col sm:flex-row items-center justify-center gap-4">
               {/* Bouton Réserver un Appel */}
               <Button
-                onClick={() => navigate("/appointment")}
+                onClick={book}
                 size="lg"
                 className="bg-white text-accent hover:bg-white/90 text-lg px-8 py-6 h-auto rounded-xl shadow-lg hover:shadow-xl transition-all duration-300 hover:scale-105"
               >
@@ -55,7 +58,7 @@ export default function AppointmentCTA() {
 
               {/* Bouton Message WhatsApp - Style Crystal */}
               <a
-                href="https://wa.me/241077657635"
+                href={wa ? `https://wa.me/${wa}` : "#"}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="inline-flex items-center justify-center gap-3 px-8 py-4 text-lg font-medium text-white bg-gradient-to-r from-accent/20 to-accent/5 backdrop-blur-sm border border-white/20 rounded-xl hover:from-accent/30 hover:to-accent/10 transition-all duration-300 hover:scale-105 hover:shadow-lg group"
@@ -70,7 +73,7 @@ export default function AppointmentCTA() {
           <div className="mt-8 text-center">
             <p className="text-white/80 text-sm flex items-center justify-center gap-2">
               <Mail className="w-4 h-4" />
-              Notifications envoyées à <strong className="text-white">moueletgeoff@gmail.com</strong>
+              Notifications envoyées à <strong className="text-white">{email || "—"}</strong>
             </p>
           </div>
         </div>

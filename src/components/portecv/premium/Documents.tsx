@@ -8,7 +8,7 @@ import {
   CarouselPrevious,
 } from "@/components/ui/carousel";
 
-const documents = [
+const defaultDocuments = [
   {
     title: "Curriculum Vitae",
     type: "CV",
@@ -56,7 +56,14 @@ const documents = [
   }
 ];
 
-export default function Documents() {
+export interface PremiumDocument { title: string; type: string; description: string; size?: string; badge: string; downloadUrl?: string }
+const docColors = ["from-accent to-accent-light", "from-primary to-primary-light"];
+const docIcons = [FileText, FileText, Award, FileCheck, GraduationCap];
+
+export default function Documents({ documents: input }: { documents?: PremiumDocument[] }) {
+  const documents = input && input.length
+    ? input.map((d, i) => ({ ...d, size: d.size || "—", color: docColors[i % 2], icon: docIcons[i % docIcons.length] }))
+    : defaultDocuments.map((d) => ({ ...d, downloadUrl: undefined as string | undefined }));
   return (
     <section className="py-20 bg-background">
       <div className="container mx-auto px-4">
@@ -106,7 +113,7 @@ export default function Documents() {
 
                       {/* Actions */}
                       <div className="flex gap-2 mt-4">
-                        <Button className="flex-1 bg-accent hover:bg-accent-light text-white" size="sm">
+                        <Button className="flex-1 bg-accent hover:bg-accent-light text-white" size="sm" onClick={() => doc.downloadUrl && window.open(doc.downloadUrl, "_blank")}>
                           <Download className="mr-2 h-4 w-4" />
                           Télécharger
                         </Button>
