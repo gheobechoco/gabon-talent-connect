@@ -24,6 +24,13 @@ import ExperiencesSection from "@/components/portecv/public/ExperiencesSection";
 import DocumentsSection from "@/components/portecv/public/DocumentsSection";
 import ContactCTASection from "@/components/portecv/public/ContactCTASection";
 import PorteCVFooter from "@/components/portecv/public/PorteCVFooter";
+import PremiumHero from "@/components/portecv/premium/Hero";
+import PremiumVideo from "@/components/portecv/premium/VideoAndLanguage";
+import PremiumSkills from "@/components/portecv/premium/Skills";
+import PremiumDocuments from "@/components/portecv/premium/Documents";
+import PremiumCTA from "@/components/portecv/premium/AppointmentCTA";
+import PremiumFooter from "@/components/portecv/premium/Footer";
+import PremiumLoading from "@/components/portecv/premium/LoadingScreen";
 
 interface PorteCVData {
   hero: {
@@ -480,7 +487,11 @@ const PorteCVPublic = () => {
       <AnimatePresence>
         {showLoading && (
           <motion.div exit={{ opacity: 0 }} transition={{ duration: 0.5 }}>
-            <LoadingScreen onLoadingComplete={handleLoadingComplete} />
+            {portecvType === "premium" ? (
+              <PremiumLoading onLoadingComplete={handleLoadingComplete} />
+            ) : (
+              <LoadingScreen onLoadingComplete={handleLoadingComplete} />
+            )}
           </motion.div>
         )}
       </AnimatePresence>
@@ -540,6 +551,38 @@ const PorteCVPublic = () => {
         </div>
       </header>
 
+      {portecvType === "premium" ? (
+        <>
+          <main>
+            <PremiumHero
+              name={data.hero.name}
+              roles={[data.skills.profile.field || data.hero.title].filter(Boolean)}
+              searchTypes={data.skills.profile.availability ? data.skills.profile.availability.split(/[\/,]/).map((x) => x.trim()).filter(Boolean) : undefined}
+              description={data.hero.description}
+              photoUrl={data.hero.photoUrl}
+              projects={data.hero.stats.projects}
+              skills={data.hero.stats.skills}
+              schoolName={data.hero.schoolName}
+              schoolLogoUrl={data.hero.schoolLogoUrl}
+            />
+            <section id="video">
+              <PremiumVideo languages={data.video.languages} videoUrl={data.video.videoUrl} studentName={data.footer.name} />
+            </section>
+            <section id="skills">
+              <PremiumSkills
+                domains={data.skills.domains.length ? data.skills.domains.map((d) => ({ name: d.name, subdomains: [{ name: d.name, skills: [{ name: d.name, level: d.percentage, certification: !!data.schoolCertification?.verified, evidence: ["Formation"] }] }] })) : undefined}
+                experiences={data.experiences.experiences.map((e) => ({ title: e.company, role: e.role, period: e.period, result: e.highlight, image: e.imageUrl }))}
+              />
+            </section>
+            <section id="documents">
+              <PremiumDocuments documents={data.documents.documents.map((d) => ({ title: d.title, type: d.type, description: d.description, size: d.size, badge: d.badge, downloadUrl: d.downloadUrl }))} />
+            </section>
+            <PremiumCTA email={data.contact.notificationEmail} whatsapp={data.contact.whatsappNumber || data.footer.phone} calendlyUrl={data.contact.calendlyUrl} />
+          </main>
+          <PremiumFooter name={data.footer.name} initials={data.footer.initials} description={data.footer.description} email={data.footer.email} phone={data.footer.phone} location={data.footer.location} linkedinUrl={data.footer.linkedinUrl} />
+        </>
+      ) : (
+        <>
       <main>
         <section id="hero">
           <HeroSection data={data.hero} />
@@ -562,6 +605,8 @@ const PorteCVPublic = () => {
       </main>
 
       <PorteCVFooter data={data.footer} />
+        </>
+      )}
 
       {data.schoolCertification?.verified && (
         <div className="fixed bottom-4 left-4 z-50">

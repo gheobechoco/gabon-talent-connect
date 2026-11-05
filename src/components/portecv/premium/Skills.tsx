@@ -169,7 +169,7 @@ export default function Skills({ domains, experiences: expInput }: { domains?: P
                 </span>
               </SelectItem>
               {calculatedDomains.map((domain, index) => {
-                const config = domainConfig[domain.name] || { icon: Briefcase, bgColor: "bg-gray-500", iconColor: "text-white" };
+                const config = (domainConfig[domain.name] || Object.values(domainConfig)[index % Object.values(domainConfig).length]);
                 const IconComponent = config.icon;
                 return (
                   <SelectItem key={index} value={String(index)}>
@@ -196,7 +196,7 @@ export default function Skills({ domains, experiences: expInput }: { domains?: P
           >
             <CarouselContent>
               {filteredDomains.map((domain, index) => {
-                const config = domainConfig[domain.name] || { icon: Briefcase, bgColor: "bg-gray-500", iconColor: "text-white" };
+                const config = (domainConfig[domain.name] || Object.values(domainConfig)[index % Object.values(domainConfig).length]);
                 const IconComponent = config.icon;
                 const level = getDomainLevel(domain);
                 const skillCount = getSkillCount(domain);
