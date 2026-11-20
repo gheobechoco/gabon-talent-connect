@@ -1,4 +1,6 @@
+import PorteCVMediumView from "@/components/portecv/public/PorteCVMediumView";
 // src/pages/PorteCVPublic.tsx
+import { getSchoolLogo } from "@/lib/schoolLogos";
 import { useEffect, useState, useCallback } from "react";
 import { useParams, Link, useNavigate } from "react-router-dom";
 import { motion, AnimatePresence } from "framer-motion";
@@ -172,7 +174,7 @@ const PorteCVPublic = () => {
                 projects: demoProfile.experiences.length + 1,
                 experience: `${demoProfile.experiences.length * 6}+ mois`,
               },
-              schoolLogoUrl: demoProfile.schoolLogoUrl || "https://images.unsplash.com/photo-1562774053-701939374585?w=100&h=100&fit=crop",
+              schoolLogoUrl: getSchoolLogo(demoProfile.schoolName, demoProfile.schoolLogoUrl),
               schoolName: demoProfile.schoolName || (demoProfile.certifie ? "Université Omar Bongo" : undefined),
             },
             video: {
@@ -337,7 +339,7 @@ const PorteCVPublic = () => {
           .select("name, logo_url")
           .eq("id", portecvData.students.school_id)
           .single();
-        schoolLogoUrl = schoolData?.logo_url || undefined;
+        schoolLogoUrl = getSchoolLogo(schoolData?.name, schoolData?.logo_url);
         schoolName = schoolData?.name || undefined;
       }
 
@@ -582,30 +584,12 @@ const PorteCVPublic = () => {
           <PremiumFooter name={data.footer.name} initials={data.footer.initials} description={data.footer.description} email={data.footer.email} phone={data.footer.phone} location={data.footer.location} linkedinUrl={data.footer.linkedinUrl} />
         </>
       ) : (
-        <>
-      <main>
-        <section id="hero">
-          <HeroSection data={data.hero} />
-        </section>
-        <section id="video">
-          <VideoLanguagesSection data={data.video} />
-        </section>
-        <section id="skills">
-          <SkillsSection data={data.skills} />
-        </section>
-        <section id="experiences">
-          <ExperiencesSection data={data.experiences} />
-        </section>
-        <section id="documents">
-          <DocumentsSection data={data.documents} />
-        </section>
-        <section id="contact">
-          <ContactCTASection data={data.contact} />
-        </section>
-      </main>
-
-      <PorteCVFooter data={data.footer} />
-        </>
+        <PorteCVMediumView
+          data={{
+            ...data,
+            contact: { ...data.contact, email: data.contact.notificationEmail || data.footer.email },
+          } as any}
+        />
       )}
 
       {data.schoolCertification?.verified && (

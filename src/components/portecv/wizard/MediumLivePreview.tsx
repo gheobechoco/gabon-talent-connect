@@ -1,4 +1,5 @@
   import { useState } from "react";
+  import { useMySchool } from "@/hooks/useMySchool";
   import {
     User, MapPin, Play, Briefcase, FileText, Calendar, Mail, Phone,
     Monitor, Smartphone, Volume2, ChevronLeft, ChevronRight, Download,
@@ -31,6 +32,7 @@
   );
 
   const MediumLivePreview: React.FC<MediumLivePreviewProps> = ({ data }) => {
+    const mySchool = useMySchool();
     const [device, setDevice] = useState<"desktop" | "mobile">("desktop");
     const [selectedDomain, setSelectedDomain] = useState<any>(null);
     const [activeTab, setActiveTab] = useState<TabType>("competences");
@@ -144,8 +146,8 @@
                     </div>
                     {/* School badge */}
                     <div className="absolute -bottom-2 left-1/2 -translate-x-1/2 bg-card rounded-md px-1.5 py-0.5 shadow border border-border flex items-center gap-1">
-                      <div className="w-3 h-3 bg-primary/20 rounded" />
-                      <span className="text-[6px] font-semibold text-primary whitespace-nowrap">Sup de COM</span>
+                      {mySchool.logo ? <img src={mySchool.logo} alt={mySchool.name} className="w-3 h-3 object-contain rounded" /> : <div className="w-3 h-3 bg-primary/20 rounded" />}
+                      <span className="text-[6px] font-semibold text-primary whitespace-nowrap">{mySchool.name || "Mon école"}</span>
                     </div>
                   </div>
                 </div>

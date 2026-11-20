@@ -1,3 +1,4 @@
+import { getSchoolLogo } from "@/lib/schoolLogos";
 import { useEffect, useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import { motion } from "framer-motion";
@@ -101,7 +102,7 @@ const PortecvPreview = () => {
       const photoUrl = profile?.avatar_url || "";
 
       // 7. École
-      const organizationLogo = school?.logo_url || "";
+      const organizationLogo = getSchoolLogo(school?.name, school?.logo_url) || "";
       const organizationName = school?.name || "";
 
       // 8. Transformer les compétences en digitalSkills

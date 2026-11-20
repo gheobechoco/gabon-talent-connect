@@ -9,6 +9,7 @@ import {
   Clock, Volume2, Award, FileCheck, CheckCircle2
 } from "lucide-react";
 import { useState, useRef, useEffect } from "react";
+import { useMySchool } from "@/hooks/useMySchool";
 import FloatingDots from "@/components/portecv/preview/FloatingDots";
 
 // Import du type depuis portfolio.ts
@@ -43,6 +44,9 @@ const documentIcons: Record<string, typeof FileText> = {
 };
 
 const LivePreviewPanel = ({ data }: LivePreviewPanelProps) => {
+  const mySchool = useMySchool();
+  const schoolName = (data.hero as any)?.organizationName || mySchool.name;
+  const schoolLogo = (data.hero as any)?.organizationLogo || mySchool.logo;
   const [viewMode, setViewMode] = useState<"desktop" | "mobile">("desktop");
   const [selectedLang, setSelectedLang] = useState(0);
   const [currentRoleIndex, setCurrentRoleIndex] = useState(0);
@@ -152,6 +156,12 @@ const LivePreviewPanel = ({ data }: LivePreviewPanelProps) => {
                       )}
                     </div>
                   </div>
+                  {schoolName && (
+                    <div className="absolute -bottom-3 left-1/2 -translate-x-1/2 bg-white rounded-full pl-0.5 pr-2 py-0.5 shadow-lg flex items-center gap-1 whitespace-nowrap">
+                      {schoolLogo && <img src={schoolLogo} alt={schoolName} className="w-4 h-4 rounded-full object-contain" />}
+                      <span className="text-[6px] font-semibold text-foreground">{schoolName}</span>
+                    </div>
+                  )}
                   {/* Projects badge - WHITE */}
                   <motion.div
                     initial={{ scale: 0 }}
