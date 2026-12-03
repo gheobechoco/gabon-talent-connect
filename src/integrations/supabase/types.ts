@@ -14,6 +14,31 @@ export type Database = {
   }
   public: {
     Tables: {
+      account_deletion_requests: {
+        Row: {
+          created_at: string
+          id: string
+          reason: string | null
+          status: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          id?: string
+          reason?: string | null
+          status?: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          reason?: string | null
+          status?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
       cart_items: {
         Row: {
           created_at: string | null
@@ -207,6 +232,7 @@ export type Database = {
           created_at: string | null
           id: string
           linkedin_url: string | null
+          member_role: string
           position: string | null
           user_id: string
         }
@@ -216,6 +242,7 @@ export type Database = {
           created_at?: string | null
           id?: string
           linkedin_url?: string | null
+          member_role?: string
           position?: string | null
           user_id: string
         }
@@ -224,6 +251,7 @@ export type Database = {
           created_at?: string | null
           id?: string
           linkedin_url?: string | null
+          member_role?: string
           position?: string | null
           user_id?: string
         }
@@ -432,6 +460,8 @@ export type Database = {
           currency: string | null
           id: string
           payment_method: string | null
+          payment_phone: string | null
+          payment_reference: string | null
           status: string | null
           total_amount: number
           updated_at: string | null
@@ -443,6 +473,8 @@ export type Database = {
           currency?: string | null
           id?: string
           payment_method?: string | null
+          payment_phone?: string | null
+          payment_reference?: string | null
           status?: string | null
           total_amount: number
           updated_at?: string | null
@@ -453,6 +485,8 @@ export type Database = {
           currency?: string | null
           id?: string
           payment_method?: string | null
+          payment_phone?: string | null
+          payment_reference?: string | null
           status?: string | null
           total_amount?: number
           updated_at?: string | null
@@ -720,6 +754,7 @@ export type Database = {
           first_name: string | null
           id: string
           last_name: string | null
+          notification_preferences: NonNullable<Json>
           phone: string | null
           updated_at: string | null
         }
@@ -731,6 +766,7 @@ export type Database = {
           first_name?: string | null
           id: string
           last_name?: string | null
+          notification_preferences?: NonNullable<Json>
           phone?: string | null
           updated_at?: string | null
         }
@@ -741,6 +777,7 @@ export type Database = {
           first_name?: string | null
           id?: string
           last_name?: string | null
+          notification_preferences?: NonNullable<Json>
           phone?: string | null
           updated_at?: string | null
         }
@@ -783,6 +820,7 @@ export type Database = {
         Row: {
           created_at: string | null
           id: string
+          member_role: string
           position: string | null
           school_id: string
           user_id: string
@@ -791,6 +829,7 @@ export type Database = {
         Insert: {
           created_at?: string | null
           id?: string
+          member_role?: string
           position?: string | null
           school_id: string
           user_id: string
@@ -798,6 +837,7 @@ export type Database = {
         Update: {
           created_at?: string | null
           id?: string
+          member_role?: string
           position?: string | null
           school_id?: string
           user_id?: string
@@ -944,6 +984,58 @@ export type Database = {
         Relationships: [
           {
             foreignKeyName: "students_school_id_fkey"
+            columns: ["school_id"]
+            isOneToOne: false
+            referencedRelation: "schools"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      team_invitations: {
+        Row: {
+          accepted_at: string | null
+          company_id: string | null
+          created_at: string
+          email: string
+          id: string
+          invited_by: string | null
+          member_role: string
+          school_id: string | null
+          status: string
+        }
+        ComputedFields: never
+        Insert: {
+          accepted_at?: string | null
+          company_id?: string | null
+          created_at?: string
+          email: string
+          id?: string
+          invited_by?: string | null
+          member_role?: string
+          school_id?: string | null
+          status?: string
+        }
+        Update: {
+          accepted_at?: string | null
+          company_id?: string | null
+          created_at?: string
+          email?: string
+          id?: string
+          invited_by?: string | null
+          member_role?: string
+          school_id?: string | null
+          status?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "team_invitations_company_id_fkey"
+            columns: ["company_id"]
+            isOneToOne: false
+            referencedRelation: "companies"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "team_invitations_school_id_fkey"
             columns: ["school_id"]
             isOneToOne: false
             referencedRelation: "schools"
@@ -1108,6 +1200,10 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      accept_team_invitations: {
+        Args: Record<PropertyKey, never>
+        Returns: number
+      }
       get_student_school_id: { Args: { _user_id: string }; Returns: string }
       get_user_school_id: { Args: { _user_id: string }; Returns: string }
       has_role: {
@@ -1116,6 +1212,29 @@ export type Database = {
           _user_id: string
         }
         Returns: boolean
+      }
+      is_team_admin: {
+        Args: { _company_id: string; _school_id: string }
+        Returns: boolean
+      }
+      my_team_members: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          avatar_url: string
+          email: string
+          first_name: string
+          joined_at: string
+          last_name: string
+          member_role: string
+          position: string
+          scope: string
+          scope_id: string
+          user_id: string
+        }[]
+      }
+      update_team_member: {
+        Args: { _member_role: string; _user_id: string }
+        Returns: undefined
       }
     }
     Enums: {

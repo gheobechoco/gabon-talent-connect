@@ -1,0 +1,20 @@
+{
+  "version": "7",
+  "dialect": "postgresql",
+  "entries": [
+    {
+      "idx": 0,
+      "version": "7",
+      "when": 1796338399765,
+      "tag": "0000_team_settings_billing",
+      "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1796338462043,
+      "tag": "0001_restrict_private_settings_tables",
+      "breakpoints": true
+    }
+  ]
+}

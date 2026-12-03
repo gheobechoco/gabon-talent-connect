@@ -1,5 +1,6 @@
 # Roadmap
-- [ ] Vérifier et harmoniser les photos des cartes et des PorteCV
+- [x] Vérifier et harmoniser les photos des cartes et des PorteCV
+- [x] Configurer les paramètres d’équipe et de compte ; vérifier la sauvegarde des préférences et les protections d’accès
 - [x] Redonner les accès des trois comptes de démonstration
 - [x] Comptes de démo + données de démonstration
 - [x] Photos d'étudiants pour les PorteCV

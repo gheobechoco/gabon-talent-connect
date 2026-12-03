@@ -53,7 +53,18 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
       }
     );
 
-    supabase.auth.getSession().then(({ data: { session } }) => {
+    supabase.auth.getSession().then(({ data: { session }, error }) => {
+      if (error) {
+        setSession(null);
+        setUser(null);
+        setProfile(null);
+        setRoles([]);
+        setIsLoading(false);
+        if (error.code === "refresh_token_not_found" || error.code === "refresh_token_already_used") {
+          void supabase.auth.signOut({ scope: "local" });
+        }
+        return;
+      }
       setSession(session);
       setUser(session?.user ?? null);
       if (session?.user) {
@@ -61,6 +72,8 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
       } else {
         setIsLoading(false);
       }
+    }).catch(() => {
+      setIsLoading(false);
     });
 
     return () => subscription.unsubscribe();
@@ -105,11 +118,7 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
         if (retryRoles && retryRoles.length > 0) {
           setRoles(retryRoles.map((r) => r.role as AppRole));
         } else {
-          // Fallback: read role from user metadata
-          const metaRole = (await supabase.auth.getUser()).data.user?.user_metadata?.role;
-          if (metaRole && ["student", "recruiter", "school"].includes(metaRole)) {
-            setRoles([metaRole as AppRole]);
-          }
+          setRoles([]);
         }
       }
     } catch (error) {
