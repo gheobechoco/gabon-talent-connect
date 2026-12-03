@@ -6,6 +6,7 @@ import Footer from "@/components/layout/Footer";
 import { Badge } from "@/components/ui/badge";
 import { Search, Star, ChevronDown, ChevronUp, X, CheckCircle2, Eye, Play, Globe, School, GraduationCap, Award, Users, Loader2 } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
+import { demoProfiles as sharedDemoProfiles } from "@/data/demoProfiles";
 
 // Import des logos d'écoles
 import SupComLogo from "@/assets/Ecole-img/Sup-Com-Logo.jpg";
@@ -55,34 +56,21 @@ interface ProfileData {
   isReal?: boolean;
 }
 
-// Hardcoded demo profiles
-const demoProfiles: ProfileData[] = [
-  { id: "sergent-lazare", nom: "Sergent Lazare", filiere: "Génie Civil", stats: { competences: "3+", projets: "12+" }, score: 98, certifie: true, photo: "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=200", video: true, langues: [{ code: "FR", langue: "Français", niveau: "C2 - Natif" }, { code: "GB", langue: "Anglais", niveau: "B2 - Intérim." }], lien: "/portecv/sergent-lazare", level: "Licence 1", ecole: "ESTIC" },
-  { id: "jeremie-bonheur", nom: "Jérémie Bonheur", filiere: "Économie Appliquée", stats: { competences: "3+", projets: "10+" }, score: 95, certifie: true, photo: "https://images.unsplash.com/photo-1500648767791-00dcc994a43e?w=200", video: true, langues: [{ code: "FR", langue: "Français", niveau: "C2 - Natif" }, { code: "GB", langue: "Anglais", niveau: "C1 - Avancé" }], lien: "/portecv/jeremie-bonheur", level: "Licence 1", ecole: "INSG" },
-  { id: "fredericka-mouelet", nom: "Fredericka MOUELET", filiere: "Marketing Digital", stats: { competences: "3+", projets: "8+" }, score: 82, certifie: true, photo: "https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=200", video: true, langues: [{ code: "FR", langue: "Français", niveau: "C2 - Natif" }], lien: "/portecv/fredericka-mouelet", level: "Licence 1", ecole: "SUP DE COM" },
-  { id: "bricia-ekomi", nom: "Bricia Ekomi", filiere: "Droit des Affaires", stats: { competences: "4+", projets: "7+" }, score: 89, certifie: true, photo: "https://images.unsplash.com/photo-1573497019940-1c28c88b4f3e?w=200", video: true, langues: [{ code: "FR", langue: "Français", niveau: "C2 - Natif" }, { code: "GB", langue: "Anglais", niveau: "C1 - Avancé" }], lien: "/portecv/bricia-ekomi", level: "Licence 1", ecole: "SUP DE COM" },
-  { id: "pierre-mba", nom: "Pierre Mba", filiere: "Gestion", stats: { competences: "3+", projets: "6+" }, score: 84, certifie: true, photo: "https://images.unsplash.com/photo-1519085360753-af0119f7cbe7?w=200", video: true, langues: [{ code: "FR", langue: "Français", niveau: "C2 - Natif" }], lien: "/portecv/pierre-mba", level: "Licence 1", ecole: "IPM" },
-  { id: "ange-mboumba", nom: "Ange Mboumba", filiere: "Marketing Digital", stats: { competences: "4+", projets: "8+" }, score: 91, certifie: true, photo: "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=200", video: true, langues: [{ code: "FR", langue: "Français", niveau: "C2 - Natif" }], lien: "/portecv/ange-mboumba", level: "Licence 2", ecole: "SUP DE COM" },
-  { id: "yannick-ndong", nom: "Yannick Ndong", filiere: "Réseaux & Télécoms", stats: { competences: "3+", projets: "5+" }, score: 88, certifie: true, photo: "https://images.unsplash.com/photo-1519085360753-af0119f7cbe7?w=200", video: true, langues: [{ code: "FR", langue: "Français", niveau: "C2 - Natif" }], lien: "/portecv/yannick-ndong", level: "Licence 2", ecole: "ESTIC" },
-  { id: "prisca-obiang", nom: "Prisca Obiang", filiere: "Communication", stats: { competences: "3+", projets: "6+" }, score: 86, certifie: true, photo: "https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=200", video: true, langues: [{ code: "FR", langue: "Français", niveau: "C2 - Natif" }], lien: "/portecv/prisca-obiang", level: "Licence 2", ecole: "INSG" },
-  { id: "arnaud-mba", nom: "Arnaud Mba", filiere: "Comptabilité", stats: { competences: "3+", projets: "4+" }, score: 83, certifie: true, photo: "https://images.unsplash.com/photo-1500648767791-00dcc994a43e?w=200", video: true, langues: [{ code: "FR", langue: "Français", niveau: "C2 - Natif" }], lien: "/portecv/arnaud-mba", level: "Licence 2", ecole: "IPM" },
-  { id: "melanie-nguema", nom: "Mélanie Nguema", filiere: "Ressources Humaines", stats: { competences: "3+", projets: "5+" }, score: 82, certifie: true, photo: "https://images.unsplash.com/photo-1580489944761-15a19d654956?w=200", video: true, langues: [{ code: "FR", langue: "Français", niveau: "C2 - Natif" }], lien: "/portecv/melanie-nguema", level: "Licence 2", ecole: "INSG" },
-  { id: "steeve-moussavou", nom: "Steeve Moussavou", filiere: "Informatique", stats: { competences: "5+", projets: "10+" }, score: 94, certifie: true, photo: "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=200", video: true, langues: [{ code: "FR", langue: "Français", niveau: "C2 - Natif" }, { code: "GB", langue: "Anglais", niveau: "C1 - Avancé" }], lien: "/portecv/steeve-moussavou", level: "Licence 3", ecole: "ESTIC" },
-  { id: "sandra-moussodji", nom: "Sandra Moussodji", filiere: "Marketing", stats: { competences: "4+", projets: "8+" }, score: 90, certifie: true, photo: "https://images.unsplash.com/photo-1573497019940-1c28c88b4f3e?w=200", video: true, langues: [{ code: "FR", langue: "Français", niveau: "C2 - Natif" }, { code: "GB", langue: "Anglais", niveau: "C1 - Avancé" }], lien: "/portecv/sandra-moussodji", level: "Licence 3", ecole: "SUP DE COM" },
-  { id: "ghislain-maganga", nom: "Ghislain Maganga", filiere: "Gestion", stats: { competences: "3+", projets: "7+" }, score: 85, certifie: true, photo: "https://images.unsplash.com/photo-1500648767791-00dcc994a43e?w=200", video: true, langues: [{ code: "FR", langue: "Français", niveau: "C2 - Natif" }], lien: "/portecv/ghislain-maganga", level: "Licence 3", ecole: "INSG" },
-  { id: "charlene-bourdes", nom: "Charlène Bourdes", filiere: "Droit & RH", stats: { competences: "3+", projets: "6+" }, score: 78, certifie: true, photo: "https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=200", video: true, langues: [{ code: "FR", langue: "Français", niveau: "C2 - Natif" }], lien: "/portecv/charlene-bourdes", level: "Licence 3", ecole: "SUP DE COM" },
-  { id: "franck-mihindou", nom: "Franck Mihindou", filiere: "Commerce", stats: { competences: "3+", projets: "5+" }, score: 81, certifie: true, photo: "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=200", video: true, langues: [{ code: "FR", langue: "Français", niveau: "C2 - Natif" }], lien: "/portecv/franck-mihindou", level: "Licence 3", ecole: "IPM" },
-  { id: "jordan-mouity", nom: "Jordan Mouity", filiere: "Finance", stats: { competences: "4+", projets: "6+" }, score: 92, certifie: true, photo: "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=200", video: true, langues: [{ code: "FR", langue: "Français", niveau: "C2 - Natif" }, { code: "GB", langue: "Anglais", niveau: "C1 - Avancé" }], lien: "/portecv/jordan-mouity", level: "Master 1", ecole: "INSG" },
-  { id: "laetitia-ngoua", nom: "Laetitia Ngoua", filiere: "Marketing", stats: { competences: "4+", projets: "7+" }, score: 89, certifie: true, photo: "https://images.unsplash.com/photo-1573497019940-1c28c88b4f3e?w=200", video: true, langues: [{ code: "FR", langue: "Français", niveau: "C2 - Natif" }], lien: "/portecv/laetitia-ngoua", level: "Master 1", ecole: "SUP DE COM" },
-  { id: "ulrich-momba", nom: "Ulrich Momba", filiere: "Logistique", stats: { competences: "3+", projets: "5+" }, score: 85, certifie: true, photo: "https://images.unsplash.com/photo-1519085360753-af0119f7cbe7?w=200", video: true, langues: [{ code: "FR", langue: "Français", niveau: "C2 - Natif" }], lien: "/portecv/ulrich-momba", level: "Master 1", ecole: "IPM" },
-  { id: "dorcas-moussavou", nom: "Dorcas Moussavou", filiere: "Management", stats: { competences: "4+", projets: "8+" }, score: 94, certifie: true, photo: "https://images.unsplash.com/photo-1580489944761-15a19d654956?w=200", video: true, langues: [{ code: "FR", langue: "Français", niveau: "C2 - Natif" }, { code: "GB", langue: "Anglais", niveau: "C1 - Avancé" }], lien: "/portecv/dorcas-moussavou", level: "Master 1", ecole: "ESTIC" },
-  { id: "kevin-meye", nom: "Kevin Meye", filiere: "Ingénierie", stats: { competences: "4+", projets: "6+" }, score: 87, certifie: true, photo: "https://images.unsplash.com/photo-1500648767791-00dcc994a43e?w=200", video: true, langues: [{ code: "FR", langue: "Français", niveau: "C2 - Natif" }], lien: "/portecv/kevin-meye", level: "Master 1", ecole: "ESTIC" },
-  { id: "geoff-mouelet", nom: "Geoff MOUELET", filiere: "Développement Web", stats: { competences: "5+", projets: "12+" }, score: 94, certifie: true, photo: "https://images.unsplash.com/photo-1500648767791-00dcc994a43e?w=200", video: true, langues: [{ code: "FR", langue: "Français", niveau: "C2 - Natif" }, { code: "GB", langue: "Anglais", niveau: "C1 - Avancé" }], lien: "/portecv/geoff-mouelet", level: "Master 2", ecole: "ESTIC" },
-  { id: "rilogue-barre", nom: "Rilogue Barre Innivha", filiere: "Marketing Digital", stats: { competences: "4+", projets: "10+" }, score: 92, certifie: true, photo: "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=200", video: true, langues: [{ code: "FR", langue: "Français", niveau: "C2 - Natif" }, { code: "GB", langue: "Anglais", niveau: "C1 - Avancé" }], lien: "/portecv/rilogue-barre", level: "Master 2", ecole: "SUP DE COM" },
-  { id: "souvi-diponne", nom: "Souvi Diponne", filiere: "Finance", stats: { competences: "4+", projets: "8+" }, score: 91, certifie: true, photo: "https://images.unsplash.com/photo-1573497019940-1c28c88b4f3e?w=200", video: true, langues: [{ code: "FR", langue: "Français", niveau: "C2 - Natif" }, { code: "GB", langue: "Anglais", niveau: "C1 - Avancé" }], lien: "/portecv/souvi-diponne", level: "Master 2", ecole: "INSG" },
-  { id: "ellang-meza", nom: "Ellang Meza Brice", filiere: "Génie Civil", stats: { competences: "3+", projets: "7+" }, score: 88, certifie: true, photo: "https://images.unsplash.com/photo-1519085360753-af0119f7cbe7?w=200", video: true, langues: [{ code: "FR", langue: "Français", niveau: "C2 - Natif" }], lien: "/portecv/ellang-meza", level: "Master 2", ecole: "IPM" },
-  { id: "ogoula-malory", nom: "Ogoula Malory", filiere: "Commerce International", stats: { competences: "3+", projets: "6+" }, score: 86, certifie: true, photo: "https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=200", video: true, langues: [{ code: "FR", langue: "Français", niveau: "C2 - Natif" }], lien: "/portecv/ogoula-malory", level: "Master 2", ecole: "SUP DE COM" },
-];
+// Use the same identity and portrait as the linked public PorteCV.
+const demoProfiles: ProfileData[] = sharedDemoProfiles.map((profile) => ({
+  id: profile.id,
+  nom: profile.name,
+  filiere: profile.filiere,
+  stats: { competences: `${profile.skills?.length || 0}+`, projets: `${profile.experiences.length}+` },
+  score: profile.score,
+  certifie: profile.certifie,
+  photo: profile.photo,
+  video: Boolean(profile.videoUrl),
+  langues: profile.languages.map((language) => ({ code: language.code, langue: language.name, niveau: language.level })),
+  lien: `/portecv/${profile.id}`,
+  level: profile.level,
+  ecole: profile.schoolName,
+}));
 
 const levels = ["Licence 1", "Licence 2", "Licence 3", "Master 1", "Master 2"];
 

@@ -294,7 +294,7 @@ const SearchBar = ({ variant = "default" }: SearchBarProps) => {
 
   const handleStudentClick = (student: LiveStudent) => {
     setIsFocused(false);
-    navigate(`/portecv/${student.name.toLowerCase().replace(/\s+/g, "-")}`);
+    navigate(`/portecv/${student.id}`);
   };
 
   const handleCompanyClick = (company: LiveCompany) => {

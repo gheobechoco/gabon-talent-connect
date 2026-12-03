@@ -1,4 +1,6 @@
 # Roadmap
+- [ ] Vérifier et harmoniser les photos des cartes et des PorteCV
+- [x] Redonner les accès des trois comptes de démonstration
 - [x] Comptes de démo + données de démonstration
 - [x] Photos d'étudiants pour les PorteCV
 - [x] Recherche (nom/filière/entreprise) refermable

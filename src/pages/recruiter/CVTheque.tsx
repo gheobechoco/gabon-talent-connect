@@ -51,16 +51,6 @@ interface ExtendedDemoProfile extends OriginalDemoProfile {
 
 const allProfiles = demoProfiles as ExtendedDemoProfile[];
 
-// Images de couverture (exemple – adaptez selon vos besoins)
-const coverImages = [
-  "https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=600&h=300&fit=crop",
-  "https://images.unsplash.com/photo-1500648767791-00dcc994a43e?w=600&h=300&fit=crop",
-  "https://images.unsplash.com/photo-1494790108777-466d829a6d7c?w=600&h=300&fit=crop",
-  "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=600&h=300&fit=crop",
-  "https://images.unsplash.com/photo-1522075469751-3a6694fb2f61?w=600&h=300&fit=crop",
-  "https://images.unsplash.com/photo-1519085360753-af0119f7cbe7?w=600&h=300&fit=crop",
-];
-
 const niveauTabs = ["Tous", "Licence 1", "Licence 2", "Licence 3", "Master 1", "Master 2"];
 const filiereOptions = ["Toutes", "Informatique", "Commerce", "Gestion", "Marketing", "Droit", "Santé", "Finance", "RH", "Communication"];
 const dispoOptions = ["Toutes", "Immédiate", "Stage", "Alternance", "CDI", "CDD"];
@@ -606,8 +596,8 @@ const CVTheque = () => {
                         {/* Section Vidéo */}
                         <div className="relative aspect-video bg-muted overflow-hidden group/video">
                           <img
-                            src={coverImages[i % coverImages.length]}
-                            alt="Cover"
+                            src={p.photo}
+                            alt={`${p.name} - portrait`}
                             className="w-full h-full object-cover transition-transform group-hover/video:scale-105 duration-500"
                           />
                           <div className="absolute inset-0 bg-gradient-to-t from-black/40 to-transparent" />
