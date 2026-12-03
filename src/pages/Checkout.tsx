@@ -72,8 +72,9 @@ const Checkout = () => {
       setOrderSuccess(true);
       fireConfetti();
       setTimeout(() => fireStars(), 500);
-      toast({ title: "🎉 Commande créée !", description: "Vous allez être redirigé" });
-      setTimeout(() => navigate("/dashboard"), 3000);
+      if (phoneNumber) localStorage.setItem("portecv_default_momo_phone", phoneNumber);
+      toast({ title: "🎉 Commande créée !", description: "Validez le paiement sur votre téléphone. Votre facture est dans Facturation." });
+      setTimeout(() => navigate("/facturation"), 3000);
     } catch (error) {
       console.error(error);
       toast({ title: "Erreur", description: "Impossible de créer la commande", variant: "destructive" });

@@ -1,6 +1,7 @@
 import { useState, useEffect } from "react";
 import { Button } from "@/components/ui/button";
-import { Menu, X, User, Building2, GraduationCap, LogOut, ShoppingCart } from "lucide-react";
+import { Menu, X, User, Building2, GraduationCap, LogOut, ShoppingCart, LayoutDashboard, Settings as SettingsIcon, Users, Receipt, LifeBuoy, Sparkles, ChevronDown } from "lucide-react";
+import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel, DropdownMenuSeparator, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import { Link, useNavigate } from "react-router-dom";
 import { useAuth } from "@/contexts/AuthContext";
 import { useLanguage } from "@/contexts/LanguageContext";
@@ -35,6 +36,7 @@ const Header = () => {
         { label: t("nav.jobs"), href: "/jobs" },
         { label: t("nav.cvtheque"), href: "/cvtheque" },
         { label: t("nav.schools"), href: "/ecoles-partenaires" },
+        { label: "Tarifs", href: "/tarifs" },
       ];
     }
 
@@ -69,6 +71,20 @@ const Header = () => {
   };
 
   const navLinks = getNavLinks();
+
+  const dashboardHref = primaryRole === "recruiter" ? "/recruiter/dashboard" : primaryRole === "school" ? "/espace-ecole" : "/student/dashboard";
+  const accountLinks = [
+    { label: t("dashboard.mydashboard"), href: dashboardHref, icon: LayoutDashboard },
+    { label: "Bien démarrer", href: "/bienvenue", icon: Sparkles },
+    { label: "Paramètres", href: "/settings", icon: SettingsIcon },
+    ...(primaryRole && primaryRole !== "student"
+      ? [
+          { label: "Équipe", href: "/equipe", icon: Users },
+          { label: "Facturation", href: "/facturation", icon: Receipt },
+        ]
+      : []),
+    { label: "Centre d'aide", href: "/aide", icon: LifeBuoy },
+  ];
 
   const handleSignOut = async () => {
     await signOut();
@@ -128,18 +144,28 @@ const Header = () => {
                   </Link>
                 )}
                 <NotificationBell />
-                <Link to={primaryRole === "recruiter" ? "/recruiter/dashboard" : primaryRole === "school" ? "/espace-ecole" : "/student/dashboard"}>
-                  <Button variant="outline" size="sm" className="gap-2">
-                    {primaryRole === "student" && <User className="w-4 h-4" />}
-                    {primaryRole === "recruiter" && <Building2 className="w-4 h-4" />}
-                    {primaryRole === "school" && <GraduationCap className="w-4 h-4" />}
-                    {profile?.first_name || t("auth.myspace")}
-                  </Button>
-                </Link>
-                <Button variant="ghost" size="sm" onClick={handleSignOut} className="gap-2">
-                  <LogOut className="w-4 h-4" />
-                  {t("header.signout")}
-                </Button>
+                <DropdownMenu>
+                  <DropdownMenuTrigger asChild>
+                    <Button variant="outline" size="sm" className="gap-2">
+                      {primaryRole === "student" && <User className="w-4 h-4" />}
+                      {primaryRole === "recruiter" && <Building2 className="w-4 h-4" />}
+                      {primaryRole === "school" && <GraduationCap className="w-4 h-4" />}
+                      {profile?.first_name || t("auth.myspace")}
+                      <ChevronDown className="w-3.5 h-3.5 opacity-60" />
+                    </Button>
+                  </DropdownMenuTrigger>
+                  <DropdownMenuContent align="end" className="w-56">
+                    <DropdownMenuLabel className="truncate font-normal text-muted-foreground">{user.email}</DropdownMenuLabel>
+                    <DropdownMenuSeparator />
+                    {accountLinks.map((l) => (
+                      <DropdownMenuItem key={l.href} asChild>
+                        <Link to={l.href} className="cursor-pointer"><l.icon className="mr-2 h-4 w-4" />{l.label}</Link>
+                      </DropdownMenuItem>
+                    ))}
+                    <DropdownMenuSeparator />
+                    <DropdownMenuItem onClick={handleSignOut} className="cursor-pointer"><LogOut className="mr-2 h-4 w-4" />{t("header.signout")}</DropdownMenuItem>
+                  </DropdownMenuContent>
+                </DropdownMenu>
               </>
             ) : (
               <>
@@ -190,11 +216,13 @@ const Header = () => {
             <div className="flex flex-col gap-2 px-4">
               {user ? (
                 <>
-                  <Link to={primaryRole === "recruiter" ? "/recruiter/dashboard" : primaryRole === "school" ? "/espace-ecole" : "/student/dashboard"} onClick={() => setIsMenuOpen(false)}>
-                    <Button variant="outline" className="w-full justify-center gap-2">
-                      {t("dashboard.mydashboard")}
-                    </Button>
-                  </Link>
+                  {accountLinks.map((l) => (
+                    <Link key={l.href} to={l.href} onClick={() => setIsMenuOpen(false)}>
+                      <Button variant={l.href === dashboardHref ? "outline" : "ghost"} className="w-full justify-start gap-2">
+                        <l.icon className="w-4 h-4" />{l.label}
+                      </Button>
+                    </Link>
+                  ))}
                   <Button variant="ghost" className="w-full justify-center gap-2" onClick={handleSignOut}>
                     <LogOut className="w-4 h-4" />
                     {t("header.signout")}

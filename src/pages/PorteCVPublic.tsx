@@ -1,4 +1,6 @@
 import PorteCVMediumView from "@/components/portecv/public/PorteCVMediumView";
+import MediumPorteCV from "@/components/portecv/medium/MediumPorteCV";
+import { wizardToMedium } from "@/components/portecv/medium/mappers";
 // src/pages/PorteCVPublic.tsx
 import { getSchoolLogo } from "@/lib/schoolLogos";
 import { useEffect, useState, useCallback } from "react";
@@ -144,6 +146,8 @@ const PorteCVPublic = () => {
   const [loading, setLoading] = useState(true);
   const [showLoading, setShowLoading] = useState(true);
   const [isOwner, setIsOwner] = useState(false);
+  // Données complètes du wizard Medium (photo, vidéo, domaines, documents…) disponibles chez le propriétaire
+  const [ownerMediumForm, setOwnerMediumForm] = useState<any>(null);
   const [portecvId, setPortecvId] = useState<string | null>(null);
   const [portecvType, setPortecvType] = useState<"premium" | "medium">("medium");
 
@@ -310,6 +314,11 @@ const PorteCVPublic = () => {
 
       if (user && portecvData.students?.user_id === user.id) {
         setIsOwner(true);
+        try {
+          const raw = localStorage.getItem("portecv_form_data");
+          const parsed = raw ? JSON.parse(raw) : null;
+          if (parsed?.portecvType === "medium") setOwnerMediumForm(parsed);
+        } catch { /* stockage indisponible */ }
       }
 
       const { data: profileData } = await supabase
@@ -583,6 +592,10 @@ const PorteCVPublic = () => {
           </main>
           <PremiumFooter name={data.footer.name} initials={data.footer.initials} description={data.footer.description} email={data.footer.email} phone={data.footer.phone} location={data.footer.location} linkedinUrl={data.footer.linkedinUrl} />
         </>
+      ) : ownerMediumForm ? (
+        <MediumPorteCV
+          data={wizardToMedium(ownerMediumForm, { name: data.hero.schoolName, logo: data.hero.schoolLogoUrl })}
+        />
       ) : (
         <PorteCVMediumView
           data={{

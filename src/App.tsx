@@ -12,6 +12,17 @@ import RequireRole from "@/components/auth/RequireRole";
 
 // Pages publiques
 import Index from "./pages/Index";
+import Presentation from "./pages/Presentation";
+import Tarifs from "./pages/Tarifs";
+import { Fonctionnalites, Solution } from "./pages/Fonctionnalites";
+import { Aide, AideArticle } from "./pages/Aide";
+import { ForgotPassword, ResetPassword } from "./pages/PasswordReset";
+import Statut from "./pages/Statut";
+import Onboarding from "./pages/Onboarding";
+import Settings from "./pages/Settings";
+import Equipe from "./pages/Equipe";
+import Facturation from "./pages/Facturation";
+import MfaGate from "./components/auth/MfaGate";
 import Auth from "./pages/Auth";
 import About from "./pages/About";
 import FAQ from "./pages/FAQ";
@@ -54,7 +65,6 @@ import PorteCVEdit from "./pages/student/PorteCVEdit";
 import PortecvPreview from "./pages/student/PortecvPreview";
 import CertificationRequest from "./pages/student/CertificationRequest";
 import StudentCertifications from "./pages/student/StudentCertifications";
-import StudentSettings from "./pages/student/StudentSettings";
 import PublierAnnonce from "./pages/PublierAnnonce";
 import ContactCommercial from "./pages/ContactCommercial";
 
@@ -97,9 +107,20 @@ const App = () => (
               v7_relativeSplatPath: true,
             }}
           >
+          <MfaGate>
           <Routes>
             {/* ═══════ Routes publiques ═══════ */}
-            <Route path="/" element={<Index />} />
+            <Route path="/" element={<Presentation />} />
+            <Route path="/accueil" element={<Index />} />
+            <Route path="/presentation" element={<Presentation />} />
+            <Route path="/tarifs" element={<Tarifs />} />
+            <Route path="/fonctionnalites" element={<Fonctionnalites />} />
+            <Route path="/solutions/:segment" element={<Solution />} />
+            <Route path="/aide" element={<Aide />} />
+            <Route path="/aide/:slug" element={<AideArticle />} />
+            <Route path="/mot-de-passe-oublie" element={<ForgotPassword />} />
+            <Route path="/reinitialiser-mot-de-passe" element={<ResetPassword />} />
+            <Route path="/statut" element={<Statut />} />
             <Route path="/auth" element={<Auth />} />
             <Route path="/about" element={<About />} />
             <Route path="/faq" element={<FAQ />} />
@@ -156,7 +177,11 @@ const App = () => (
             <Route path="/dashboard/applications" element={<RequireAuth><Applications /></RequireAuth>} />
             <Route path="/student/certifications" element={<RequireAuth><RequireRole allowedRoles={["student"]}><StudentCertifications /></RequireRole></RequireAuth>} />
             <Route path="/certifications/request" element={<RequireAuth><RequireRole allowedRoles={["student"]}><CertificationRequest /></RequireRole></RequireAuth>} />
-            <Route path="/settings" element={<RequireAuth><StudentSettings /></RequireAuth>} />
+            <Route path="/settings" element={<RequireAuth><Settings /></RequireAuth>} />
+            <Route path="/parametres" element={<Navigate to="/settings" replace />} />
+            <Route path="/bienvenue" element={<RequireAuth><Onboarding /></RequireAuth>} />
+            <Route path="/equipe" element={<RequireAuth><Equipe /></RequireAuth>} />
+            <Route path="/facturation" element={<RequireAuth><Facturation /></RequireAuth>} />
 
             {/* ═══════ Routes recruteur protégées ═══════ */}
             <Route path="/recruiter/post-job" element={<RequireAuth><RequireRole allowedRoles={["recruiter"]}><PostJob /></RequireRole></RequireAuth>} />
@@ -174,6 +199,7 @@ const App = () => (
             {/* ═══════ 404 ═══════ */}
             <Route path="*" element={<NotFound />} />
           </Routes>
+          </MfaGate>
         </BrowserRouter>
         </TooltipProvider>
       </LanguageProvider>

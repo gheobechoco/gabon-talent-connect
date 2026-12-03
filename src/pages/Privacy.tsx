@@ -219,6 +219,33 @@ const Privacy = () => {
                 </p>
               </div>
 
+              {/* Article 11 */}
+              <div className="mb-10">
+                <h2 className="text-2xl font-bold mb-4 flex items-center gap-2">
+                  <span className="w-8 h-8 rounded-full bg-primary/10 text-primary flex items-center justify-center text-sm font-bold">11</span>
+                  Paiements par mobile money
+                </h2>
+                <p className="text-muted-foreground">
+                  Les paiements se font uniquement par Airtel Money et Mobicash. Nous conservons le numéro de téléphone utilisé, le montant, la date et la référence de la transaction, pour la facturation et nos obligations comptables. Nous ne recevons jamais votre code secret : vous le saisissez uniquement sur votre téléphone, auprès de votre opérateur.
+                </p>
+              </div>
+
+              {/* Article 12 */}
+              <div className="mb-10">
+                <h2 className="text-2xl font-bold mb-4 flex items-center gap-2">
+                  <span className="w-8 h-8 rounded-full bg-primary/10 text-primary flex items-center justify-center text-sm font-bold">12</span>
+                  Cadre légal et réclamations
+                </h2>
+                <ul className="space-y-2 list-disc pl-6 text-muted-foreground">
+                  <li>Au Gabon, le traitement de vos données relève de la loi n°001/2011 du 25 septembre 2011 relative à la protection des données à caractère personnel. Vous pouvez adresser une réclamation à la Commission Nationale pour la Protection des Données à Caractère Personnel (CNPDCP).</li>
+                  <li>Si vous résidez dans l'Union européenne, vous bénéficiez en plus des droits prévus par le Règlement général sur la protection des données (RGPD) et pouvez saisir l'autorité de contrôle de votre pays.</li>
+                  <li>Si vous résidez au Québec, vous bénéficiez des droits prévus par la Loi 25 et pouvez saisir la Commission d'accès à l'information.</li>
+                </ul>
+                <p className="text-muted-foreground mt-4">
+                  Vous pouvez exercer vous-même une partie de vos droits depuis votre compte : <Link to="/settings?onglet=compte" className="text-primary hover:underline">Paramètres → Compte</Link> pour télécharger vos données ou demander la suppression de votre compte, et l'onglet Notifications pour gérer les messages reçus.
+                </p>
+              </div>
+
               {/* Contact DPO */}
               <div className="mt-12 p-6 bg-muted/30 rounded-xl border border-border">
                 <h3 className="text-lg font-semibold mb-3 flex items-center gap-2">

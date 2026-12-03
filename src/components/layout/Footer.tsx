@@ -24,6 +24,9 @@ const Footer = () => {
   ];
 
   const ressources = [
+    { label: "Fonctionnalités", href: "/fonctionnalites" },
+    { label: "Tarifs", href: "/tarifs" },
+    { label: "Centre d'aide", href: "/aide" },
     { label: t("footer.res.about"), href: "/about" },
     { label: t("footer.res.faq"), href: "/faq" },
     { label: t("footer.res.contact"), href: "/contact" },
@@ -159,6 +162,7 @@ const Footer = () => {
               <Link to="/cgu" className="hover:text-accent transition-colors">{t("footer.terms")}</Link>
               <Link to="/privacy" className="hover:text-accent transition-colors">{t("footer.privacy")}</Link>
               <Link to="/mentions-legales" className="hover:text-accent transition-colors">{t("footer.legal")}</Link>
+              <Link to="/statut" className="hover:text-accent transition-colors">Statut des services</Link>
             </div>
           </div>
         </div>

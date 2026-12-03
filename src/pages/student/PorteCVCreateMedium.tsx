@@ -27,6 +27,18 @@ const steps = [
   { id: 6, title: "Contact & RDV", icon: "phone", description: "Infos & Calendly" },
 ];
 
+interface ProfessionalDomain {
+  id: string;
+  name: string;
+  icon?: unknown;
+  skills: Array<{ name: string; description: string; percentage: number; evidence: string[]; certification?: boolean }>;
+  testimonies: Array<{ author: string; role: string; company: string; text: string }>;
+}
+
+/** Retire les icônes React (non sérialisables) avant l'enregistrement. */
+const serializableDomains = (domains?: ProfessionalDomain[]) =>
+  (domains || []).map(({ icon: _icon, ...rest }) => rest);
+
 interface AcademicDocument {
   title: string;
   type: string;
@@ -54,6 +66,8 @@ const PorteCVCreateMedium = () => {
     video: { url: "", transcript: "", title: "Ma Présentation en Vidéo", subtitle: "Découvrez mon parcours" },
     languages: [{ code: "fr", name: "Français", flag: "🇫🇷", level: "Natif", audioUrl: "", audioTranscript: "", isNative: true }] as Array<{ code: string; name: string; flag: string; level: string; audioUrl: string; audioTranscript: string; isNative: boolean }>,
     digitalSkills: { officeSuite: [] as Array<{ name: string; description: string; percentage: number }>, managementTools: [] as Array<{ name: string; description: string; percentage: number }> },
+    // Domaines professionnels (Commerce & Vente, Logistique…) affichés dans « Mes Domaines de Compétences »
+    professionalDomains: undefined as ProfessionalDomain[] | undefined,
     experiences: [] as Array<{ company: string; position: string; period: string; imageUrl: string; skills: Array<{ name: string; percentage: number }>; result: string; description: string }>,
     documents: [] as AcademicDocument[],
     appointment: { title: "Prêt à Me Rencontrer ?", subtitle: "", notificationEmail: "", calendlyUrl: "", showNotifications: true },
@@ -86,7 +100,11 @@ const PorteCVCreateMedium = () => {
         if (formData.languages.length === 0) missing.push("Au moins une langue");
         break;
       case 3:
-        if (formData.digitalSkills.officeSuite.length === 0 && formData.digitalSkills.managementTools.length === 0)
+        if (
+          formData.digitalSkills.officeSuite.length === 0 &&
+          formData.digitalSkills.managementTools.length === 0 &&
+          !(formData.professionalDomains || []).some((d) => d.skills.length > 0)
+        )
           missing.push("Au moins une compétence");
         break;
       case 4:
@@ -159,13 +177,20 @@ const PorteCVCreateMedium = () => {
       if (exps.length) await supabase.from("portecv_experience").insert(exps);
 
       // Save skills
-      const allSkills = [...formData.digitalSkills.officeSuite, ...formData.digitalSkills.managementTools];
+      const allSkills = [
+        ...formData.digitalSkills.officeSuite,
+        ...formData.digitalSkills.managementTools,
+        ...(formData.professionalDomains || []).flatMap((d) => d.skills),
+      ];
       await supabase.from("portecv_skills").delete().eq("portecv_id", portecvId);
       const skills = allSkills.filter(s => s.name).map(s => ({ portecv_id: portecvId, name: s.name, level: `${s.percentage}%` }));
       if (skills.length) await supabase.from("portecv_skills").insert(skills);
 
       // Save form data to localStorage for rendering
-      localStorage.setItem("portecv_form_data", JSON.stringify({ ...formData, portecvType: "medium" }));
+      localStorage.setItem(
+        "portecv_form_data",
+        JSON.stringify({ ...formData, professionalDomains: serializableDomains(formData.professionalDomains), portecvType: "medium" }),
+      );
       localStorage.setItem("portecv_documents", JSON.stringify(formData.documents));
 
       return portecvId;
@@ -204,7 +229,7 @@ const PorteCVCreateMedium = () => {
     switch (currentStep) {
       case 1: return <Step1HeroIdentity data={formData.hero} onChange={(field, value) => updateField("hero", { ...formData.hero, [field]: value })} />;
       case 2: return <Step2VideoLinguistics data={{ video: formData.video, languages: formData.languages }} onChange={updateField} />;
-      case 3: return <Step3SkillsManagement data={{ digitalSkills: formData.digitalSkills }} onChange={updateField} />;
+      case 3: return <Step3SkillsManagement data={{ digitalSkills: formData.digitalSkills, professionalDomains: formData.professionalDomains as any }} onChange={updateField} />;
       case 4: return <Step4ExperiencesPro data={{ experiences: formData.experiences }} onChange={updateField} />;
       case 5: return <Step5AcademicVault data={{ documents: formData.documents }} onChange={updateField} />;
       case 6: return <Step6ContactFooter data={{ appointment: formData.appointment, footer: formData.footer }} onChange={updateField} />;

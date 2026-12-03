@@ -1,4 +1,4 @@
-@import url('https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,100..1000;1,9..40,100..1000&family=Playfair+Display:wght@400;500;600;700&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=DM+Sans:ital,opsz,wght@0,9..40,100..1000;1,9..40,100..1000&family=Playfair+Display:wght@400;500;600;700&display=swap');
 
 @tailwind base;
 @tailwind components;
@@ -340,3 +340,131 @@ html {
 .premium-theme .shadow-accent { box-shadow: 0 10px 40px -10px hsl(0 84% 60% / 0.4); }
 .premium-theme .animate-slide-up { animation: slide-up 0.6s ease-out forwards; }
 @keyframes slide-up { from { opacity: 0; transform: translateY(30px); } to { opacity: 1; transform: translateY(0); } }
+
+/* ═══════════════════════════════════════════════════════════════
+   PorteCV Medium — thème isolé, identique au modèle de référence
+   (ogoulajesse-replica-react). Appliqué via .portecv-medium
+   (+ .dark pour le mode sombre) sur le conteneur de la vue.
+   ═══════════════════════════════════════════════════════════════ */
+.portecv-medium {
+  --background: 210 20% 98%;
+  --foreground: 220 20% 20%;
+  --card: 0 0% 100%;
+  --card-foreground: 220 20% 20%;
+  --popover: 0 0% 100%;
+  --popover-foreground: 220 20% 20%;
+  --primary: 217 91% 60%;
+  --primary-foreground: 0 0% 100%;
+  --success: 142 76% 36%;
+  --success-foreground: 0 0% 100%;
+  --secondary: 210 40% 96%;
+  --secondary-foreground: 220 20% 20%;
+  --muted: 210 40% 96%;
+  --muted-foreground: 220 13% 46%;
+  --accent: 217 91% 60%;
+  --accent-foreground: 0 0% 100%;
+  --destructive: 0 84% 60%;
+  --destructive-foreground: 0 0% 100%;
+  --border: 214 32% 91%;
+  --input: 214 32% 91%;
+  --ring: 217 91% 60%;
+  --radius: .75rem;
+  --shadow-md: 0 4px 6px -1px hsl(220 20% 20% / .1);
+  --shadow-lg: 0 10px 15px -3px hsl(220 20% 20% / .1);
+  font-family: Inter, sans-serif;
+  color: hsl(var(--foreground));
+  background-color: hsl(var(--background));
+}
+.portecv-medium.dark {
+  --background: 220 20% 10%;
+  --foreground: 210 20% 94%;
+  --card: 220 20% 14%;
+  --card-foreground: 210 20% 94%;
+  --popover: 220 20% 14%;
+  --popover-foreground: 210 20% 94%;
+  --primary: 217 91% 70%;
+  --primary-foreground: 220 20% 10%;
+  --success: 188 94% 43%;
+  --success-foreground: 220 20% 10%;
+  --secondary: 220 20% 18%;
+  --secondary-foreground: 210 20% 94%;
+  --muted: 220 20% 18%;
+  --muted-foreground: 220 13% 65%;
+  --accent: 217 91% 70%;
+  --accent-foreground: 220 20% 10%;
+  --destructive: 0 63% 50%;
+  --destructive-foreground: 210 20% 94%;
+  --border: 220 20% 22%;
+  --input: 220 20% 22%;
+  --ring: 217 91% 70%;
+  --shadow-md: 0 4px 6px -1px hsl(0 0% 0% / .4);
+  --shadow-lg: 0 10px 15px -3px hsl(0 0% 0% / .5);
+}
+.portecv-medium h1, .portecv-medium h2, .portecv-medium h3, .portecv-medium h4 { font-family: Inter, sans-serif; }
+.portecv-medium .section-spacing { padding-top: 4rem; padding-bottom: 4rem; }
+@media (min-width: 768px) { .portecv-medium .section-spacing { padding-top: 6rem; padding-bottom: 6rem; } }
+.portecv-medium .portecv-card {
+  border-radius: .75rem; border: 1px solid hsl(var(--border)); background-color: hsl(var(--card));
+  padding: 1.5rem; transition: all .3s cubic-bezier(.4,0,.2,1); box-shadow: var(--shadow-md);
+}
+.portecv-medium .portecv-card:hover { transform: translateY(-4px); box-shadow: var(--shadow-lg); }
+.portecv-medium .section-title { margin-bottom: 1rem; text-align: center; font-size: 1.875rem; line-height: 2.25rem; font-weight: 700; color: hsl(var(--primary)); }
+@media (min-width: 768px) { .portecv-medium .section-title { font-size: 2.25rem; line-height: 2.5rem; } }
+.portecv-medium .section-subtitle { margin: 0 auto 3rem; max-width: 42rem; text-align: center; font-size: 1.125rem; line-height: 1.75rem; color: hsl(var(--muted-foreground)); }
+.portecv-medium .badge-skill {
+  display: inline-flex; align-items: center; gap: .5rem; border-radius: 9999px; border: 1px solid hsl(var(--primary) / .2);
+  background-color: hsl(var(--primary) / .1); padding: .25rem .75rem; font-size: .875rem; line-height: 1.25rem; font-weight: 500;
+  color: hsl(var(--primary)); transition: all .2s cubic-bezier(.4,0,.2,1);
+}
+.portecv-medium .badge-skill:hover { border-color: hsl(var(--primary)); background-color: hsl(var(--primary)); color: hsl(var(--primary-foreground)); }
+.portecv-medium .portecv-background { position: fixed; inset: 0; z-index: 0; pointer-events: none; overflow: hidden; }
+.portecv-medium .portecv-background.is-embedded { position: absolute; }
+.portecv-medium .portecv-text-pattern {
+  position: absolute; font-size: 120px; font-weight: 800; white-space: nowrap;
+  animation: portecv-slide-pattern 60s linear infinite; opacity: .08; color: #333;
+}
+.portecv-medium.dark .portecv-text-pattern { color: #fff; }
+@keyframes portecv-slide-pattern { from { transform: translate(0, 0); } to { transform: translate(-50%, -50%); } }
+.portecv-medium .fade-in-up { opacity: 0; transform: translateY(30px); transition: all .6s ease-out; }
+.portecv-medium .fade-in-up.animate { opacity: 1; transform: translateY(0); }
+.portecv-medium .fade-in { opacity: 0; transition: opacity .6s ease-out; }
+.portecv-medium .fade-in.animate { opacity: 1; }
+.portecv-medium .no-scrollbar { scrollbar-width: none; }
+.portecv-medium .no-scrollbar::-webkit-scrollbar { display: none; }
+
+/* ═══════════════════════════════════════════════════════════════
+   Page de présentation (landing) — .pcv-landing
+   ═══════════════════════════════════════════════════════════════ */
+.pcv-landing {
+  --l-bg: 222 47% 7%;
+  --l-surface: 222 40% 11%;
+  --l-surface-2: 222 35% 15%;
+  --l-line: 222 25% 22%;
+  --l-text: 210 40% 98%;
+  --l-muted: 218 15% 68%;
+  --l-blue: 216 92% 60%;
+  --l-yellow: 47 97% 54%;
+  --l-green: 152 100% 33%;
+  background: hsl(var(--l-bg));
+  color: hsl(var(--l-text));
+  font-family: "DM Sans", system-ui, sans-serif;
+}
+.pcv-landing .l-serif { font-family: "Playfair Display", Georgia, serif; font-style: italic; font-weight: 500; }
+.pcv-landing .l-muted { color: hsl(var(--l-muted)); }
+.pcv-landing .l-card { background: hsl(var(--l-surface)); border: 1px solid hsl(var(--l-line)); border-radius: 1.5rem; }
+.pcv-landing .l-chip {
+  background: hsl(0 0% 100% / .96); color: #0b1220; border-radius: 9999px;
+  box-shadow: 0 12px 30px -10px rgb(0 0 0 / .45); font-weight: 600;
+}
+.pcv-landing .l-glass { background: hsl(222 40% 14% / .72); backdrop-filter: blur(14px); border: 1px solid hsl(0 0% 100% / .1); }
+.pcv-landing .l-marquee { display: flex; width: max-content; animation: l-marquee 38s linear infinite; }
+.pcv-landing .l-marquee.reverse { animation-direction: reverse; }
+@keyframes l-marquee { from { transform: translateX(0); } to { transform: translateX(-50%); } }
+.pcv-landing .l-float { animation: l-float 6s ease-in-out infinite; }
+.pcv-landing .l-float.delay-1 { animation-delay: -2s; }
+.pcv-landing .l-float.delay-2 { animation-delay: -4s; }
+@keyframes l-float { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-10px); } }
+.pcv-landing .l-gabon-bar { background: linear-gradient(90deg, hsl(var(--l-green)) 0 33.3%, hsl(var(--l-yellow)) 33.3% 66.6%, hsl(var(--l-blue)) 66.6% 100%); }
+@media (prefers-reduced-motion: reduce) {
+  .pcv-landing .l-marquee, .pcv-landing .l-float { animation: none; }
+}

@@ -1,8 +1,7 @@
 import { Button } from "@/components/ui/button";
 import { Info, ShoppingCart, CreditCard } from "lucide-react";
-import airtelMoney from "@/assets/airtel-money.png";
-import moovMoney from "@/assets/moov-money.png";
 import { useCart } from "@/hooks/useCart";
+import { MOBILE_MONEY, MobileMoneyBadge } from "@/components/payments/MobileMoney";
 import { useToast } from "@/hooks/use-toast";
 
 // Packs Medium (CV standards)
@@ -31,10 +30,6 @@ const CVPackTable = () => {
     });
   };
 
-  const paymentMethods = [
-    { name: "Airtel Money", logo: airtelMoney },
-    { name: "Moov Money", logo: moovMoney },
-  ];
 
   return (
     <div className="bg-card rounded-xl border border-border overflow-hidden">
@@ -147,15 +142,7 @@ const CVPackTable = () => {
             Paiement mobile :
           </span>
           <div className="flex flex-wrap gap-3">
-            {paymentMethods.map((method) => (
-              <img
-                key={method.name}
-                src={method.logo}
-                alt={method.name}
-                className="h-8 w-auto object-contain"
-                title={method.name}
-              />
-            ))}
+            {MOBILE_MONEY.map((m) => <MobileMoneyBadge key={m.id} id={m.id} />)}
           </div>
         </div>
       </div>

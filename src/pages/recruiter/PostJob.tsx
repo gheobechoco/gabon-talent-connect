@@ -36,7 +36,7 @@ import {
 } from "lucide-react";
 
 import airtelMoney from "@/assets/airtel-money.png";
-import moovMoney from "@/assets/moov-money.png";
+import { MobileMoneyBadge } from "@/components/payments/MobileMoney";
 
 const steps = [
   { id: 1, label: "INFORMATIONS", icon: Info },
@@ -137,7 +137,7 @@ const PostJob = () => {
           total_amount: selectedPlan.price,
           currency: "XAF",
           status: "pending",
-          payment_method: paymentMethod || "airtel",
+          payment_method: paymentMethod === "mobicash" ? "mobicash" : "airtel_money",
         }).select("id").single();
 
         if (order) {
@@ -338,10 +338,10 @@ const PostJob = () => {
                       <div className="flex-1 text-left"><p className="font-semibold">Airtel Money</p><p className="text-xs text-muted-foreground">Paiement mobile Airtel</p></div>
                       <div className={`w-5 h-5 rounded-full border-2 ${selectedPaymentMethod === "airtel" ? "border-accent bg-accent" : "border-muted-foreground"}`}>{selectedPaymentMethod === "airtel" && <Check className="w-4 h-4 text-white" />}</div>
                     </button>
-                    <button onClick={() => setSelectedPaymentMethod("moov")} className={`w-full flex items-center gap-4 p-4 rounded-xl border-2 ${selectedPaymentMethod === "moov" ? "border-accent bg-accent/5" : "border-border"}`}>
-                      <div className="w-12 h-12 rounded-full bg-white p-2"><img src={moovMoney} alt="Moov Money" className="w-10 h-10 object-contain" /></div>
-                      <div className="flex-1 text-left"><p className="font-semibold">Moov Money</p><p className="text-xs text-muted-foreground">Paiement mobile Moov</p></div>
-                      <div className={`w-5 h-5 rounded-full border-2 ${selectedPaymentMethod === "moov" ? "border-accent bg-accent" : "border-muted-foreground"}`}>{selectedPaymentMethod === "moov" && <Check className="w-4 h-4 text-white" />}</div>
+                    <button onClick={() => setSelectedPaymentMethod("mobicash")} className={`w-full flex items-center gap-4 p-4 rounded-xl border-2 ${selectedPaymentMethod === "mobicash" ? "border-accent bg-accent/5" : "border-border"}`}>
+                      <MobileMoneyBadge id="mobicash" className="h-10" />
+                      <div className="flex-1 text-left"><p className="font-semibold">Mobicash</p><p className="text-xs text-muted-foreground">Paiement mobile Moov Africa Gabon Telecom</p></div>
+                      <div className={`w-5 h-5 rounded-full border-2 ${selectedPaymentMethod === "mobicash" ? "border-accent bg-accent" : "border-muted-foreground"}`}>{selectedPaymentMethod === "mobicash" && <Check className="w-4 h-4 text-white" />}</div>
                     </button>
                   </div>
                 </div>
