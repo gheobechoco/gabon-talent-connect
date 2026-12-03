@@ -24,6 +24,7 @@ export type Database = {
           unit_price: number
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string | null
           id?: string
@@ -53,6 +54,7 @@ export type Database = {
           id: string
           proof_type: string
         }
+        ComputedFields: never
         Insert: {
           certification_id: string
           created_at?: string | null
@@ -96,6 +98,7 @@ export type Database = {
           validated_at: string | null
           validated_by: string | null
         }
+        ComputedFields: never
         Insert: {
           badge_id?: string | null
           created_at?: string | null
@@ -167,6 +170,7 @@ export type Database = {
           updated_at: string | null
           website: string | null
         }
+        ComputedFields: never
         Insert: {
           address?: string | null
           city?: string | null
@@ -206,6 +210,7 @@ export type Database = {
           position: string | null
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           company_id: string
           created_at?: string | null
@@ -243,6 +248,7 @@ export type Database = {
           student_id: string
           updated_at: string | null
         }
+        ComputedFields: never
         Insert: {
           cover_letter?: string | null
           created_at?: string | null
@@ -305,6 +311,7 @@ export type Database = {
           title: string
           updated_at: string | null
         }
+        ComputedFields: never
         Insert: {
           company_id: string
           contract_type?: string | null
@@ -359,6 +366,7 @@ export type Database = {
           type: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           content: string
           created_at?: string | null
@@ -389,6 +397,7 @@ export type Database = {
           quantity: number | null
           unit_price: number
         }
+        ComputedFields: never
         Insert: {
           created_at?: string | null
           id?: string
@@ -428,6 +437,7 @@ export type Database = {
           updated_at: string | null
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string | null
           currency?: string | null
@@ -462,6 +472,7 @@ export type Database = {
           title: string | null
           updated_at: string | null
         }
+        ComputedFields: never
         Insert: {
           completion_percentage?: number | null
           created_at?: string | null
@@ -507,6 +518,7 @@ export type Database = {
           portecv_id: string
           start_date: string | null
         }
+        ComputedFields: never
         Insert: {
           created_at?: string | null
           current?: boolean | null
@@ -554,6 +566,7 @@ export type Database = {
           position: string
           start_date: string | null
         }
+        ComputedFields: never
         Insert: {
           company: string
           created_at?: string | null
@@ -596,6 +609,7 @@ export type Database = {
           name: string
           portecv_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string | null
           id?: string
@@ -632,6 +646,7 @@ export type Database = {
           title: string
           url: string | null
         }
+        ComputedFields: never
         Insert: {
           created_at?: string | null
           description?: string | null
@@ -672,6 +687,7 @@ export type Database = {
           name: string
           portecv_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string | null
           id?: string
@@ -707,6 +723,7 @@ export type Database = {
           phone: string | null
           updated_at: string | null
         }
+        ComputedFields: never
         Insert: {
           avatar_url?: string | null
           created_at?: string | null
@@ -737,6 +754,7 @@ export type Database = {
           qr_code_url: string
           target_url: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string | null
           id?: string
@@ -769,6 +787,7 @@ export type Database = {
           school_id: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string | null
           id?: string
@@ -808,6 +827,7 @@ export type Database = {
           verified: boolean | null
           website: string | null
         }
+        ComputedFields: never
         Insert: {
           address?: string | null
           city?: string | null
@@ -848,6 +868,7 @@ export type Database = {
           student_id: string
           validated: boolean | null
         }
+        ComputedFields: never
         Insert: {
           created_at?: string | null
           id?: string
@@ -891,6 +912,7 @@ export type Database = {
           updated_at: string | null
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           consent_given?: boolean | null
           created_at?: string | null
@@ -942,6 +964,7 @@ export type Database = {
           status: string | null
           student_id: string
         }
+        ComputedFields: never
         Insert: {
           author_avatar?: string | null
           author_company?: string | null
@@ -991,6 +1014,7 @@ export type Database = {
           testimony_id: string | null
           token: string | null
         }
+        ComputedFields: never
         Insert: {
           company?: string | null
           created_at?: string | null
@@ -1038,6 +1062,7 @@ export type Database = {
           updated_at: string | null
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string | null
           id?: string
@@ -1063,6 +1088,7 @@ export type Database = {
           role: Database["public"]["Enums"]["app_role"]
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string | null
           id?: string
