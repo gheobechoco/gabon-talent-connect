@@ -9,6 +9,8 @@
 --
 -- À appliquer AVANT de déployer le front qui l'accompagne : le front ne crée plus
 -- lui-même les notifications de certification.
+-- Peut être appliquée seule : si les migrations du 3 décembre ne sont pas encore
+-- passées, la notification « recruteur a consulté » s'activera quand on la rejouera.
 -- ════════════════════════════════════════════════════════════════════════════
 
 -- ─── Lecture, marquage « lu » et suppression : chacun ses notifications ───────
@@ -42,7 +44,8 @@ CREATE OR REPLACE FUNCTION public.push_notification(
 DECLARE _prefs JSONB;
 BEGIN
   IF _user_id IS NULL THEN RETURN; END IF;
-  SELECT notification_preferences INTO _prefs FROM profiles WHERE id = _user_id;
+  -- to_jsonb : fonctionne même si la colonne notification_preferences n'existe pas encore
+  SELECT to_jsonb(p) -> 'notification_preferences' INTO _prefs FROM profiles p WHERE p.id = _user_id;
   IF _pref IS NOT NULL AND coalesce((_prefs -> _pref ->> 'app')::boolean, true) = false THEN
     RETURN;
   END IF;
@@ -134,10 +137,16 @@ BEGIN
   RETURN NEW;
 END $$;
 
-DROP TRIGGER IF EXISTS cv_unlocks_notify ON public.cv_unlocks;
-CREATE TRIGGER cv_unlocks_notify
-  AFTER INSERT ON public.cv_unlocks
-  FOR EACH ROW EXECUTE FUNCTION public.notify_cv_unlocked();
+-- La table cv_unlocks vient de la migration 20261203140000 : trigger créé seulement si elle existe
+DO $
+BEGIN
+  IF to_regclass('public.cv_unlocks') IS NOT NULL THEN
+    DROP TRIGGER IF EXISTS cv_unlocks_notify ON public.cv_unlocks;
+    CREATE TRIGGER cv_unlocks_notify
+      AFTER INSERT ON public.cv_unlocks
+      FOR EACH ROW EXECUTE FUNCTION public.notify_cv_unlocked();
+  END IF;
+END $;
 
 -- ─── Statut de candidature : respecter aussi les préférences ──────────────────
 -- set_application_status (migration 20261204090000) écrit directement dans la table :
