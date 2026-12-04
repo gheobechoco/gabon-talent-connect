@@ -34,19 +34,19 @@ interface DomaineModalProps {
 // Données de témoignages d'exemple
 const sampleTestimonials = [
   {
-    avatar: "https://images.unsplash.com/photo-1494790108377-be9c29b29330?w=150&h=150&fit=crop&crop=face",
+    avatar: "https://images.unsplash.com/photo-1530785602389-07594beb8b73?w=150&h=150&fit=crop&crop=faces&q=80&auto=format",
     name: "Jena Karlis",
     role: "propriétaire du magasin",
     message: "Enim nisi quem export duis labore cillum quae magna enim sint quorum nulla quem veniam duis minim tempor labore quem eram duis noster aute amet eram fore quis sint minim."
   },
   {
-    avatar: "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=150&h=150&fit=crop&crop=face",
+    avatar: "https://images.unsplash.com/photo-1605980776566-0486c3ac7617?w=150&h=150&fit=crop&crop=faces&q=80&auto=format",
     name: "Matt Brandon",
     role: "travailleur indépendant",
     message: "Fugiat enim eram quae cillum dolore dolor amet nulla culpa multos export minim fugiat dolor enim duis veniam ipsum anim magna sunt elit fore quem dolore labore illum veniam."
   },
   {
-    avatar: "https://images.unsplash.com/photo-1500648767791-00dcc994a43e?w=150&h=150&fit=crop&crop=face",
+    avatar: "https://images.unsplash.com/photo-1595211877493-41a4e5f236b3?w=150&h=150&fit=crop&crop=faces&q=80&auto=format",
     name: "John Larson",
     role: "Entrepreneur",
     message: "Quis quorum aliqua sint quem legam fore sunt eram irure aliqua veniam tempor noster veniam sunt culpa nulla illum cillum fugiat legam esse veniam culpa fore nisi cillum quid."

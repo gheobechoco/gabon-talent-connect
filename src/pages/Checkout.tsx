@@ -10,7 +10,9 @@ import PaymentMethods from "@/components/checkout/PaymentMethods";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
 import { Separator } from "@/components/ui/separator";
-import { supabase } from "@/integrations/supabase/client";
+import { createOrderFromCart, startPayment, waitForPayment } from "@/lib/payments";
+import { isMissingSchema } from "@/lib/db";
+import { paymentMethodLabel } from "@/components/payments/MobileMoney";
 import { useToast } from "@/hooks/use-toast";
 import { useConfetti } from "@/hooks/useConfetti";
 import {
@@ -21,7 +23,6 @@ import {
   ArrowLeft,
   Package,
   CheckCircle2,
-  PartyPopper,
 } from "lucide-react";
 
 const Checkout = () => {
@@ -32,6 +33,7 @@ const Checkout = () => {
   const { items, isLoading, removeFromCart, updateQuantity, clearCart, totalAmount } = useCart();
   const [isProcessing, setIsProcessing] = useState(false);
   const [orderSuccess, setOrderSuccess] = useState(false);
+  const [waiting, setWaiting] = useState<{ phone: string; method: string } | null>(null);
 
   useEffect(() => {
     if (!user) navigate("/auth");
@@ -43,44 +45,53 @@ const Checkout = () => {
       return;
     }
 
+    if (!phoneNumber) {
+      toast({ title: "Numéro manquant", description: "Indiquez le numéro Mobile Money à débiter.", variant: "destructive" });
+      return;
+    }
+
     setIsProcessing(true);
     try {
-      const { data: order, error: orderError } = await supabase
-        .from("orders")
-        .insert({
-          user_id: user!.id,
-          total_amount: Math.round(totalAmount * 1.18),
-          currency: "XAF",
-          status: "pending",
-          payment_method: method,
-        })
-        .select("id")
-        .single();
-      if (orderError) throw orderError;
-
-      const orderItems = items.map((item) => ({
-        order_id: order.id,
-        item_type: item.item_type,
-        item_name: item.item_name,
-        quantity: item.quantity,
-        unit_price: item.unit_price,
-      }));
-      const { error: itemsError } = await supabase.from("order_items").insert(orderItems);
-      if (itemsError) throw itemsError;
-
+      // 1. Commande créée par la base, aux prix du catalogue serveur
+      const orderId = await createOrderFromCart(method, phoneNumber);
+      localStorage.setItem("portecv_default_momo_phone", phoneNumber);
       await clearCart();
-      setOrderSuccess(true);
-      fireConfetti();
-      setTimeout(() => fireStars(), 500);
-      if (phoneNumber) localStorage.setItem("portecv_default_momo_phone", phoneNumber);
-      toast({ title: "🎉 Commande créée !", description: "Validez le paiement sur votre téléphone. Votre facture est dans Facturation." });
-      setTimeout(() => navigate("/facturation"), 3000);
+
+      // 2. Demande de paiement envoyée sur le téléphone
+      const started = await startPayment(orderId);
+      if (started.status === "paid") return onPaid();
+
+      // 3. Attente de la validation par le client (code secret Mobile Money)
+      setWaiting({ phone: phoneNumber, method });
+      const status = await waitForPayment(orderId);
+      setWaiting(null);
+      if (status === "paid") return onPaid();
+      if (status === "failed") {
+        toast({ title: "Paiement refusé", description: "L'opérateur a refusé ou annulé le paiement. Vous pouvez réessayer depuis Facturation.", variant: "destructive" });
+      } else {
+        toast({ title: "Paiement en attente", description: "Nous n'avons pas encore reçu la confirmation. Votre commande reste visible dans Facturation." });
+      }
+      navigate("/facturation");
     } catch (error) {
       console.error(error);
-      toast({ title: "Erreur", description: "Impossible de créer la commande", variant: "destructive" });
+      setWaiting(null);
+      const message = error instanceof Error ? error.message : "";
+      toast({
+        title: "Paiement impossible",
+        description: isMissingSchema(error) ? "Le paiement en ligne n'est pas encore activé sur ce serveur." : message || "Impossible de créer la commande",
+        variant: "destructive",
+      });
     } finally {
       setIsProcessing(false);
     }
+  };
+
+  const onPaid = () => {
+    setOrderSuccess(true);
+    fireConfetti();
+    setTimeout(() => fireStars(), 500);
+    toast({ title: "🎉 Paiement confirmé !", description: "Votre facture est disponible dans Facturation." });
+    setTimeout(() => navigate("/facturation"), 3000);
   };
 
   const formatPrice = (price: number) => new Intl.NumberFormat("fr-FR").format(price) + " FCFA";
@@ -91,6 +102,27 @@ const Checkout = () => {
     if (item.item_type === "cv_premium") return `${item.item_name} (Premium)`;
     return item.item_name;
   };
+
+  if (waiting) {
+    return (
+      <div className="min-h-screen bg-background flex flex-col">
+        <Header />
+        <main className="flex-1 container mx-auto px-4 py-16 flex items-center justify-center">
+          <div className="text-center max-w-md" role="status" aria-live="polite">
+            <div className="w-16 h-16 mx-auto mb-6 border-4 border-primary border-t-transparent rounded-full animate-spin" />
+            <h1 className="text-2xl font-bold mb-3">Validez le paiement sur votre téléphone</h1>
+            <p className="text-muted-foreground mb-2">
+              Une demande {paymentMethodLabel(waiting.method)} a été envoyée au <strong>{waiting.phone}</strong>.
+            </p>
+            <p className="text-muted-foreground text-sm">
+              Composez votre code secret Mobile Money pour confirmer. Cette page se met à jour automatiquement (3 minutes maximum).
+            </p>
+          </div>
+        </main>
+        <Footer />
+      </div>
+    );
+  }
 
   if (orderSuccess) {
     return (
@@ -106,7 +138,7 @@ const Checkout = () => {
               <CheckCircle2 className="w-14 h-14 text-white" />
             </motion.div>
             <h1 className="text-3xl font-bold mb-3 flex items-center justify-center gap-2">
-              <PartyPopper className="w-8 h-8 text-amber-500" /> Félicitations !
+              Félicitations !
             </h1>
             <p className="text-lg text-muted-foreground mb-6">Votre commande a été créée. Redirection...</p>
             <div className="flex items-center justify-center gap-2 text-sm">

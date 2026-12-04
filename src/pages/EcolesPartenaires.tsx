@@ -9,6 +9,7 @@ import { Badge } from "@/components/ui/badge";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Checkbox } from "@/components/ui/checkbox";
+import { useTx } from "@/contexts/LanguageContext";
 import {
   GraduationCap,
   MapPin,
@@ -31,11 +32,9 @@ import {
   SlidersHorizontal,
   ArrowUpDown,
   Mail,
-  Sparkles,
   Target,
   Heart,
   Shield,
-  Zap,
   CheckCircle2,
   School,
   TrendingUp,
@@ -278,10 +277,63 @@ const partnerSchools = [
   }
 ];
 
+// Traductions anglaises (affichage uniquement ; les valeurs de filtre restent en français)
+const schoolDescriptionEn: Record<number, string> = {
+  1: "Gabon's first university",
+  2: "School of Management and Computer Science",
+  3: "Private university - Health sciences",
+  4: "International business school",
+  5: "Polytechnic university - Science and technology",
+  6: "Higher school of management",
+  7: "Higher School of Communication",
+  8: "Higher School of Computer Engineering",
+  9: "Higher Institute of Advanced Technologies",
+  10: "Business and communication school",
+  11: "School of management and leadership",
+};
+
+const programEn: Record<string, string> = {
+  "Lettres": "Literature",
+  "Droit": "Law",
+  "Sciences Humaines": "Humanities",
+  "Économie": "Economics",
+  "Gestion": "Management",
+  "Informatique": "Computer Science",
+  "Communication": "Communications",
+  "Sciences Infirmières": "Nursing",
+  "Éducation": "Education",
+  "Théologie": "Theology",
+  "RH": "HR",
+  "Commerce International": "International Trade",
+  "Génie Civil": "Civil Engineering",
+  "Génie Électrique": "Electrical Engineering",
+  "Télécoms": "Telecoms",
+  "Énergie": "Energy",
+  "Marketing Digital": "Digital Marketing",
+  "Logistique": "Logistics",
+  "Journalisme": "Journalism",
+  "Publicité": "Advertising",
+  "RP": "PR",
+  "Développement Web": "Web Development",
+  "Cybersécurité": "Cybersecurity",
+  "Réseaux": "Networking",
+  "IA": "AI",
+  "Génie Pétrolier": "Petroleum Engineering",
+  "Électrotechnique": "Electrical Technology",
+  "Mécanique": "Mechanics",
+  "Automatisme": "Automation",
+  "Commerce": "Business",
+  "Vente": "Sales",
+  "Entrepreneuriat": "Entrepreneurship",
+};
+
 // Extraire tous les programmes uniques pour les filtres
 const allPrograms = Array.from(new Set(partnerSchools.flatMap(s => s.programs))).sort();
 
 const EcolesPartenaires = () => {
+  const tx = useTx();
+  const progLabel = (p: string) => tx(p, programEn[p] ?? p);
+  const descLabel = (s: { id: number; description: string }) => tx(s.description, schoolDescriptionEn[s.id] ?? s.description);
   const [searchQuery, setSearchQuery] = useState("");
   const [filterCity, setFilterCity] = useState("Toutes");
   const [selectedPrograms, setSelectedPrograms] = useState<string[]>([]);
@@ -306,6 +358,7 @@ const EcolesPartenaires = () => {
         school.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
         school.shortName.toLowerCase().includes(searchQuery.toLowerCase()) ||
         school.description.toLowerCase().includes(searchQuery.toLowerCase()) ||
+        descLabel(school).toLowerCase().includes(searchQuery.toLowerCase()) ||
         school.city.toLowerCase().includes(searchQuery.toLowerCase());
 
       const matchesCity = filterCity === "Toutes" || school.city === filterCity;
@@ -410,6 +463,11 @@ const EcolesPartenaires = () => {
     );
   };
 
+  const countText = tx(
+    `${filteredSchools.length} établissement${filteredSchools.length > 1 ? 's' : ''} partenaire${filteredSchools.length > 1 ? 's' : ''} à travers le Gabon`,
+    `${filteredSchools.length} partner institution${filteredSchools.length > 1 ? 's' : ''} across Gabon`
+  );
+
   return (
     <div className="min-h-screen bg-background flex flex-col">
       <Header />
@@ -451,8 +509,8 @@ const EcolesPartenaires = () => {
               transition={{ delay: 0.2 }}
               className="inline-flex items-center gap-2 bg-white/10 backdrop-blur-xl border border-white/20 rounded-full px-6 py-2.5 mb-8 shadow-lg shadow-white/5"
             >
-              <Sparkles className="w-4 h-4 text-amber-400" />
-              <span className="text-sm font-semibold text-white">Établissements certifiés PorteCV</span>
+              <GraduationCap className="w-4 h-4 text-amber-400" />
+              <span className="text-sm font-semibold text-white">{tx("Établissements certifiés PorteCV", "PorteCV-certified institutions")}</span>
             </motion.div>
 
             <motion.h1 
@@ -461,7 +519,7 @@ const EcolesPartenaires = () => {
               animate={{ opacity: 1, y: 0 }}
               transition={{ delay: 0.3 }}
             >
-              Écoles <span className="bg-gradient-to-r from-amber-400 via-orange-400 to-amber-500 bg-clip-text text-transparent">partenaires</span>
+              {tx("Écoles", "Partner")} <span className="bg-gradient-to-r from-amber-400 via-orange-400 to-amber-500 bg-clip-text text-transparent">{tx("partenaires", "schools")}</span>
             </motion.h1>
             
             <motion.p 
@@ -470,8 +528,10 @@ const EcolesPartenaires = () => {
               animate={{ opacity: 1, y: 0 }}
               transition={{ delay: 0.4 }}
             >
-              Découvrez les établissements d'enseignement supérieur qui font confiance à PorteCV 
-              pour certifier et valoriser leurs étudiants.
+              {tx(
+                "Découvrez les établissements d'enseignement supérieur qui font confiance à PorteCV pour certifier et valoriser leurs étudiants.",
+                "Discover the higher education institutions that trust PorteCV to certify and showcase their students."
+              )}
             </motion.p>
 
             <motion.div 
@@ -482,15 +542,15 @@ const EcolesPartenaires = () => {
             >
               <div className="bg-white/10 backdrop-blur-sm border border-white/20 rounded-lg px-6 py-3 shadow-xl">
                 <div className="text-2xl font-bold text-amber-400">{totalSchools}</div>
-                <div className="text-xs text-white/80">Écoles</div>
+                <div className="text-xs text-white/80">{tx("Écoles", "Schools")}</div>
               </div>
               <div className="bg-white/10 backdrop-blur-sm border border-white/20 rounded-lg px-6 py-3 shadow-xl">
                 <div className="text-2xl font-bold text-amber-400">{totalStudents.toLocaleString()}+</div>
-                <div className="text-xs text-white/80">Étudiants</div>
+                <div className="text-xs text-white/80">{tx("Étudiants", "Students")}</div>
               </div>
               <div className="bg-white/10 backdrop-blur-sm border border-white/20 rounded-lg px-6 py-3 shadow-xl">
                 <div className="text-2xl font-bold text-amber-400">{totalCertified.toLocaleString()}+</div>
-                <div className="text-xs text-white/80">Certifiés</div>
+                <div className="text-xs text-white/80">{tx("Certifiés", "Certified")}</div>
               </div>
             </motion.div>
           </motion.div>
@@ -511,7 +571,7 @@ const EcolesPartenaires = () => {
             <div className="flex-1 relative">
               <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
               <Input
-                placeholder="Rechercher une école..."
+                placeholder={tx("Rechercher une école...", "Search for a school...")}
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
                 className="pl-9 pr-8 h-10 text-sm border-primary/20 focus:border-primary rounded-full"
@@ -528,10 +588,10 @@ const EcolesPartenaires = () => {
             <Button 
               variant={activeFiltersCount > 0 ? "default" : "outline"}
               onClick={() => setShowFilters(!showFilters)}
-              className={`gap-1.5 rounded-full ${activeFiltersCount > 0 ? 'bg-gradient-to-r from-amber-500 to-orange-500 text-white border-0' : ''}`}
+              className="gap-1.5"
             >
               <SlidersHorizontal className="w-3.5 h-3.5" />
-              Filtres
+              {tx("Filtres", "Filters")}
               {activeFiltersCount > 0 && (
                 <Badge variant="secondary" className="ml-1 h-5 px-1.5 text-xs bg-white/20 text-white">
                   {activeFiltersCount}
@@ -554,7 +614,7 @@ const EcolesPartenaires = () => {
                   <div className="space-y-2">
                     <Label className="text-xs font-medium flex items-center gap-1">
                       <MapPin className="w-3 h-3 text-primary" />
-                      Ville
+                      {tx("Ville", "City")}
                     </Label>
                     <select 
                       className="w-full h-9 px-2 text-sm rounded-lg border border-input bg-background focus:outline-none focus:ring-2 focus:ring-primary/30"
@@ -562,7 +622,7 @@ const EcolesPartenaires = () => {
                       onChange={(e) => setFilterCity(e.target.value)}
                     >
                       {cities.map(city => (
-                        <option key={city} value={city}>{city}</option>
+                        <option key={city} value={city}>{city === "Toutes" ? tx("Toutes", "All") : city}</option>
                       ))}
                     </select>
                   </div>
@@ -571,7 +631,7 @@ const EcolesPartenaires = () => {
                   <div className="space-y-2">
                     <Label className="text-xs font-medium flex items-center gap-1">
                       <BookOpen className="w-3 h-3 text-primary" />
-                      Programmes
+                      {tx("Programmes", "Programs")}
                     </Label>
                     <div className="max-h-32 overflow-y-auto grid grid-cols-2 gap-1 p-1 border rounded-lg">
                       {allPrograms.map(program => (
@@ -580,7 +640,7 @@ const EcolesPartenaires = () => {
                             checked={selectedPrograms.includes(program)}
                             onCheckedChange={() => toggleProgram(program)}
                           />
-                          <span className="truncate">{program}</span>
+                          <span className="truncate">{progLabel(program)}</span>
                         </label>
                       ))}
                     </div>
@@ -590,7 +650,7 @@ const EcolesPartenaires = () => {
                   <div className="space-y-2">
                     <Label className="text-xs font-medium flex items-center gap-1">
                       <ArrowUpDown className="w-3 h-3 text-primary" />
-                      Trier par
+                      {tx("Trier par", "Sort by")}
                     </Label>
                     <div className="flex flex-wrap gap-2">
                       <select
@@ -598,16 +658,16 @@ const EcolesPartenaires = () => {
                         onChange={(e) => setSortBy(e.target.value as any)}
                         className="h-8 px-2 text-sm rounded-lg border border-input bg-background flex-1"
                       >
-                        <option value="relevance">Pertinence</option>
-                        <option value="students">Nombre d'étudiants</option>
-                        <option value="certified">Nombre de certifiés</option>
-                        <option value="completion">Taux de certification</option>
+                        <option value="relevance">{tx("Pertinence", "Relevance")}</option>
+                        <option value="students">{tx("Nombre d'étudiants", "Number of students")}</option>
+                        <option value="certified">{tx("Nombre de certifiés", "Number of certified students")}</option>
+                        <option value="completion">{tx("Taux de certification", "Certification rate")}</option>
                       </select>
                       <button
                         onClick={() => setSortOrder(prev => prev === "asc" ? "desc" : "asc")}
                         className="h-8 px-3 rounded-lg border border-input bg-background hover:bg-muted text-xs flex items-center gap-1"
                       >
-                        {sortOrder === "asc" ? "↑" : "↓"} {sortOrder === "asc" ? "Croissant" : "Décroissant"}
+                        {sortOrder === "asc" ? "↑" : "↓"} {sortOrder === "asc" ? tx("Croissant", "Ascending") : tx("Décroissant", "Descending")}
                       </button>
                     </div>
                   </div>
@@ -620,7 +680,7 @@ const EcolesPartenaires = () => {
                       onClick={resetAllFilters}
                       className="w-full text-xs text-primary hover:text-primary/80 h-8"
                     >
-                      Réinitialiser tous les filtres
+                      {tx("Réinitialiser tous les filtres", "Reset all filters")}
                     </Button>
                   )}
                 </div>
@@ -651,13 +711,13 @@ const EcolesPartenaires = () => {
           >
             <div className="inline-flex items-center gap-2 bg-gradient-to-r from-blue-500/10 to-indigo-500/10 border border-blue-500/20 text-blue-600 dark:text-blue-400 text-sm font-semibold px-4 py-1.5 rounded-full mb-4">
               <GraduationCap className="w-4 h-4" />
-              Écoles partenaires
+              {tx("Écoles partenaires", "Partner schools")}
             </div>
             <h2 className="text-3xl md:text-4xl font-display font-bold mb-4">
-              Découvrez nos <span className="text-accent">établissements</span>
+              {tx("Découvrez nos", "Discover our")} <span className="text-accent">{tx("établissements", "institutions")}</span>
             </h2>
             <p className="text-muted-foreground max-w-2xl mx-auto">
-              {filteredSchools.length} établissement{filteredSchools.length > 1 ? 's' : ''} partenaire{filteredSchools.length > 1 ? 's' : ''} à travers le Gabon
+              {countText}
             </p>
           </motion.div>
 
@@ -667,7 +727,7 @@ const EcolesPartenaires = () => {
                 <Button
                   variant="outline"
                   size="icon"
-                  className="absolute -left-4 top-1/2 -translate-y-1/2 z-10 rounded-full bg-white shadow-lg hover:bg-gray-50 border-gray-200 hidden md:flex"
+                  className="absolute -left-4 top-1/2 -translate-y-1/2 z-10 bg-white hover:bg-gray-50 border-gray-200 hidden md:flex"
                   onClick={prevSlide}
                   disabled={maxIndex === 0}
                 >
@@ -676,7 +736,7 @@ const EcolesPartenaires = () => {
                 <Button
                   variant="outline"
                   size="icon"
-                  className="absolute -right-4 top-1/2 -translate-y-1/2 z-10 rounded-full bg-white shadow-lg hover:bg-gray-50 border-gray-200 hidden md:flex"
+                  className="absolute -right-4 top-1/2 -translate-y-1/2 z-10 bg-white hover:bg-gray-50 border-gray-200 hidden md:flex"
                   onClick={nextSlide}
                   disabled={maxIndex === 0}
                 >
@@ -703,7 +763,7 @@ const EcolesPartenaires = () => {
                             {school.bgImage ? (
                               <img 
                                 src={school.bgImage} 
-                                alt={`${school.name} campus`}
+                                alt={tx(`${school.name} campus`, `${school.name} campus`)}
                                 className="w-full h-full object-cover opacity-70 group-hover:scale-105 transition-transform duration-500"
                                 onError={(e) => {
                                   console.log(`Erreur de chargement pour ${school.name} BG`);
@@ -718,7 +778,7 @@ const EcolesPartenaires = () => {
                             <div className="absolute -bottom-6 left-4 w-14 h-14 rounded-xl bg-white shadow-lg flex items-center justify-center border-4 border-white z-10 overflow-hidden p-1">
                               <img 
                                 src={school.logo} 
-                                alt={`${school.shortName} logo`}
+                                alt={tx(`Logo ${school.shortName}`, `${school.shortName} logo`)}
                                 className="w-full h-full object-contain"
                                 onError={(e) => {
                                   console.log(`Erreur de chargement du logo pour ${school.shortName}`);
@@ -737,7 +797,7 @@ const EcolesPartenaires = () => {
                             {school.featured && (
                               <Badge className="absolute top-3 right-3 bg-gradient-to-r from-amber-500 to-orange-500 text-white border-none z-10 text-[10px] px-1.5 py-0.5">
                                 <Star className="w-2 h-2 mr-0.5 fill-current" />
-                                Partenaire
+                                {tx("Partenaire", "Partner")}
                               </Badge>
                             )}
                           </div>
@@ -755,13 +815,13 @@ const EcolesPartenaires = () => {
                               </div>
                               {school.verified && (
                                 <Badge variant="outline" className="bg-green-50 text-green-700 border-green-200 text-[8px] px-1 py-0">
-                                  ✓ Vérifié
+                                  ✓ {tx("Vérifié", "Verified")}
                                 </Badge>
                               )}
                             </div>
 
                             <p className="text-[10px] text-muted-foreground line-clamp-1 mb-2">
-                              {school.description}
+                              {descLabel(school)}
                             </p>
 
                             <div className="grid grid-cols-3 gap-1 mb-2">
@@ -782,7 +842,7 @@ const EcolesPartenaires = () => {
                             <div className="flex flex-wrap gap-1 mb-2">
                               {school.programs.slice(0, 2).map((program, i) => (
                                 <Badge key={i} variant="secondary" className="text-[7px] px-1 py-0 bg-primary/10 text-primary">
-                                  {program}
+                                  {progLabel(program)}
                                 </Badge>
                               ))}
                               {school.programs.length > 2 && (
@@ -794,7 +854,7 @@ const EcolesPartenaires = () => {
 
                             <Link to={`/ecole/${school.id}`}>
                               <Button size="sm" className="w-full h-7 text-xs gap-1 bg-gradient-to-r from-primary to-primary/90 hover:from-primary/90 hover:to-primary text-white border-0">
-                                Voir le profil
+                                {tx("Voir le profil", "View profile")}
                                 <ChevronRight className="w-3 h-3" />
                               </Button>
                             </Link>
@@ -816,7 +876,7 @@ const EcolesPartenaires = () => {
                             ? "w-4 bg-primary"
                             : "bg-gray-300 dark:bg-gray-600 hover:bg-primary/50"
                         }`}
-                        aria-label={`Aller à la slide ${index + 1}`}
+                        aria-label={tx(`Aller à la slide ${index + 1}`, `Go to slide ${index + 1}`)}
                       />
                     ))}
                   </div>
@@ -829,15 +889,15 @@ const EcolesPartenaires = () => {
                 transition={{ duration: 0.6, delay: 0.8 }}
                 className="text-center text-xs text-muted-foreground mt-6"
               >
-                {filteredSchools.length} établissement{filteredSchools.length > 1 ? 's' : ''} partenaire{filteredSchools.length > 1 ? 's' : ''} à travers le Gabon
+                {countText}
               </motion.p>
             </>
           ) : (
             <div className="text-center py-8 bg-muted/30 rounded-xl border-2 border-dashed">
               <Building2 className="w-12 h-12 mx-auto mb-2 text-muted-foreground/50" />
-              <h3 className="text-base font-semibold mb-1">Aucune école trouvée</h3>
+              <h3 className="text-base font-semibold mb-1">{tx("Aucune école trouvée", "No schools found")}</h3>
               <p className="text-xs text-muted-foreground mb-3">
-                Aucune école ne correspond à vos critères de recherche.
+                {tx("Aucune école ne correspond à vos critères de recherche.", "No school matches your search criteria.")}
               </p>
               <Button 
                 variant="outline" 
@@ -845,7 +905,7 @@ const EcolesPartenaires = () => {
                 className="border-primary text-primary hover:bg-primary hover:text-white"
                 onClick={resetAllFilters}
               >
-                Réinitialiser les filtres
+                {tx("Réinitialiser les filtres", "Reset filters")}
               </Button>
             </div>
           )}
@@ -864,21 +924,23 @@ const EcolesPartenaires = () => {
                 className="inline-flex items-center gap-2 bg-gradient-to-r from-emerald-500/10 to-teal-500/10 border border-emerald-500/20 text-emerald-600 dark:text-emerald-400 text-sm font-semibold px-4 py-1.5 rounded-full mb-4"
               >
                 <School className="w-4 h-4" />
-                Pour les écoles
+                {tx("Pour les écoles", "For schools")}
               </motion.span>
               <h2 className="text-3xl lg:text-4xl font-display font-bold mb-6 text-foreground">
-                Votre école n'est pas encore partenaire ?
+                {tx("Votre école n'est pas encore partenaire ?", "Is your school not a partner yet?")}
               </h2>
               <p className="text-muted-foreground mb-6">
-                Rejoignez notre réseau d'écoles partenaires et offrez à vos étudiants une plateforme 
-                unique pour valoriser leur parcours et booster leur employabilité.
+                {tx(
+                  "Rejoignez notre réseau d'écoles partenaires et offrez à vos étudiants une plateforme unique pour valoriser leur parcours et booster leur employabilité.",
+                  "Join our network of partner schools and give your students a unique platform to showcase their journey and boost their employability."
+                )}
               </p>
               <ul className="space-y-3 mb-8">
                 {[
-                  "Certification officielle des PorteCV",
-                  "Dashboard de suivi par promotion",
-                  "Statistiques d'insertion détaillées",
-                  "Connexion directe avec les recruteurs"
+                  tx("Certification officielle des PorteCV", "Official PorteCV certification"),
+                  tx("Dashboard de suivi par promotion", "Tracking dashboard by class"),
+                  tx("Statistiques d'insertion détaillées", "Detailed graduate placement statistics"),
+                  tx("Connexion directe avec les recruteurs", "Direct connection with recruiters")
                 ].map((item, index) => (
                   <motion.li 
                     key={index} 
@@ -896,9 +958,9 @@ const EcolesPartenaires = () => {
                 ))}
               </ul>
               <Link to="/devenir-partenaire">
-                <Button size="lg" className="gap-2 bg-gradient-to-r from-emerald-500 to-teal-500 hover:from-emerald-600 hover:to-teal-600 border-0 shadow-lg shadow-emerald-500/25">
+                <Button size="lg" className="gap-2">
                   <Building2 className="w-5 h-5" />
-                  Devenir partenaire
+                  {tx("Devenir partenaire", "Become a partner")}
                   <ArrowRight className="w-5 h-5" />
                 </Button>
               </Link>
@@ -916,15 +978,17 @@ const EcolesPartenaires = () => {
                   <div className="w-20 h-20 rounded-2xl bg-gradient-to-br from-emerald-500 to-teal-600 mx-auto flex items-center justify-center shadow-xl shadow-emerald-500/30">
                     <GraduationCap className="w-10 h-10 text-white" />
                   </div>
-                  <p className="text-xl font-bold text-foreground">Vous représentez une école ?</p>
+                  <p className="text-xl font-bold text-foreground">{tx("Vous représentez une école ?", "Do you represent a school?")}</p>
                   <p className="text-sm text-muted-foreground">
-                    Contactez-nous pour rejoindre notre réseau et offrir à vos étudiants 
-                    une visibilité unique auprès des recruteurs.
+                    {tx(
+                      "Contactez-nous pour rejoindre notre réseau et offrir à vos étudiants une visibilité unique auprès des recruteurs.",
+                      "Contact us to join our network and give your students unique visibility among recruiters."
+                    )}
                   </p>
                   <Link to="/contact">
                     <Button variant="outline" size="lg" className="border-2 border-emerald-500/30 hover:bg-emerald-500/10">
                       <Mail className="w-4 h-4 mr-2" />
-                      Nous contacter
+                      {tx("Nous contacter", "Contact us")}
                     </Button>
                   </Link>
                 </div>
@@ -943,7 +1007,7 @@ const EcolesPartenaires = () => {
             exit={{ opacity: 0, scale: 0.8 }}
             onClick={scrollToTop}
             className="fixed bottom-6 right-6 bg-gradient-to-r from-primary to-accent text-white p-2 rounded-full shadow-lg hover:opacity-90 transition-opacity z-50"
-            aria-label="Retour en haut"
+            aria-label={tx("Retour en haut", "Back to top")}
           >
             <ChevronUp className="w-5 h-5" />
           </motion.button>

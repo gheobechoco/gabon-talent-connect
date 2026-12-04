@@ -1,12 +1,14 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import { useNavigate } from "react-router-dom";
+import { persistMedia, MediaUploadError } from "@/lib/portecvContent";
+import { db, isMissingSchema } from "@/lib/db";
 import { motion, AnimatePresence } from "framer-motion";
 import { useAuth } from "@/contexts/AuthContext";
 import { supabase } from "@/integrations/supabase/client";
 import Header from "@/components/layout/Header";
 import { Button } from "@/components/ui/button";
 import { useToast } from "@/hooks/use-toast";
-import { ChevronLeft, ChevronRight, Save, Rocket, AlertCircle, User, Sparkles, Video, Languages, Briefcase, FileText, Phone } from "lucide-react";
+import { ChevronLeft, ChevronRight, Save, Send, AlertCircle, User, Video, Languages, Briefcase, FileText, Phone } from "lucide-react";
 import { useConfetti } from "@/hooks/useConfetti";
 import WizardSidebar from "@/components/portecv/wizard/WizardSidebar";
 import WizardMobileProgress from "@/components/portecv/wizard/WizardMobileProgress";
@@ -75,6 +77,24 @@ const PorteCVCreateMedium = () => {
   });
 
   useEffect(() => { if (!isLoading && !user) navigate("/auth"); }, [user, isLoading, navigate]);
+
+  // Médias déjà téléversés pendant cette session (évite de les renvoyer à chaque enregistrement)
+  const mediaCache = useRef(new Map<unknown, string>());
+
+  // Reprise : recharge le contenu enregistré en base, pour continuer à modifier depuis n'importe quel appareil
+  useEffect(() => {
+    if (!user) return;
+    (async () => {
+      const { data: student } = await supabase.from("students").select("id").eq("user_id", user.id).maybeSingle();
+      if (!student) return;
+      const { data, error } = await db.from("portecv").select("content").eq("student_id", student.id).maybeSingle();
+      const content = !error && data?.content;
+      if (content?.portecvType === "medium") {
+        const { portecvType: _t, ...saved } = content;
+        setFormData((prev) => ({ ...prev, ...saved }));
+      }
+    })();
+  }, [user]);
   useEffect(() => {
     if (profile) {
       setFormData(prev => ({
@@ -186,12 +206,22 @@ const PorteCVCreateMedium = () => {
       const skills = allSkills.filter(s => s.name).map(s => ({ portecv_id: portecvId, name: s.name, level: `${s.percentage}%` }));
       if (skills.length) await supabase.from("portecv_skills").insert(skills);
 
-      // Save form data to localStorage for rendering
-      localStorage.setItem(
-        "portecv_form_data",
-        JSON.stringify({ ...formData, professionalDomains: serializableDomains(formData.professionalDomains), portecvType: "medium" }),
-      );
-      localStorage.setItem("portecv_documents", JSON.stringify(formData.documents));
+      // Contenu complet (vidéo, langues, domaines, preuves, documents…) : médias téléversés puis JSON en base,
+      // pour que le PorteCV publié soit identique pour tous les visiteurs.
+      const raw = { ...formData, professionalDomains: serializableDomains(formData.professionalDomains), portecvType: "medium" as const };
+      let content: typeof raw | null = null;
+      try {
+        content = await persistMedia(raw, user!.id, mediaCache.current);
+      } catch (e) {
+        if (!(e instanceof MediaUploadError) || !/bucket not found/i.test(e.message)) throw e;
+        toast({ title: "Médias non publiés", description: "Le stockage des fichiers n'est pas encore activé : seul vous verrez vos photos et documents.", variant: "destructive" });
+      }
+      if (content) {
+        const { error: contentError } = await db.from("portecv").update({ content, type: "medium" }).eq("id", portecvId);
+        if (contentError && !isMissingSchema(contentError)) throw contentError;
+      }
+      localStorage.setItem("portecv_form_data", JSON.stringify(content ?? raw));
+      localStorage.setItem("portecv_documents", JSON.stringify((content ?? raw).documents));
 
       return portecvId;
     } finally {
@@ -292,7 +322,7 @@ const PorteCVCreateMedium = () => {
                     </Button>
                   ) : (
                     <Button onClick={handlePublish} disabled={isSaving} size="sm" className="bg-gradient-to-r from-blue-500 to-cyan-500 gap-2 text-white">
-                      <Rocket className="w-4 h-4" /> <span className="hidden sm:inline">Publier mon PorteCV</span><span className="sm:hidden">Publier</span>
+                      <Send className="w-4 h-4" /> <span className="hidden sm:inline">Publier mon PorteCV</span><span className="sm:hidden">Publier</span>
                     </Button>
                   )}
                 </div>

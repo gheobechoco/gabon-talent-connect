@@ -1,5 +1,5 @@
 import { useState, useRef } from "react";
-import { Camera, Upload, Sparkles, Loader2, Check } from "lucide-react";
+import { Camera, Upload, UserRound, Loader2, Check } from "lucide-react";
 import { Avatar, AvatarImage, AvatarFallback } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
 import {
@@ -140,7 +140,7 @@ const ProfilePhotoCard = ({ onUpdated }: ProfilePhotoCardProps) => {
                   <Upload className="w-4 h-4 mr-2" /> Téléverser
                 </TabsTrigger>
                 <TabsTrigger value="avatar">
-                  <Sparkles className="w-4 h-4 mr-2" /> Avatar 3D
+                  <UserRound className="w-4 h-4 mr-2" /> Avatar 3D
                 </TabsTrigger>
               </TabsList>
 

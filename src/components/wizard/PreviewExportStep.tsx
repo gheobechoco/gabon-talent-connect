@@ -1,4 +1,5 @@
 import React, { useState } from "react";
+import { Flag } from "@/components/ui/flag";
 import { useFormContext } from "react-hook-form";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
@@ -197,7 +198,7 @@ export const PreviewExportStep: React.FC<PreviewExportStepProps> = ({
                 <h4 className="font-semibold mb-2">🌍 Langues</h4>
                 <div className="text-sm pl-4 space-y-1">
                   {formData.languages.map((lang, idx) => (
-                    <p key={idx}>{lang.flag} {lang.name} - {lang.level}</p>
+                    <p key={idx} className="flex items-center gap-1.5"><Flag code={[lang.flag, lang.code, lang.name]} />{lang.name} - {lang.level}</p>
                   ))}
                 </div>
               </div>

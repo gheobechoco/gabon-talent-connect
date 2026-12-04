@@ -1,7 +1,10 @@
-import { ReactNode, useEffect } from "react";
+import { ReactNode } from "react";
 import Header from "@/components/layout/Header";
 import Footer from "@/components/layout/Footer";
 import { cn } from "@/lib/utils";
+import { useSeo } from "@/lib/seo";
+
+const textOf = (n: ReactNode): string | undefined => (typeof n === "string" ? n : undefined);
 
 /** Gabarit commun des pages du site vitrine et de l'application (en-tête de page + contenu). */
 const PageShell = ({
@@ -13,6 +16,9 @@ const PageShell = ({
   docTitle,
   narrow = false,
   heroClassName,
+  description,
+  noindex,
+  jsonLd,
 }: {
   eyebrow?: ReactNode;
   title: ReactNode;
@@ -22,10 +28,12 @@ const PageShell = ({
   docTitle?: string;
   narrow?: boolean;
   heroClassName?: string;
+  /** Description pour les moteurs de recherche (par défaut : le sous-titre s'il est textuel) */
+  description?: string;
+  noindex?: boolean;
+  jsonLd?: object | object[];
 }) => {
-  useEffect(() => {
-    if (docTitle) document.title = `${docTitle} · PorteCV`;
-  }, [docTitle]);
+  useSeo({ title: docTitle ?? textOf(title), description: description ?? textOf(subtitle), noindex, jsonLd });
 
   return (
     <div className="flex min-h-screen flex-col bg-background">

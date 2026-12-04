@@ -13,7 +13,9 @@ import { Checkbox } from "@/components/ui/checkbox";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { useToast } from "@/hooks/use-toast";
 import { useAuth } from "@/contexts/AuthContext";
-import { 
+import { supabase } from "@/integrations/supabase/client";
+import { db } from "@/lib/db";
+import {
   ArrowLeft, 
   Send, 
   Briefcase, 
@@ -30,7 +32,9 @@ import {
   Loader2
 } from "lucide-react";
 
-// Données mockées de l'offre
+const isUuid = (s?: string | null): s is string => !!s && /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(s);
+
+// Données mockées de l'offre (offres de démonstration)
 const mockJob = {
   id: "job-123",
   title: "Développeur Fullstack Junior",
@@ -91,9 +95,6 @@ const ApplyJob = () => {
     const loadData = async () => {
       setLoading(true);
       try {
-        // Simuler un appel API
-        await new Promise(resolve => setTimeout(resolve, 1000));
-        
         // Vérifier si l'utilisateur est connecté et est un étudiant
         if (!user) {
           toast({
@@ -115,10 +116,43 @@ const ApplyJob = () => {
           return;
         }
 
-        // Ici vous feriez un appel API pour récupérer les données réelles
-        // const jobResponse = await fetch(`/api/jobs/${jobId}`);
-        // const profileResponse = await fetch(`/api/students/${user.id}`);
-        
+        // Offre réelle (les offres de démonstration ont un identifiant non UUID)
+        if (isUuid(jobId)) {
+          const { data: jobRow } = await db.from("job_postings")
+            .select("id, title, location, contract_type, salary_min, salary_max, companies(name)")
+            .eq("id", jobId).maybeSingle();
+          if (jobRow) {
+            setJob({
+              id: jobRow.id,
+              title: jobRow.title,
+              company: jobRow.companies?.name ?? "",
+              location: jobRow.location ?? "",
+              contractType: jobRow.contract_type ?? "",
+              salary: jobRow.salary_min ? `${Math.round(jobRow.salary_min / 1000)}-${Math.round((jobRow.salary_max ?? jobRow.salary_min) / 1000)}k FCFA` : "",
+            });
+            setCustomQuestions([]); // les questions personnalisées ne sont pas encore stockées avec l'offre
+          }
+        }
+
+        // Profil réel de l'étudiant et son PorteCV
+        const [{ data: student }, { data: prof }] = await Promise.all([
+          db.from("students").select("id, portecv(id, title)").eq("user_id", user.id).maybeSingle(),
+          db.from("profiles").select("first_name, last_name, phone").eq("id", user.id).maybeSingle(),
+        ]);
+        if (student) {
+          const pcv = Array.isArray(student.portecv) ? student.portecv[0] : student.portecv;
+          setStudentProfile((p) => ({
+            ...p,
+            id: student.id,
+            name: [prof?.first_name, prof?.last_name].filter(Boolean).join(" ") || user.email || p.name,
+            email: user.email ?? p.email,
+            phone: prof?.phone ?? "",
+            portecvId: pcv?.id ?? "",
+            portecvTitle: pcv?.title ?? "Mon PorteCV",
+            certifications: [],
+          }));
+        }
+
       } catch (error) {
         console.error("Erreur de chargement:", error);
         toast({
@@ -167,20 +201,31 @@ const ApplyJob = () => {
     setIsSubmitting(true);
 
     try {
-      // Simuler l'envoi de la candidature
-      await new Promise(resolve => setTimeout(resolve, 2000));
-
-      // Ici vous feriez un appel API pour soumettre la candidature
-      // await fetch(`/api/jobs/${jobId}/apply`, {
-      //   method: 'POST',
-      //   body: JSON.stringify({
-      //     portecvId: selectedPorteCV === 'current' ? studentProfile.portecvId : null,
-      //     coverLetter,
-      //     answers,
-      //     attachCV,
-      //     attachCertificates
-      //   })
-      // });
+      // Offre réelle : enregistrement en base, puis e-mail au recruteur
+      let applicationId: string | null = null;
+      if (isUuid(jobId) && isUuid(studentProfile.id)) {
+        const answersText = customQuestions
+          .filter((q) => answers[q.id])
+          .map((q) => `${q.question}\n→ ${answers[q.id]}`)
+          .join("\n\n");
+        const { data: application, error } = await db.from("job_applications").insert({
+          job_id: jobId,
+          student_id: studentProfile.id,
+          portecv_id: attachCV && isUuid(studentProfile.portecvId) ? studentProfile.portecvId : null,
+          cover_letter: answersText ? `${coverLetter.trim()}\n\n${answersText}` : coverLetter.trim(),
+          status: "pending",
+        }).select("id").single();
+        if (error) {
+          if (error.code === "23505") {
+            toast({ title: "Déjà postulé", description: "Vous avez déjà envoyé une candidature pour cette offre." });
+            setIsSubmitting(false);
+            return;
+          }
+          throw error;
+        }
+        applicationId = application.id;
+        supabase.functions.invoke("notify", { body: { type: "application_received", application_id: applicationId } }).catch(() => {});
+      }
 
       toast({
         title: "Candidature envoyée ! 🎉",
@@ -190,7 +235,7 @@ const ApplyJob = () => {
       // Sauvegarder dans l'historique des candidatures (localStorage)
       const applications = JSON.parse(localStorage.getItem('applications') || '[]');
       applications.push({
-        id: `app-${Date.now()}`,
+        id: applicationId ?? `app-${Date.now()}`,
         jobId,
         jobTitle: job.title,
         company: job.company,
@@ -460,7 +505,7 @@ const ApplyJob = () => {
                 type="button"
                 variant="outline"
                 size="lg"
-                className="flex-1 rounded-xl h-14"
+                className="flex-1"
                 onClick={() => navigate(-1)}
                 disabled={isSubmitting}
               >
@@ -469,7 +514,7 @@ const ApplyJob = () => {
               <Button
                 type="submit"
                 size="lg"
-                className="flex-[2] bg-accent hover:bg-accent/90 text-accent-foreground rounded-xl h-14 gap-2"
+                className="flex-[2] bg-accent hover:bg-accent/90 text-accent-foreground gap-2"
                 disabled={isSubmitting}
               >
                 {isSubmitting ? (

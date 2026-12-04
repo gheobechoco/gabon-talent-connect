@@ -1,141 +1,76 @@
 import { Button } from "@/components/ui/button";
-import { Info, ShoppingCart, CreditCard } from "lucide-react";
+import { ShoppingCart, CreditCard, Check } from "lucide-react";
 import { useCart } from "@/hooks/useCart";
 import { MOBILE_MONEY, MobileMoneyBadge } from "@/components/payments/MobileMoney";
 import { useToast } from "@/hooks/use-toast";
+import { CV_PACKS, formatFCFA } from "@/data/pricing";
 
-// Packs Medium (CV standards)
-const mediumPacks = [
-  { name: "20 CV Medium", priceFCFA: 50000, priceUSD: 89.29, count: 20, type: "medium" as const },
-  { name: "50 CV Medium", priceFCFA: 100000, priceUSD: 178.57, count: 50, type: "medium" as const },
-  { name: "100 CV Medium", priceFCFA: 150000, priceUSD: 267.86, count: 100, type: "medium" as const },
-];
-
-// Packs Premium (CV haut de gamme)
-const premiumPacks = [
-  { name: "20 CV Premium", priceFCFA: 90000, priceUSD: 160.71, count: 20, type: "premium" as const },
-  { name: "50 CV Premium", priceFCFA: 180000, priceUSD: 321.43, count: 50, type: "premium" as const },
-  { name: "100 CV Premium", priceFCFA: 270000, priceUSD: 482.14, count: 100, type: "premium" as const },
-];
-
+/**
+ * Packs d'accès à la CVthèque. Mêmes prix que la page Tarifs (src/data/pricing.ts) et que le
+ * catalogue serveur (table price_catalog) : chaque crédit permet de consulter un PorteCV complet,
+ * Medium ou Premium.
+ */
 const CVPackTable = () => {
   const { addToCart } = useCart();
   const { toast } = useToast();
 
-  const handleAddToCart = (packName: string, price: number, type: "medium" | "premium") => {
-    addToCart("cv", packName, price, 1, type);
-    toast({
-      title: "Ajouté au panier",
-      description: `${packName} a été ajouté à votre panier.`,
-    });
+  const handleAddToCart = async (name: string, price: number) => {
+    const ok = await addToCart("cv_pack", `Pack ${name}`, price);
+    if (ok !== false) toast({ title: "Ajouté au panier", description: `Pack ${name} a été ajouté à votre panier.` });
   };
-
 
   return (
     <div className="bg-card rounded-xl border border-border overflow-hidden">
-      {/* Header */}
-      <div className="flex items-center justify-between px-6 py-4 bg-muted border-b border-border">
+      <div className="flex items-center justify-between px-3 sm:px-6 py-4 bg-muted border-b border-border">
         <h3 className="font-semibold text-foreground">Nos packs CV</h3>
         <a href="#comment-ca-marche" className="text-primary hover:underline text-sm font-medium">
           Comment ça marche ?
         </a>
       </div>
 
-      {/* Deux tableaux côte à côte */}
-      <div className="grid grid-cols-1 md:grid-cols-2 divide-y md:divide-y-0 md:divide-x divide-border">
-        {/* Colonne Medium */}
-        <div>
-          <div className="bg-muted/30 px-6 py-3 border-b border-border">
-            <h4 className="font-bold text-primary">PorteCV Medium</h4>
-            <p className="text-xs text-muted-foreground">CV standards – design épuré</p>
-          </div>
-          <table className="w-full">
-            <thead>
-              <tr className="border-b border-border">
-                <th className="text-left px-6 py-3 text-sm font-semibold text-muted-foreground">Pack</th>
-                <th className="text-center px-6 py-3 text-sm font-semibold text-muted-foreground">Prix HT</th>
-                <th className="text-right px-6 py-3"></th>
-               </tr>
-            </thead>
-            <tbody>
-              {mediumPacks.map((pack) => (
-                <tr key={pack.name} className="border-b border-border last:border-b-0 hover:bg-muted/50">
-                  <td className="px-6 py-4">
-                    <div className="flex items-center gap-2">
-                      <span className="font-medium text-primary">{pack.name}</span>
-                      <button className="text-info hover:text-info/80">
-                        <Info className="w-4 h-4" />
-                      </button>
-                    </div>
-                  </td>
-                  <td className="text-center px-6 py-4 font-semibold text-foreground">
-                    {pack.priceFCFA.toLocaleString("fr-FR")} FCFA
-                  </td>
-                  <td className="px-6 py-4 text-right">
-                    <Button
-                      variant="default"
-                      size="sm"
-                      className="gap-2 bg-accent hover:bg-accent/90 text-accent-foreground"
-                      onClick={() => handleAddToCart(pack.name, pack.priceFCFA, pack.type)}
-                    >
-                      <ShoppingCart className="w-4 h-4" />
-                      Ajouter
-                    </Button>
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
-
-        {/* Colonne Premium */}
-        <div>
-          <div className="bg-muted/30 px-6 py-3 border-b border-border">
-            <h4 className="font-bold text-primary">PorteCV Premium</h4>
-            <p className="text-xs text-muted-foreground">CV haut de gamme – animations, vidéo, badges</p>
-          </div>
-          <table className="w-full">
-            <thead>
-              <tr className="border-b border-border">
-                <th className="text-left px-6 py-3 text-sm font-semibold text-muted-foreground">Pack</th>
-                <th className="text-center px-6 py-3 text-sm font-semibold text-muted-foreground">Prix HT</th>
-                <th className="text-right px-6 py-3"></th>
-               </tr>
-            </thead>
-            <tbody>
-              {premiumPacks.map((pack) => (
-                <tr key={pack.name} className="border-b border-border last:border-b-0 hover:bg-muted/50">
-                  <td className="px-6 py-4">
-                    <div className="flex items-center gap-2">
-                      <span className="font-medium text-primary">{pack.name}</span>
-                      <button className="text-info hover:text-info/80">
-                        <Info className="w-4 h-4" />
-                      </button>
-                    </div>
-                  </td>
-                  <td className="text-center px-6 py-4 font-semibold text-foreground">
-                    {pack.priceFCFA.toLocaleString("fr-FR")} FCFA
-                  </td>
-                  <td className="px-6 py-4 text-right">
-                    <Button
-                      variant="default"
-                      size="sm"
-                      className="gap-2 bg-accent hover:bg-accent/90 text-accent-foreground"
-                      onClick={() => handleAddToCart(pack.name, pack.priceFCFA, pack.type)}
-                    >
-                      <ShoppingCart className="w-4 h-4" />
-                      Ajouter
-                    </Button>
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
+      <div className="overflow-x-auto">
+        <table className="w-full">
+          <thead>
+            <tr className="border-b border-border">
+              <th className="text-left px-3 sm:px-6 py-3 text-sm font-semibold text-muted-foreground">Pack</th>
+              <th className="text-left px-3 sm:px-6 py-3 text-sm font-semibold text-muted-foreground hidden sm:table-cell">Inclus</th>
+              <th className="text-center px-3 sm:px-6 py-3 text-sm font-semibold text-muted-foreground">Prix HT</th>
+              <th className="text-right px-3 sm:px-6 py-3"><span className="sr-only">Action</span></th>
+            </tr>
+          </thead>
+          <tbody>
+            {CV_PACKS.map((pack) => (
+              <tr key={pack.name} className="border-b border-border last:border-b-0 hover:bg-muted/50">
+                <td className="px-3 sm:px-6 py-4">
+                  <span className="font-medium text-primary whitespace-nowrap">{pack.name}</span>
+                  <p className="text-xs text-muted-foreground whitespace-nowrap">{formatFCFA(Math.round(pack.priceFCFA / pack.count))} / CV</p>
+                </td>
+                <td className="px-3 sm:px-6 py-4 hidden sm:table-cell">
+                  <ul className="space-y-1 text-sm text-muted-foreground">
+                    {pack.benefits.map((b) => (
+                      <li key={b} className="flex items-center gap-1.5"><Check className="w-3.5 h-3.5 text-emerald-600" />{b}</li>
+                    ))}
+                  </ul>
+                </td>
+                <td className="text-center px-3 sm:px-6 py-4 font-semibold text-foreground whitespace-nowrap">{formatFCFA(pack.priceFCFA)}</td>
+                <td className="px-3 sm:px-6 py-4 text-right">
+                  <Button
+                    size="sm"
+                    className="gap-2 bg-accent hover:bg-accent/90 text-accent-foreground"
+                    onClick={() => handleAddToCart(pack.name, pack.priceFCFA)}
+                    aria-label={`Ajouter le pack ${pack.name} au panier`}
+                  >
+                    <ShoppingCart className="w-4 h-4" />
+                    <span className="hidden sm:inline">Ajouter</span>
+                  </Button>
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
       </div>
 
-      {/* Paiement mobile */}
-      <div className="px-6 py-4 bg-muted/50 border-t border-border">
+      <div className="px-3 sm:px-6 py-4 bg-muted/50 border-t border-border">
         <div className="flex flex-wrap items-center gap-3">
           <span className="text-sm text-muted-foreground flex items-center gap-2">
             <CreditCard className="w-4 h-4" />

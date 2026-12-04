@@ -549,7 +549,7 @@ const EditJob = () => {
                 type="button"
                 variant="outline"
                 size="lg"
-                className="flex-1 rounded-xl h-14"
+                className="flex-1"
                 onClick={() => navigate(-1)}
                 disabled={isSaving}
               >
@@ -558,7 +558,7 @@ const EditJob = () => {
               <Button
                 type="submit"
                 size="lg"
-                className="flex-[2] bg-success hover:bg-success/90 text-success-foreground rounded-xl h-14 gap-2"
+                className="flex-[2] bg-success hover:bg-success/90 text-success-foreground gap-2"
                 disabled={isSaving}
               >
                 {isSaving ? (

@@ -2,6 +2,7 @@ import { useState, useEffect } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { Link } from "react-router-dom";
 import Header from "@/components/layout/Header";
+import { Flag } from "@/components/ui/flag";
 import Footer from "@/components/layout/Footer";
 import { Badge } from "@/components/ui/badge";
 import { Search, Star, ChevronDown, ChevronUp, X, CheckCircle2, Eye, Play, Globe, School, GraduationCap, Award, Users, Loader2 } from "lucide-react";
@@ -73,11 +74,6 @@ const demoProfiles: ProfileData[] = sharedDemoProfiles.map((profile) => ({
 }));
 
 const levels = ["Licence 1", "Licence 2", "Licence 3", "Master 1", "Master 2"];
-
-const getFlagEmoji = (code: string) => {
-  const flags: Record<string, string> = { FR: "🇫🇷", GB: "🇬🇧", ES: "🇪🇸", DE: "🇩🇪" };
-  return flags[code] || "🌐";
-};
 
 const getScoreColor = (s: number) => {
   if (s >= 90) return "text-emerald-600 bg-emerald-50 dark:bg-emerald-950/50 dark:text-emerald-400";
@@ -297,7 +293,7 @@ const Top25 = () => {
           <div className="flex flex-wrap gap-1.5 sm:gap-2">
             {p.langues.slice(0, 3).map((l) => (
               <span key={l.code} className="flex items-center gap-1 sm:gap-1.5 text-[10px] sm:text-xs bg-muted px-2 py-0.5 sm:py-1 rounded-lg">
-                <span>{getFlagEmoji(l.code)}</span>
+                <Flag code={l.code} />
                 <span className="text-muted-foreground hidden sm:inline">{l.niveau}</span>
                 <span className="text-muted-foreground sm:hidden">{l.langue}</span>
               </span>

@@ -1,6 +1,6 @@
 import { motion } from "framer-motion";
 import { Button } from "@/components/ui/button";
-import { CheckCircle2, PartyPopper, ArrowRight, Sparkles } from "lucide-react";
+import { CheckCircle2, ArrowRight } from "lucide-react";
 import { useEffect } from "react";
 import { useConfetti } from "@/hooks/useConfetti";
 import { useNavigate } from "react-router-dom";
@@ -76,38 +76,19 @@ const SuccessCelebration = ({
           className="w-28 h-28 mx-auto mb-8 relative"
         >
           <div className="absolute inset-0 bg-gradient-to-br from-accent via-accent/80 to-primary rounded-full animate-pulse" />
-          <div className="absolute inset-1 bg-gradient-to-br from-accent to-accent/90 rounded-full flex items-center justify-center shadow-2xl">
+          <div className="absolute inset-1 bg-gradient-to-br from-accent to-accent/90 rounded-full flex items-center justify-center">
             <CheckCircle2 className="w-14 h-14 text-accent-foreground" />
           </div>
-          {/* Sparkle decorations */}
-          <motion.div
-            initial={{ scale: 0 }}
-            animate={{ scale: 1 }}
-            transition={{ delay: 0.5 }}
-            className="absolute -top-2 -right-2"
-          >
-            <Sparkles className="w-6 h-6 text-accent" />
-          </motion.div>
-          <motion.div
-            initial={{ scale: 0 }}
-            animate={{ scale: 1 }}
-            transition={{ delay: 0.7 }}
-            className="absolute -bottom-1 -left-3"
-          >
-            <Sparkles className="w-5 h-5 text-primary" />
-          </motion.div>
         </motion.div>
 
-        {/* Title with Party Popper */}
+        {/* Title */}
         <motion.h1
           initial={{ opacity: 0, y: 10 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ delay: 0.3 }}
           className="text-3xl md:text-4xl font-bold text-foreground mb-3 flex items-center justify-center gap-3"
         >
-          <PartyPopper className="w-8 h-8 text-accent" />
           {title}
-          <PartyPopper className="w-8 h-8 text-accent transform scale-x-[-1]" />
         </motion.h1>
 
         {/* Subtitle */}

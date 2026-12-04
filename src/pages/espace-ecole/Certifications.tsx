@@ -116,6 +116,8 @@ const EcoleCertifications = () => {
           link: "/student/certifications"
         });
       }
+      // E-mail à l'étudiant (respecte ses préférences de notification)
+      supabase.functions.invoke("notify", { body: { type: "certification_decided", certification_id: selectedCert.id } }).catch(() => {});
 
       toast({ title: approved ? "Certification validée" : "Certification refusée" });
       setShowDialog(false);

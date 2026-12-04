@@ -1,5 +1,5 @@
 import { Button } from "@/components/ui/button";
-import { Check, X, Info, ShoppingCart, Sparkles } from "lucide-react";
+import { Check, X, Info, ShoppingCart } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 interface PricingCardProps {
@@ -38,9 +38,7 @@ const PricingCard = ({
     >
       {popular && (
         <div className="absolute top-0 left-0 right-0 bg-gradient-to-r from-accent to-accent/80 text-accent-foreground text-center py-2 text-sm font-semibold flex items-center justify-center gap-1">
-          <Sparkles className="w-4 h-4" />
           Meilleur rapport qualité/prix
-          <Sparkles className="w-4 h-4" />
         </div>
       )}
 

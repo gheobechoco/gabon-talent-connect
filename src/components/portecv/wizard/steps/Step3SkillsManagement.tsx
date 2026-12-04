@@ -4,7 +4,7 @@ import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Slider } from "@/components/ui/slider";
-import { X, Plus, Laptop, Wrench, Filter, Zap, ShoppingCart, Truck, TrendingUp, Scale, Monitor, ChevronRight } from "lucide-react";
+import { X, Plus, Laptop, Wrench, Filter, ListChecks, Briefcase, ShoppingCart, Truck, TrendingUp, Scale, Monitor, ChevronRight } from "lucide-react";
 import { useState } from "react";
 import SkillDomainPopup from "../SkillDomainPopup";
 
@@ -140,7 +140,7 @@ const Step3SkillsManagement = ({ data, onChange }: Step3Props) => {
       const newDomain: SkillDomain = {
         id: `custom-${Date.now()}`,
         name: newDomainName,
-        icon: <Zap className="w-5 h-5" />,
+        icon: <Briefcase className="w-5 h-5" />,
         skills: [],
         testimonies: [],
       };
@@ -180,7 +180,7 @@ const Step3SkillsManagement = ({ data, onChange }: Step3Props) => {
       <div className="flex items-center justify-between pb-4 border-b">
         <div className="flex items-center gap-3">
           <div className="w-10 h-10 rounded-xl bg-purple-100 dark:bg-purple-900/30 flex items-center justify-center">
-            <Zap className="w-5 h-5 text-purple-600" />
+            <ListChecks className="w-5 h-5 text-purple-600" />
           </div>
           <div>
             <h3 className="font-semibold">Compétences & Domaines</h3>

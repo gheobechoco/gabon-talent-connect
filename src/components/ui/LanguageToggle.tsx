@@ -1,32 +1,23 @@
-import { Languages } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuTrigger,
-} from "@/components/ui/dropdown-menu";
+import { Flag } from "@/components/ui/flag";
 import { useLanguage } from "@/contexts/LanguageContext";
 
+/** Bascule FR ⇄ EN en un clic. Affiche la langue vers laquelle on bascule. */
 export const LanguageToggle = () => {
-  const { language, setLanguage, t } = useLanguage();
+  const { language, setLanguage } = useLanguage();
+  const next = language === "fr" ? "en" : "fr";
 
   return (
-    <DropdownMenu>
-      <DropdownMenuTrigger asChild>
-        <Button variant="ghost" size="icon" className="backdrop-blur-sm bg-white/5 hover:bg-white/10 border border-white/10">
-          <Languages className="h-5 w-5" />
-          <span className="sr-only">Toggle language</span>
-        </Button>
-      </DropdownMenuTrigger>
-      <DropdownMenuContent align="end" className="backdrop-blur-md bg-background/95 border-white/20">
-        <DropdownMenuItem onClick={() => setLanguage("fr")} className={language === "fr" ? "bg-accent" : ""}>
-          🇫🇷 Français
-        </DropdownMenuItem>
-        <DropdownMenuItem onClick={() => setLanguage("en")} className={language === "en" ? "bg-accent" : ""}>
-          🇬🇧 English
-        </DropdownMenuItem>
-      </DropdownMenuContent>
-    </DropdownMenu>
+    <Button
+      variant="ghost"
+      size="sm"
+      onClick={() => setLanguage(next)}
+      className="gap-1.5 px-2 font-semibold tabular-nums text-muted-foreground hover:text-foreground"
+      aria-label={language === "fr" ? "Switch to English" : "Passer en français"}
+      lang={next}
+    >
+      <Flag code={next} />
+      {next.toUpperCase()}
+    </Button>
   );
 };

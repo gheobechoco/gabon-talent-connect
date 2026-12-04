@@ -1,4 +1,4 @@
-import { CreditCard, Search, Sparkles, UserCheck } from "lucide-react";
+import { CreditCard, Filter, Search, UserCheck } from "lucide-react";
 
 const HowItWorks = () => {
   const steps = [
@@ -15,10 +15,10 @@ const HowItWorks = () => {
       description: "Parcourez notre base de talents vérifiés par leurs écoles",
     },
     {
-      icon: Sparkles,
+      icon: Filter,
       step: "03",
-      title: "Utilisez le matching intelligent",
-      description: "Notre algorithme identifie les profils les plus compatibles",
+      title: "Filtrez les profils",
+      description: "Par domaine, niveau d'études, ville et disponibilité",
     },
     {
       icon: UserCheck,

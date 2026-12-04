@@ -98,7 +98,7 @@ const Step6ContactFooter = ({ data, onChange }: Step6Props) => {
             {/* Bouton Réserver un Appel - avec icône calendrier */}
             <Button 
               size="lg"
-              className="bg-white text-primary hover:bg-white/90 gap-2 shadow-lg"
+              className="bg-white text-primary hover:bg-white/90 gap-2"
               onClick={() => window.open(data.appointment.calendlyUrl || 'https://calendly.com', '_blank')}
             >
               <Calendar className="w-4 h-4" />
@@ -318,7 +318,7 @@ const Step6ContactFooter = ({ data, onChange }: Step6Props) => {
         <div className="flex gap-3 mt-6">
           {data.footer.whatsappUrl && (
             <a href={data.footer.whatsappUrl} target="_blank" rel="noopener noreferrer">
-              <Button variant="outline" size="icon" className="rounded-full bg-white/10 border-white/20 text-white hover:bg-white/20 hover:text-white">
+              <Button variant="outline" size="icon" className="bg-white/10 border-white/20 text-white hover:bg-white/20 hover:text-white">
                 <MessageCircle className="w-4 h-4" />
               </Button>
             </a>

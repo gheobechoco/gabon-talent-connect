@@ -7,11 +7,10 @@ import Footer from "@/components/layout/Footer";
 import { Button } from "@/components/ui/button";
 import { 
   CheckCircle2, 
-  PartyPopper, 
   Eye, 
   Share2, 
   Briefcase, 
-  Sparkles,
+  Lightbulb,
   Copy,
   ExternalLink,
   Linkedin,
@@ -77,25 +76,9 @@ const PorteCVSuccess = () => {
             className="w-32 h-32 mx-auto mb-8 relative"
           >
             <div className="absolute inset-0 bg-gradient-to-br from-accent via-accent/80 to-primary rounded-full animate-pulse" />
-            <div className="absolute inset-1 bg-gradient-to-br from-accent to-accent/90 rounded-full flex items-center justify-center shadow-2xl">
+            <div className="absolute inset-1 bg-gradient-to-br from-accent to-accent/90 rounded-full flex items-center justify-center">
               <CheckCircle2 className="w-16 h-16 text-accent-foreground" />
             </div>
-            <motion.div
-              initial={{ scale: 0 }}
-              animate={{ scale: 1 }}
-              transition={{ delay: 0.5 }}
-              className="absolute -top-2 -right-2"
-            >
-              <Sparkles className="w-8 h-8 text-accent" />
-            </motion.div>
-            <motion.div
-              initial={{ scale: 0 }}
-              animate={{ scale: 1 }}
-              transition={{ delay: 0.7 }}
-              className="absolute -bottom-1 -left-3"
-            >
-              <Sparkles className="w-6 h-6 text-primary" />
-            </motion.div>
           </motion.div>
 
           {/* Title */}
@@ -105,9 +88,7 @@ const PorteCVSuccess = () => {
             transition={{ delay: 0.3 }}
             className="text-3xl md:text-4xl font-bold text-foreground mb-4 flex items-center justify-center gap-3"
           >
-            <PartyPopper className="w-10 h-10 text-accent" />
             Félicitations !
-            <PartyPopper className="w-10 h-10 text-accent transform scale-x-[-1]" />
           </motion.h1>
 
           <motion.p
@@ -133,9 +114,9 @@ const PorteCVSuccess = () => {
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ delay: 0.6 }}
-            className="bg-card rounded-2xl border shadow-lg p-6 mb-8"
+            className="bg-card rounded-2xl border p-6 mb-8"
           >
-            <p className="text-sm font-medium text-muted-foreground mb-3">🔗 Votre lien public</p>
+            <p className="text-sm font-medium text-muted-foreground mb-3">Votre lien public</p>
             <div className="flex items-center gap-2 bg-muted rounded-xl p-3">
               <input
                 type="text"
@@ -174,9 +155,8 @@ const PorteCVSuccess = () => {
             transition={{ delay: 0.7 }}
             className="bg-card/50 backdrop-blur rounded-2xl border p-6 mb-8"
           >
-            <p className="text-sm font-bold text-foreground mb-4 flex items-center justify-center gap-2">
-              <Sparkles className="w-4 h-4 text-accent" />
-              🚀 Et maintenant ? Continuez sur votre lancée !
+            <p className="text-sm font-bold text-foreground mb-4">
+              Et maintenant ?
             </p>
             
             <div className="grid sm:grid-cols-2 gap-3">
@@ -185,7 +165,7 @@ const PorteCVSuccess = () => {
                 onClick={() => navigate(`/portecv/${id}`)}
                 className="gap-2 w-full"
               >
-                <Eye className="w-5 h-5" />
+                <Eye className="w-4 h-4" />
                 Voir mon PorteCV
                 <ExternalLink className="w-4 h-4" />
               </Button>
@@ -196,7 +176,7 @@ const PorteCVSuccess = () => {
                 onClick={() => navigate("/jobs")}
                 className="gap-2 w-full"
               >
-                <Briefcase className="w-5 h-5" />
+                <Briefcase className="w-4 h-4" />
                 Explorer les offres
               </Button>
             </div>
@@ -210,7 +190,7 @@ const PorteCVSuccess = () => {
             className="text-left bg-accent/10 rounded-xl p-4 border border-accent/20"
           >
             <p className="font-semibold text-sm mb-2 flex items-center gap-2">
-              <span className="text-lg">💡</span> Conseils pour maximiser votre visibilité
+              <Lightbulb className="w-4 h-4 text-accent" /> Conseils pour maximiser votre visibilité
             </p>
             <ul className="text-sm text-muted-foreground space-y-1">
               <li>• Partagez votre lien sur LinkedIn avec un message personnalisé</li>

@@ -1,6 +1,6 @@
 // src/pages/StudentDashboard.tsx
 import { useEffect, useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -29,7 +29,8 @@ import { motion } from "framer-motion";
 import { ChartContainer, ChartTooltip, ChartTooltipContent } from "@/components/ui/chart";
 import { BarChart, Bar, XAxis, YAxis, ResponsiveContainer, Cell } from "recharts";
 import { toast } from "sonner";
-import { useLanguage } from "@/contexts/LanguageContext";
+import { useLanguage, useTx } from "@/contexts/LanguageContext";
+import { Gamepad2 } from "lucide-react";
 import { getProfileScore } from "@/lib/profileScore";
 import QRCodeCard from "@/components/dashboard/QRCodeCard";
 
@@ -66,6 +67,7 @@ interface ApplicationData {
 const StudentDashboard = () => {
   const navigate = useNavigate();
   const { t } = useLanguage();
+  const tx = useTx();
   const [loading, setLoading] = useState(true);
   const [profile, setProfile] = useState<ProfileData | null>(null);
   const [portecv, setPortecv] = useState<PorteCVData | null>(null);
@@ -519,6 +521,18 @@ const StudentDashboard = () => {
 
             {/* QR Code */}
             {portecv && <QRCodeCard portecvId={portecv.id} isPublic={!!portecv.is_public} />}
+
+            {/* Jeu « Recruteur d'un jour » (réservé aux étudiants) */}
+            <Card>
+              <CardContent className="flex items-center gap-3 p-4">
+                <span className="flex h-10 w-10 flex-none items-center justify-center rounded-lg bg-primary/10 text-primary"><Gamepad2 className="h-5 w-5" /></span>
+                <div className="min-w-0 flex-1">
+                  <p className="text-sm font-medium">{tx("Recruteur d'un jour", "Recruiter for a day")}</p>
+                  <p className="text-xs text-muted-foreground">{tx("75 s pour trier des CV comme un recruteur.", "75 s to screen CVs like a recruiter.")}</p>
+                </div>
+                <Button asChild size="sm"><Link to="/student/jeu">{tx("Jouer", "Play")}</Link></Button>
+              </CardContent>
+            </Card>
 
             {/* Quick Actions */}
             <div className="space-y-3">

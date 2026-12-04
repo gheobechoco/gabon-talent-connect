@@ -2,7 +2,7 @@ import { useState, useMemo, useRef } from "react";
 import { motion } from "framer-motion";
 import {
   ShoppingCart, Truck, MessageSquare, Monitor, Briefcase,
-  GraduationCap, Calendar, BarChart3, Clock, Zap, FileText, ChevronLeft, ChevronRight,
+  GraduationCap, Calendar, BarChart3, Clock, LayoutGrid, FileText, ChevronLeft, ChevronRight,
 } from "lucide-react";
 import { Card } from "@/components/ui/card";
 import DomainDetailModal, { type DomainDetail } from "./DomainDetailModal";
@@ -50,7 +50,7 @@ const defaultDomains: Domain[] = [
     ],
     proofs: [{ title: "Attestation stage CECA", type: "Attestation", date: "2023", description: "" }],
     testimonials: [
-      { author: "Paul Mouele", role: "Directeur Commercial, CECA", avatar: "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=100", content: "Excellente capacité de persuasion et sens du client remarquable pour un stagiaire." },
+      { author: "Paul Mouele", role: "Directeur Commercial, CECA", avatar: "https://images.unsplash.com/photo-1605980776566-0486c3ac7617?w=100&h=100&fit=crop&crop=faces&q=80&auto=format", content: "Excellente capacité de persuasion et sens du client remarquable pour un stagiaire." },
     ],
   },
   {
@@ -88,9 +88,9 @@ const defaultDomains: Domain[] = [
     ],
     proofs: [{ title: "Certification Microsoft Office", type: "Certificat", date: "2024", description: "" }],
     testimonials: [
-      { author: "Sophie Nzé", role: "Professeur, Sup de Com", avatar: "https://images.unsplash.com/photo-1438761681033-6461ffad8d80?w=100", content: "Maîtrise exceptionnelle des outils bureautiques, toujours prête à aider ses camarades." },
-      { author: "Marc Obiang", role: "Consultant IT", avatar: "https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?w=100", content: "Capacité d'apprentissage rapide et bonne compréhension des enjeux numériques." },
-      { author: "Alice Bongo", role: "RH, Assala Energy", avatar: "https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=100", content: "Proactive et méthodique dans l'utilisation des outils de gestion." },
+      { author: "Sophie Nzé", role: "Professeur, Sup de Com", avatar: "https://images.unsplash.com/photo-1530785602389-07594beb8b73?w=100&h=100&fit=crop&crop=faces&q=80&auto=format", content: "Maîtrise exceptionnelle des outils bureautiques, toujours prête à aider ses camarades." },
+      { author: "Marc Obiang", role: "Consultant IT", avatar: "https://images.unsplash.com/photo-1595211877493-41a4e5f236b3?w=100&h=100&fit=crop&crop=faces&q=80&auto=format", content: "Capacité d'apprentissage rapide et bonne compréhension des enjeux numériques." },
+      { author: "Alice Bongo", role: "RH, Assala Energy", avatar: "https://images.unsplash.com/photo-1561406636-b80293969660?w=100&h=100&fit=crop&crop=faces&q=80&auto=format", content: "Proactive et méthodique dans l'utilisation des outils de gestion." },
     ],
   },
   {
@@ -208,7 +208,7 @@ const SkillsSection = ({ data }: SkillsSectionProps) => {
                     : "bg-card border border-border text-foreground hover:border-accent hover:text-accent"
                 }`}
               >
-                <Zap className="w-4 h-4" /> Tous les domaines
+                <LayoutGrid className="w-4 h-4" /> Tous les domaines
               </button>
               {domains.map((domain) => {
                 const color = getDomainColor(domain);

@@ -12,12 +12,14 @@ import MissionSection from "@/components/recruteur/MissionSection";
 import RecruiterStats from "@/components/recruteur/RecruiterStats";
 import CompanyCarousel from "@/components/CompanyCarousel";
 import { Button } from "@/components/ui/button";
-import { ArrowRight, Search, FileText, Briefcase, Sparkles } from "lucide-react";
+import { useTx } from "@/contexts/LanguageContext";
+import { ArrowRight, Search, FileText, Briefcase } from "lucide-react";
 
 const EspaceRecruteur = () => {
   const navigate = useNavigate();
   const { addToCart } = useCart();
   const { toast } = useToast();
+  const tx = useTx();
 
   // Pricing plans data
   const pricingPlans = [
@@ -96,21 +98,48 @@ const EspaceRecruteur = () => {
     },
   ];
 
+  // Textes affichés (les noms envoyés au panier restent en français)
+  const planEn: Record<string, { name: string; description: string; cta: string }> = {
+    "1 annonce Basic": { name: "1 Basic listing", description: "Publish up to 3 Basic listings per month for free!", cta: "Post a Basic listing" },
+    "1 annonce Premium": { name: "1 Premium listing", description: "Get twice as many applications as with a free Basic listing", cta: "Add to cart" },
+    "Annonces illimitées": { name: "Unlimited listings", description: "Publish all your Premium listings with no limit", cta: "Add to cart" },
+  };
+  const featureEn: Record<string, string> = {
+    "Logo gratuit sur votre annonce": "Free logo on your listing",
+    "Alerte par email des candidatures reçues": "Email alert for applications received",
+    "Réception de candidatures de profils non-inscrits": "Applications from non-registered profiles",
+    "Accompagnement pendant la diffusion de votre annonce": "Support while your listing is live",
+    "Multidiffusion de votre annonce": "Multiposting of your listing",
+    "Envoi de votre offre aux candidats en veille": "Your offer sent to candidates on standby",
+    "Remontée de votre annonce en tête de liste": "Your listing pushed to the top of the list",
+    "Filtres de gestion des candidatures reçues": "Filters to manage applications received",
+  };
+  const displayPlans = pricingPlans.map((plan) => {
+    const en = planEn[plan.name];
+    return {
+      ...plan,
+      name: tx(plan.name, en.name),
+      description: tx(plan.description, en.description),
+      ctaLabel: tx(plan.ctaLabel, en.cta),
+      features: plan.features.map((f) => ({ ...f, text: tx(f.text, featureEn[f.text] ?? f.text) })),
+    };
+  });
+
   // Gestionnaire pour les plans d'annonces
   const handlePlanClick = (plan: typeof pricingPlans[0]) => {
     if (plan.isFree) {
       // Plan Basic → redirection vers la page de publication d'annonce
       navigate("/recruiter/post-job");
       toast({
-        title: "Publication gratuite",
-        description: "Vous allez pouvoir publier votre annonce Basic",
+        title: tx("Publication gratuite", "Free listing"),
+        description: tx("Vous allez pouvoir publier votre annonce Basic", "You can now post your Basic listing"),
       });
     } else {
       // Plans payants → ajout au panier
       addToCart("job_posting", plan.name, plan.priceFCFA ?? 0);
       toast({
-        title: "Ajouté au panier",
-        description: `${plan.name} a été ajouté à votre panier.`,
+        title: tx("Ajouté au panier", "Added to cart"),
+        description: tx(`${plan.name} a été ajouté à votre panier.`, `${planEn[plan.name]?.name ?? plan.name} has been added to your cart.`),
       });
     }
   };
@@ -121,8 +150,8 @@ const EspaceRecruteur = () => {
     if (pack) {
       addToCart("cv_pack", packName, pack.priceFCFA);
       toast({
-        title: "Ajouté au panier",
-        description: `${packName} a été ajouté à votre panier.`,
+        title: tx("Ajouté au panier", "Added to cart"),
+        description: tx(`${packName} a été ajouté à votre panier.`, `${packName} has been added to your cart.`),
       });
     }
   };
@@ -137,7 +166,7 @@ const EspaceRecruteur = () => {
         <div 
           className="absolute inset-0 bg-cover bg-center opacity-20 mix-blend-overlay"
           style={{ 
-            backgroundImage: `url('https://images.unsplash.com/photo-1573497019940-1c28c88b4f3e?q=80&w=2787')` 
+            backgroundImage: `url('https://images.unsplash.com/photo-1530785602389-07594beb8b73?w=1600&q=80&auto=format')` 
           }}
         />
         
@@ -148,31 +177,31 @@ const EspaceRecruteur = () => {
         <div className="relative container mx-auto px-4 py-16 lg:py-24">
           <div className="max-w-4xl mx-auto text-center">
             <div className="inline-flex items-center gap-2 bg-primary-foreground/10 backdrop-blur-sm border border-primary-foreground/20 rounded-full px-4 py-2 mb-6">
-              <Sparkles className="w-4 h-4 text-accent" />
-              <span className="text-sm font-medium text-primary-foreground">Espace Recruteur</span>
+              <Briefcase className="w-4 h-4 text-accent" />
+              <span className="text-sm font-medium text-primary-foreground">{tx("Espace Recruteur", "Recruiter Area")}</span>
             </div>
 
             <h1 className="font-display text-4xl md:text-5xl lg:text-6xl font-bold text-primary-foreground mb-4 leading-tight">
-              Recrutez vos futurs{" "}
-              <span className="text-accent">talents gabonais</span>
+              {tx("Recrutez vos futurs", "Hire your future")}{" "}
+              <span className="text-accent">{tx("talents gabonais", "Gabonese talent")}</span>
             </h1>
             
             <p className="text-xl lg:text-2xl text-primary-foreground/90 mb-8">
-              <span className="font-semibold">Notre ADN</span> = Engagement + Conseil + Excellence
+              <span className="font-semibold">{tx("Notre ADN", "Our DNA")}</span> = {tx("Engagement + Conseil + Excellence", "Commitment + Advice + Excellence")}
             </p>
 
             <div className="flex flex-col sm:flex-row items-center justify-center gap-4 mb-12">
               <Button variant="hero" size="xl" className="gap-2" asChild>
                 <Link to="/publier-annonce">
                   <FileText className="w-5 h-5" />
-                  Publier une annonce
+                  {tx("Publier une annonce", "Post a job listing")}
                   <ArrowRight className="w-5 h-5" />
                 </Link>
               </Button>
               <Button variant="hero-outline" size="xl" className="gap-2" asChild>
                 <Link to="/cvtheque">
                   <Search className="w-5 h-5" />
-                  Explorer la CVthèque
+                  {tx("Explorer la CVthèque", "Explore the CV library")}
                 </Link>
               </Button>
             </div>
@@ -189,15 +218,15 @@ const EspaceRecruteur = () => {
           <div className="text-center mb-12">
             <div className="inline-block w-16 h-1 bg-primary rounded-full mb-6" />
             <h2 className="font-display text-3xl lg:text-4xl font-bold text-primary mb-4">
-              Publiez vos annonces d'emploi et recrutez !
+              {tx("Publiez vos annonces d'emploi et recrutez !", "Post your job listings and hire!")}
             </h2>
             <p className="text-muted-foreground max-w-2xl mx-auto">
-              Choisissez le forfait adapté à vos besoins de recrutement
+              {tx("Choisissez le forfait adapté à vos besoins de recrutement", "Choose the plan that fits your hiring needs")}
             </p>
           </div>
 
           <div className="grid md:grid-cols-3 gap-6 lg:gap-4 max-w-6xl mx-auto">
-            {pricingPlans.map((plan, index) => (
+            {displayPlans.map((plan, index) => (
               <div
                 key={index}
                 className="animate-fade-in"
@@ -205,7 +234,7 @@ const EspaceRecruteur = () => {
               >
                 <PricingCard
                   {...plan}
-                  onAddToCart={() => handlePlanClick(plan)}
+                  onAddToCart={() => handlePlanClick(pricingPlans[index])}
                 />
               </div>
             ))}
@@ -219,10 +248,10 @@ const EspaceRecruteur = () => {
           <div className="text-center mb-12">
             <div className="inline-block w-16 h-1 bg-primary rounded-full mb-6" />
             <h2 className="font-display text-3xl lg:text-4xl font-bold text-primary mb-4">
-              Recherchez sur la CVthèque les profils qui vous intéressent !
+              {tx("Recherchez sur la CVthèque les profils qui vous intéressent !", "Search the CV library for the profiles you need!")}
             </h2>
             <p className="text-muted-foreground max-w-2xl mx-auto">
-              Achetez un accès direct à des profils qualifiés et certifiés
+              {tx("Achetez un accès direct à des profils qualifiés et certifiés", "Buy direct access to qualified, certified profiles")}
             </p>
           </div>
 
@@ -237,10 +266,10 @@ const EspaceRecruteur = () => {
         <div className="container mx-auto px-4">
           <div className="text-center mb-10">
             <h2 className="font-display text-3xl lg:text-4xl font-bold text-primary mb-4">
-              Les entreprises qui recrutent
+              {tx("Les entreprises qui recrutent", "Companies that are hiring")}
             </h2>
             <p className="text-muted-foreground">
-              Rejoignez les entreprises leaders qui font confiance à PorteCV pour trouver leurs futurs talents
+              {tx("Rejoignez les entreprises leaders qui font confiance à PorteCV pour trouver leurs futurs talents", "Join the leading companies that trust PorteCV to find their future talent")}
             </p>
           </div>
 
@@ -249,7 +278,7 @@ const EspaceRecruteur = () => {
           <div className="text-center mt-10">
             <Button variant="outline" size="lg" className="gap-2" onClick={() => navigate("/auth")}>
               <Briefcase className="w-5 h-5" />
-              Rejoindre ces entreprises
+              {tx("Rejoindre ces entreprises", "Join these companies")}
             </Button>
           </div>
         </div>
@@ -268,19 +297,21 @@ const EspaceRecruteur = () => {
       <section className="py-16 lg:py-24 gradient-hero">
         <div className="container mx-auto px-4 text-center">
           <h2 className="font-display text-3xl lg:text-4xl font-bold text-primary-foreground mb-6">
-            Prêt à recruter vos futurs talents ?
+            {tx("Prêt à recruter vos futurs talents ?", "Ready to hire your future talent?")}
           </h2>
           <p className="text-lg text-primary-foreground/90 mb-8 max-w-2xl mx-auto">
-            Rejoignez les centaines d'entreprises gabonaises qui utilisent PorteCV 
-            pour trouver des profils qualifiés et certifiés.
+            {tx(
+              "Rejoignez les centaines d'entreprises gabonaises qui utilisent PorteCV pour trouver des profils qualifiés et certifiés.",
+              "Join the hundreds of Gabonese companies using PorteCV to find qualified, certified profiles."
+            )}
           </p>
           <div className="flex flex-col sm:flex-row items-center justify-center gap-4">
             <Button variant="hero" size="xl" className="gap-2" onClick={() => navigate("/auth")}>
-              Commencer maintenant
+              {tx("Commencer maintenant", "Get started now")}
               <ArrowRight className="w-5 h-5" />
             </Button>
             <Button variant="hero-outline" size="xl" onClick={() => navigate("/contact-commercial")}>
-              Contacter l'équipe commerciale
+              {tx("Contacter l'équipe commerciale", "Contact our sales team")}
             </Button>
           </div>
         </div>

@@ -226,7 +226,7 @@ const Privacy = () => {
                   Paiements par mobile money
                 </h2>
                 <p className="text-muted-foreground">
-                  Les paiements se font uniquement par Airtel Money et Mobicash. Nous conservons le numéro de téléphone utilisé, le montant, la date et la référence de la transaction, pour la facturation et nos obligations comptables. Nous ne recevons jamais votre code secret : vous le saisissez uniquement sur votre téléphone, auprès de votre opérateur.
+                  Les paiements se font uniquement par Airtel Money et Moov Money. Nous conservons le numéro de téléphone utilisé, le montant, la date et la référence de la transaction, pour la facturation et nos obligations comptables. Nous ne recevons jamais votre code secret : vous le saisissez uniquement sur votre téléphone, auprès de votre opérateur.
                 </p>
               </div>
 

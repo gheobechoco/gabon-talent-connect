@@ -1,9 +1,11 @@
 import { Link } from "react-router-dom";
 import { Facebook, Linkedin, Twitter, Instagram, Mail, Phone, MapPin } from "lucide-react";
-import { useLanguage } from "@/contexts/LanguageContext";
+import { useLanguage, useTx } from "@/contexts/LanguageContext";
+import { openCookieSettings } from "@/components/legal/CookieBanner";
 
 const Footer = () => {
   const { t } = useLanguage();
+  const tx = useTx();
 
   const emploiParMetier = [
     { label: t("footer.sector.it"), href: "/jobs?sector=informatique" },
@@ -24,9 +26,10 @@ const Footer = () => {
   ];
 
   const ressources = [
-    { label: "Fonctionnalités", href: "/fonctionnalites" },
-    { label: "Tarifs", href: "/tarifs" },
-    { label: "Centre d'aide", href: "/aide" },
+    { label: tx("Fonctionnalités", "Features"), href: "/fonctionnalites" },
+    { label: tx("Tarifs", "Pricing"), href: "/tarifs" },
+    { label: tx("Baromètre de l'emploi", "Job market barometer"), href: "/barometre" },
+    { label: tx("Centre d'aide", "Help centre"), href: "/aide" },
     { label: t("footer.res.about"), href: "/about" },
     { label: t("footer.res.faq"), href: "/faq" },
     { label: t("footer.res.contact"), href: "/contact" },
@@ -158,11 +161,12 @@ const Footer = () => {
         <div className="container mx-auto px-4 py-4">
           <div className="flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-secondary-foreground/60">
             <p>{t("footer.copyright").replace("{year}", new Date().getFullYear().toString())}</p>
-            <div className="flex gap-4">
+            <div className="flex flex-wrap justify-center gap-x-4 gap-y-2">
               <Link to="/cgu" className="hover:text-accent transition-colors">{t("footer.terms")}</Link>
               <Link to="/privacy" className="hover:text-accent transition-colors">{t("footer.privacy")}</Link>
               <Link to="/mentions-legales" className="hover:text-accent transition-colors">{t("footer.legal")}</Link>
-              <Link to="/statut" className="hover:text-accent transition-colors">Statut des services</Link>
+              <Link to="/statut" className="hover:text-accent transition-colors">{tx("Statut des services", "Service status")}</Link>
+              <button type="button" onClick={openCookieSettings} className="hover:text-accent transition-colors">{tx("Gérer les cookies", "Manage cookies")}</button>
             </div>
           </div>
         </div>

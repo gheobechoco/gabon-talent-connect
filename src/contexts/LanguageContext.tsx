@@ -172,7 +172,7 @@ const translations: Record<Language, Record<string, string>> = {
     "footer.legal.mentions": "Mentions légales",
 
     // Index / Hero
-    "hero.badge": "La plateforme n°1 de l'emploi junior au Gabon",
+    "hero.badge": "Le CV certifié par votre école",
     "hero.title_start": "Le CV académique certifié qui connecte les",
     "hero.title_highlight": "talents gabonais",
     "hero.title_end": "à leur premier emploi",
@@ -420,7 +420,7 @@ const translations: Record<Language, Record<string, string>> = {
     "footer.legal.mentions": "Legal Notice",
 
     // Index / Hero
-    "hero.badge": "The #1 platform for junior employment in Gabon",
+    "hero.badge": "The CV certified by your school",
     "hero.title_start": "The certified academic CV that connects",
     "hero.title_highlight": "Gabonese talent",
     "hero.title_end": "to their first job",
@@ -555,8 +555,13 @@ export const LanguageProvider: React.FC<{ children: React.ReactNode }> = ({ chil
   };
 
   const t = (key: string): string => {
-    return translations[language][key] || key;
+    return translations[language][key] || translations.fr[key] || key;
   };
+
+  // Langue du document : lecteurs d'écran, correcteurs et moteurs de recherche
+  useEffect(() => {
+    document.documentElement.lang = language;
+  }, [language]);
 
   return (
     <LanguageContext.Provider value={{ language, setLanguage, t }}>
@@ -564,6 +569,19 @@ export const LanguageProvider: React.FC<{ children: React.ReactNode }> = ({ chil
     </LanguageContext.Provider>
   );
 };
+
+/**
+ * Traduction en ligne, pour les textes propres à une page :
+ *   const tx = useTx();  tx("Tarifs", "Pricing")
+ * Pour les tableaux de données, utiliser `pickLang(language, FR_DATA, EN_DATA)`.
+ */
+export const useTx = () => {
+  const { language } = useLanguage();
+  return <T,>(fr: T, en: T): T => (language === "en" ? en : fr);
+};
+
+export const pickLang = <T,>(language: Language, fr: T, en: T): T => (language === "en" ? en : fr);
+export type { Language };
 
 export const useLanguage = () => {
   const context = useContext(LanguageContext);

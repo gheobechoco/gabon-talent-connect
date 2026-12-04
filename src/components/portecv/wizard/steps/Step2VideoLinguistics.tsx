@@ -1,4 +1,5 @@
 import { Input } from "@/components/ui/input";
+import { Flag } from "@/components/ui/flag";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { Button } from "@/components/ui/button";
@@ -303,7 +304,7 @@ const Step2VideoLinguistics = ({ data, onChange }: Step2Props) => {
                         : "bg-gray-50 border border-gray-200 hover:border-gray-300"
                     }`}
                   >
-                    <p className="text-2xl mb-1">{lang.flag}</p>
+                    <Flag code={[lang.flag, lang.code, lang.name]} className="mx-auto mb-1 h-5 w-[30px]" />
                     <p className="text-xs font-semibold">{lang.name}</p>
                     <p className="text-[10px] text-gray-500">{lang.level}</p>
                   </button>
@@ -444,7 +445,7 @@ const Step2VideoLinguistics = ({ data, onChange }: Step2Props) => {
                     onClick={() => addLanguage(lang.code)}
                   >
                     <Plus className="w-3 h-3" />
-                    <span className="text-base">{lang.flag}</span>
+                    <Flag code={[lang.flag, lang.code, lang.name]} />
                     {lang.name}
                   </Badge>
                 ))}

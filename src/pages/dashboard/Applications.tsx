@@ -1,21 +1,24 @@
-import { useEffect, useState } from "react";
-import { motion } from "framer-motion";
+/**
+ * Espace candidat : suivi de chaque candidature, étape par étape.
+ * Les changements faits par le recruteur sont journalisés (application_events)
+ * et affichés sous forme de frise, avec le message éventuel du recruteur.
+ */
+import { useCallback, useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { useToast } from "@/hooks/use-toast";
 import { supabase } from "@/integrations/supabase/client";
+import { db } from "@/lib/db";
+import { useLanguage, useTx } from "@/contexts/LanguageContext";
+import { APPLICATION_TIMELINE, applicationStepLabel, timelineIndex } from "@/lib/applications";
 import Header from "@/components/layout/Header";
 import Footer from "@/components/layout/Footer";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import {
-  Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription,
-} from "@/components/ui/dialog";
-import {
-  Briefcase, MapPin, Calendar, Eye, CheckCircle2, Clock, XCircle,
-  AlertCircle, FileText, Download, MessageSquare, Send, Loader2,
-} from "lucide-react";
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from "@/components/ui/dialog";
+import { Briefcase, MapPin, Calendar, Eye, FileText, Send, Loader2, Undo2 } from "lucide-react";
+import { cn } from "@/lib/utils";
 
 type AppRow = {
   id: string;
@@ -23,155 +26,148 @@ type AppRow = {
   status: string;
   cover_letter: string | null;
   created_at: string;
-  job_postings: {
-    title: string;
-    location: string | null;
-    companies?: { name: string } | null;
-  } | null;
+  job_postings: { title: string; location: string | null; companies?: { name: string } | null } | null;
 };
+type AppEvent = { id: string; application_id: string; status: string; message: string | null; created_at: string };
 
-const statusMap: Record<string, { label: string; color: string; icon: any }> = {
-  pending: { label: "En attente", color: "bg-yellow-100 text-yellow-700", icon: Clock },
-  reviewed: { label: "Examinée", color: "bg-blue-100 text-blue-700", icon: Eye },
-  interview: { label: "Entretien", color: "bg-purple-100 text-purple-700", icon: MessageSquare },
-  accepted: { label: "Acceptée", color: "bg-green-100 text-green-700", icon: CheckCircle2 },
-  rejected: { label: "Refusée", color: "bg-red-100 text-red-700", icon: XCircle },
-};
+const CLOSED = ["hired", "rejected", "withdrawn"];
+const IN_PROGRESS = ["viewed", "shortlisted", "interview", "interview_confirmed", "offer"];
 
 const Applications = () => {
   const [applications, setApplications] = useState<AppRow[]>([]);
+  const [events, setEvents] = useState<Record<string, AppEvent[]>>({});
   const [loading, setLoading] = useState(true);
-  const [coverLetterOpen, setCoverLetterOpen] = useState(false);
+  const [busy, setBusy] = useState<string | null>(null);
   const [selectedLetter, setSelectedLetter] = useState<{ title: string; content: string } | null>(null);
   const { toast } = useToast();
+  const tx = useTx();
+  const { language } = useLanguage();
+  const locale = language === "en" ? "en-GB" : "fr-FR";
 
-  useEffect(() => {
-    const load = async () => {
-      const { data: { user } } = await supabase.auth.getUser();
-      if (!user) { setLoading(false); return; }
-      const { data: student } = await supabase
-        .from("students").select("id").eq("user_id", user.id).maybeSingle();
-      if (!student) { setLoading(false); return; }
+  const load = useCallback(async () => {
+    const { data: { user } } = await supabase.auth.getUser();
+    if (!user) { setLoading(false); return; }
+    const { data: student } = await supabase.from("students").select("id").eq("user_id", user.id).maybeSingle();
+    if (!student) { setLoading(false); return; }
 
-      const { data, error } = await supabase
-        .from("job_applications")
-        .select("id, job_id, status, cover_letter, created_at, job_postings(title, location, companies(name))")
-        .eq("student_id", student.id)
-        .order("created_at", { ascending: false });
-
-      if (error) {
-        toast({ title: "Erreur", description: "Impossible de charger vos candidatures.", variant: "destructive" });
-      } else {
-        setApplications((data as any) || []);
-      }
+    const { data, error } = await supabase
+      .from("job_applications")
+      .select("id, job_id, status, cover_letter, created_at, job_postings(title, location, companies(name))")
+      .eq("student_id", student.id)
+      .order("created_at", { ascending: false });
+    if (error) {
+      toast({ title: tx("Erreur", "Error"), description: tx("Impossible de charger vos candidatures.", "Could not load your applications."), variant: "destructive" });
       setLoading(false);
-    };
+      return;
+    }
+    const rows = (data as unknown as AppRow[]) || [];
+    setApplications(rows);
+    if (rows.length) {
+      const { data: ev, error: evErr } = await db.from("application_events")
+        .select("id, application_id, status, message, created_at")
+        .in("application_id", rows.map((r) => r.id))
+        .order("created_at", { ascending: true });
+      if (!evErr) {
+        const grouped: Record<string, AppEvent[]> = {};
+        ((ev as AppEvent[]) ?? []).forEach((e) => { (grouped[e.application_id] ||= []).push(e); });
+        setEvents(grouped);
+      }
+    }
+    setLoading(false);
+  }, [toast, tx]);
+
+  useEffect(() => { load(); }, [load]);
+
+  const act = async (appId: string, status: "interview_confirmed" | "withdrawn") => {
+    if (status === "withdrawn" && !window.confirm(tx("Retirer cette candidature ? Le recruteur ne la verra plus comme active.", "Withdraw this application? The recruiter will no longer see it as active."))) return;
+    setBusy(appId);
+    const { error } = await db.rpc("update_my_application", { _id: appId, _status: status });
+    setBusy(null);
+    if (error) return toast({ title: tx("Erreur", "Error"), description: error.message, variant: "destructive" });
+    toast({ title: status === "withdrawn" ? tx("Candidature retirée", "Application withdrawn") : tx("Entretien confirmé", "Interview confirmed") });
     load();
-  }, [toast]);
+  };
 
   const stats = {
     total: applications.length,
-    pending: applications.filter(a => a.status === "pending").length,
-    interview: applications.filter(a => a.status === "interview").length,
-    accepted: applications.filter(a => a.status === "accepted").length,
+    progress: applications.filter((a) => IN_PROGRESS.includes(a.status)).length,
+    interview: applications.filter((a) => a.status === "interview" || a.status === "interview_confirmed").length,
+    hired: applications.filter((a) => a.status === "hired" || a.status === "accepted").length,
   };
 
-  const handleConfirmInterview = async (appId: string) => {
-    const { error } = await supabase
-      .from("job_applications")
-      .update({ status: "interview_confirmed" })
-      .eq("id", appId);
-    if (error) {
-      toast({ title: "Erreur", description: error.message, variant: "destructive" });
-      return;
-    }
-    toast({ title: "Entretien confirmé", description: "Votre participation est confirmée." });
+  const filters: Record<string, (a: AppRow) => boolean> = {
+    all: () => true,
+    pending: (a) => a.status === "pending",
+    progress: (a) => IN_PROGRESS.includes(a.status),
+    closed: (a) => CLOSED.includes(a.status) || a.status === "accepted",
   };
 
-  const handleViewCoverLetter = (app: AppRow) => {
-    setSelectedLetter({
-      title: app.job_postings?.title ?? "Candidature",
-      content: app.cover_letter || "Aucune lettre de motivation jointe.",
-    });
-    setCoverLetterOpen(true);
-  };
-
-  const renderList = (filter?: string) => {
-    const list = filter ? applications.filter(a => a.status === filter) : applications;
+  const renderList = (key: string) => {
+    const list = applications.filter(filters[key]);
     if (list.length === 0) {
       return (
-        <Card className="p-8 text-center text-muted-foreground">
-          Aucune candidature {filter ? `« ${statusMap[filter]?.label} »` : ""} pour le moment.
+        <Card className="p-8 text-center text-sm text-muted-foreground">
+          {applications.length === 0
+            ? <>{tx("Vous n'avez pas encore postulé.", "You haven't applied yet.")} <Link to="/jobs" className="font-medium text-primary hover:underline">{tx("Voir les offres", "Browse jobs")}</Link></>
+            : tx("Aucune candidature dans cette catégorie.", "No application in this category.")}
         </Card>
       );
     }
-    return list.map((app, i) => (
+    return list.map((app) => (
       <ApplicationCard
-        key={app.id} application={app} index={i}
-        onConfirm={handleConfirmInterview}
-        onViewCoverLetter={() => handleViewCoverLetter(app)}
+        key={app.id} application={app} events={events[app.id] ?? []} locale={locale} busy={busy === app.id}
+        onAct={act}
+        onViewCoverLetter={() => setSelectedLetter({ title: app.job_postings?.title ?? "", content: app.cover_letter || "" })}
       />
     ));
   };
 
   return (
-    <div className="min-h-screen bg-muted/30 flex flex-col">
+    <div className="flex min-h-screen flex-col bg-muted/30">
       <Header />
 
-      <section className="gradient-hero py-12">
-        <div className="container mx-auto px-4 text-center">
-          <Badge className="bg-accent/20 text-accent-foreground border-0 mb-4">Tableau de bord</Badge>
-          <h1 className="font-display text-3xl md:text-4xl font-bold text-primary-foreground mb-2">
-            Mes candidatures
-          </h1>
-          <p className="text-primary-foreground/90">Suivez l'évolution de vos candidatures en temps réel</p>
-        </div>
-      </section>
+      <main className="container mx-auto max-w-3xl flex-1 px-4 py-10">
+        <h1 className="font-display text-2xl font-semibold md:text-3xl">{tx("Mes candidatures", "My applications")}</h1>
+        <p className="mt-1 text-sm text-muted-foreground">{tx("Vous êtes prévenu(e) à chaque étape : vue, présélection, entretien, réponse.", "You are notified at every step: viewed, shortlisted, interview, answer.")}</p>
 
-      <section className="container mx-auto px-4 -mt-8 relative z-10">
-        <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-          <Card className="p-4 text-center"><p className="text-2xl font-bold text-primary">{stats.total}</p><p className="text-xs text-muted-foreground">Total</p></Card>
-          <Card className="p-4 text-center"><p className="text-2xl font-bold text-yellow-600">{stats.pending}</p><p className="text-xs text-muted-foreground">En attente</p></Card>
-          <Card className="p-4 text-center"><p className="text-2xl font-bold text-purple-600">{stats.interview}</p><p className="text-xs text-muted-foreground">Entretiens</p></Card>
-          <Card className="p-4 text-center"><p className="text-2xl font-bold text-green-600">{stats.accepted}</p><p className="text-xs text-muted-foreground">Acceptées</p></Card>
+        <div className="mt-6 grid grid-cols-2 gap-3 md:grid-cols-4">
+          {[
+            [stats.total, tx("Envoyées", "Sent")],
+            [stats.progress, tx("En cours", "In progress")],
+            [stats.interview, tx("Entretiens", "Interviews")],
+            [stats.hired, tx("Recrutements", "Hired")],
+          ].map(([n, l]) => (
+            <Card key={l as string} className="p-4">
+              <p className="text-2xl font-semibold tabular-nums">{n}</p>
+              <p className="text-xs text-muted-foreground">{l}</p>
+            </Card>
+          ))}
         </div>
-      </section>
 
-      <section className="py-12 flex-1">
-        <div className="container mx-auto px-4 max-w-3xl">
-          {loading ? (
-            <div className="flex justify-center py-12"><Loader2 className="w-8 h-8 animate-spin text-primary" /></div>
-          ) : (
-            <Tabs defaultValue="all" className="mb-6">
-              <TabsList className="grid w-full grid-cols-5">
-                <TabsTrigger value="all">Toutes</TabsTrigger>
-                <TabsTrigger value="pending">En attente</TabsTrigger>
-                <TabsTrigger value="interview">Entretien</TabsTrigger>
-                <TabsTrigger value="accepted">Acceptées</TabsTrigger>
-                <TabsTrigger value="rejected">Refusées</TabsTrigger>
-              </TabsList>
-              <TabsContent value="all" className="mt-6 space-y-4">{renderList()}</TabsContent>
-              <TabsContent value="pending" className="mt-6 space-y-4">{renderList("pending")}</TabsContent>
-              <TabsContent value="interview" className="mt-6 space-y-4">{renderList("interview")}</TabsContent>
-              <TabsContent value="accepted" className="mt-6 space-y-4">{renderList("accepted")}</TabsContent>
-              <TabsContent value="rejected" className="mt-6 space-y-4">{renderList("rejected")}</TabsContent>
-            </Tabs>
-          )}
-        </div>
-      </section>
+        {loading ? (
+          <div className="flex justify-center py-12"><Loader2 className="h-6 w-6 animate-spin text-muted-foreground" /></div>
+        ) : (
+          <Tabs defaultValue="all" className="mt-8">
+            <TabsList>
+              <TabsTrigger value="all">{tx("Toutes", "All")}</TabsTrigger>
+              <TabsTrigger value="pending">{tx("Reçues", "Received")}</TabsTrigger>
+              <TabsTrigger value="progress">{tx("En cours", "In progress")}</TabsTrigger>
+              <TabsTrigger value="closed">{tx("Terminées", "Closed")}</TabsTrigger>
+            </TabsList>
+            {Object.keys(filters).map((k) => (
+              <TabsContent key={k} value={k} className="mt-4 space-y-3">{renderList(k)}</TabsContent>
+            ))}
+          </Tabs>
+        )}
+      </main>
 
-      <Dialog open={coverLetterOpen} onOpenChange={setCoverLetterOpen}>
+      <Dialog open={!!selectedLetter} onOpenChange={(o) => !o && setSelectedLetter(null)}>
         <DialogContent className="max-w-2xl">
           <DialogHeader>
-            <DialogTitle className="flex items-center gap-2">
-              <FileText className="w-5 h-5 text-accent" />
-              Lettre de motivation
-            </DialogTitle>
+            <DialogTitle>{tx("Lettre de motivation", "Cover letter")}</DialogTitle>
             <DialogDescription>{selectedLetter?.title}</DialogDescription>
           </DialogHeader>
-          <div className="whitespace-pre-wrap text-sm text-foreground bg-muted/30 rounded-lg p-4 max-h-[60vh] overflow-y-auto">
-            {selectedLetter?.content}
-          </div>
+          <div className="max-h-[60vh] overflow-y-auto whitespace-pre-wrap rounded-lg bg-muted/40 p-4 text-sm">{selectedLetter?.content}</div>
         </DialogContent>
       </Dialog>
 
@@ -181,64 +177,77 @@ const Applications = () => {
 };
 
 const ApplicationCard = ({
-  application, index, onConfirm, onViewCoverLetter,
+  application, events, locale, busy, onAct, onViewCoverLetter,
 }: {
-  application: AppRow; index: number;
-  onConfirm: (appId: string) => void;
+  application: AppRow; events: AppEvent[]; locale: string; busy: boolean;
+  onAct: (id: string, status: "interview_confirmed" | "withdrawn") => void;
   onViewCoverLetter: () => void;
 }) => {
-  const meta = statusMap[application.status] ?? statusMap.pending;
-  const StatusIcon = meta.icon;
-  const company = application.job_postings?.companies?.name ?? "Entreprise";
-  const title = application.job_postings?.title ?? "Offre";
-  const location = application.job_postings?.location ?? "—";
+  const tx = useTx();
+  const status = application.status;
+  const company = application.job_postings?.companies?.name ?? tx("Entreprise", "Company");
+  const title = application.job_postings?.title ?? tx("Offre", "Job");
+  const current = timelineIndex(status);
+  const closed = status === "rejected" || status === "withdrawn";
+  const lastMessage = [...events].reverse().find((e) => e.message);
 
   return (
-    <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: index * 0.05 }}>
-      <Card className="p-5 hover:shadow-lg transition-all">
-        <div className="flex items-start gap-4">
-          <div className="w-12 h-12 rounded-xl bg-accent/10 flex items-center justify-center shrink-0">
-            <Briefcase className="w-6 h-6 text-accent" />
+    <Card className="p-5">
+      <div className="flex items-start gap-4">
+        <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-muted">
+          <Briefcase className="h-5 w-5 text-muted-foreground" />
+        </div>
+        <div className="min-w-0 flex-1">
+          <div className="flex flex-wrap items-start justify-between gap-2">
+            <div>
+              <h3 className="font-medium">{title}</h3>
+              <p className="text-sm text-muted-foreground">{company}</p>
+            </div>
+            <Badge variant={closed ? "outline" : status === "hired" ? "default" : "secondary"}>{applicationStepLabel(status, tx)}</Badge>
           </div>
-          <div className="flex-1 min-w-0">
-            <div className="flex items-start justify-between gap-2">
-              <div>
-                <h3 className="font-semibold text-foreground">{title}</h3>
-                <p className="text-sm text-muted-foreground">{company}</p>
-              </div>
-              <Badge className={meta.color}>
-                <StatusIcon className="w-3 h-3 mr-1" />
-                {meta.label}
-              </Badge>
-            </div>
-            <div className="flex flex-wrap items-center gap-3 mt-2 text-xs text-muted-foreground">
-              <span className="flex items-center gap-1"><MapPin className="w-3 h-3" /> {location}</span>
-              <span className="flex items-center gap-1">
-                <Calendar className="w-3 h-3" />
-                Postulée le {new Date(application.created_at).toLocaleDateString('fr-FR')}
-              </span>
-            </div>
-            <div className="flex items-center gap-2 mt-4 flex-wrap">
-              <Link to={`/jobs/${application.job_id}`}>
-                <Button size="sm" variant="outline" className="gap-1">
-                  <Eye className="w-3 h-3" /> Voir l'offre
-                </Button>
-              </Link>
-              {application.cover_letter && (
-                <Button size="sm" variant="ghost" className="gap-1" onClick={onViewCoverLetter}>
-                  <FileText className="w-3 h-3" /> Lettre
-                </Button>
-              )}
-              {application.status === "interview" && (
-                <Button size="sm" className="bg-accent hover:bg-accent/90 text-accent-foreground gap-1" onClick={() => onConfirm(application.id)}>
-                  <Send className="w-3 h-3" /> Confirmer
-                </Button>
-              )}
-            </div>
+          <div className="mt-2 flex flex-wrap items-center gap-3 text-xs text-muted-foreground">
+            <span className="flex items-center gap-1"><MapPin className="h-3 w-3" /> {application.job_postings?.location ?? "—"}</span>
+            <span className="flex items-center gap-1"><Calendar className="h-3 w-3" />{tx("Envoyée le", "Sent on")} {new Date(application.created_at).toLocaleDateString(locale)}</span>
+          </div>
+
+          {/* Frise des étapes */}
+          {!closed && current >= 0 && (
+            <ol className="mt-4 flex gap-1" aria-label={tx("Progression de la candidature", "Application progress")}>
+              {APPLICATION_TIMELINE.map((s, i) => (
+                <li key={s} className="flex-1">
+                  <div className={cn("h-1.5 rounded-full", i <= current ? "bg-primary" : "bg-muted")} />
+                  <span className={cn("mt-1 hidden text-[11px] sm:block", i === current ? "font-medium text-foreground" : "text-muted-foreground")}>{applicationStepLabel(s, tx)}</span>
+                </li>
+              ))}
+            </ol>
+          )}
+
+          {lastMessage && (
+            <p className="mt-3 rounded-md border-l-2 border-primary bg-muted/50 px-3 py-2 text-sm">
+              <span className="block text-xs text-muted-foreground">{tx("Message du recruteur", "Message from the recruiter")} · {new Date(lastMessage.created_at).toLocaleDateString(locale)}</span>
+              {lastMessage.message}
+            </p>
+          )}
+
+          <div className="mt-4 flex flex-wrap items-center gap-2">
+            <Button asChild size="sm" variant="outline"><Link to={`/jobs/${application.job_id}`}><Eye className="mr-1 h-3.5 w-3.5" />{tx("Voir l'offre", "View job")}</Link></Button>
+            {application.cover_letter && (
+              <Button size="sm" variant="ghost" onClick={onViewCoverLetter}><FileText className="mr-1 h-3.5 w-3.5" />{tx("Lettre", "Letter")}</Button>
+            )}
+            {status === "interview" && (
+              <Button size="sm" disabled={busy} onClick={() => onAct(application.id, "interview_confirmed")}>
+                {busy ? <Loader2 className="mr-1 h-3.5 w-3.5 animate-spin" /> : <Send className="mr-1 h-3.5 w-3.5" />}{tx("Confirmer l'entretien", "Confirm interview")}
+              </Button>
+            )}
+            {!CLOSED.includes(status) && (
+              <Button size="sm" variant="ghost" className="text-muted-foreground" disabled={busy} onClick={() => onAct(application.id, "withdrawn")}>
+                <Undo2 className="mr-1 h-3.5 w-3.5" />{tx("Retirer", "Withdraw")}
+              </Button>
+            )}
           </div>
         </div>
-      </Card>
-    </motion.div>
+      </div>
+    </Card>
   );
 };
 

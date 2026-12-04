@@ -312,13 +312,20 @@ const PorteCVPublic = () => {
       setPortecvId(portecvData.id);
       setPortecvType(portecvData.type || "medium");
 
+      // Contenu complet de l'assistant enregistré en base (colonne portecv.content) : visible par tous
+      if (portecvData.content?.portecvType === "medium") {
+        setOwnerMediumForm(portecvData.content);
+      }
       if (user && portecvData.students?.user_id === user.id) {
         setIsOwner(true);
-        try {
-          const raw = localStorage.getItem("portecv_form_data");
-          const parsed = raw ? JSON.parse(raw) : null;
-          if (parsed?.portecvType === "medium") setOwnerMediumForm(parsed);
-        } catch { /* stockage indisponible */ }
+        // Ancien fonctionnement (avant la colonne content) : brouillon local du propriétaire
+        if (!portecvData.content) {
+          try {
+            const raw = localStorage.getItem("portecv_form_data");
+            const parsed = raw ? JSON.parse(raw) : null;
+            if (parsed?.portecvType === "medium") setOwnerMediumForm(parsed);
+          } catch { /* stockage indisponible */ }
+        }
       }
 
       const { data: profileData } = await supabase

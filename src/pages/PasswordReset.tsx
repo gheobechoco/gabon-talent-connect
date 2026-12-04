@@ -12,6 +12,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { useToast } from "@/hooks/use-toast";
+import { useTx } from "@/contexts/LanguageContext";
 
 const AuthCard = ({ icon, title, subtitle, children }: { icon: ReactNode; title: string; subtitle: string; children: ReactNode }) => (
   <div className="flex min-h-screen items-center justify-center bg-gradient-to-br from-primary to-secondary px-4 py-12">
@@ -29,6 +30,7 @@ const AuthCard = ({ icon, title, subtitle, children }: { icon: ReactNode; title:
 );
 
 export const ForgotPassword = () => {
+  const tx = useTx();
   const [email, setEmail] = useState("");
   const [sent, setSent] = useState(false);
   const [loading, setLoading] = useState(false);
@@ -37,7 +39,7 @@ export const ForgotPassword = () => {
   const submit = async (e: React.FormEvent) => {
     e.preventDefault();
     const parsed = z.string().email().safeParse(email.trim());
-    if (!parsed.success) return setError("Entrez une adresse e-mail valide.");
+    if (!parsed.success) return setError(tx("Entrez une adresse e-mail valide.", "Enter a valid email address."));
     setError("");
     setLoading(true);
     await supabase.auth.resetPasswordForEmail(parsed.data, {
@@ -50,30 +52,31 @@ export const ForgotPassword = () => {
 
   if (sent) {
     return (
-      <AuthCard icon={<CheckCircle2 className="h-6 w-6" />} title="Vérifiez votre boîte mail" subtitle={`Si un compte existe pour ${email}, vous allez recevoir un lien pour choisir un nouveau mot de passe. Pensez à regarder dans les courriers indésirables.`}>
-        <Button asChild variant="outline" className="w-full"><Link to="/auth"><ArrowLeft className="mr-2 h-4 w-4" />Retour à la connexion</Link></Button>
+      <AuthCard icon={<CheckCircle2 className="h-6 w-6" />} title={tx("Vérifiez votre boîte mail", "Check your inbox")} subtitle={tx(`Si un compte existe pour ${email}, vous allez recevoir un lien pour choisir un nouveau mot de passe. Pensez à regarder dans les courriers indésirables.`, `If an account exists for ${email}, you will receive a link to choose a new password. Remember to check your spam folder.`)}>
+        <Button asChild variant="outline" className="w-full"><Link to="/auth"><ArrowLeft className="mr-2 h-4 w-4" />{tx("Retour à la connexion", "Back to sign in")}</Link></Button>
       </AuthCard>
     );
   }
 
   return (
-    <AuthCard icon={<Mail className="h-6 w-6" />} title="Mot de passe oublié" subtitle="Entrez l'adresse e-mail de votre compte. Nous vous enverrons un lien de réinitialisation.">
+    <AuthCard icon={<Mail className="h-6 w-6" />} title={tx("Mot de passe oublié", "Forgot password")} subtitle={tx("Entrez l'adresse e-mail de votre compte. Nous vous enverrons un lien de réinitialisation.", "Enter your account email address. We will send you a reset link.")}>
       <form onSubmit={submit} className="space-y-4" noValidate>
         <div className="space-y-2">
-          <Label htmlFor="reset-email">Adresse e-mail</Label>
-          <Input id="reset-email" type="email" autoComplete="email" value={email} onChange={(e) => setEmail(e.target.value)} placeholder="vous@exemple.com" aria-invalid={!!error} />
+          <Label htmlFor="reset-email">{tx("Adresse e-mail", "Email address")}</Label>
+          <Input id="reset-email" type="email" autoComplete="email" value={email} onChange={(e) => setEmail(e.target.value)} placeholder={tx("vous@exemple.com", "you@example.com")} aria-invalid={!!error} />
           {error && <p className="text-sm text-destructive">{error}</p>}
         </div>
         <Button type="submit" className="w-full" disabled={loading}>
-          {loading && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}Envoyer le lien
+          {loading && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}{tx("Envoyer le lien", "Send link")}
         </Button>
-        <Link to="/auth" className="block text-center text-sm text-muted-foreground hover:text-foreground">Retour à la connexion</Link>
+        <Link to="/auth" className="block text-center text-sm text-muted-foreground hover:text-foreground">{tx("Retour à la connexion", "Back to sign in")}</Link>
       </form>
     </AuthCard>
   );
 };
 
 export const ResetPassword = () => {
+  const tx = useTx();
   const navigate = useNavigate();
   const { toast } = useToast();
   const [ready, setReady] = useState(false);
@@ -95,43 +98,43 @@ export const ResetPassword = () => {
 
   const submit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (password.length < 8) return setError("Le mot de passe doit contenir au moins 8 caractères.");
-    if (password !== confirm) return setError("Les deux mots de passe ne correspondent pas.");
+    if (password.length < 8) return setError(tx("Le mot de passe doit contenir au moins 8 caractères.", "Password must be at least 8 characters long."));
+    if (password !== confirm) return setError(tx("Les deux mots de passe ne correspondent pas.", "The two passwords do not match."));
     setError("");
     setLoading(true);
     const { error: err } = await supabase.auth.updateUser({ password });
     setLoading(false);
     if (err) return setError(err.message);
-    toast({ title: "Mot de passe modifié", description: "Vous êtes connecté avec votre nouveau mot de passe." });
+    toast({ title: tx("Mot de passe modifié", "Password updated"), description: tx("Vous êtes connecté avec votre nouveau mot de passe.", "You are signed in with your new password.") });
     navigate("/dashboard", { replace: true });
   };
 
   if (!ready && checking) {
-    return <AuthCard icon={<Loader2 className="h-6 w-6 animate-spin" />} title="Vérification du lien…" subtitle="Un instant, nous vérifions votre lien de réinitialisation."><span /></AuthCard>;
+    return <AuthCard icon={<Loader2 className="h-6 w-6 animate-spin" />} title={tx("Vérification du lien…", "Verifying link…")} subtitle={tx("Un instant, nous vérifions votre lien de réinitialisation.", "One moment, we are verifying your reset link.")}><span /></AuthCard>;
   }
 
   if (!ready) {
     return (
-      <AuthCard icon={<KeyRound className="h-6 w-6" />} title="Lien invalide ou expiré" subtitle="Ce lien de réinitialisation n'est plus valable. Demandez-en un nouveau.">
-        <Button asChild className="w-full"><Link to="/mot-de-passe-oublie">Recevoir un nouveau lien</Link></Button>
+      <AuthCard icon={<KeyRound className="h-6 w-6" />} title={tx("Lien invalide ou expiré", "Invalid or expired link")} subtitle={tx("Ce lien de réinitialisation n'est plus valable. Demandez-en un nouveau.", "This reset link is no longer valid. Please request a new one.")}>
+        <Button asChild className="w-full"><Link to="/mot-de-passe-oublie">{tx("Recevoir un nouveau lien", "Get a new link")}</Link></Button>
       </AuthCard>
     );
   }
 
   return (
-    <AuthCard icon={<KeyRound className="h-6 w-6" />} title="Nouveau mot de passe" subtitle="Choisissez un mot de passe d'au moins 8 caractères.">
+    <AuthCard icon={<KeyRound className="h-6 w-6" />} title={tx("Nouveau mot de passe", "New password")} subtitle={tx("Choisissez un mot de passe d'au moins 8 caractères.", "Choose a password of at least 8 characters.")}>
       <form onSubmit={submit} className="space-y-4">
         <div className="space-y-2">
-          <Label htmlFor="new-password">Nouveau mot de passe</Label>
+          <Label htmlFor="new-password">{tx("Nouveau mot de passe", "New password")}</Label>
           <Input id="new-password" type="password" autoComplete="new-password" value={password} onChange={(e) => setPassword(e.target.value)} />
         </div>
         <div className="space-y-2">
-          <Label htmlFor="confirm-password">Confirmer</Label>
+          <Label htmlFor="confirm-password">{tx("Confirmer", "Confirm")}</Label>
           <Input id="confirm-password" type="password" autoComplete="new-password" value={confirm} onChange={(e) => setConfirm(e.target.value)} />
         </div>
         {error && <p className="text-sm text-destructive">{error}</p>}
         <Button type="submit" className="w-full" disabled={loading}>
-          {loading && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}Enregistrer
+          {loading && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}{tx("Enregistrer", "Save")}
         </Button>
       </form>
     </AuthCard>

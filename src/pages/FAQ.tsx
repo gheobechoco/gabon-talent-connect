@@ -23,7 +23,7 @@ const content: Record<"fr" | "en", { title: string; subtitle: string; cta: strin
       ]},
       { title: "Recruteurs", items: [
         { q: "Comment publier une offre ?", a: "Depuis votre espace recruteur, cliquez sur Publier une offre et suivez l'assistant en 3 étapes." },
-        { q: "Comment payer ?", a: "Les paiements se font uniquement par mobile money : Airtel Money ou Mobicash." },
+        { q: "Comment payer ?", a: "Les paiements se font uniquement par mobile money : Airtel Money ou Moov Money." },
         { q: "Les profils sont-ils vérifiés ?", a: "Les profils certifiés ont été validés par l'établissement de l'étudiant à partir de preuves concrètes." },
       ]},
       { title: "Écoles", items: [
@@ -50,7 +50,7 @@ const content: Record<"fr" | "en", { title: string; subtitle: string; cta: strin
       ]},
       { title: "Recruiters", items: [
         { q: "How do I post a job?", a: "From your recruiter space, click Post a job and follow the 3-step wizard." },
-        { q: "How do I pay?", a: "Payments are made only by mobile money: Airtel Money or Mobicash." },
+        { q: "How do I pay?", a: "Payments are made only by mobile money: Airtel Money or Moov Money." },
         { q: "Are profiles verified?", a: "Certified profiles have been validated by the student's school based on tangible proofs." },
       ]},
       { title: "Schools", items: [

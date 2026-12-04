@@ -1,93 +1,92 @@
-import { useEffect, useState } from "react";
-import { supabase } from "@/integrations/supabase/client";
+/**
+ * QR code du PorteCV, généré dans le navigateur (qrcode.react) : instantané, hors ligne,
+ * sans fonction serveur ni stockage. Le lien encodé est toujours l'URL publique du site
+ * (SITE_URL), jamais l'adresse locale ou de prévisualisation : un QR imprimé reste valable.
+ * Téléchargement en PNG haute définition (impression) et en SVG (graphiste), copie du lien, WhatsApp.
+ */
+import { useRef } from "react";
+import { QRCodeCanvas, QRCodeSVG } from "qrcode.react";
+import { Copy, Download, MessageCircle, QrCode } from "lucide-react";
+import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { QrCode, Download, Loader2, RefreshCw } from "lucide-react";
-import { toast } from "sonner";
+import { useTx } from "@/contexts/LanguageContext";
+import { SITE_URL } from "@/lib/seo";
+import { whatsappShareUrl } from "@/lib/jobs";
 
-interface Props {
-  portecvId: string;
-  isPublic: boolean;
-}
+interface Props { portecvId: string; isPublic: boolean }
+
+const portecvPublicUrl = (portecvId: string) => `${SITE_URL}/portecv/${portecvId}`;
 
 const QRCodeCard = ({ portecvId, isPublic }: Props) => {
-  const [qrUrl, setQrUrl] = useState<string | null>(null);
-  const [loading, setLoading] = useState(false);
+  const tx = useTx();
+  const canvasWrap = useRef<HTMLDivElement>(null);
+  const svgWrap = useRef<HTMLDivElement>(null);
+  const url = portecvPublicUrl(portecvId);
+  const file = `portecv-qr-${portecvId.slice(0, 8)}`;
 
-  const targetUrl = `${window.location.origin}/portecv/${portecvId}`;
-
-  useEffect(() => {
-    supabase.from("qr_codes").select("qr_code_url").eq("portecv_id", portecvId).maybeSingle()
-      .then(({ data }) => { if (data) setQrUrl(data.qr_code_url); });
-  }, [portecvId]);
-
-  const generate = async () => {
-    if (!isPublic) {
-      toast.error("Publiez votre PorteCV avant de générer un QR code");
-      return;
-    }
-    setLoading(true);
-    try {
-      const { data, error } = await supabase.functions.invoke("generate-qr", {
-        body: { portecv_id: portecvId, target_url: targetUrl },
-      });
-      if (error) throw error;
-      setQrUrl(data.qr_code_url);
-      toast.success("QR code généré !");
-    } catch (e: any) {
-      toast.error("Erreur lors de la génération", { description: e.message });
-    } finally {
-      setLoading(false);
-    }
+  const save = (href: string, name: string) => {
+    const a = document.createElement("a");
+    a.href = href;
+    a.download = name;
+    a.click();
   };
 
-  const download = async () => {
-    if (!qrUrl) return;
-    const r = await fetch(qrUrl);
-    const blob = await r.blob();
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement("a");
-    a.href = url;
-    a.download = `portecv-qr-${portecvId.slice(0, 8)}.png`;
-    a.click();
-    URL.revokeObjectURL(url);
+  const downloadPng = () => {
+    const canvas = canvasWrap.current?.querySelector("canvas");
+    if (canvas) save(canvas.toDataURL("image/png"), `${file}.png`);
+  };
+
+  const downloadSvg = () => {
+    const svg = svgWrap.current?.querySelector("svg");
+    if (!svg) return;
+    const blob = new Blob([new XMLSerializer().serializeToString(svg)], { type: "image/svg+xml" });
+    const href = URL.createObjectURL(blob);
+    save(href, `${file}.svg`);
+    setTimeout(() => URL.revokeObjectURL(href), 1000);
+  };
+
+  const copy = async () => {
+    try {
+      await navigator.clipboard.writeText(url);
+      toast.success(tx("Lien copié", "Link copied"));
+    } catch {
+      toast.error(tx("Copie impossible", "Could not copy"));
+    }
   };
 
   return (
-    <Card className="border-0 shadow-md">
+    <Card>
       <CardHeader className="pb-3">
         <CardTitle className="flex items-center gap-2 text-base">
-          <QrCode className="h-5 w-5" />
-          QR Code de mon PorteCV
+          <QrCode className="h-4 w-4" />{tx("QR code de mon PorteCV", "My PorteCV QR code")}
         </CardTitle>
       </CardHeader>
       <CardContent className="space-y-3">
-        {qrUrl ? (
-          <div className="flex flex-col items-center gap-3">
-            <img src={qrUrl} alt="QR code" className="w-40 h-40 rounded-lg border" />
-            <p className="text-xs text-muted-foreground text-center break-all">{targetUrl}</p>
-            <div className="flex gap-2 w-full">
-              <Button onClick={download} variant="outline" className="flex-1 gap-2" size="sm">
-                <Download className="h-4 w-4" /> Télécharger
-              </Button>
-              <Button onClick={generate} variant="ghost" size="sm" disabled={loading} className="gap-2">
-                {loading ? <Loader2 className="h-4 w-4 animate-spin" /> : <RefreshCw className="h-4 w-4" />}
+        {!isPublic ? (
+          <p className="text-sm text-muted-foreground">
+            {tx("Publiez votre PorteCV pour obtenir votre QR code : sinon, le lien mènerait à une page privée.", "Publish your PorteCV to get your QR code: otherwise the link would lead to a private page.")}
+          </p>
+        ) : (
+          <>
+            <div className="flex justify-center rounded-lg border bg-white p-3">
+              <QRCodeSVG value={url} size={152} level="M" marginSize={0} title={tx("QR code vers mon PorteCV", "QR code to my PorteCV")} />
+            </div>
+            {/* Versions cachées utilisées pour les téléchargements */}
+            <div ref={canvasWrap} className="hidden" aria-hidden><QRCodeCanvas value={url} size={1024} level="M" marginSize={4} /></div>
+            <div ref={svgWrap} className="hidden" aria-hidden><QRCodeSVG value={url} size={512} level="M" marginSize={4} /></div>
+
+            <p className="break-all text-center text-xs text-muted-foreground">{url}</p>
+            <div className="grid grid-cols-2 gap-2">
+              <Button size="sm" variant="outline" onClick={downloadPng}><Download className="mr-1.5 h-3.5 w-3.5" />PNG</Button>
+              <Button size="sm" variant="outline" onClick={downloadSvg}><Download className="mr-1.5 h-3.5 w-3.5" />SVG</Button>
+              <Button size="sm" variant="ghost" onClick={copy}><Copy className="mr-1.5 h-3.5 w-3.5" />{tx("Copier le lien", "Copy link")}</Button>
+              <Button size="sm" variant="ghost" asChild>
+                <a href={whatsappShareUrl(tx("Mon PorteCV", "My PorteCV"), url)} target="_blank" rel="noopener noreferrer"><MessageCircle className="mr-1.5 h-3.5 w-3.5" />WhatsApp</a>
               </Button>
             </div>
-          </div>
-        ) : (
-          <div className="text-center py-4">
-            <p className="text-sm text-muted-foreground mb-3">
-              Générez un QR code pour partager votre PorteCV facilement (CV papier, badge, salon emploi).
-            </p>
-            <Button onClick={generate} disabled={loading || !isPublic} className="gap-2 w-full">
-              {loading ? <Loader2 className="h-4 w-4 animate-spin" /> : <QrCode className="h-4 w-4" />}
-              {loading ? "Génération..." : "Générer mon QR code"}
-            </Button>
-            {!isPublic && (
-              <p className="text-xs text-amber-600 mt-2">Publiez votre PorteCV pour activer cette option.</p>
-            )}
-          </div>
+            <p className="text-xs text-muted-foreground">{tx("À imprimer sur votre CV papier, votre carte de visite ou votre badge de salon.", "Print it on your paper CV, business card or job-fair badge.")}</p>
+          </>
         )}
       </CardContent>
     </Card>

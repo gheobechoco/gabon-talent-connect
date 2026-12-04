@@ -1,10 +1,5 @@
 // Demo profiles data shared between CVthèque and PorteCV preview
-import student1 from "@/assets/students/student-1.jpg";
-import student2 from "@/assets/students/student-2.jpg";
-import student3 from "@/assets/students/student-3.jpg";
-import student4 from "@/assets/students/student-4.jpg";
-import student5 from "@/assets/students/student-5.jpg";
-import student6 from "@/assets/students/student-6.jpg";
+import { manPhoto, womanPhoto } from "@/data/demoPhotos";
 export interface DemoProfile {
   id: string;
   name: string;
@@ -42,7 +37,7 @@ export const demoProfiles: DemoProfile[] = [
     domaines: ["Management stratégique", "Audit Interne"],
     score: 92,
     certifie: true,
-    photo: student1,
+    photo: womanPhoto(0, 400),
     filiere: "Commerce",
     level: "Master 2",
     portecvType: "premium",
@@ -82,7 +77,7 @@ export const demoProfiles: DemoProfile[] = [
     domaines: ["Ingénierie Systèmes", "Cyber-sécurité"],
     score: 85,
     certifie: true,
-    photo: student2,
+    photo: manPhoto(0, 400),
     filiere: "Informatique",
     level: "Master 1",
     portecvType: "medium",
@@ -120,7 +115,7 @@ export const demoProfiles: DemoProfile[] = [
     domaines: ["Droit & Fiscalité", "Ressources Humaines"],
     score: 78,
     certifie: true,
-    photo: student3,
+    photo: womanPhoto(1, 400),
     filiere: "Droit",
     level: "Licence 3",
     portecvType: "premium",
@@ -157,7 +152,7 @@ export const demoProfiles: DemoProfile[] = [
     domaines: ["Communication", "Gestion de projet"],
     score: 80,
     certifie: true,
-    photo: student4,
+    photo: manPhoto(1, 400),
     filiere: "Gestion",
     level: "Licence 2",
     portecvType: "medium",
@@ -190,7 +185,7 @@ export const demoProfiles: DemoProfile[] = [
     domaines: ["Excel", "Anglais", "Négociation"],
     score: 74,
     certifie: true,
-    photo: student5,
+    photo: womanPhoto(2, 400),
     filiere: "Commerce",
     level: "Licence 1",
     portecvType: "premium",
@@ -224,7 +219,7 @@ export const demoProfiles: DemoProfile[] = [
     domaines: ["AutoCAD", "BIM", "Métré"],
     score: 98,
     certifie: true,
-    photo: student4,
+    photo: manPhoto(2, 400),
     filiere: "Informatique",
     level: "Licence 3",
     portecvType: "premium",
@@ -264,7 +259,7 @@ export const demoProfiles: DemoProfile[] = [
     domaines: ["Marketing Digital", "Community Management"],
     score: 88,
     certifie: true,
-    photo: student4,
+    photo: manPhoto(3, 400),
     filiere: "Marketing",
     level: "Master 1",
     portecvType: "medium",
@@ -299,7 +294,7 @@ export const demoProfiles: DemoProfile[] = [
     domaines: ["Communication", "Relations Publiques"],
     score: 82,
     certifie: true,
-    photo: student3,
+    photo: womanPhoto(3, 400),
     filiere: "Communication",
     level: "Licence 3",
     portecvType: "medium",
@@ -332,7 +327,7 @@ export const demoProfiles: DemoProfile[] = [
     domaines: ["Finance", "Comptabilité", "Audit"],
     score: 91,
     certifie: true,
-    photo: student2,
+    photo: manPhoto(4, 400),
     filiere: "Finance",
     level: "Master 2",
     portecvType: "premium",
@@ -370,7 +365,7 @@ export const demoProfiles: DemoProfile[] = [
     domaines: ["Ressources Humaines", "Recrutement"],
     score: 76,
     certifie: true,
-    photo: student1,
+    photo: womanPhoto(4, 400),
     filiere: "RH",
     level: "Licence 2",
     portecvType: "medium",
@@ -403,7 +398,7 @@ export const demoProfiles: DemoProfile[] = [
     domaines: ["Développement", "Base de données"],
     score: 89,
     certifie: true,
-    photo: student4,
+    photo: manPhoto(5, 400),
     filiere: "Informatique",
     level: "Master 1",
     portecvType: "premium",
@@ -441,7 +436,7 @@ export const demoProfiles: DemoProfile[] = [
     domaines: ["Marketing Stratégique", "Branding"],
     score: 93,
     certifie: true,
-    photo: student5,
+    photo: womanPhoto(5, 400),
     filiere: "Marketing",
     level: "Master 2",
     portecvType: "premium",

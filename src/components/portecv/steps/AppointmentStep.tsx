@@ -78,19 +78,21 @@ const AppointmentStep = ({ data, onChange }: AppointmentStepProps) => {
             {data.appointment.calendlyUrl ? (
               <a href={data.appointment.calendlyUrl} target="_blank" rel="noopener noreferrer" className="w-full sm:w-auto">
                 <Button 
-                  className="w-full bg-white text-primary hover:bg-white/90 gap-3 px-8 py-6 h-auto text-lg rounded-xl shadow-lg hover:shadow-xl transition-all duration-300 hover:scale-105"
+                  size="lg"
+                  className="w-full bg-white text-primary hover:bg-white/90"
                 >
                   <Calendar className="w-5 h-5" />
-                  Réserver un Appel
+                  Réserver un appel
                 </Button>
               </a>
             ) : (
               <Button 
-                className="w-full sm:w-auto bg-white text-primary hover:bg-white/90 gap-3 px-8 py-6 h-auto text-lg rounded-xl shadow-lg opacity-50 cursor-not-allowed"
+                size="lg"
+                className="w-full sm:w-auto bg-white text-primary hover:bg-white/90 opacity-50 cursor-not-allowed"
                 disabled
               >
                 <Calendar className="w-5 h-5" />
-                Réserver un Appel
+                Réserver un appel
               </Button>
             )}
             
@@ -107,7 +109,8 @@ const AppointmentStep = ({ data, onChange }: AppointmentStepProps) => {
               >
                 <Button 
                   variant="outline"
-                  className="w-full bg-gradient-to-r from-accent/20 to-accent/5 backdrop-blur-sm border-2 border-white/30 text-white hover:from-accent/30 hover:to-accent/10 gap-3 px-8 py-6 h-auto text-lg rounded-xl shadow-lg hover:shadow-xl transition-all duration-300 hover:scale-105 group"
+                  className="w-full bg-transparent border-white/30 text-white hover:bg-white/10 hover:text-white group"
+                  size="lg"
                 >
                   <WhatsAppIcon className="w-5 h-5 text-green-400 group-hover:text-green-300 transition-colors" />
                   Message WhatsApp
@@ -116,7 +119,8 @@ const AppointmentStep = ({ data, onChange }: AppointmentStepProps) => {
             ) : (
               <Button 
                 variant="outline"
-                className="w-full sm:w-auto bg-gradient-to-r from-accent/20 to-accent/5 backdrop-blur-sm border-2 border-white/30 text-white hover:from-accent/30 hover:to-accent/10 gap-3 px-8 py-6 h-auto text-lg rounded-xl shadow-lg hover:shadow-xl transition-all duration-300 hover:scale-105 group"
+                className="w-full sm:w-auto bg-transparent border-white/30 text-white hover:bg-white/10 hover:text-white group"
+                  size="lg"
               >
                 <WhatsAppIcon className="w-5 h-5 text-green-400 group-hover:text-green-300 transition-colors" />
                 Message WhatsApp

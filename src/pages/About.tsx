@@ -5,14 +5,13 @@ import Footer from "@/components/layout/Footer";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import GlassIcons from "@/components/ui/GlassIcons";
+import { pickLang, useLanguage, useTx } from "@/contexts/LanguageContext";
 import {
   ArrowLeft,
-  Sparkles,
   Target,
   Users,
   Award,
   Shield,
-  Zap,
   Heart,
   Globe,
   CheckCircle2,
@@ -34,7 +33,7 @@ import sergentImage from "@/assets/SERGENT Lazare Pro.jpeg";
 const faqs = [
   {
     question: "Combien coûte la création d'un PorteCV ?",
-    answer: "La création d'un PorteCV est totalement gratuite pour les étudiants et diplômés. Les fonctionnalités premium (analyses avancées, mise en avant, etc.) sont disponibles via un abonnement mensuel à partir de 5000 FCFA."
+    answer: "La création d'un PorteCV est totalement gratuite pour les étudiants et diplômés. Il n'y a ni abonnement ni frais cachés : seuls les recruteurs paient (annonces Premium et accès CVthèque), par Airtel Money ou Moov Money. Voir la page Tarifs."
   },
   {
     question: "Comment fonctionne la certification par l'école ?",
@@ -58,6 +57,35 @@ const faqs = [
   }
 ];
 
+const faqsEn = [
+  {
+    question: "How much does it cost to create a PorteCV?",
+    answer: "Creating a PorteCV is completely free for students and graduates. There is no subscription and there are no hidden fees: only recruiters pay (Premium listings and CV library access), by Airtel Money or Moov Money. See the Pricing page."
+  },
+  {
+    question: "How does certification by the school work?",
+    answer: "Your partner school receives a notification to verify your diplomas and skills. Once certified, your profile displays an official badge that guarantees the authenticity of your information."
+  },
+  {
+    question: "Can companies contact me directly?",
+    answer: "Yes! Recruiters with a Business subscription can send you messages and interview proposals directly through the platform."
+  },
+  {
+    question: "Can I export my CV elsewhere?",
+    answer: "Absolutely. You can export your PorteCV as a standard PDF, as a Word file, or even share it through a secure public link."
+  },
+  {
+    question: "How can my school join the platform?",
+    answer: "Contact our team through the dedicated form. We will support you in onboarding your institution and training your staff."
+  },
+  {
+    question: "Is my data secure?",
+    answer: "We use end-to-end encryption and comply with GDPR standards. Your personal data is never shared without your explicit consent."
+  }
+];
+
+const glassLabelsEn = ["Students", "Companies", "Certifications", "Jobs", "Growth", "Excellence"];
+
 // GlassIcons data
 const glassIconItems = [
   { icon: <GraduationCap />, color: "blue" as const, label: "Étudiants" },
@@ -69,57 +97,61 @@ const glassIconItems = [
 ];
 
 const About = () => {
+  const tx = useTx();
+  const { language } = useLanguage();
+  const glassItems = glassIconItems.map((g, i) => ({ ...g, label: tx(g.label, glassLabelsEn[i]) }));
+  const faqList = pickLang(language, faqs, faqsEn);
   const values = [
     {
       icon: Shield,
-      title: "Confiance",
-      description: "Tous les profils sont certifiés par les établissements d'enseignement pour garantir l'authenticité des informations.",
+      title: tx("Confiance", "Trust"),
+      description: tx("Tous les profils sont certifiés par les établissements d'enseignement pour garantir l'authenticité des informations.", "All profiles are certified by educational institutions to guarantee the authenticity of the information."),
       gradient: "from-blue-500 to-indigo-600",
       bgGradient: "from-blue-500/10 to-indigo-600/10"
     },
     {
       icon: Target,
-      title: "Pertinence",
-      description: "Un matching intelligent entre les compétences des talents et les besoins des recruteurs.",
+      title: tx("Pertinence", "Relevance"),
+      description: tx("Des filtres par domaine, niveau et disponibilité pour trouver vite le bon profil.", "Filters by field, level and availability to find the right profile fast."),
       gradient: "from-emerald-500 to-teal-600",
       bgGradient: "from-emerald-500/10 to-teal-600/10"
     },
     {
       icon: Heart,
-      title: "Engagement",
-      description: "Notre mission : contribuer à réduire le chômage des jeunes diplômés au Gabon.",
+      title: tx("Engagement", "Commitment"),
+      description: tx("Notre mission : contribuer à réduire le chômage des jeunes diplômés au Gabon.", "Our mission: help reduce unemployment among young graduates in Gabon."),
       gradient: "from-rose-500 to-pink-600",
       bgGradient: "from-rose-500/10 to-pink-600/10"
     },
     {
       icon: Globe,
-      title: "Rayonnement",
-      description: "Valoriser les talents gabonais à l'échelle nationale et internationale.",
+      title: tx("Rayonnement", "Influence"),
+      description: tx("Valoriser les talents gabonais à l'échelle nationale et internationale.", "Showcase Gabonese talent nationally and internationally."),
       gradient: "from-amber-500 to-orange-600",
       bgGradient: "from-amber-500/10 to-orange-600/10"
     }
   ];
 
   const stats = [
-    { value: "2 500+", label: "PorteCV créés", gradient: "from-blue-500 to-cyan-500", icon: Users },
-    { value: "45", label: "Écoles partenaires", gradient: "from-amber-500 to-orange-500", icon: School },
-    { value: "150+", label: "Entreprises", gradient: "from-emerald-500 to-green-500", icon: Building2 },
-    { value: "89%", label: "Taux de placement", gradient: "from-purple-500 to-pink-500", icon: TrendingUp }
+    { value: "2 500+", label: tx("PorteCV créés", "PorteCVs created"), gradient: "from-blue-500 to-cyan-500", icon: Users },
+    { value: "45", label: tx("Écoles partenaires", "Partner schools"), gradient: "from-amber-500 to-orange-500", icon: School },
+    { value: "150+", label: tx("Entreprises", "Companies"), gradient: "from-emerald-500 to-green-500", icon: Building2 },
+    { value: "89%", label: tx("Taux de placement", "Placement rate"), gradient: "from-purple-500 to-pink-500", icon: TrendingUp }
   ];
 
   // Équipe réduite à deux membres avec photos
   const team = [
     {
       name: "Geoff MOUELET",
-      role: "Développeur web",
-      bio: "Passionné par l'innovation et l'employabilité des jeunes au Gabon.",
+      role: tx("Développeur web", "Web developer"),
+      bio: tx("Passionné par l'innovation et l'employabilité des jeunes au Gabon.", "Passionate about innovation and youth employability in Gabon."),
       image: geoffImage,
       gradient: "from-blue-600 to-indigo-600"
     },
     {
       name: "Sergent Lazare",
       role: "CTO",
-      bio: "Architecte de solutions innovantes pour la plateforme.",
+      bio: tx("Conçoit et développe la plateforme.", "Designs and builds the platform."),
       image: sergentImage,
       gradient: "from-emerald-500 to-teal-600"
     }
@@ -161,13 +193,13 @@ const About = () => {
 
         {/* Glass Icons floating decoration */}
         <div className="absolute inset-0 opacity-40 pointer-events-none">
-          <GlassIcons items={glassIconItems} colorful />
+          <GlassIcons items={glassItems} colorful />
         </div>
 
         <div className="container mx-auto px-4 relative z-10">
           <Link to="/" className="inline-flex items-center gap-2 text-white/70 hover:text-white mb-8 transition-colors group">
             <ArrowLeft className="w-4 h-4 group-hover:-translate-x-1 transition-transform" />
-            Retour à l'accueil
+            {tx("Retour à l'accueil", "Back to home")}
           </Link>
 
           <motion.div
@@ -182,20 +214,21 @@ const About = () => {
               transition={{ delay: 0.2, duration: 0.5 }}
               className="inline-flex items-center gap-2 bg-white/10 backdrop-blur-xl border border-white/20 rounded-full px-6 py-2.5 mb-8 shadow-lg shadow-white/5"
             >
-              <Sparkles className="w-4 h-4 text-amber-400" />
-              <span className="text-sm font-semibold text-white">Qui sommes-nous ?</span>
+              <span className="text-sm font-semibold text-white">{tx("Qui sommes-nous ?", "Who are we?")}</span>
             </motion.div>
 
             <h1 className="text-4xl md:text-5xl lg:text-6xl xl:text-7xl font-display font-bold mb-6 leading-tight text-white">
-              Connecter les talents gabonais aux{" "}
+              {tx("Connecter les talents gabonais aux", "Connecting Gabonese talent to")}{" "}
               <span className="bg-gradient-to-r from-amber-400 via-orange-400 to-amber-500 bg-clip-text text-transparent">
-                opportunités
+                {tx("opportunités", "opportunities")}
               </span>
             </h1>
             
             <p className="text-lg md:text-xl lg:text-2xl text-white/80 mb-10 max-w-3xl mx-auto leading-relaxed">
-              PorteCV est né d'un constat simple : trop de jeunes diplômés peinent à trouver leur premier emploi, 
-              tandis que les entreprises cherchent des profils certifiés et qualifiés.
+              {tx(
+                "PorteCV est né d'un constat simple : trop de jeunes diplômés peinent à trouver leur premier emploi, tandis que les entreprises cherchent des profils certifiés et qualifiés.",
+                "PorteCV was born from a simple observation: too many young graduates struggle to find their first job, while companies are looking for certified, qualified profiles."
+              )}
             </p>
 
             <motion.div
@@ -205,14 +238,14 @@ const About = () => {
               className="flex flex-col sm:flex-row items-center justify-center gap-4"
             >
               <Link to="/student/portecv/select">
-                <Button size="xl" className="gap-2 bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-600 hover:to-orange-600 text-white shadow-xl shadow-amber-500/25 border-0">
+                <Button size="lg" variant="gold" className="gap-2">
                   <GraduationCap className="w-5 h-5" />
-                  Créer mon PorteCV
+                  {tx("Créer mon PorteCV", "Create my PorteCV")}
                 </Button>
               </Link>
               <Link to="/contact">
                 <Button variant="outline" size="xl" className="gap-2 border-2 border-white/30 text-white hover:bg-white/10 backdrop-blur-sm">
-                  Nous contacter
+                  {tx("Nous contacter", "Contact us")}
                   <ArrowRight className="w-5 h-5" />
                 </Button>
               </Link>
@@ -239,25 +272,29 @@ const About = () => {
                 viewport={{ once: true }}
                 className="inline-flex items-center gap-2 bg-gradient-to-r from-amber-500/10 to-orange-500/10 border border-amber-500/20 text-amber-600 dark:text-amber-400 text-sm font-semibold px-4 py-1.5 rounded-full mb-4"
               >
-                <Sparkles className="w-4 h-4" />
-                Notre histoire
+                {tx("Notre histoire", "Our story")}
               </motion.span>
               <h2 className="text-3xl lg:text-4xl font-display font-bold mb-6 bg-gradient-to-r from-foreground to-foreground/70 bg-clip-text text-transparent">
-                Du CV papier au PorteCV certifié
+                {tx("Du CV papier au PorteCV certifié", "From paper CV to certified PorteCV")}
               </h2>
               <div className="space-y-4 text-muted-foreground">
                 <p>
-                  En 2025, nous avons constaté que de nombreux étudiants gabonais sortaient des écoles avec 
-                  des compétences solides mais manquaient de visibilité auprès des recruteurs.
+                  {tx(
+                    "En 2025, nous avons constaté que de nombreux étudiants gabonais sortaient des écoles avec des compétences solides mais manquaient de visibilité auprès des recruteurs.",
+                    "In 2025, we noticed that many Gabonese students were leaving school with solid skills but lacked visibility among recruiters."
+                  )}
                 </p>
                 <p>
-                  Les CV traditionnels ne permettaient pas de valoriser correctement les compétences de chaque étudiant. 
-                  Pire encore, les recruteurs perdaient un temps précieux à vérifier l'authenticité des diplômes.
+                  {tx(
+                    "Les CV traditionnels ne permettaient pas de valoriser correctement les compétences de chaque étudiant. Pire encore, les recruteurs perdaient un temps précieux à vérifier l'authenticité des diplômes.",
+                    "Traditional CVs did not properly showcase each student's skills. Worse still, recruiters wasted precious time verifying the authenticity of diplomas."
+                  )}
                 </p>
                 <p>
-                  C'est ainsi qu'est né PorteCV : une plateforme qui permet aux écoles de certifier 
-                  officiellement les compétences de leurs étudiants, et aux recruteurs d'accéder à 
-                  des profils 100% vérifiés.
+                  {tx(
+                    "C'est ainsi qu'est né PorteCV : une plateforme qui permet aux écoles de certifier officiellement les compétences de leurs étudiants, et aux recruteurs d'accéder à des profils 100% vérifiés.",
+                    "That is how PorteCV was born: a platform that lets schools officially certify their students' skills, and lets recruiters access 100% verified profiles."
+                  )}
                 </p>
               </div>
 
@@ -271,10 +308,12 @@ const About = () => {
                     <Award className="w-7 h-7 text-white" />
                   </div>
                   <div>
-                    <p className="font-semibold mb-1 text-foreground">Notre impact en chiffres</p>
+                    <p className="font-semibold mb-1 text-foreground">{tx("Notre impact en chiffres", "Our impact in numbers")}</p>
                     <p className="text-sm text-muted-foreground">
-                      Depuis notre lancement, nous avons certifié plus de 2 500 profils et accompagné 
-                      150 entreprises dans leurs recrutements.
+                      {tx(
+                        "Depuis notre lancement, nous avons certifié plus de 2 500 profils et accompagné 150 entreprises dans leurs recrutements.",
+                        "Since our launch, we have certified more than 2,500 profiles and supported 150 companies in their hiring."
+                      )}
                     </p>
                   </div>
                 </div>
@@ -319,13 +358,13 @@ const About = () => {
               className="inline-flex items-center gap-2 bg-gradient-to-r from-blue-500/10 to-indigo-500/10 border border-blue-500/20 text-blue-600 dark:text-blue-400 text-sm font-semibold px-4 py-1.5 rounded-full mb-4"
             >
               <Heart className="w-4 h-4" />
-              Nos valeurs
+              {tx("Nos valeurs", "Our values")}
             </motion.span>
             <h2 className="text-3xl lg:text-4xl font-display font-bold mb-4">
-              Ce qui nous guide
+              {tx("Ce qui nous guide", "What guides us")}
             </h2>
             <p className="text-muted-foreground">
-              Des principes forts qui animent notre équipe au quotidien
+              {tx("Des principes forts qui animent notre équipe au quotidien", "Strong principles that drive our team every day")}
             </p>
           </div>
 
@@ -366,13 +405,13 @@ const About = () => {
               className="inline-flex items-center gap-2 bg-gradient-to-r from-purple-500/10 to-pink-500/10 border border-purple-500/20 text-purple-600 dark:text-purple-400 text-sm font-semibold px-4 py-1.5 rounded-full mb-4"
             >
               <Users className="w-4 h-4" />
-              L'équipe
+              {tx("L'équipe", "The team")}
             </motion.span>
             <h2 className="text-3xl lg:text-4xl font-display font-bold mb-4">
-              Des passionnés à votre service
+              {tx("Des passionnés à votre service", "Passionate people at your service")}
             </h2>
             <p className="text-muted-foreground">
-              Une équipe pluridisciplinaire engagée pour l'emploi des jeunes
+              {tx("Une équipe pluridisciplinaire engagée pour l'emploi des jeunes", "A multidisciplinary team committed to youth employment")}
             </p>
           </div>
 
@@ -415,21 +454,23 @@ const About = () => {
                 className="inline-flex items-center gap-2 bg-gradient-to-r from-emerald-500/10 to-teal-500/10 border border-emerald-500/20 text-emerald-600 dark:text-emerald-400 text-sm font-semibold px-4 py-1.5 rounded-full mb-4"
               >
                 <School className="w-4 h-4" />
-                Pour les écoles
+                {tx("Pour les écoles", "For schools")}
               </motion.span>
               <h2 className="text-3xl lg:text-4xl font-display font-bold mb-6 text-foreground">
-                Devenez partenaire et certifiez vos étudiants
+                {tx("Devenez partenaire et certifiez vos étudiants", "Become a partner and certify your students")}
               </h2>
               <p className="text-muted-foreground mb-6">
-                Rejoignez notre réseau d'écoles partenaires et offrez à vos étudiants une plateforme 
-                unique pour valoriser leur parcours et booster leur employabilité.
+                {tx(
+                  "Rejoignez notre réseau d'écoles partenaires et offrez à vos étudiants une plateforme unique pour valoriser leur parcours et booster leur employabilité.",
+                  "Join our network of partner schools and give your students a unique platform to showcase their journey and boost their employability."
+                )}
               </p>
               <ul className="space-y-3 mb-8">
                 {[
-                  "Certification officielle des PorteCV",
-                  "Dashboard de suivi par promotion",
-                  "Statistiques d'insertion détaillées",
-                  "Connexion directe avec les recruteurs"
+                  tx("Certification officielle des PorteCV", "Official PorteCV certification"),
+                  tx("Dashboard de suivi par promotion", "Tracking dashboard by class"),
+                  tx("Statistiques d'insertion détaillées", "Detailed graduate placement statistics"),
+                  tx("Connexion directe avec les recruteurs", "Direct connection with recruiters")
                 ].map((item, index) => (
                   <motion.li 
                     key={index} 
@@ -447,9 +488,9 @@ const About = () => {
                 ))}
               </ul>
               <Link to="/ecoles-partenaires">
-                <Button size="lg" className="gap-2 bg-gradient-to-r from-emerald-500 to-teal-500 hover:from-emerald-600 hover:to-teal-600 border-0 shadow-lg shadow-emerald-500/25">
+                <Button size="lg" className="gap-2">
                   <School className="w-5 h-5" />
-                  Voir les écoles partenaires
+                  {tx("Voir les écoles partenaires", "See partner schools")}
                   <ArrowRight className="w-5 h-5" />
                 </Button>
               </Link>
@@ -469,14 +510,16 @@ const About = () => {
                   <div className="w-20 h-20 rounded-2xl bg-gradient-to-br from-emerald-500 to-teal-600 mx-auto flex items-center justify-center shadow-xl shadow-emerald-500/30">
                     <GraduationCap className="w-10 h-10 text-white" />
                   </div>
-                  <p className="text-xl font-bold text-foreground">Vous représentez une école ?</p>
+                  <p className="text-xl font-bold text-foreground">{tx("Vous représentez une école ?", "Do you represent a school?")}</p>
                   <p className="text-sm text-muted-foreground">
-                    Contactez-nous pour rejoindre notre réseau et offrir à vos étudiants 
-                    une visibilité unique auprès des recruteurs.
+                    {tx(
+                      "Contactez-nous pour rejoindre notre réseau et offrir à vos étudiants une visibilité unique auprès des recruteurs.",
+                      "Contact us to join our network and give your students unique visibility among recruiters."
+                    )}
                   </p>
                   <Link to="/devenir-partenaire">
                     <Button variant="outline" size="lg" className="border-2 border-emerald-500/30 hover:bg-emerald-500/10">
-                      Devenir partenaire
+                      {tx("Devenir partenaire", "Become a partner")}
                     </Button>
                   </Link>
                 </div>
@@ -497,19 +540,19 @@ const About = () => {
           >
             <span className="inline-flex items-center gap-2 bg-gradient-to-r from-indigo-500/10 to-purple-500/10 border border-indigo-500/20 text-indigo-600 dark:text-indigo-400 text-sm font-semibold px-4 py-1.5 rounded-full mb-4">
               <HelpCircle className="w-4 h-4" />
-              Questions fréquentes
+              {tx("Questions fréquentes", "Frequently asked questions")}
             </span>
             <h2 className="text-3xl lg:text-4xl font-display font-bold mb-4">
-              Vos questions, nos réponses
+              {tx("Vos questions, nos réponses", "Your questions, our answers")}
             </h2>
             <p className="text-muted-foreground">
-              Tout ce que vous devez savoir sur PorteCV
+              {tx("Tout ce que vous devez savoir sur PorteCV", "Everything you need to know about PorteCV")}
             </p>
           </motion.div>
 
           <div className="max-w-3xl mx-auto">
             <div className="space-y-4">
-              {faqs.map((faq, index) => (
+              {faqList.map((faq, index) => (
                 <motion.div
                   key={index}
                   className="group relative bg-card rounded-2xl p-6 border border-border/50 hover:border-primary/30 hover:shadow-lg hover:shadow-primary/5 transition-all overflow-hidden"
@@ -562,22 +605,22 @@ const About = () => {
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true }}
           >
-            Prêt à rejoindre l'aventure ?
+            {tx("Prêt à rejoindre l'aventure ?", "Ready to join the adventure?")}
           </motion.h2>
           <p className="text-white/80 text-lg mb-10 max-w-2xl mx-auto">
-            Que vous soyez étudiant, école ou entreprise, il y a une place pour vous sur PorteCV.
+            {tx("Que vous soyez étudiant, école ou entreprise, il y a une place pour vous sur PorteCV.", "Whether you are a student, a school or a company, there is a place for you on PorteCV.")}
           </p>
           <div className="flex flex-col sm:flex-row items-center justify-center gap-4">
             <Link to="/student/portecv/select">
-              <Button size="xl" className="gap-2 bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-600 hover:to-orange-600 text-white shadow-xl shadow-amber-500/25 border-0">
+              <Button size="lg" variant="gold" className="gap-2">
                 <GraduationCap className="w-5 h-5" />
-                Créer mon PorteCV
+                {tx("Créer mon PorteCV", "Create my PorteCV")}
               </Button>
             </Link>
             <Link to="/espace-recruteur">
               <Button variant="outline" size="xl" className="gap-2 border-2 border-white/30 text-white hover:bg-white/10 backdrop-blur-sm">
                 <Building2 className="w-5 h-5" />
-                Espace Recruteur
+                {tx("Espace Recruteur", "Recruiter Area")}
               </Button>
             </Link>
           </div>

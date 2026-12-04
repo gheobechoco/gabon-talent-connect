@@ -119,14 +119,14 @@ const Equipe = () => {
 
   if (primaryRole === "student") {
     return (
-      <PageShell docTitle="Équipe" narrow title="Équipe" subtitle="La gestion d'équipe est réservée aux comptes recruteur et école.">
+      <PageShell noindex docTitle="Équipe" narrow title="Équipe" subtitle="La gestion d'équipe est réservée aux comptes recruteur et école.">
         <Button asChild><Link to="/student/dashboard">Retour au tableau de bord</Link></Button>
       </PageShell>
     );
   }
 
   return (
-    <PageShell docTitle="Équipe" narrow eyebrow="Espace de travail" title={scope ? `Équipe · ${scope.name}` : "Équipe"} subtitle="Invitez vos collègues et choisissez ce que chacun peut faire.">
+    <PageShell noindex docTitle="Équipe" narrow eyebrow="Espace de travail" title={scope ? `Équipe · ${scope.name}` : "Équipe"} subtitle="Invitez vos collègues et choisissez ce que chacun peut faire.">
       {scope === undefined ? (
         <div className="flex justify-center py-16"><Loader2 className="h-6 w-6 animate-spin text-muted-foreground" /></div>
       ) : scope === null ? (

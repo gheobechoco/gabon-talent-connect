@@ -6,7 +6,7 @@ import { supabase } from "@/integrations/supabase/client";
 import Header from "@/components/layout/Header";
 import { Button } from "@/components/ui/button";
 import { useToast } from "@/hooks/use-toast";
-import { ChevronLeft, ChevronRight, Save, Rocket, AlertCircle, LogOut } from "lucide-react";
+import { ChevronLeft, ChevronRight, Save, Send, AlertCircle, LogOut } from "lucide-react";
 import { useConfetti } from "@/hooks/useConfetti";
 
 import WizardSidebar from "@/components/portecv/wizard/WizardSidebar";
@@ -413,8 +413,8 @@ const PorteCVCreate = () => {
                       Continuer <ChevronRight className="w-4 h-4" />
                     </Button>
                   ) : (
-                    <Button onClick={handlePublish} disabled={isSaving} className="bg-gradient-to-r from-primary to-accent gap-2">
-                      <Rocket className="w-4 h-4" /> Publier mon PorteCV
+                    <Button onClick={handlePublish} disabled={isSaving} className="gap-2">
+                      <Send className="w-4 h-4" /> Publier mon PorteCV
                     </Button>
                   )}
                 </div>

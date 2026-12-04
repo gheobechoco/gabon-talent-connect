@@ -122,7 +122,7 @@ const ProfileCard = ({
             </div>
           </div>
           <Link to={id ? `/portecv/${id}` : "#"}>
-            <Button size="sm" className="w-full gap-2 rounded-xl">
+            <Button size="sm" className="w-full gap-2">
               <Eye className="w-4 h-4" />
               Voir le PorteCV
             </Button>

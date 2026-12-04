@@ -1,4 +1,5 @@
 import { useState, useRef, useEffect, useCallback } from "react";
+import { Flag } from "@/components/ui/flag";
 import { Play, Pause, Square, Volume2, FileText } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import FloatingDots from "./FloatingDots";
@@ -156,7 +157,7 @@ export default function VideoAndLanguage({ languages: input, videoUrl, studentNa
                       : "border-border bg-card hover:border-accent/50"
                   }`}
                 >
-                  <div className="text-4xl mb-2">{lang.flag}</div>
+                  <Flag code={[lang.flag, lang.code, lang.name]} className="mx-auto mb-2 h-6 w-9" />
                   <div className="text-sm font-semibold text-foreground">{lang.name}</div>
                   <div className="text-xs text-muted-foreground mt-1">{lang.level}</div>
                 </button>
@@ -166,7 +167,7 @@ export default function VideoAndLanguage({ languages: input, videoUrl, studentNa
             {/* Audio Player */}
             <div className="bg-card rounded-2xl p-6 border border-border shadow-lg">
               <div className="flex items-center gap-4 mb-4">
-                <div className="text-5xl">{selectedLanguage.flag}</div>
+                <Flag code={[selectedLanguage.flag, selectedLanguage.code, selectedLanguage.name]} className="h-8 w-12" />
                 <div className="flex-1">
                   <h3 className="text-xl font-bold text-foreground">{selectedLanguage.name}</h3>
                   <p className="text-sm text-muted-foreground">{selectedLanguage.level}</p>

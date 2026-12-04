@@ -50,7 +50,7 @@ export default function AppointmentCTA({ email, whatsapp, calendlyUrl }: { email
               <Button
                 onClick={book}
                 size="lg"
-                className="bg-white text-accent hover:bg-white/90 text-lg px-8 py-6 h-auto rounded-xl shadow-lg hover:shadow-xl transition-all duration-300 hover:scale-105"
+                className="bg-white text-accent hover:bg-white/90"
               >
                 <Calendar className="w-5 h-5 mr-3" />
                 Réserver un Appel
@@ -61,9 +61,9 @@ export default function AppointmentCTA({ email, whatsapp, calendlyUrl }: { email
                 href={wa ? `https://wa.me/${wa}` : "#"}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex items-center justify-center gap-3 px-8 py-4 text-lg font-medium text-white bg-gradient-to-r from-accent/20 to-accent/5 backdrop-blur-sm border border-white/20 rounded-xl hover:from-accent/30 hover:to-accent/10 transition-all duration-300 hover:scale-105 hover:shadow-lg group"
+                className="inline-flex items-center justify-center gap-2 h-10 px-5 text-sm font-medium text-white border border-white/30 rounded-md hover:bg-white/10 transition-colors group"
               >
-                <WhatsAppIcon className="w-5 h-5 text-green-400 group-hover:text-green-300 transition-colors" />
+                <WhatsAppIcon className="w-4 h-4 text-green-400 group-hover:text-green-300 transition-colors" />
                 <span>Message WhatsApp</span>
               </a>
             </div>

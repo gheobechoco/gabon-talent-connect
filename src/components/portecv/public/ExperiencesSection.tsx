@@ -31,21 +31,21 @@ const defaultExperiences: Experience[] = [
     period: "Étés 2022-2023", location: "Libreville, Gabon", category: "Commerce et vente",
     categoryColor: "bg-blue-500", testimonialCount: 2, highlight: "+15% de pourboires",
     achievements: [{ icon: "✓", text: "Gestion de flux clients" }, { icon: "✓", text: "Service client premium" }, { icon: "✓", text: "Travail en équipe coordonné" }],
-    imageUrl: "https://images.unsplash.com/photo-1517248135467-4c7edcad34c4?w=600&h=400&fit=crop",
+    imageUrl: "https://images.unsplash.com/photo-1530785602389-07594beb8b73?w=200&h=400&fit=crop&crop=faces&q=80&auto=format",
   },
   {
     id: "2", company: "CECA Gabon Distribution", role: "Assistant Commercial",
     period: "Stage Juin-Août 2023", location: "Libreville, Gabon", category: "Logistique et distribution",
     categoryColor: "bg-green-500", testimonialCount: 1, highlight: "24% de taux de conversion",
     achievements: [{ icon: "✓", text: "Prospection téléphonique" }, { icon: "✓", text: "Gestion de portefeuille" }, { icon: "✓", text: "Préparation de devis" }],
-    imageUrl: "https://images.unsplash.com/photo-1556761175-4b46a572b786?w=600&h=400&fit=crop",
+    imageUrl: "https://images.unsplash.com/photo-1561406636-b80293969660?w=200&h=400&fit=crop&crop=faces&q=80&auto=format",
   },
   {
     id: "3", company: "Événementiel Sup de Com", role: "Responsable Logistique",
     period: "Année 2023-2024", location: "Libreville, Gabon", category: "Marketing et communication",
     categoryColor: "bg-purple-500", testimonialCount: 0, highlight: "15% d'économie sur budget",
     achievements: [{ icon: "✓", text: "Organisation d'événements" }, { icon: "✓", text: "Gestion de budget" }, { icon: "✓", text: "Négociation fournisseurs" }],
-    imageUrl: "https://images.unsplash.com/photo-1540575467063-178a50c2df87?w=600&h=400&fit=crop",
+    imageUrl: "https://images.unsplash.com/photo-1573497491765-dccce02b29df?w=200&h=400&fit=crop&crop=faces&q=80&auto=format",
   },
 ];
 
@@ -79,7 +79,7 @@ const ExperiencesSection = ({ data }: ExperiencesSectionProps) => {
               <Button
                 variant="outline"
                 size="icon"
-                className="absolute -left-4 top-1/2 -translate-y-1/2 z-10 bg-card shadow-lg hover:bg-muted rounded-full w-10 h-10"
+                className="absolute -left-4 top-1/2 -translate-y-1/2 z-10 bg-card hover:bg-muted"
                 onClick={() => setCurrentPage((p) => (p - 1 + totalPages) % totalPages)}
               >
                 <ChevronLeft className="w-5 h-5" />
@@ -87,7 +87,7 @@ const ExperiencesSection = ({ data }: ExperiencesSectionProps) => {
               <Button
                 variant="outline"
                 size="icon"
-                className="absolute -right-4 top-1/2 -translate-y-1/2 z-10 bg-card shadow-lg hover:bg-muted rounded-full w-10 h-10"
+                className="absolute -right-4 top-1/2 -translate-y-1/2 z-10 bg-card hover:bg-muted"
                 onClick={() => setCurrentPage((p) => (p + 1) % totalPages)}
               >
                 <ChevronRight className="w-5 h-5" />

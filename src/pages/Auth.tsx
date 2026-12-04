@@ -8,7 +8,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { useAuth } from "@/contexts/AuthContext";
-import { useLanguage } from "@/contexts/LanguageContext";
+import { useLanguage, useTx } from "@/contexts/LanguageContext";
 import { useToast } from "@/hooks/use-toast";
 import { useConfetti } from "@/hooks/useConfetti";
 import { ThemeToggle } from "@/components/ui/ThemeToggle";
@@ -19,18 +19,21 @@ import { supabase } from "@/integrations/supabase/client";
 import { User, Building2, GraduationCap, Mail, Lock, UserPlus, LogIn, Camera, ArrowLeft, Check, Eye, EyeOff } from "lucide-react";
 import { z } from "zod";
 
-const emailSchema = z.string().email("Email invalide");
-const passwordSchema = z.string().min(6, "Le mot de passe doit contenir au moins 6 caractères");
 
 type RoleType = "student" | "recruiter" | "school";
 
-const OrDivider = () => (
+const OrDivider = () => {
+  const tx = useTx();
+  return (
   <div className="flex items-center gap-3 text-xs text-primary-foreground/50">
-    <span className="h-px flex-1 bg-white/15" />ou<span className="h-px flex-1 bg-white/15" />
+    <span className="h-px flex-1 bg-white/15" />{tx("ou", "or")}<span className="h-px flex-1 bg-white/15" />
   </div>
-);
+  );
+};
 
-const GoogleButton = ({ onClick, label = "Continuer avec Google" }: { onClick: () => void; label?: string }) => (
+const GoogleButton = ({ onClick, label }: { onClick: () => void; label?: string }) => {
+  const tx = useTx();
+  return (
   <button
     type="button"
     onClick={onClick}
@@ -42,9 +45,10 @@ const GoogleButton = ({ onClick, label = "Continuer avec Google" }: { onClick: (
       <path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-8l-6.5 5C9.5 39.6 16.2 44 24 44z" />
       <path fill="#1976D2" d="M43.6 20.5H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C37 39.2 44 34 44 24c0-1.3-.1-2.4-.4-3.5z" />
     </svg>
-    {label}
+    {label ?? tx("Continuer avec Google", "Continue with Google")}
   </button>
-);
+  );
+};
 
 interface SchoolOption {
   id: string;
@@ -83,6 +87,7 @@ const Auth = () => {
 
   const { signIn, signUp, user, primaryRole, isLoading: authLoading } = useAuth();
   const { t } = useLanguage();
+  const tx = useTx();
   const navigate = useNavigate();
   const { toast } = useToast();
   const { fireSuccess } = useConfetti();
@@ -114,8 +119,8 @@ const Auth = () => {
     });
     if (error) {
       toast({
-        title: "Connexion Google indisponible",
-        description: "Utilisez votre e-mail et votre mot de passe, ou réessayez plus tard.",
+        title: tx("Connexion Google indisponible", "Google sign-in unavailable"),
+        description: tx("Utilisez votre e-mail et votre mot de passe, ou réessayez plus tard.", "Use your email and password, or try again later."),
         variant: "destructive",
       });
     }
@@ -138,6 +143,8 @@ const Auth = () => {
 
   const validateForm = () => {
     const newErrors: { email?: string; password?: string } = {};
+    const emailSchema = z.string().email(tx("Email invalide", "Invalid email"));
+    const passwordSchema = z.string().min(6, tx("Le mot de passe doit contenir au moins 6 caractères", "Password must be at least 6 characters long"));
     try { emailSchema.parse(email); } catch (e) {
       if (e instanceof z.ZodError) newErrors.email = e.errors[0].message;
     }
@@ -156,15 +163,15 @@ const Auth = () => {
     setIsLoading(false);
     if (error) {
       toast({
-        title: "Erreur de connexion",
+        title: tx("Erreur de connexion", "Sign-in error"),
         description: error.message === "Invalid login credentials"
-          ? "Email ou mot de passe incorrect"
+          ? tx("Email ou mot de passe incorrect", "Incorrect email or password")
           : error.message,
         variant: "destructive",
       });
     } else {
       fireSuccess();
-      toast({ title: "🎉 Connexion réussie", description: "Bienvenue sur PorteCV !" });
+      toast({ title: tx("🎉 Connexion réussie", "🎉 Signed in successfully"), description: tx("Bienvenue sur PorteCV !", "Welcome to PorteCV!") });
     }
   };
 
@@ -192,9 +199,9 @@ const Auth = () => {
     setIsLoading(false);
     if (error) {
       toast({
-        title: "Erreur d'inscription",
+        title: tx("Erreur d'inscription", "Sign-up error"),
         description: error.message === "User already registered"
-          ? "Un compte existe déjà avec cet email"
+          ? tx("Un compte existe déjà avec cet email", "An account already exists with this email")
           : error.message,
         variant: "destructive",
       });
@@ -204,15 +211,15 @@ const Auth = () => {
 
       if (selectedRole === "school") {
         // Show school selection step
-        toast({ title: "🎉 Compte créé !", description: "Sélectionnez maintenant votre établissement." });
+        toast({ title: tx("🎉 Compte créé !", "🎉 Account created!"), description: tx("Sélectionnez maintenant votre établissement.", "Now select your institution.") });
         fetchSchools();
         setShowSchoolSelection(true);
       } else {
         toast({
-          title: "🎉 Inscription réussie !",
+          title: tx("🎉 Inscription réussie !", "🎉 Sign-up successful!"),
           description: selectedRole === "student"
-            ? "Créez maintenant votre PorteCV Premium !"
-            : "Publiez votre première offre d'emploi !",
+            ? tx("Créez maintenant votre PorteCV Premium !", "Now create your PorteCV Premium!")
+            : tx("Publiez votre première offre d'emploi !", "Post your first job offer!"),
         });
       }
     }
@@ -231,13 +238,13 @@ const Auth = () => {
       if (error) throw error;
 
       fireSuccess();
-      toast({ title: "✅ École associée", description: "Vous êtes maintenant administrateur de cet établissement." });
+      toast({ title: tx("✅ École associée", "✅ School linked"), description: tx("Vous êtes maintenant administrateur de cet établissement.", "You are now an administrator of this institution.") });
       setShowSchoolSelection(false);
       sessionStorage.removeItem("portecv_after_auth");
       navigate("/bienvenue", { replace: true });
     } catch (error) {
       console.error("Error linking school:", error);
-      toast({ title: "Erreur", description: "Impossible d'associer l'école", variant: "destructive" });
+      toast({ title: tx("Erreur", "Error"), description: tx("Impossible d'associer l'école", "Unable to link the school"), variant: "destructive" });
     } finally {
       setIsLinkingSchool(false);
     }
@@ -292,10 +299,11 @@ const Auth = () => {
                   <GraduationCap className="w-8 h-8 text-primary-foreground" />
                 </motion.div>
                 <CardTitle className="text-2xl font-display text-primary-foreground">
-                  Sélectionnez votre école
+                  {tx("Sélectionnez votre école", "Select your school")}
                 </CardTitle>
                 <CardDescription className="text-primary-foreground/60">
-                  Associez votre compte à l'établissement que vous administrez
+                  {tx("Associez votre compte à l'établissement que vous administrez", "Link your account to the institution you manage")}
+'établissement que vous administrez
                 </CardDescription>
               </CardHeader>
 
@@ -303,7 +311,7 @@ const Auth = () => {
                 {/* Search */}
                 <div className="relative">
                   <Input
-                    placeholder="Rechercher une école..."
+                    placeholder={tx("Rechercher une école...", "Search for a school...")}
                     value={schoolSearchQuery}
                     onChange={(e) => setSchoolSearchQuery(e.target.value)}
                     className="bg-white/10 border-white/20 text-primary-foreground placeholder:text-primary-foreground/30 rounded-xl"
@@ -313,9 +321,9 @@ const Auth = () => {
                 {/* School list */}
                 <div className="max-h-64 overflow-y-auto space-y-2 pr-1">
                   {isLoadingSchools ? (
-                    <div className="text-center py-8 text-primary-foreground/50">Chargement des écoles...</div>
+                    <div className="text-center py-8 text-primary-foreground/50">{tx("Chargement des écoles...", "Loading schools...")}</div>
                   ) : filteredSchools.length === 0 ? (
-                    <div className="text-center py-8 text-primary-foreground/50">Aucune école trouvée</div>
+                    <div className="text-center py-8 text-primary-foreground/50">{tx("Aucune école trouvée", "No school found")}</div>
                   ) : (
                     filteredSchools.map((school) => (
                       <motion.button
@@ -354,9 +362,9 @@ const Auth = () => {
                 <Button
                   onClick={handleLinkSchool}
                   disabled={!selectedSchoolId || isLinkingSchool}
-                  className="w-full bg-white/20 hover:bg-white/30 text-primary-foreground border border-white/20 backdrop-blur-sm shadow-lg rounded-xl h-12 text-base font-semibold"
+                  className="w-full bg-white/20 hover:bg-white/30 text-primary-foreground border border-white/20 backdrop-blur-sm"
                 >
-                  {isLinkingSchool ? "Association en cours..." : "Confirmer et accéder à l'espace école"}
+                  {isLinkingSchool ? tx("Association en cours...", "Linking...") : tx("Accéder à l'espace école", "Go to school space")}
                 </Button>
               </CardContent>
             </Card>
@@ -471,6 +479,7 @@ const Auth = () => {
                         {/* AJOUT: Bouton pour afficher/masquer le mot de passe */}
                         <button
                           type="button"
+                          aria-label={showLoginPassword ? tx("Masquer le mot de passe", "Hide password") : tx("Afficher le mot de passe", "Show password")}
                           onClick={() => setShowLoginPassword(!showLoginPassword)}
                           className="absolute right-3 top-1/2 -translate-y-1/2 text-primary-foreground/40 hover:text-primary-foreground/60 transition-colors"
                         >
@@ -484,11 +493,11 @@ const Auth = () => {
                       {errors.password && <p className="text-sm text-red-300">{errors.password}</p>}
                       <div className="text-right">
                         <Link to="/mot-de-passe-oublie" className="text-xs text-primary-foreground/70 underline-offset-4 hover:text-primary-foreground hover:underline">
-                          Mot de passe oublié ?
+                          {tx("Mot de passe oublié ?", "Forgot password?")}
                         </Link>
                       </div>
                     </div>
-                    <Button type="submit" className="w-full bg-white/20 hover:bg-white/30 text-primary-foreground border border-white/20 backdrop-blur-sm shadow-lg transition-all rounded-xl h-12 text-base font-semibold" disabled={isLoading}>
+                    <Button type="submit" className="w-full bg-white/20 hover:bg-white/30 text-primary-foreground border border-white/20 backdrop-blur-sm" disabled={isLoading}>
                       {isLoading ? t("auth.login.loading") : t("auth.login.button")}
                     </Button>
                     <OrDivider />
@@ -516,7 +525,7 @@ const Auth = () => {
                         <Label htmlFor="firstName" className="text-primary-foreground/80">{t("auth.firstname")}</Label>
                         <Input 
                           id="firstName" 
-                          placeholder="Jean" 
+                          placeholder={tx("Jean", "John")} 
                           value={firstName} 
                           onChange={(e) => setFirstName(e.target.value)}
                           className="bg-white/10 backdrop-blur-sm border-white/20 text-primary-foreground placeholder:text-primary-foreground/30 focus:border-white/40 focus:bg-white/15 transition-all rounded-xl" 
@@ -526,7 +535,7 @@ const Auth = () => {
                         <Label htmlFor="lastName" className="text-primary-foreground/80">{t("auth.lastname")}</Label>
                         <Input 
                           id="lastName" 
-                          placeholder="Dupont" 
+                          placeholder={tx("Dupont", "Smith")} 
                           value={lastName} 
                           onChange={(e) => setLastName(e.target.value)}
                           className="bg-white/10 backdrop-blur-sm border-white/20 text-primary-foreground placeholder:text-primary-foreground/30 focus:border-white/40 focus:bg-white/15 transition-all rounded-xl" 
@@ -534,13 +543,13 @@ const Auth = () => {
                       </div>
                     </div>
                     <div className="space-y-2">
-                      <Label htmlFor="signup-email" className="text-primary-foreground/80">Email</Label>
+                      <Label htmlFor="signup-email" className="text-primary-foreground/80">{tx("Email", "Email")}</Label>
                       <div className="relative">
                         <Mail className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-primary-foreground/40" />
                         <Input 
                           id="signup-email" 
                           type="email" 
-                          placeholder="votre@email.com" 
+                          placeholder={tx("votre@email.com", "your@email.com")} 
                           value={email} 
                           onChange={(e) => setEmail(e.target.value)}
                           className="pl-10 bg-white/10 backdrop-blur-sm border-white/20 text-primary-foreground placeholder:text-primary-foreground/30 focus:border-white/40 focus:bg-white/15 transition-all rounded-xl" 
@@ -549,7 +558,7 @@ const Auth = () => {
                       {errors.email && <p className="text-sm text-red-300">{errors.email}</p>}
                     </div>
                     <div className="space-y-2">
-                      <Label htmlFor="signup-password" className="text-primary-foreground/80">Mot de passe</Label>
+                      <Label htmlFor="signup-password" className="text-primary-foreground/80">{tx("Mot de passe", "Password")}</Label>
                       <div className="relative">
                         <Lock className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-primary-foreground/40" />
                         <Input 
@@ -563,6 +572,7 @@ const Auth = () => {
                         {/* AJOUT: Bouton pour afficher/masquer le mot de passe */}
                         <button
                           type="button"
+                          aria-label={showSignupPassword ? tx("Masquer le mot de passe", "Hide password") : tx("Afficher le mot de passe", "Show password")}
                           onClick={() => setShowSignupPassword(!showSignupPassword)}
                           className="absolute right-3 top-1/2 -translate-y-1/2 text-primary-foreground/40 hover:text-primary-foreground/60 transition-colors"
                         >
@@ -602,17 +612,17 @@ const Auth = () => {
                         ))}
                       </RadioGroup>
                     </div>
-                    <Button type="submit" className="w-full bg-white/20 hover:bg-white/30 text-primary-foreground border border-white/20 backdrop-blur-sm shadow-lg transition-all rounded-xl h-12 text-base font-semibold" disabled={isLoading}>
+                    <Button type="submit" className="w-full bg-white/20 hover:bg-white/30 text-primary-foreground border border-white/20 backdrop-blur-sm" disabled={isLoading}>
                       {isLoading ? t("auth.signup.loading") : t("auth.signup.button")}
                     </Button>
                     {selectedRole === "student" && (
                       <>
                         <OrDivider />
-                        <GoogleButton onClick={() => { sessionStorage.setItem("portecv_after_auth", "/bienvenue"); handleGoogle(); }} label="S'inscrire avec Google" />
+                        <GoogleButton onClick={() => { sessionStorage.setItem("portecv_after_auth", "/bienvenue"); sessionStorage.setItem("portecv_oauth_role", selectedRole); handleGoogle(); }} label={tx("S'inscrire avec Google", "Sign up with Google")} />
                       </>
                     )}
                     <p className="text-center text-xs text-primary-foreground/60">
-                      En créant un compte, vous acceptez les <Link to="/cgu" className="underline">CGU</Link> et la <Link to="/privacy" className="underline">politique de confidentialité</Link>.
+                      {tx("En créant un compte, vous acceptez les", "By creating an account, you agree to the")} <Link to="/cgu" className="underline">{tx("CGU", "Terms of Use")}</Link> {tx("et la", "and the")} <Link to="/privacy" className="underline">{tx("politique de confidentialité", "Privacy Policy")}</Link>.
                     </p>
                   </form>
                 </TabsContent>

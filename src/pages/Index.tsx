@@ -1,5 +1,6 @@
 import { Link } from "react-router-dom";
 import { QRCodeSVG } from "qrcode.react";
+import { SITE_URL } from "@/lib/seo";
 import { motion, useScroll, useTransform } from "framer-motion";
 import { useTheme } from "next-themes";
 import Header from "@/components/layout/Header";
@@ -24,10 +25,8 @@ import {
   FileCheck,
   Handshake,
   QrCode,
-  Sparkles,
   Star,
   Eye,
-  Trophy,
   Briefcase,
 } from "lucide-react";
 
@@ -195,7 +194,7 @@ const Index = () => {
               animate={{ opacity: 1, scale: 1 }}
               transition={{ delay: 0.2, duration: 0.5 }}
             >
-              <Sparkles className="w-4 h-4 text-accent" />
+              <Briefcase className="w-4 h-4 text-accent" />
               <span className="text-sm font-medium text-primary-foreground">
                 {t("hero.badge")}
               </span>
@@ -292,7 +291,7 @@ const Index = () => {
             <Link to="/entreprises">
               <Button
                 size="lg"
-                className="gap-2 px-8 py-3 rounded-full bg-primary text-white font-semibold shadow-md hover:bg-primary/90 transition-all duration-300"
+                className="gap-2"
               >
                 {t("companies.cta")}
                 <ArrowRight className="w-4 h-4" />
@@ -470,7 +469,7 @@ const Index = () => {
               <div className="aspect-square max-w-md mx-auto bg-gradient-to-br from-primary/5 to-accent/5 rounded-3xl p-8 flex items-center justify-center">
                 <div className="w-72 bg-card rounded-2xl shadow-lg flex flex-col items-center justify-center p-6 border border-border">
                   <QRCodeSVG
-                    value={`${window.location.origin}/portecv/geoff-mouelet`}
+                    value={`${SITE_URL}/portecv/geoff-mouelet`}
                     size={160}
                     bgColor="transparent"
                     fgColor={qrCodeColor}

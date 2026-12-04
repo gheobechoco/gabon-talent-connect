@@ -18,7 +18,7 @@ const CabinetSection = () => {
       <div 
         className="absolute inset-0 bg-cover bg-center opacity-10" 
         style={{ 
-          backgroundImage: `url('https://images.unsplash.com/photo-1521737604893-d14cc237f11d?q=80&w=2084')` 
+          backgroundImage: `url('https://images.unsplash.com/photo-1530785602389-07594beb8b73?w=1600&q=80&auto=format')` 
         }}
       />
       

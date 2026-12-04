@@ -5,12 +5,12 @@ import { ChevronLeft, ChevronRight, ArrowRight, MapPin, Calendar, Eye } from "lu
 import PixelCard from "@/components/ui/PixelCard";
 
 const talents = [
-  { id: "marie-ndong", nom: "Marie Ndong", diplome: "Master 2 Management...", niveau: "Bac+5", localisation: "Libreville", disponibilite: "Immédiat", domaines: ["Management stratégique", "Audit Interne"], score: 92, photo: "https://images.unsplash.com/photo-1580489944761-15a19d654956?w=200" },
-  { id: "jean-pierre-mba", nom: "Jean-Pierre Mba", diplome: "Master 1 Ingénierie...", niveau: "Bac+4", localisation: "Port-Gentil", disponibilite: "Juin 2025", domaines: ["Ingénierie Systèmes", "Cyber-sécurité"], score: 85, photo: "https://images.unsplash.com/photo-1500648767791-00dcc994a43e?w=200" },
-  { id: "christelle-onao", nom: "Christelle Onao", diplome: "Licence 3 Droit & RH", niveau: "Bac+3", localisation: "Franceville", disponibilite: "Immédiat", domaines: ["Droit & Fiscalité", "Ressources Humaines"], score: 78, photo: "https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=200" },
-  { id: "alain-akoure", nom: "Alain Akouré", diplome: "Licence 2 Gestion &...", niveau: "Bac+2", localisation: "Libreville", disponibilite: "Stage", domaines: ["Communication", "Gestion de projet"], score: 80, photo: "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=200" },
-  { id: "sarah-ntoul", nom: "Sarah Ntoul", diplome: "Licence 1 Généraliste", niveau: "Bac+1", localisation: "Oyem", disponibilite: "Alternance", domaines: ["Excel", "Anglais", "Négociation"], score: 74, photo: "https://images.unsplash.com/photo-1573497019940-1c28c88b4f3e?w=200" },
-  { id: "sergent-lazare", nom: "Sergent Lazare", diplome: "Licence Génie Civil", niveau: "Bac+3", localisation: "Libreville", disponibilite: "Stage", domaines: ["AutoCAD", "BIM", "Métré"], score: 98, photo: "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=200" },
+  { id: "marie-ndong", nom: "Marie Ndong", diplome: "Master 2 Management...", niveau: "Bac+5", localisation: "Libreville", disponibilite: "Immédiat", domaines: ["Management stratégique", "Audit Interne"], score: 92, photo: "https://images.unsplash.com/photo-1530785602389-07594beb8b73?w=200&h=200&fit=crop&crop=faces&q=80&auto=format" },
+  { id: "jean-pierre-mba", nom: "Jean-Pierre Mba", diplome: "Master 1 Ingénierie...", niveau: "Bac+4", localisation: "Port-Gentil", disponibilite: "Juin 2025", domaines: ["Ingénierie Systèmes", "Cyber-sécurité"], score: 85, photo: "https://images.unsplash.com/photo-1605980776566-0486c3ac7617?w=200&h=200&fit=crop&crop=faces&q=80&auto=format" },
+  { id: "christelle-onao", nom: "Christelle Onao", diplome: "Licence 3 Droit & RH", niveau: "Bac+3", localisation: "Franceville", disponibilite: "Immédiat", domaines: ["Droit & Fiscalité", "Ressources Humaines"], score: 78, photo: "https://images.unsplash.com/photo-1561406636-b80293969660?w=200&h=200&fit=crop&crop=faces&q=80&auto=format" },
+  { id: "alain-akoure", nom: "Alain Akouré", diplome: "Licence 2 Gestion &...", niveau: "Bac+2", localisation: "Libreville", disponibilite: "Stage", domaines: ["Communication", "Gestion de projet"], score: 80, photo: "https://images.unsplash.com/photo-1595211877493-41a4e5f236b3?w=200&h=200&fit=crop&crop=faces&q=80&auto=format" },
+  { id: "sarah-ntoul", nom: "Sarah Ntoul", diplome: "Licence 1 Généraliste", niveau: "Bac+1", localisation: "Oyem", disponibilite: "Alternance", domaines: ["Excel", "Anglais", "Négociation"], score: 74, photo: "https://images.unsplash.com/photo-1573497491765-dccce02b29df?w=200&h=200&fit=crop&crop=faces&q=80&auto=format" },
+  { id: "sergent-lazare", nom: "Sergent Lazare", diplome: "Licence Génie Civil", niveau: "Bac+3", localisation: "Libreville", disponibilite: "Stage", domaines: ["AutoCAD", "BIM", "Métré"], score: 98, photo: "https://images.unsplash.com/photo-1610903866883-c280999dcc0e?w=200&h=200&fit=crop&crop=faces&q=80&auto=format" },
 ];
 
 const getScoreColor = (s: number) => {
@@ -170,7 +170,7 @@ const TalentCarousel = () => {
           transition={{ delay: 0.3 }}
         >
           <Link to="/cvtheque/25-meilleurs">
-            <button className="inline-flex items-center gap-2 bg-foreground text-background px-6 py-3 rounded-full font-medium hover:bg-foreground/90 transition-colors">
+            <button className="inline-flex h-10 items-center gap-2 rounded-md bg-foreground px-4 text-sm font-medium text-background hover:bg-foreground/90 transition-colors">
               Voir les 25 profils <ArrowRight className="w-4 h-4" />
             </button>
           </Link>

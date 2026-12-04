@@ -1,1 +1,5 @@
 project_id = "jcqcfclbrqcgsspphiov"
+
+# Appelée par les opérateurs Mobile Money (callback) : l'authentification est faite dans la fonction
+[functions.mobile-money]
+verify_jwt = false

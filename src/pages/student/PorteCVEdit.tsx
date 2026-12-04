@@ -1,5 +1,5 @@
 // src/pages/PorteCVEdit.tsx
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef, type ComponentProps } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import { motion, AnimatePresence } from "framer-motion";
 import { useAuth } from "@/contexts/AuthContext";
@@ -12,7 +12,7 @@ import { Badge } from "@/components/ui/badge";
 import { Progress } from "@/components/ui/progress";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { useToast } from "@/hooks/use-toast";
-import { Save, Rocket, Sparkles, ChevronLeft, ChevronRight, ArrowLeft, AlertTriangle } from "lucide-react";
+import { Save, Send, ChevronLeft, ChevronRight, ArrowLeft, AlertTriangle } from "lucide-react";
 
 import { PortfolioData, PreviewData, DEFAULT_PORTFOLIO } from "@/types/portfolio";
 import WizardSidebar from "@/components/portecv/wizard/WizardSidebar";
@@ -25,6 +25,10 @@ import Step3SkillsManagement from "@/components/portecv/wizard/steps/Step3Skills
 import Step4ExperiencesPro from "@/components/portecv/wizard/steps/Step4ExperiencesPro";
 import Step5AcademicVault from "@/components/portecv/wizard/steps/Step5AcademicVault";
 import Step6ContactFooter from "@/components/portecv/wizard/steps/Step6ContactFooter";
+import { db, isMissingSchema } from "@/lib/db";
+import { persistMedia, MediaUploadError } from "@/lib/portecvContent";
+
+type SkillDomainList = NonNullable<ComponentProps<typeof Step3SkillsManagement>["data"]["professionalDomains"]>;
 
 const steps = [
   { id: 1, title: "En-tête Premium", icon: "✨", description: "Identité & Photo" },
@@ -50,6 +54,8 @@ const PorteCVEdit = () => {
   const [loading, setLoading] = useState(true);
   const [portecvType, setPortecvType] = useState<"medium" | "premium">("medium");
   const [formData, setFormData] = useState<PortfolioData>(DEFAULT_PORTFOLIO);
+  const [professionalDomains, setProfessionalDomains] = useState<SkillDomainList>([]);
+  const mediaCache = useRef(new Map<unknown, string>());
 
   useEffect(() => {
     if (!authLoading && !user) {
@@ -107,18 +113,32 @@ const PorteCVEdit = () => {
 
       setPortecvId(portecv.id);
       setStudentId(portecv.student_id);
-      // type column does not exist in DB; fall back to localStorage
-      let storedType: "medium" | "premium" = "medium";
-      try {
-        const raw = localStorage.getItem("portecv_form_data");
-        if (raw) {
-          const parsed = JSON.parse(raw);
-          if (parsed?.portecvType === "premium" || parsed?.portecvType === "medium") {
-            storedType = parsed.portecvType;
-          }
+      // Contenu complet enregistré en base (colonne content) ; à défaut, ancienne copie locale
+      const saved = (portecv as { content?: (Partial<PortfolioData> & { portecvType?: string; professionalDomains?: SkillDomainList }) | null }).content;
+      let storedType: "medium" | "premium" =
+        saved?.portecvType === "premium" || (portecv as { type?: string }).type === "premium" ? "premium" : "medium";
+      if (!saved) {
+        try {
+          const raw = localStorage.getItem("portecv_form_data");
+          const parsed = raw ? JSON.parse(raw) : null;
+          if (parsed?.portecvType === "premium" || parsed?.portecvType === "medium") storedType = parsed.portecvType;
+        } catch {
+          /* copie locale illisible : on garde le type par défaut */
         }
-      } catch {}
+      }
+      // Un PorteCV Medium se modifie dans son propre assistant, qui recharge tout son contenu
+      if (saved?.portecvType === "medium") {
+        navigate("/student/portecv/create-medium", { replace: true });
+        return;
+      }
       setPortecvType(storedType);
+      if (saved) {
+        const { portecvType: _t, professionalDomains: domains, ...rest } = saved;
+        setFormData((prev) => ({ ...prev, ...rest }));
+        if (Array.isArray(domains)) setProfessionalDomains(domains);
+        setCompletedSteps([1, 2, 3, 4, 5, 6].filter((s) => s !== 6 || !!rest.appointment));
+        return;
+      }
 
       setFormData((prev) => ({
         ...prev,
@@ -280,6 +300,16 @@ const PorteCVEdit = () => {
         })
         .eq("id", portecvId);
 
+      // Contenu complet (domaines, médias, rendez-vous…) : les médias locaux sont téléversés dans Storage
+      try {
+        const content = await persistMedia({ ...formData, professionalDomains, portecvType }, user!.id, mediaCache.current);
+        const { error: contentError } = await db.from("portecv").update({ content, type: portecvType }).eq("id", portecvId);
+        if (contentError && !isMissingSchema(contentError)) throw contentError;
+      } catch (e) {
+        if (e instanceof MediaUploadError) toast({ title: "Média non enregistré", description: e.message, variant: "destructive" });
+        else throw e;
+      }
+
       await supabase.from("portecv_languages").delete().eq("portecv_id", portecvId);
       if (formData.languages.length > 0) {
         await supabase.from("portecv_languages").insert(
@@ -386,8 +416,8 @@ const PorteCVEdit = () => {
       case 3:
         return (
           <Step3SkillsManagement
-            data={{ digitalSkills: formData.digitalSkills, professionalDomains: [] }}
-            onChange={updateField}
+            data={{ digitalSkills: formData.digitalSkills, professionalDomains: professionalDomains.length ? professionalDomains : undefined }}
+            onChange={(field, value) => (field === "professionalDomains" ? setProfessionalDomains(value as SkillDomainList) : updateField(field, value))}
           />
         );
       case 4:
@@ -518,8 +548,7 @@ const PorteCVEdit = () => {
           <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-6">
             <div>
               <h1 className="text-3xl font-display font-bold flex items-center gap-2">
-                Modifier mon PorteCV {portecvType === "premium" ? "Premium" : "Medium"}{" "}
-                {portecvType === "premium" && <Sparkles className="w-6 h-6 text-accent" />}
+                Modifier mon PorteCV {portecvType === "premium" ? "Premium" : "Medium"}
               </h1>
               <p className="text-muted-foreground">Mettez à jour votre profil en 6 étapes</p>
             </div>
@@ -603,9 +632,9 @@ const PorteCVEdit = () => {
                     <Button
                       onClick={handlePublish}
                       disabled={isPublishing}
-                      className="gap-2 bg-gradient-to-r from-primary to-accent"
+                      className="gap-2"
                     >
-                      <Rocket className="w-4 h-4" />
+                      <Send className="w-4 h-4" />
                       {isPublishing ? "Publication..." : "Publier les modifications"}
                     </Button>
                   ) : (

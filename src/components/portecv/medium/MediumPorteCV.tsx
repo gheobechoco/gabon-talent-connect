@@ -8,11 +8,8 @@
  * Les deux rendus sont donc strictement identiques.
  */
 import { useEffect, useRef, useState } from "react";
-import {
-  Briefcase, Calendar, CheckCircle, ChevronLeft, ChevronRight, Clock, Download, ExternalLink,
-  FileText, Filter, GraduationCap, Linkedin, Mail, MapPin, Monitor, Moon, MessageSquare, Phone,
-  Play, Scale, Share2, ShoppingCart, Sparkles, Sun, TrendingUp, Truck, User, Users, Volume2, Award,
-} from "lucide-react";
+import { Flag } from "@/components/ui/flag";
+import { Award, Briefcase, Calendar, CheckCircle, ChevronLeft, ChevronRight, Clock, Download, ExternalLink, FileText, Filter, GraduationCap, Linkedin, Mail, MapPin, MessageSquare, Monitor, Moon, Phone, Play, Scale, Share2, ShoppingCart, Sun, TrendingUp, Truck, User, Users, Volume2 } from "lucide-react";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { MediumData, MediumDomain, niveauFromScore } from "./types";
 
@@ -31,7 +28,7 @@ const domainStyle = (name: string) => {
   if (n.includes("marketing") || n.includes("communication")) return { Icon: MessageSquare, gradient: "from-pink-500 to-rose-500" };
   if (n.includes("informatique") || n.includes("numérique") || n.includes("numerique")) return { Icon: Monitor, gradient: "from-teal-400 to-cyan-500" };
   if (n.includes("droit") || n.includes("gestion")) return { Icon: Scale, gradient: "from-slate-500 to-slate-600" };
-  return { Icon: Sparkles, gradient: "from-indigo-400 to-violet-500" };
+  return { Icon: Briefcase, gradient: "from-indigo-400 to-violet-500" };
 };
 
 const documentStyle = (badge: string) => {
@@ -286,7 +283,7 @@ const MediumPorteCV = ({ data, embedded = false, forceDark }: Props) => {
                           lang === l ? "border-destructive bg-destructive/5" : "border-border bg-card hover:border-muted-foreground/30"
                         }`}
                       >
-                        <div className="text-2xl font-bold text-foreground">{l.code}</div>
+                        <div className="flex items-center justify-center gap-2 text-2xl font-bold text-foreground"><Flag code={[l.code, l.name]} className="h-4 w-6" />{l.code}</div>
                         <div className="text-sm font-medium text-foreground">{l.name}</div>
                         <div className="text-xs text-muted-foreground">{l.level}</div>
                       </button>
@@ -295,7 +292,7 @@ const MediumPorteCV = ({ data, embedded = false, forceDark }: Props) => {
                   {lang && (
                     <div className="bg-card rounded-2xl border border-border p-5 space-y-4">
                       <div className="flex items-center gap-3">
-                        <span className="text-3xl font-bold text-foreground">{lang.code}</span>
+                        <span className="flex items-center gap-2 text-3xl font-bold text-foreground"><Flag code={[lang.code, lang.name]} className="h-5 w-[30px]" />{lang.code}</span>
                         <div>
                           <div className="font-semibold text-foreground">{lang.name}</div>
                           <div className="text-sm text-muted-foreground">{lang.level}</div>
@@ -524,7 +521,7 @@ const MediumPorteCV = ({ data, embedded = false, forceDark }: Props) => {
                           </div>
                           <div className="flex items-center gap-3 mt-auto">
                             <a href={doc.downloadUrl || undefined} download={doc.downloadUrl ? doc.title : undefined}
-                              className="flex-1 flex items-center justify-center gap-2 bg-destructive text-destructive-foreground font-semibold py-3 rounded-xl hover:bg-destructive/90 transition-colors text-sm">
+                              className="flex-1 flex items-center justify-center gap-2 bg-destructive text-destructive-foreground font-medium h-9 rounded-md hover:bg-destructive/90 transition-colors text-sm">
                               <Download className="w-4 h-4" />Télécharger
                             </a>
                             <a href={doc.downloadUrl || undefined} target="_blank" rel="noopener noreferrer" aria-label="Ouvrir le document"
@@ -566,13 +563,13 @@ const MediumPorteCV = ({ data, embedded = false, forceDark }: Props) => {
                 <div className="bg-white/10 backdrop-blur-xl border border-white/20 rounded-3xl p-6 sm:p-10 shadow-2xl">
                   <div className="flex flex-col sm:flex-row gap-5 justify-center">
                     <a href={bookHref} target={contact.calendlyUrl ? "_blank" : undefined} rel="noopener noreferrer"
-                      className="flex items-center justify-center gap-3 bg-white text-rose-500 px-8 py-4 rounded-full font-semibold hover:bg-white/90 transition-all duration-200 shadow-lg text-base">
-                      <Calendar className="w-5 h-5" />Réserver un Appel
+                      className="flex items-center justify-center gap-2 bg-white text-rose-500 h-10 px-5 rounded-md text-sm font-medium hover:bg-white/90 transition-colors">
+                      <Calendar className="w-4 h-4" />Réserver un appel
                     </a>
                     {whatsappHref && (
                       <a href={whatsappHref} target="_blank" rel="noopener noreferrer"
-                        className="flex items-center justify-center gap-3 bg-white/90 text-emerald-600 px-8 py-4 rounded-full font-semibold hover:bg-white transition-all duration-200 shadow-lg text-base">
-                        <WhatsAppIcon className="w-5 h-5" />Message WhatsApp
+                        className="flex items-center justify-center gap-2 bg-white/90 text-emerald-600 h-10 px-5 rounded-md text-sm font-medium hover:bg-white transition-colors">
+                        <WhatsAppIcon className="w-4 h-4" />Message WhatsApp
                       </a>
                     )}
                   </div>

@@ -1,7 +1,7 @@
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
-import { CheckCircle2, Download, Eye, Share2, Rocket, AlertCircle } from "lucide-react";
+import { CheckCircle2, Download, Eye, Share2, Send, AlertCircle } from "lucide-react";
 
 interface PreviewExportStepProps {
   data: {
@@ -138,7 +138,7 @@ const PreviewExportStep = ({ data }: PreviewExportStepProps) => {
       {/* Publish Info */}
       <Card className="p-4 bg-green-50 border-green-200 text-green-800">
         <div className="flex items-start gap-3">
-          <Rocket className="w-5 h-5 mt-0.5" />
+          <Send className="w-5 h-5 mt-0.5" />
           <div>
             <p className="font-medium">Prêt à publier ?</p>
             <p className="text-sm opacity-80">

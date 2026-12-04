@@ -14,21 +14,7 @@ import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { supabase } from "@/integrations/supabase/client";
 import { useToast } from "@/hooks/use-toast";
-import {
-  Briefcase,
-  MapPin,
-  ChevronLeft,
-  ChevronRight,
-  Send,
-  X,
-  Plus,
-  Info,
-  Check,
-  Users,
-  Eye,
-  Crown,
-  UserCheck,
-} from "lucide-react";
+import { Briefcase, Check, ChevronLeft, ChevronRight, Eye, Headset, Info, MapPin, Plus, Send, TrendingUp, UserCheck, Users, X } from "lucide-react";
 
 const steps = [
   { id: 1, label: "INFORMATIONS", icon: Info },
@@ -404,8 +390,8 @@ const PostJob = () => {
                   <div className="space-y-3">
                     {[
                       { id: "standard", label: "Standard", desc: "Publication basique", price: "Gratuit", icon: Eye },
-                      { id: "premium", label: "Premium", desc: "Top des recherches & réseaux", price: "15 000 FCFA", icon: Crown },
-                      { id: "vip", label: "VIP", desc: "Accompagnement personnalisé", price: "35 000 FCFA", icon: Crown },
+                      { id: "premium", label: "Premium", desc: "Top des recherches & réseaux", price: "15 000 FCFA", icon: TrendingUp },
+                      { id: "vip", label: "VIP", desc: "Accompagnement personnalisé", price: "35 000 FCFA", icon: Headset },
                     ].map((opt) => (
                       <button
                         key={opt.id}
@@ -445,7 +431,7 @@ const PostJob = () => {
               Continuer <ChevronRight className="w-4 h-4" />
             </Button>
           ) : (
-            <Button onClick={handlePublish} disabled={isSubmitting} className="bg-accent hover:bg-accent/90 text-accent-foreground rounded-xl px-8 gap-2 font-semibold">
+            <Button onClick={handlePublish} disabled={isSubmitting} className="bg-accent hover:bg-accent/90 text-accent-foreground gap-2">
               <Send className="w-4 h-4" /> Publier l'Annonce
             </Button>
           )}

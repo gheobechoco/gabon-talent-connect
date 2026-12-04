@@ -10,6 +10,11 @@ import { useAuth } from "@/contexts/AuthContext";
 import { useFavorites } from "@/hooks/useFavorites";
 import { supabase } from "@/integrations/supabase/client";
 import { mockJobs, type MockJob } from "@/data/mockJobs";
+import { db } from "@/lib/db";
+import { useTx } from "@/contexts/LanguageContext";
+import { formatSalary, timeAgo, whatsappShareUrl } from "@/lib/jobs";
+import { SITE_URL } from "@/lib/seo";
+import { BadgeCheck, MessageCircle } from "lucide-react";
 
 import { 
   ArrowLeft, 
@@ -60,6 +65,8 @@ const JobDetail = () => {
   const [loading, setLoading] = useState(true);
   const [isRecruiterOwner, setIsRecruiterOwner] = useState(false);
   const [matchScore, setMatchScore] = useState<number | null>(null);
+  const [pubStats, setPubStats] = useState<{ applicants: number; last_activity_at: string | null; company_verified: boolean } | null>(null);
+  const tx = useTx();
 
   // Charger l'offre
   useEffect(() => {
@@ -89,8 +96,9 @@ const JobDetail = () => {
 
         if (error) throw error;
         setJob(data);
-        // Score simulé (à remplacer plus tard par un vrai calcul)
-        setMatchScore(Math.floor(Math.random() * 20) + 70);
+        // Statistiques publiques réelles (pas de score inventé)
+        const { data: st } = await db.rpc("job_public_stats", { _job_ids: [jobId] });
+        setPubStats((st as { applicants: number; last_activity_at: string | null; company_verified: boolean }[] | null)?.[0] ?? null);
       } catch (error) {
         console.error("Erreur chargement offre:", error);
         toast({
@@ -245,19 +253,13 @@ const JobDetail = () => {
   const contractType = isMock ? (job as MockJob).contract_type : (job as DbJob).contract_type || "Non spécifié";
   const salary = isMock 
     ? (job as MockJob).salary 
-    : (job as DbJob).salary_min && (job as DbJob).salary_max 
-      ? `${(job as DbJob).salary_min} - ${(job as DbJob).salary_max} FCFA` 
-      : "Non spécifié";
+    : formatSalary((job as DbJob).salary_min, (job as DbJob).salary_max, (job as DbJob & { salary_period?: string }).salary_period, tx) ?? tx("Salaire non communiqué", "Salary not disclosed");
   const skills = isMock ? (job as MockJob).skills : (job as DbJob).skills_required || [];
   const description = isMock ? (job as MockJob).description : (job as DbJob).description || "";
   const missions = isMock ? (job as MockJob).missions : [];
   const profile = isMock ? (job as MockJob).profile : [];
   const benefits = isMock ? (job as MockJob).benefits : [];
 
-  // Statistiques par défaut (pour les offres DB)
-  const stats = isMock 
-    ? { talents: 142, candidatures: 15, vues: "2.4k" } 
-    : { talents: 0, candidatures: 0, vues: "0" };
 
   return (
     <div className="min-h-screen bg-background flex flex-col">
@@ -325,22 +327,35 @@ const JobDetail = () => {
           </div>
 
           {/* Stats bar */}
-          <Card className="mt-6 bg-primary text-primary-foreground rounded-xl p-4 shadow-md">
-            <div className="grid grid-cols-3 divide-x divide-primary-foreground/30 text-center">
-              <div>
-                <p className="text-xl font-bold">{stats.talents}</p>
-                <p className="text-[10px] uppercase tracking-wider opacity-80">Talents notifiés</p>
+          {!isMock && pubStats && (
+            <Card className="mt-6 rounded-xl p-4">
+              <div className="grid grid-cols-3 divide-x text-center">
+                <div>
+                  <p className="text-lg font-semibold tabular-nums">{pubStats.applicants}</p>
+                  <p className="text-xs text-muted-foreground">{tx("Candidatures", "Applications")}</p>
+                </div>
+                <div>
+                  <p className="text-lg font-semibold">{pubStats.last_activity_at ? timeAgo(pubStats.last_activity_at, tx) : "—"}</p>
+                  <p className="text-xs text-muted-foreground">{tx("Activité du recruteur", "Recruiter activity")}</p>
+                </div>
+                <div>
+                  <p className={`flex items-center justify-center gap-1 text-lg font-semibold ${pubStats.company_verified ? "text-emerald-700 dark:text-emerald-400" : "text-muted-foreground"}`}>
+                    <BadgeCheck className="h-5 w-5" />{pubStats.company_verified ? tx("Oui", "Yes") : tx("Non", "No")}
+                  </p>
+                  <p className="text-xs text-muted-foreground">{tx("Entreprise vérifiée", "Verified company")}</p>
+                </div>
               </div>
-              <div>
-                <p className="text-xl font-bold">{stats.candidatures}</p>
-                <p className="text-[10px] uppercase tracking-wider opacity-80">Candidatures</p>
-              </div>
-              <div>
-                <p className="text-xl font-bold">{stats.vues}</p>
-                <p className="text-[10px] uppercase tracking-wider opacity-80">Vues</p>
-              </div>
+            </Card>
+          )}
+          {!isMock && (
+            <div className="mt-3 flex justify-center">
+              <Button asChild size="sm" variant="outline">
+                <a href={whatsappShareUrl(`${title} — ${companyName}`, `${SITE_URL}/jobs/${jobId}`)} target="_blank" rel="noopener noreferrer">
+                  <MessageCircle className="mr-1.5 h-4 w-4" />{tx("Partager sur WhatsApp", "Share on WhatsApp")}
+                </a>
+              </Button>
             </div>
-          </Card>
+          )}
 
           {/* Score (visible seulement pour les étudiants) */}
           {isStudent && matchScore && (
@@ -481,7 +496,7 @@ const JobDetail = () => {
           <div className="container mx-auto max-w-2xl flex gap-3">
             <Button 
               variant="outline" 
-              className="flex-1 rounded-xl font-semibold gap-2"
+              className="flex-1 gap-2"
               onClick={handleEdit}
             >
               <Edit className="w-4 h-4" />
@@ -489,7 +504,7 @@ const JobDetail = () => {
             </Button>
             <Button 
               variant="destructive" 
-              className="flex-1 rounded-xl font-semibold gap-2"
+              className="flex-1 gap-2"
               onClick={handleDelete}
             >
               <Trash2 className="w-4 h-4" />
@@ -497,7 +512,7 @@ const JobDetail = () => {
             </Button>
             <Button 
               variant="outline" 
-              className="flex-1 rounded-xl font-semibold gap-2"
+              className="flex-1 gap-2"
               onClick={handleViewApplications}
             >
               <Users className="w-4 h-4" />
@@ -511,7 +526,7 @@ const JobDetail = () => {
           <div className="container mx-auto max-w-2xl flex gap-3">
             <Button 
               variant="outline" 
-              className="flex-1 rounded-xl font-semibold" 
+              className="flex-1" 
               onClick={() => navigate(-1)}
             >
               Retour
@@ -519,7 +534,7 @@ const JobDetail = () => {
             
             {isStudent ? (
               <Button 
-                className="flex-[2] bg-accent hover:bg-accent/90 text-accent-foreground rounded-xl font-semibold gap-2"
+                className="flex-[2] bg-accent hover:bg-accent/90 text-accent-foreground gap-2"
                 onClick={handleApply}
                 disabled={isApplying}
               >
@@ -528,7 +543,7 @@ const JobDetail = () => {
               </Button>
             ) : (
               <Button 
-                className="flex-[2] bg-accent hover:bg-accent/90 text-accent-foreground rounded-xl font-semibold"
+                className="flex-[2] bg-accent hover:bg-accent/90 text-accent-foreground"
                 onClick={() => navigate(`/auth?redirect=/jobs/${jobId}/apply`)}
               >
                 Se connecter pour postuler
@@ -538,7 +553,7 @@ const JobDetail = () => {
             <Button 
               variant="outline" 
               size="icon" 
-              className="rounded-xl shrink-0"
+              className="shrink-0"
               onClick={handleSave}
               title={isSaved(jobId!) ? "Retirer des favoris" : "Sauvegarder"}
             >

@@ -1,4 +1,4 @@
-import { Heart, Shield, Users, Zap, Headphones } from "lucide-react";
+import { Clock, Headphones, Heart, Shield, Users } from "lucide-react";
 
 const MissionSection = () => {
   const values = [
@@ -21,10 +21,10 @@ const MissionSection = () => {
         "Le respect et la valorisation de nos partenaires sont fondamentaux. Nous tenons nos engagements.",
     },
     {
-      icon: Zap,
+      icon: Clock,
       title: "Efficacité",
       description:
-        "Notre matching intelligent vous fait gagner un temps précieux dans votre processus de recrutement.",
+        "Les profils sont déjà vérifiés par les écoles : vous triez moins et vous recevez plus vite en entretien.",
     },
     {
       icon: Headphones,

@@ -1,10 +1,10 @@
 import { useState, useEffect } from "react";
 import { Button } from "@/components/ui/button";
-import { Menu, X, User, Building2, GraduationCap, LogOut, ShoppingCart, LayoutDashboard, Settings as SettingsIcon, Users, Receipt, LifeBuoy, Sparkles, ChevronDown } from "lucide-react";
+import { Building2, ChevronDown, GraduationCap, LayoutDashboard, LifeBuoy, ListChecks, LogOut, Menu, Receipt, SettingsIcon, ShoppingCart, User, Users, X } from "lucide-react";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel, DropdownMenuSeparator, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import { Link, useNavigate } from "react-router-dom";
 import { useAuth } from "@/contexts/AuthContext";
-import { useLanguage } from "@/contexts/LanguageContext";
+import { useLanguage, useTx } from "@/contexts/LanguageContext";
 import { useCart } from "@/hooks/useCart";
 import { Badge } from "@/components/ui/badge";
 import { NotificationBell } from "@/components/notifications/NotificationBell";
@@ -16,6 +16,7 @@ const Header = () => {
   const [isScrolled, setIsScrolled] = useState(false);
   const { user, profile, primaryRole, signOut } = useAuth();
   const { t } = useLanguage();
+  const tx = useTx();
   const { itemCount } = useCart();
   const navigate = useNavigate();
 
@@ -23,7 +24,7 @@ const Header = () => {
     const handleScroll = () => {
       setIsScrolled(window.scrollY > 20);
     };
-    window.addEventListener("scroll", handleScroll);
+    window.addEventListener("scroll", handleScroll, { passive: true });
     return () => window.removeEventListener("scroll", handleScroll);
   }, []);
 
@@ -36,7 +37,7 @@ const Header = () => {
         { label: t("nav.jobs"), href: "/jobs" },
         { label: t("nav.cvtheque"), href: "/cvtheque" },
         { label: t("nav.schools"), href: "/ecoles-partenaires" },
-        { label: "Tarifs", href: "/tarifs" },
+        { label: tx("Tarifs", "Pricing"), href: "/tarifs" },
       ];
     }
 
@@ -46,6 +47,7 @@ const Header = () => {
         { label: t("nav.jobs"), href: "/jobs" },
         { label: t("nav.myportecv"), href: "/student/portecv" },
         { label: t("nav.applications"), href: "/dashboard/applications" },
+        { label: tx("Jeu", "Game"), href: "/student/jeu" },
       ];
     }
 
@@ -54,6 +56,7 @@ const Header = () => {
         ...base,
         { label: t("nav.cvtheque"), href: "/cvtheque" },
         { label: t("nav.top25"), href: "/recruiter/top25" },
+        { label: tx("Candidatures", "Applications"), href: "/recruiter/applications" },
         { label: t("nav.postjob"), href: "/recruiter/post-job" },
       ];
     }
@@ -75,15 +78,16 @@ const Header = () => {
   const dashboardHref = primaryRole === "recruiter" ? "/recruiter/dashboard" : primaryRole === "school" ? "/espace-ecole" : "/student/dashboard";
   const accountLinks = [
     { label: t("dashboard.mydashboard"), href: dashboardHref, icon: LayoutDashboard },
-    { label: "Bien démarrer", href: "/bienvenue", icon: Sparkles },
-    { label: "Paramètres", href: "/settings", icon: SettingsIcon },
+    { label: tx("Bien démarrer", "Get started"), href: "/bienvenue", icon: ListChecks },
+    { label: tx("Paramètres", "Settings"), href: "/settings", icon: SettingsIcon },
     ...(primaryRole && primaryRole !== "student"
       ? [
-          { label: "Équipe", href: "/equipe", icon: Users },
-          { label: "Facturation", href: "/facturation", icon: Receipt },
+          ...(primaryRole === "recruiter" ? [{ label: tx("Mon entreprise", "My company"), href: "/recruiter/entreprise", icon: Building2 }] : []),
+          { label: tx("Équipe", "Team"), href: "/equipe", icon: Users },
+          { label: tx("Facturation", "Billing"), href: "/facturation", icon: Receipt },
         ]
       : []),
-    { label: "Centre d'aide", href: "/aide", icon: LifeBuoy },
+    { label: tx("Centre d'aide", "Help centre"), href: "/aide", icon: LifeBuoy },
   ];
 
   const handleSignOut = async () => {
@@ -100,13 +104,13 @@ const Header = () => {
       } border-b`}
     >
       <div className="container mx-auto px-4">
-        <div className="flex items-center justify-between h-16 lg:h-20">
+        <div className="flex items-center justify-between h-14 lg:h-16">
           {/* Logo */}
-          <Link to="/" className="flex items-center gap-2">
-            <div className="w-10 h-10 rounded-lg bg-primary flex items-center justify-center">
+          <Link to="/" className="flex items-center gap-2" aria-label="PorteCV, accueil">
+            <div className="w-9 h-9 rounded-lg bg-primary flex items-center justify-center">
               <span className="text-primary-foreground font-display font-bold text-xl">P</span>
             </div>
-            <div className="hidden sm:block">
+            <div>
               <span className="font-display font-bold text-xl text-foreground">Porte</span>
               <span className="font-display font-bold text-xl text-primary">CV</span>
             </div>
@@ -196,7 +200,7 @@ const Header = () => {
 
         {/* Navigation mobile */}
         {isMenuOpen && (
-          <div className="lg:hidden py-4 border-t border-border animate-fade-in">
+          <div className="lg:hidden py-4 border-t border-border animate-fade-in max-h-[calc(100dvh-3.5rem)] overflow-y-auto overscroll-contain">
             <nav className="flex flex-col gap-1 mb-4">
               {navLinks.map((link) => (
                 <Link
@@ -230,11 +234,19 @@ const Header = () => {
                 </>
               ) : (
                 <>
+                  <Link to="/auth?mode=signup" onClick={() => setIsMenuOpen(false)}>
+                    <Button className="w-full justify-center">{tx("Créer mon PorteCV gratuit", "Create my free PorteCV")}</Button>
+                  </Link>
                   <Link to="/auth" onClick={() => setIsMenuOpen(false)}>
-                    <Button variant="ghost" className="w-full justify-center">
+                    <Button variant="outline" className="w-full justify-center">
                       {t("header.signin")}
                     </Button>
                   </Link>
+                  <div className="mt-2 flex justify-center gap-4 text-xs text-muted-foreground">
+                    <Link to="/fonctionnalites" onClick={() => setIsMenuOpen(false)} className="hover:text-primary">{tx("Fonctionnalités", "Features")}</Link>
+                    <Link to="/aide" onClick={() => setIsMenuOpen(false)} className="hover:text-primary">{tx("Centre d'aide", "Help centre")}</Link>
+                    <Link to="/contact" onClick={() => setIsMenuOpen(false)} className="hover:text-primary">Contact</Link>
+                  </div>
                 </>
               )}
             </div>

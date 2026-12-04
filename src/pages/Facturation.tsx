@@ -1,10 +1,10 @@
 /**
  * /facturation : forfait actuel, historique des commandes, factures imprimables,
- * moyens de paiement (Airtel Money, Mobicash uniquement).
+ * moyens de paiement (Airtel Money, Moov Money uniquement).
  */
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { Link } from "react-router-dom";
-import { ArrowUpRight, FileText, Loader2, Receipt, ShoppingCart, Smartphone, Wallet, X } from "lucide-react";
+import { ArrowUpRight, FileText, Loader2, Receipt, RefreshCw, ShoppingCart, Smartphone, Wallet, X } from "lucide-react";
 import PageShell from "@/components/layout/PageShell";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -16,6 +16,10 @@ import { supabase } from "@/integrations/supabase/client";
 import { useToast } from "@/hooks/use-toast";
 import { MOBILE_MONEY, MobileMoneyBadge, paymentMethodLabel } from "@/components/payments/MobileMoney";
 import { formatFCFA } from "@/data/pricing";
+import { db, isMissingSchema } from "@/lib/db";
+import { checkPayment } from "@/lib/payments";
+
+interface Credits { cv_total: number; cv_used: number; job_total: number; job_used: number; unlimited_jobs: boolean }
 
 interface OrderItem { item_name: string; item_type: string; quantity: number | null; unit_price: number }
 interface Order { id: string; created_at: string; total_amount: number; currency: string | null; status: string | null; payment_method: string | null; order_items: OrderItem[] }
@@ -61,12 +65,17 @@ const Facturation = () => {
   const { user, profile, primaryRole } = useAuth();
   const { toast } = useToast();
   const [orders, setOrders] = useState<Order[] | null>(null);
+  const [credits, setCredits] = useState<Credits | null>(null);
+  const [checking, setChecking] = useState<string | null>(null);
 
   const load = useCallback(async () => {
     if (!user) return;
     const { data, error } = await supabase.from("orders").select("id, created_at, total_amount, currency, status, payment_method, order_items(item_name, item_type, quantity, unit_price)").eq("user_id", user.id).order("created_at", { ascending: false });
     if (error) toast({ title: "Impossible de charger vos commandes", description: error.message, variant: "destructive" });
     setOrders((data as Order[]) || []);
+    // Crédits calculés par la base (achats payés moins consommations)
+    const { data: cr } = await db.rpc("my_credits");
+    setCredits((Array.isArray(cr) ? cr[0] : cr) ?? null);
   }, [user, toast]);
 
   useEffect(() => { load(); }, [load]);
@@ -84,30 +93,44 @@ const Facturation = () => {
   }, [orders]);
 
   const cancel = async (id: string) => {
-    const { error } = await supabase.from("orders").update({ status: "cancelled" }).eq("id", id).eq("status", "pending");
+    let { error } = await db.rpc("cancel_my_order", { _order_id: id });
+    if (error && isMissingSchema(error)) ({ error } = await supabase.from("orders").update({ status: "cancelled" }).eq("id", id).eq("status", "pending"));
     if (error) return toast({ title: "Annulation impossible", description: error.message, variant: "destructive" });
     toast({ title: "Commande annulée" });
     load();
+  };
+
+  const verify = async (id: string) => {
+    setChecking(id);
+    try {
+      const status = await checkPayment(id);
+      toast({ title: status === "paid" ? "Paiement confirmé" : status === "failed" ? "Paiement refusé par l'opérateur" : "Toujours en attente de validation" });
+      load();
+    } catch (e) {
+      toast({ title: "Vérification impossible", description: e instanceof Error ? e.message : undefined, variant: "destructive" });
+    } finally {
+      setChecking(null);
+    }
   };
 
   const customer = { name: [profile?.first_name, profile?.last_name].filter(Boolean).join(" ") || user?.email || "", email: user?.email || "", phone: profile?.phone };
 
   if (primaryRole === "student") {
     return (
-      <PageShell docTitle="Facturation" narrow eyebrow="Mon compte" title="Facturation" subtitle="Votre PorteCV est gratuit : vous n'avez rien à payer.">
+      <PageShell noindex docTitle="Facturation" narrow eyebrow="Mon compte" title="Facturation" subtitle="Votre PorteCV est gratuit : vous n'avez rien à payer.">
         <Button asChild><Link to="/student/dashboard">Retour au tableau de bord</Link></Button>
       </PageShell>
     );
   }
 
   return (
-    <PageShell docTitle="Facturation" eyebrow="Mon compte" title="Facturation" subtitle="Vos achats, vos factures et vos moyens de paiement."
+    <PageShell noindex docTitle="Facturation" eyebrow="Mon compte" title="Facturation" subtitle="Vos achats, vos factures et vos moyens de paiement."
       actions={<><Button asChild><Link to={`/tarifs?pour=${primaryRole === "school" ? "ecoles" : "recruteurs"}`}><ArrowUpRight className="mr-2 h-4 w-4" />{primaryRole === "school" ? "Voir le forfait école" : "Acheter des annonces ou des CV"}</Link></Button>{primaryRole === "recruiter" && <Button asChild variant="outline"><Link to="/checkout"><ShoppingCart className="mr-2 h-4 w-4" />Mon panier</Link></Button>}</>}
     >
       <div className="grid gap-4 md:grid-cols-4">
         <Card><CardContent className="p-5"><p className="text-sm text-muted-foreground">Offre actuelle</p><p className="mt-1 text-lg font-bold">{primaryRole === "school" ? "École partenaire" : stats.unlimited ? "Annonces illimitées" : stats.premiumJobs ? "Premium à l'acte" : "Basic (gratuit)"}</p></CardContent></Card>
-        <Card><CardContent className="p-5"><p className="text-sm text-muted-foreground">Annonces Premium achetées</p><p className="mt-1 text-2xl font-bold">{stats.unlimited ? "∞" : stats.premiumJobs}</p></CardContent></Card>
-        <Card><CardContent className="p-5"><p className="text-sm text-muted-foreground">Accès CVthèque achetés</p><p className="mt-1 text-2xl font-bold">{stats.cvCredits} CV</p></CardContent></Card>
+        <Card><CardContent className="p-5"><p className="text-sm text-muted-foreground">Annonces Premium restantes</p><p className="mt-1 text-2xl font-bold">{(credits?.unlimited_jobs ?? stats.unlimited) ? "∞" : credits ? Math.max(0, credits.job_total - credits.job_used) : stats.premiumJobs}</p></CardContent></Card>
+        <Card><CardContent className="p-5"><p className="text-sm text-muted-foreground">Accès CVthèque restants</p><p className="mt-1 text-2xl font-bold">{credits ? `${Math.max(0, credits.cv_total - credits.cv_used)} / ${credits.cv_total}` : stats.cvCredits} CV</p></CardContent></Card>
         <Card><CardContent className="p-5"><p className="text-sm text-muted-foreground">Total payé</p><p className="mt-1 text-2xl font-bold">{formatFCFA(stats.totalPaid)}</p></CardContent></Card>
       </div>
 
@@ -137,6 +160,9 @@ const Facturation = () => {
                       <TableCell><Badge variant={STATUS[o.status || "pending"]?.variant ?? "secondary"}>{STATUS[o.status || "pending"]?.label ?? o.status}</Badge></TableCell>
                       <TableCell className="whitespace-nowrap text-right">
                         <Button variant="ghost" size="sm" onClick={() => { if (!openInvoice(o, customer)) toast({ title: "Fenêtre bloquée", description: "Autorisez les fenêtres pop-up pour afficher la facture.", variant: "destructive" }); }}><FileText className="mr-1 h-4 w-4" />Facture</Button>
+                        {o.status === "pending" && (
+                          <Button variant="ghost" size="sm" disabled={checking === o.id} onClick={() => verify(o.id)}>{checking === o.id ? <Loader2 className="mr-1 h-4 w-4 animate-spin" /> : <RefreshCw className="mr-1 h-4 w-4" />}Vérifier</Button>
+                        )}
                         {o.status === "pending" && (
                           <AlertDialog>
                             <AlertDialogTrigger asChild><Button variant="ghost" size="sm"><X className="mr-1 h-4 w-4" />Annuler</Button></AlertDialogTrigger>

@@ -1,4 +1,5 @@
 import { motion } from "framer-motion";
+import { Flag } from "@/components/ui/flag";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import {
@@ -220,7 +221,7 @@ const PorteCVPreview = ({ data, viewMode }: PorteCVPreviewProps) => {
             <div className="flex flex-wrap gap-2">
               {data.languages.map((lang, i) => (
                 <div key={i} className="bg-muted/50 px-3 py-1.5 rounded-full text-xs flex items-center gap-1 border border-border">
-                  <span>{lang.flag}</span>
+                  <Flag code={[lang.flag, lang.name]} />
                   <span className="font-medium">{lang.name}</span>
                   <span className="text-muted-foreground">({lang.level})</span>
                 </div>

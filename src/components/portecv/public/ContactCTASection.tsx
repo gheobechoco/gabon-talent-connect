@@ -75,7 +75,7 @@ const ContactCTASection = ({ data }: ContactCTASectionProps) => {
               <Button
                 onClick={handleCalendly}
                 size="lg"
-                className="bg-white text-accent hover:bg-white/90 text-lg px-8 py-6 h-auto rounded-xl shadow-lg hover:shadow-xl transition-all duration-300 hover:scale-105"
+                className="bg-white text-accent hover:bg-white/90"
               >
                 <Calendar className="w-5 h-5 mr-3" />
                 Réserver un Appel
@@ -83,7 +83,7 @@ const ContactCTASection = ({ data }: ContactCTASectionProps) => {
 
               <button
                 onClick={handleWhatsApp}
-                className="inline-flex items-center justify-center gap-3 px-8 py-4 text-lg font-medium text-white bg-gradient-to-r from-accent/20 to-accent/5 backdrop-blur-sm border border-white/20 rounded-xl hover:from-accent/30 hover:to-accent/10 transition-all duration-300 hover:scale-105 hover:shadow-lg group"
+                className="inline-flex h-10 items-center justify-center gap-2 rounded-md border border-white/30 px-4 text-sm font-medium text-white transition-colors hover:bg-white/10 group"
               >
                 <WhatsAppIcon className="w-5 h-5 text-green-400 group-hover:text-green-300 transition-colors" />
                 <span>Message WhatsApp</span>

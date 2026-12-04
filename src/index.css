@@ -454,7 +454,7 @@ html {
 .pcv-landing .l-card { background: hsl(var(--l-surface)); border: 1px solid hsl(var(--l-line)); border-radius: 1.5rem; }
 .pcv-landing .l-chip {
   background: hsl(0 0% 100% / .96); color: #0b1220; border-radius: 9999px;
-  box-shadow: 0 12px 30px -10px rgb(0 0 0 / .45); font-weight: 600;
+  box-shadow: 0 4px 12px -6px rgb(0 0 0 / .35); font-weight: 500;
 }
 .pcv-landing .l-glass { background: hsl(222 40% 14% / .72); backdrop-filter: blur(14px); border: 1px solid hsl(0 0% 100% / .1); }
 .pcv-landing .l-marquee { display: flex; width: max-content; animation: l-marquee 38s linear infinite; }
@@ -468,3 +468,40 @@ html {
 @media (prefers-reduced-motion: reduce) {
   .pcv-landing .l-marquee, .pcv-landing .l-float { animation: none; }
 }
+/* ── Landing : mode clair (classe l-light sur .pcv-landing) ──
+   Les blocs posés sur une photo ou une couleur pleine gardent leur texte blanc : classe l-keep.
+   Les boutons « blancs » deviennent foncés : classe l-invert. */
+.pcv-landing { transition: background-color .25s ease, color .25s ease; color-scheme: dark; }
+.pcv-landing.l-light { color-scheme: light; }
+.pcv-landing.l-light {
+  --l-bg: 210 40% 98%;
+  --l-surface: 0 0% 100%;
+  --l-surface-2: 214 32% 95%;
+  --l-line: 214 25% 88%;
+  --l-text: 222 47% 11%;
+  --l-muted: 215 16% 40%;
+  --l-blue: 216 85% 48%;
+  --l-yellow: 36 92% 42%;
+  --l-green: 152 80% 28%;
+}
+.pcv-landing.l-light .text-white { color: hsl(var(--l-text)); }
+.pcv-landing.l-light :is(.text-white\/50, .text-white\/60, .text-white\/70, .text-white\/75, .text-white\/80, .text-white\/85) { color: hsl(var(--l-muted)); }
+.pcv-landing.l-light .text-white\/\[0\.04\] { color: hsl(var(--l-text) / .05); }
+.pcv-landing.l-light :is(.border-white\/10, .border-white\/15, .border-white\/20, .border-white\/40) { border-color: hsl(var(--l-line)); }
+.pcv-landing.l-light .divide-white\/10 > :not([hidden]) ~ :not([hidden]) { border-color: hsl(var(--l-line)); }
+.pcv-landing.l-light .bg-white\/5 { background-color: hsl(var(--l-text) / .04); }
+.pcv-landing.l-light :is(.bg-white\/10, .bg-white\/15) { background-color: hsl(var(--l-text) / .08); }
+.pcv-landing.l-light :is(.hover\:bg-white\/5, .hover\:bg-white\/10):hover { background-color: hsl(var(--l-text) / .06); }
+.pcv-landing.l-light .hover\:text-white:hover { color: hsl(var(--l-text)); }
+.pcv-landing.l-light .text-rose-300 { color: rgb(190 18 60); }
+.pcv-landing.l-light .l-glass { background: hsl(0 0% 100% / .82); border-color: hsl(var(--l-line)); color: hsl(var(--l-text)); }
+.pcv-landing.l-light .l-chip { border: 1px solid hsl(var(--l-line)); }
+.pcv-landing.l-light .l-invert { background-color: hsl(var(--l-text)); color: hsl(0 0% 100%); }
+.pcv-landing.l-light .l-invert:hover { background-color: hsl(var(--l-text) / .88); }
+/* Zones sur photo / fond coloré : on garde le blanc */
+.pcv-landing.l-light .l-keep .text-white, .pcv-landing.l-light .l-keep.text-white { color: #fff; }
+.pcv-landing.l-light .l-keep :is(.text-white\/50, .text-white\/60, .text-white\/70, .text-white\/75, .text-white\/80, .text-white\/85) { color: rgb(255 255 255 / .85); }
+.pcv-landing.l-light .l-keep :is(.border-white\/20, .border-white\/40) { border-color: rgb(255 255 255 / .4); }
+.pcv-landing.l-light .l-keep :is(.bg-white\/10, .bg-white\/15) { background-color: rgb(255 255 255 / .15); }
+.pcv-landing.l-light .l-keep .hover\:bg-white\/10:hover { background-color: rgb(255 255 255 / .12); }
+

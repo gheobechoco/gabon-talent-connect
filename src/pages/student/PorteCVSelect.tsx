@@ -5,7 +5,7 @@ import Footer from "@/components/layout/Footer";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import {
-  Crown, Zap, CheckCircle2, ArrowRight, Sparkles,
+  Layers, Palette, Film, LayoutTemplate, CheckCircle2, ArrowRight,
   FileText, Globe, Briefcase, Award, Calendar, Users
 } from "lucide-react";
 import previewPremium from "@/assets/preview-premium.jpg";
@@ -13,7 +13,7 @@ import previewMedium from "@/assets/preview-medium.jpg";
 
 const features = {
   premium: [
-    { icon: Sparkles, text: "Animations particules en arrière-plan" },
+    { icon: Film, text: "Animations particules en arrière-plan" },
     { icon: Globe, text: "Nom en XXL avec compteurs animés" },
     { icon: Award, text: "Badge école certifié dynamique" },
     { icon: FileText, text: "Carrousel documents horizontal premium" },
@@ -21,7 +21,7 @@ const features = {
     { icon: Users, text: "Témoignages enrichis avec photos" },
   ],
   medium: [
-    { icon: Zap, text: "Design épuré bleu professionnel" },
+    { icon: Palette, text: "Design épuré bleu professionnel" },
     { icon: Globe, text: "Photo ronde avec badge école" },
     { icon: Briefcase, text: "Timeline d'expériences alternée" },
     { icon: FileText, text: "Documents en carrousel avec icônes" },
@@ -39,7 +39,7 @@ const PorteCVSelect = () => {
       <main className="container mx-auto px-4 py-8 md:py-20">
         <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} className="text-center mb-10 md:mb-16">
           <Badge className="mb-4 bg-primary/10 text-primary border-primary/20 px-3 py-1 text-xs md:text-sm">
-            <Sparkles className="w-3.5 h-3.5 mr-1.5" />
+            <LayoutTemplate className="w-3.5 h-3.5 mr-1.5" />
             Choisissez votre style
           </Badge>
           <h1 className="text-2xl sm:text-3xl md:text-5xl font-bold text-foreground mb-3 md:mb-4 px-2">
@@ -59,13 +59,13 @@ const PorteCVSelect = () => {
                 <img src={previewPremium} alt="Aperçu PorteCV Premium" className="w-full h-full object-cover" />
                 <div className="absolute inset-0 bg-gradient-to-t from-black/40 to-transparent" />
                 <Badge className="absolute top-4 right-4 bg-amber-500/90 text-white border-0">
-                  <Crown className="w-3.5 h-3.5 mr-1" /> Premium
+                  <Layers className="w-3.5 h-3.5 mr-1" /> Premium
                 </Badge>
               </div>
               <div className="p-6 space-y-6">
                 <div>
                   <h3 className="text-2xl font-bold text-foreground flex items-center gap-2">
-                    <Crown className="w-6 h-6 text-amber-500" /> PorteCV Premium
+                    <Layers className="w-5 h-5 text-amber-500" /> PorteCV Premium
                   </h3>
                   <p className="text-muted-foreground mt-1">Design haut de gamme avec animations, particules et effets visuels avancés</p>
                 </div>
@@ -77,7 +77,7 @@ const PorteCVSelect = () => {
                     </li>
                   ))}
                 </ul>
-                <Button onClick={() => navigate("/student/portecv/create")} className="w-full gap-2 bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-600 hover:to-orange-600 text-white" size="lg">
+                <Button onClick={() => navigate("/student/portecv/create")} className="w-full gap-2" size="lg">
                   Créer mon PorteCV Premium <ArrowRight className="w-4 h-4" />
                 </Button>
               </div>
@@ -92,13 +92,13 @@ const PorteCVSelect = () => {
                 <img src={previewMedium} alt="Aperçu PorteCV Medium" className="w-full h-full object-cover" />
                 <div className="absolute inset-0 bg-gradient-to-t from-black/20 to-transparent" />
                 <Badge className="absolute top-4 right-4 bg-blue-500/90 text-white border-0">
-                  <Zap className="w-3.5 h-3.5 mr-1" /> Medium
+                  <FileText className="w-3.5 h-3.5 mr-1" /> Medium
                 </Badge>
               </div>
               <div className="p-6 space-y-6">
                 <div>
                   <h3 className="text-2xl font-bold text-foreground flex items-center gap-2">
-                    <Zap className="w-6 h-6 text-blue-500" /> PorteCV Medium
+                    <FileText className="w-5 h-5 text-blue-500" /> PorteCV Medium
                   </h3>
                   <p className="text-muted-foreground mt-1">Design épuré et professionnel avec focus sur la lisibilité et l'efficacité</p>
                 </div>
@@ -110,7 +110,7 @@ const PorteCVSelect = () => {
                     </li>
                   ))}
                 </ul>
-                <Button onClick={() => navigate("/student/portecv/create-medium")} className="w-full gap-2 bg-gradient-to-r from-blue-500 to-cyan-500 hover:from-blue-600 hover:to-cyan-600 text-white" size="lg">
+                <Button onClick={() => navigate("/student/portecv/create-medium")} className="w-full gap-2" size="lg">
                   Créer mon PorteCV Medium <ArrowRight className="w-4 h-4" />
                 </Button>
               </div>
@@ -127,10 +127,10 @@ const PorteCVSelect = () => {
                 <tr className="border-b border-border">
                   <th className="text-left p-4 text-muted-foreground font-medium">Fonctionnalité</th>
                   <th className="p-4 text-center">
-                    <span className="flex items-center justify-center gap-1.5 font-bold text-amber-500"><Crown className="w-4 h-4" /> Premium</span>
+                    <span className="flex items-center justify-center gap-1.5 font-bold text-amber-500"><Layers className="w-4 h-4" /> Premium</span>
                   </th>
                   <th className="p-4 text-center">
-                    <span className="flex items-center justify-center gap-1.5 font-bold text-blue-500"><Zap className="w-4 h-4" /> Medium</span>
+                    <span className="flex items-center justify-center gap-1.5 font-bold text-blue-500"><FileText className="w-4 h-4" /> Medium</span>
                   </th>
                 </tr>
               </thead>

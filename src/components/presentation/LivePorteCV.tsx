@@ -70,6 +70,22 @@ export const LivePorteCV = ({
   const [w, setW] = useState(300);
   const [h, setH] = useState(0);
   const virtual = device === "desktop" ? 1280 : 390;
+  // Le rendu (iframe + PorteCV complet) n'est monté qu'à l'approche de l'écran : page d'accueil plus légère
+  const [visible, setVisible] = useState(false);
+
+  useLayoutEffect(() => {
+    const el = boxRef.current;
+    if (!el) return;
+    if (typeof IntersectionObserver === "undefined") return setVisible(true);
+    const io = new IntersectionObserver((entries) => {
+      if (entries.some((e) => e.isIntersecting)) {
+        setVisible(true);
+        io.disconnect();
+      }
+    }, { rootMargin: "300px" });
+    io.observe(el);
+    return () => io.disconnect();
+  }, []);
 
   useLayoutEffect(() => {
     const el = boxRef.current;
@@ -116,9 +132,11 @@ export const LivePorteCV = ({
     >
       <div style={{ height: h * scale }}>
         <div style={{ width: virtual, transform: `scale(${scale})`, transformOrigin: "top left", pointerEvents: scroll ? "auto" : "none" }}>
-          <PreviewFrame width={virtual} onHeight={setH} title="Exemple de PorteCV">
-            <MediumPorteCV data={data} embedded forceDark={dark} />
-          </PreviewFrame>
+          {visible && (
+            <PreviewFrame width={virtual} onHeight={setH} title="Exemple de PorteCV">
+              <MediumPorteCV data={data} embedded forceDark={dark} />
+            </PreviewFrame>
+          )}
         </div>
       </div>
     </div>

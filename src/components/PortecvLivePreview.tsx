@@ -265,10 +265,10 @@ const PortecvLivePreview: React.FC<Props> = ({ data, view = "mobile" }) => {
                   href={appointment.calendlyUrl}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex items-center justify-center gap-2 px-6 py-3 bg-white text-rose-600 hover:bg-white/90 rounded-lg font-semibold transition-all duration-300 hover:scale-105 shadow-lg"
+                  className="inline-flex items-center justify-center gap-2 h-10 px-5 bg-white text-rose-600 hover:bg-white/90 rounded-md text-sm font-medium transition-colors"
                 >
-                  <Calendar className="w-5 h-5" />
-                  Réserver un Appel
+                  <Calendar className="w-4 h-4" />
+                  Réserver un appel
                 </a>
 
                 {/* Notification email */}

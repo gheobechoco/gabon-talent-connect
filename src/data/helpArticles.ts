@@ -9,7 +9,7 @@ export const HELP_CATEGORIES: Record<HelpCategory, { label: string; description:
   recruteurs: { label: "Recruteurs", description: "CVthèque, offres et candidatures" },
   ecoles: { label: "Écoles", description: "Gérer ses étudiants et valider les compétences" },
   compte: { label: "Compte et sécurité", description: "Mot de passe, double authentification, données" },
-  paiement: { label: "Paiement et factures", description: "Airtel Money, Mobicash et factures" },
+  paiement: { label: "Paiement et factures", description: "Airtel Money, Moov Money et factures" },
 };
 
 export interface HelpArticle {
@@ -195,11 +195,11 @@ export const HELP_ARTICLES: HelpArticle[] = [
   {
     slug: "payer-par-mobile-money",
     category: "paiement",
-    title: "Payer avec Airtel Money ou Mobicash",
+    title: "Payer avec Airtel Money ou Moov Money",
     summary: "Le paiement se fait uniquement par mobile money, sans carte bancaire.",
     steps: [
       "Ajoutez une annonce Premium ou un pack de CV à votre panier.",
-      "Ouvrez le panier et choisissez Airtel Money (numéro en 07) ou Mobicash (numéro en 06).",
+      "Ouvrez le panier et choisissez Airtel Money (numéro en 07) ou Moov Money (numéro en 06).",
       "Saisissez votre numéro : une demande de paiement arrive sur votre téléphone.",
       "Validez avec votre code secret. La commande passe en « payée » et la facture est disponible.",
     ],
@@ -215,3 +215,197 @@ export const HELP_ARTICLES: HelpArticle[] = [
     links: [{ label: "Facturation", to: "/facturation" }],
   },
 ];
+
+/* ───────────────────────── English version ───────────────────────── */
+
+export const HELP_CATEGORIES_EN: Record<HelpCategory, { label: string; description: string }> = {
+  demarrer: { label: "Getting started", description: "Create an account and take your first steps" },
+  portecv: { label: "My PorteCV", description: "Create, edit and share your PorteCV" },
+  certification: { label: "Certification", description: "Prove your skills with your school" },
+  recruteurs: { label: "Recruiters", description: "CV library, job offers and applications" },
+  ecoles: { label: "Schools", description: "Manage your students and validate skills" },
+  compte: { label: "Account and security", description: "Password, two-factor authentication, data" },
+  paiement: { label: "Payment and invoices", description: "Airtel Money, Moov Money and invoices" },
+};
+
+type HelpArticleEn = Omit<HelpArticle, "slug" | "category" | "links"> & { links?: string[] };
+
+const HELP_ARTICLES_EN: Record<string, HelpArticleEn> = {
+  "creer-un-compte": {
+    title: "Create a PorteCV account",
+    summary: "Sign up in under a minute as a student, recruiter or school.",
+    steps: [
+      "Click \"Log in\", then the \"Sign up\" tab.",
+      "Choose your profile: Student, Recruiter or School.",
+      "Pick an avatar or upload your photo.",
+      "Enter your name, email and password, then confirm.",
+      "Students can also sign up in one click with \"Sign up with Google\".",
+      "Then follow the welcome journey: it guides you to your first result.",
+    ],
+    links: ["Sign up"],
+  },
+  "parcours-de-bienvenue": {
+    title: "The welcome journey",
+    summary: "A checklist tailored to your profile to set up your account properly.",
+    steps: [
+      "After signing up, you land on the \"Welcome\" page.",
+      "Each step takes you to the right place: complete your profile, create your PorteCV, post a job offer…",
+      "Completed steps are ticked automatically.",
+      "You can come back to it at any time from your menu or at /bienvenue.",
+    ],
+    links: ["Open the journey"],
+  },
+  "creer-son-portecv": {
+    title: "Create your PorteCV in 6 steps",
+    summary: "The wizard guides you from your identity to your contact details, with a live preview.",
+    steps: [
+      "Go to \"My PorteCV\" and choose the Medium or Premium template.",
+      "Step 1: identity, photo, headline and description.",
+      "Step 2: introduction video and spoken languages (audio clip and transcript).",
+      "Step 3: professional fields and skills with their score.",
+      "Step 4: experience, with a concrete result for each one.",
+      "Step 5: documents (CV, diplomas, transcripts, references).",
+      "Step 6: contact details, WhatsApp and booking link, then publish.",
+    ],
+    tips: ["The preview on the right is exactly what recruiters will see, on desktop and mobile.", "Your draft is saved automatically."],
+    links: ["Create my PorteCV"],
+  },
+  "partager-son-portecv": {
+    title: "Share your PorteCV (link and QR code)",
+    summary: "Spread your PorteCV everywhere you apply.",
+    steps: [
+      "From your dashboard, copy your PorteCV link.",
+      "Download your QR code and add it to your paper CV.",
+      "Paste the link into your applications, on LinkedIn, WhatsApp and in your email signature.",
+    ],
+  },
+  "modifier-son-portecv": {
+    title: "Edit your PorteCV",
+    summary: "Update your information at any time.",
+    steps: ["Open your dashboard.", "Click \"Edit\" on your PorteCV.", "Make your changes and save: they are visible immediately."],
+  },
+  "demander-une-certification": {
+    title: "Request certification of a skill",
+    summary: "Have your school validate your skills to earn the badge.",
+    steps: [
+      "Check that your account is linked to your school.",
+      "Add proof to the skill: certificate, project, PDF or image.",
+      "Submit the certification request from \"Certifications\".",
+      "Your school approves it or asks for more evidence; you are notified either way.",
+    ],
+    links: ["My certifications"],
+  },
+  "trouver-des-candidats": {
+    title: "Find candidates in the CV library",
+    summary: "Filter profiles and contact the right candidates.",
+    steps: [
+      "Open the CV library.",
+      "Filter by field, education level and availability.",
+      "Open a PorteCV: video, languages, skills and proof.",
+      "Add it to your favourites or contact the candidate (appointment, WhatsApp, email).",
+    ],
+    links: ["Open the CV library"],
+  },
+  "publier-une-offre": {
+    title: "Post a job offer",
+    summary: "A free Basic listing or a Premium one for more visibility.",
+    steps: [
+      "Click \"Post a job\".",
+      "Enter the position, contract type, location and description.",
+      "Choose Basic (free) or Premium (paid by mobile money).",
+      "Track the applications you receive in your dashboard.",
+    ],
+    links: ["Post a job", "Recruiter pricing"],
+  },
+  "importer-ses-etudiants": {
+    title: "Import your students by CSV",
+    summary: "Add an entire class in one go.",
+    steps: [
+      "In the school area, open \"Students\" then \"Import\".",
+      "Download the CSV file template.",
+      "Fill in one row per student (last name, first name, email, programme, level).",
+      "Upload the file and check the preview before confirming.",
+    ],
+    links: ["Import students"],
+  },
+  "valider-des-competences": {
+    title: "Validate a student's skills",
+    summary: "Process your students' certification requests.",
+    steps: ["Open \"Certifications\" in the school area.", "Review the skill, its score and the attached proof.", "Approve it, or request additional proof with a comment."],
+    links: ["Certifications"],
+  },
+  "inviter-son-equipe": {
+    title: "Invite your team",
+    summary: "Give your colleagues access with the right level of permissions.",
+    steps: [
+      "Open \"Team\" from your menu.",
+      "Enter your colleague's email and choose their role: Administrator, Editor or Viewer.",
+      "They receive the invitation and join your workspace the next time they log in with that address.",
+    ],
+    tips: ["Administrator: manages the team and billing. Editor: works day to day. Viewer: read-only access."],
+    links: ["Manage the team"],
+  },
+  "mot-de-passe-oublie": {
+    title: "I forgot my password",
+    summary: "Receive a link to choose a new one.",
+    steps: ["On the login page, click \"Forgot password?\".", "Enter your account's email address.", "Open the link you receive and choose a new password."],
+    links: ["Reset my password"],
+  },
+  "double-authentification": {
+    title: "Enable two-factor authentication",
+    summary: "Protect your account with a 6-digit code in addition to your password.",
+    steps: [
+      "Install an authenticator app (Google Authenticator, Microsoft Authenticator…).",
+      "Open Settings, \"Security\" tab, then \"Enable two-factor authentication\".",
+      "Scan the QR code with the app.",
+      "Enter the 6-digit code shown to confirm.",
+    ],
+    links: ["Security settings"],
+  },
+  "mes-donnees": {
+    title: "Download or delete my data",
+    summary: "Your rights over your personal data.",
+    steps: [
+      "Open Settings, \"Account\" tab.",
+      "\"Download my data\" generates a file with your account information.",
+      "\"Delete my account\" sends a deletion request, processed within 30 days.",
+    ],
+    links: ["Privacy policy"],
+  },
+  "payer-par-mobile-money": {
+    title: "Pay with Airtel Money or Moov Money",
+    summary: "Payment is by mobile money only, no bank card needed.",
+    steps: [
+      "Add a Premium listing or a CV pack to your cart.",
+      "Open the cart and choose Airtel Money (number starting with 07) or Moov Money (number starting with 06).",
+      "Enter your number: a payment request arrives on your phone.",
+      "Confirm with your PIN. The order switches to \"paid\" and the invoice is available.",
+    ],
+    tips: ["Keep enough balance to cover the operator's fees."],
+    links: ["See pricing"],
+  },
+  factures: {
+    title: "Find and print my invoices",
+    summary: "All your invoices are in the Billing section.",
+    steps: ["Open \"Billing\" from your menu.", "Click \"Invoice\" next to an order.", "Print it or save it as a PDF from the print dialog."],
+    links: ["Billing"],
+  },
+};
+
+export const getHelpCategories = (lang: string) => (lang === "en" ? HELP_CATEGORIES_EN : HELP_CATEGORIES);
+
+export const getHelpArticles = (lang: string): HelpArticle[] => {
+  if (lang !== "en") return HELP_ARTICLES;
+  return HELP_ARTICLES.map((a) => {
+    const en = HELP_ARTICLES_EN[a.slug];
+    if (!en) return a;
+    return {
+      ...a,
+      title: en.title,
+      summary: en.summary,
+      steps: en.steps,
+      tips: en.tips ?? a.tips,
+      links: a.links?.map((l, i) => ({ ...l, label: en.links?.[i] ?? l.label })),
+    };
+  });
+};

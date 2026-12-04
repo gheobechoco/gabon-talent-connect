@@ -35,11 +35,10 @@ import {
   CheckCircle2,
   AlertCircle,
   Info,
-  CreditCard,
-  Zap,
-  Sparkles
+  CreditCard
 } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
+import { PLANS } from "@/data/pricing";
 
 // Définition des forfaits
 const plans = [
@@ -48,7 +47,6 @@ const plans = [
     name: "Basic",
     description: "Pour dépanner",
     priceFCFA: 0,
-    priceUSD: 0,
     popular: false,
     features: [
       "1 annonce gratuite par mois",
@@ -62,8 +60,7 @@ const plans = [
     id: "premium",
     name: "Premium",
     description: "Visibilité maximale",
-    priceFCFA: 45000,
-    priceUSD: 80.36,
+    priceFCFA: PLANS.find((p) => p.id === "annonce-premium")?.priceFCFA ?? 0,
     popular: true,
     features: [
       "1 annonce achetée",
@@ -78,8 +75,7 @@ const plans = [
     id: "illimite",
     name: "Illimité",
     description: "Recrutement en continu",
-    priceFCFA: 85000,
-    priceUSD: 151.79,
+    priceFCFA: PLANS.find((p) => p.id === "annonces-illimitees")?.priceFCFA ?? 0,
     popular: false,
     features: [
       "Annonces illimitées",
@@ -153,13 +149,13 @@ const PublierAnnonce = () => {
     }
 
     const selectedPlan = plans.find(p => p.id === selectedPlanId);
+    // Création réelle du compte sur la page d'inscription, puis rédaction de l'annonce avec le forfait choisi
+    sessionStorage.setItem("portecv_recruiter_signup", JSON.stringify({ ...formData, logo: undefined, password: undefined, confirmEmail: undefined, plan: selectedPlanId }));
     toast({
-      title: "Inscription réussie !",
-      description: `Votre compte recruteur a été créé avec le forfait ${selectedPlan?.name}. ${
-        selectedPlan?.priceFCFA ? `Un paiement de ${selectedPlan.priceFCFA.toLocaleString()} FCFA vous sera demandé.` : ""
-      }`,
+      title: "Dernière étape : créez votre accès",
+      description: `Forfait ${selectedPlan?.name}${selectedPlan?.priceFCFA ? ` (${selectedPlan.priceFCFA.toLocaleString("fr-FR")} FCFA HT, payé par Airtel Money ou Moov Money à la publication)` : ""}.`,
     });
-    setTimeout(() => navigate("/espace-recruteur"), 2000);
+    navigate(`/auth?mode=signup&role=recruiter&redirect=${encodeURIComponent("/recruiter/post-job")}`);
   };
 
   const nextStep = () => { if (currentStep < totalSteps) setCurrentStep(currentStep + 1); };
@@ -279,7 +275,7 @@ const PublierAnnonce = () => {
                         >
                           {plan.popular && (
                             <div className="absolute -top-3 left-1/2 -translate-x-1/2 bg-accent text-accent-foreground text-xs font-bold px-3 py-1 rounded-full flex items-center gap-1 whitespace-nowrap">
-                              <Sparkles className="w-3 h-3" /> Meilleur rapport qualité/prix
+                              Meilleur rapport qualité/prix
                             </div>
                           )}
                           <h3 className="text-xl font-bold text-primary">{plan.name}</h3>
@@ -291,7 +287,6 @@ const PublierAnnonce = () => {
                               <>
                                 <span className="text-2xl font-bold text-foreground">{plan.priceFCFA.toLocaleString()} FCFA</span>
                                 <span className="text-xs text-muted-foreground ml-1">HT</span>
-                                <div className="text-sm text-muted-foreground">{plan.priceUSD} USD</div>
                               </>
                             )}
                           </div>
@@ -331,15 +326,15 @@ const PublierAnnonce = () => {
 
               {/* Boutons de navigation */}
               <div className="flex items-center justify-between mt-8">
-                <Button type="button" variant="outline" onClick={prevStep} disabled={currentStep === 1} className="gap-2 rounded-xl h-12 px-6">
+                <Button type="button" variant="outline" onClick={prevStep} disabled={currentStep === 1} className="gap-2 ">
                   <ArrowLeft className="w-4 h-4" /> Précédent
                 </Button>
                 {currentStep < totalSteps ? (
-                  <Button type="button" onClick={nextStep} className="bg-accent hover:bg-accent/90 text-accent-foreground rounded-xl h-12 px-8 gap-2">
+                  <Button type="button" onClick={nextStep} className="bg-accent hover:bg-accent/90 text-accent-foreground gap-2">
                     Continuer <ArrowRight className="w-4 h-4" />
                   </Button>
                 ) : (
-                  <Button type="submit" className="bg-success hover:bg-success/90 text-success-foreground rounded-xl h-12 px-8 gap-2">
+                  <Button type="submit" className="bg-success hover:bg-success/90 text-success-foreground gap-2">
                     Créer mon compte <CheckCircle2 className="w-4 h-4" />
                   </Button>
                 )}

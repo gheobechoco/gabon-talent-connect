@@ -127,7 +127,7 @@ const ExperienceStep = ({ data, onChange }: ExperienceStepProps) => {
               onClick={addExperience}
               className="mt-2"
             >
-              + Ajouter votre première expérience
+              Ajouter une expérience
             </Button>
           </div>
         )}

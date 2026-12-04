@@ -1,4 +1,5 @@
 import { motion } from "framer-motion";
+import { Flag } from "@/components/ui/flag";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { 
@@ -290,7 +291,7 @@ const LivePreviewPanel = ({ data }: LivePreviewPanelProps) => {
                           : "bg-gray-50 border border-gray-200 hover:border-gray-300"
                       }`}
                     >
-                      <p className="text-lg mb-0.5">{lang.flag}</p>
+                      <Flag code={[lang.flag, lang.code, lang.name]} className="mx-auto mb-1" />
                       <p className="text-[8px] font-semibold text-gray-800">{lang.name}</p>
                       <p className="text-[6px] text-gray-500">{lang.level}</p>
                     </button>
@@ -583,7 +584,7 @@ const LivePreviewPanel = ({ data }: LivePreviewPanelProps) => {
                   <a href={data.appointment.calendlyUrl} target="_blank" rel="noopener noreferrer">
                     <Button 
                       size="sm"
-                      className="h-8 text-[9px] bg-white/90 text-gray-900 hover:bg-white border-0 shadow-lg gap-1"
+                      className="text-[9px] bg-white/90 text-gray-900 hover:bg-white border-0 gap-1"
                     >
                       <Calendar className="w-3.5 h-3.5" />
                       Réserver un Appel
@@ -592,7 +593,7 @@ const LivePreviewPanel = ({ data }: LivePreviewPanelProps) => {
                 ) : (
                   <Button 
                     size="sm"
-                    className="h-8 text-[9px] bg-white/90 text-gray-900 hover:bg-white border-0 shadow-lg gap-1 opacity-50 cursor-not-allowed"
+                    className="text-[9px] bg-white/90 text-gray-900 hover:bg-white border-0 gap-1 opacity-50 cursor-not-allowed"
                     disabled
                   >
                     <Calendar className="w-3.5 h-3.5" />

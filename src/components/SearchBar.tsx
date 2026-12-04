@@ -3,10 +3,10 @@ import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { motion, AnimatePresence } from "framer-motion";
 import {
-  Search, MapPin, Briefcase, ChevronDown, TrendingUp, Zap,
+  Search, MapPin, Briefcase, ChevronDown, TrendingUp, MousePointerClick,
   UserPlus, FileText, Send, Star, ArrowRight, Plus,
-  GraduationCap, Building2, Eye, Sparkles, X, ThumbsUp,
-  Trophy, Lightbulb, User, Loader2, CheckCircle, PlayCircle,
+  GraduationCap, Building2, Eye, X, ThumbsUp,
+  ListOrdered, Lightbulb, User, Loader2, CheckCircle, PlayCircle,
   BarChart2, BookOpen, Award, Bell, Settings
 } from "lucide-react";
 import { useAuth } from "@/contexts/AuthContext";
@@ -56,26 +56,26 @@ interface LiveJob {
 
 // ── Catalog data ──
 const studentCatalog: LiveStudent[] = [
-  { id: "1", name: "Marie Ndong", photo: "https://images.unsplash.com/photo-1573497019940-1c28c88b4f3e?w=80", field: "Informatique", level: "Master 2", school: "ESTIC", score: 99 },
-  { id: "2", name: "Geoff Mouelet", photo: "https://images.unsplash.com/photo-1500648767791-00dcc994a43e?w=80", field: "Développement Web", level: "Master 2", school: "ESTIC", score: 97 },
-  { id: "3", name: "Sandra Moussodji", photo: "https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=80", field: "Marketing Digital", level: "Licence 3", school: "SUP DE COM", score: 96 },
-  { id: "4", name: "Rilogue Barre", photo: "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=80", field: "Marketing", level: "Master 2", school: "SUP DE COM", score: 96 },
-  { id: "5", name: "Jérémie Bonheur", photo: "https://images.unsplash.com/photo-1500648767791-00dcc994a43e?w=80", field: "Économie", level: "Licence 1", school: "INSG", score: 95 },
-  { id: "6", name: "Jordan Mouity", photo: "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=80", field: "Finance", level: "Master 1", school: "INSG", score: 95 },
-  { id: "7", name: "Steeve Moussavou", photo: "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=80", field: "Informatique", level: "Licence 3", school: "ESTIC", score: 97 },
-  { id: "8", name: "Souvi Diponne", photo: "https://images.unsplash.com/photo-1573497019940-1c28c88b4f3e?w=80", field: "Finance", level: "Master 2", school: "INSG", score: 94 },
-  { id: "9", name: "Ange Mboumba", photo: "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=80", field: "Marketing", level: "Licence 2", school: "SUP DE COM", score: 94 },
-  { id: "10", name: "Fredericka Mouelet", photo: "https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=80", field: "Marketing", level: "Licence 1", school: "SUP DE COM", score: 92 },
-  { id: "11", name: "Laetitia Ngoua", photo: "https://images.unsplash.com/photo-1573497019940-1c28c88b4f3e?w=80", field: "Marketing", level: "Master 1", school: "SUP DE COM", score: 92 },
-  { id: "12", name: "Yannick Ndong", photo: "https://images.unsplash.com/photo-1519085360753-af0119f7cbe7?w=80", field: "Réseaux", level: "Licence 2", school: "ESTIC", score: 91 },
-  { id: "13", name: "Ellang Meza", photo: "https://images.unsplash.com/photo-1519085360753-af0119f7cbe7?w=80", field: "Génie Civil", level: "Master 2", school: "IPM", score: 91 },
-  { id: "14", name: "Ghislain Maganga", photo: "https://images.unsplash.com/photo-1500648767791-00dcc994a43e?w=80", field: "Gestion", level: "Licence 3", school: "INSG", score: 90 },
-  { id: "15", name: "Bricia Ekomi", photo: "https://images.unsplash.com/photo-1573497019940-1c28c88b4f3e?w=80", field: "Droit", level: "Licence 1", school: "SUP DE COM", score: 89 },
-  { id: "16", name: "Ulrich Momba", photo: "https://images.unsplash.com/photo-1519085360753-af0119f7cbe7?w=80", field: "Logistique", level: "Master 1", school: "IPM", score: 89 },
-  { id: "17", name: "Dorcas Moussavou", photo: "https://images.unsplash.com/photo-1580489944761-15a19d654956?w=80", field: "Management", level: "Master 1", school: "ESTIC", score: 87 },
-  { id: "18", name: "Mélanie Nguema", photo: "https://images.unsplash.com/photo-1580489944761-15a19d654956?w=80", field: "Ressources Humaines", level: "Licence 2", school: "INSG", score: 85 },
-  { id: "19", name: "Pierre Mba", photo: "https://images.unsplash.com/photo-1519085360753-af0119f7cbe7?w=80", field: "Gestion", level: "Licence 1", school: "IPM", score: 87 },
-  { id: "20", name: "Charlène Bourdes", photo: "https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=80", field: "Ressources Humaines", level: "Licence 3", school: "SUP DE COM", score: 88 },
+  { id: "1", name: "Marie Ndong", photo: "https://images.unsplash.com/photo-1530785602389-07594beb8b73?w=80&h=80&fit=crop&crop=faces&q=80&auto=format", field: "Informatique", level: "Master 2", school: "ESTIC", score: 99 },
+  { id: "2", name: "Geoff Mouelet", photo: "https://images.unsplash.com/photo-1605980776566-0486c3ac7617?w=80&h=80&fit=crop&crop=faces&q=80&auto=format", field: "Développement Web", level: "Master 2", school: "ESTIC", score: 97 },
+  { id: "3", name: "Sandra Moussodji", photo: "https://images.unsplash.com/photo-1561406636-b80293969660?w=80&h=80&fit=crop&crop=faces&q=80&auto=format", field: "Marketing Digital", level: "Licence 3", school: "SUP DE COM", score: 96 },
+  { id: "4", name: "Rilogue Barre", photo: "https://images.unsplash.com/photo-1595211877493-41a4e5f236b3?w=80&h=80&fit=crop&crop=faces&q=80&auto=format", field: "Marketing", level: "Master 2", school: "SUP DE COM", score: 96 },
+  { id: "5", name: "Jérémie Bonheur", photo: "https://images.unsplash.com/photo-1610903866883-c280999dcc0e?w=80&h=80&fit=crop&crop=faces&q=80&auto=format", field: "Économie", level: "Licence 1", school: "INSG", score: 95 },
+  { id: "6", name: "Jordan Mouity", photo: "https://images.unsplash.com/photo-1588178454780-441fa5b99fa5?w=80&h=80&fit=crop&crop=faces&q=80&auto=format", field: "Finance", level: "Master 1", school: "INSG", score: 95 },
+  { id: "7", name: "Steeve Moussavou", photo: "https://images.unsplash.com/photo-1596529257881-85dfcdc8f880?w=80&h=80&fit=crop&crop=faces&q=80&auto=format", field: "Informatique", level: "Licence 3", school: "ESTIC", score: 97 },
+  { id: "8", name: "Souvi Diponne", photo: "https://images.unsplash.com/photo-1573497491765-dccce02b29df?w=80&h=80&fit=crop&crop=faces&q=80&auto=format", field: "Finance", level: "Master 2", school: "INSG", score: 94 },
+  { id: "9", name: "Ange Mboumba", photo: "https://images.unsplash.com/photo-1620932934121-64b011924f08?w=80&h=80&fit=crop&crop=faces&q=80&auto=format", field: "Marketing", level: "Licence 2", school: "SUP DE COM", score: 94 },
+  { id: "10", name: "Fredericka Mouelet", photo: "https://images.unsplash.com/photo-1592520113018-180c8bc831c9?w=80&h=80&fit=crop&crop=faces&q=80&auto=format", field: "Marketing", level: "Licence 1", school: "SUP DE COM", score: 92 },
+  { id: "11", name: "Laetitia Ngoua", photo: "https://images.unsplash.com/photo-1645736353780-e70a7d508088?w=80&h=80&fit=crop&crop=faces&q=80&auto=format", field: "Marketing", level: "Master 1", school: "SUP DE COM", score: 92 },
+  { id: "12", name: "Yannick Ndong", photo: "https://images.unsplash.com/photo-1605980776566-0486c3ac7617?w=80&h=80&fit=crop&crop=faces&q=80&auto=format", field: "Réseaux", level: "Licence 2", school: "ESTIC", score: 91 },
+  { id: "13", name: "Ellang Meza", photo: "https://images.unsplash.com/photo-1595211877493-41a4e5f236b3?w=80&h=80&fit=crop&crop=faces&q=80&auto=format", field: "Génie Civil", level: "Master 2", school: "IPM", score: 91 },
+  { id: "14", name: "Ghislain Maganga", photo: "https://images.unsplash.com/photo-1610903866883-c280999dcc0e?w=80&h=80&fit=crop&crop=faces&q=80&auto=format", field: "Gestion", level: "Licence 3", school: "INSG", score: 90 },
+  { id: "15", name: "Bricia Ekomi", photo: "https://images.unsplash.com/photo-1611432579402-7037e3e2c1e4?w=80&h=80&fit=crop&crop=faces&q=80&auto=format", field: "Droit", level: "Licence 1", school: "SUP DE COM", score: 89 },
+  { id: "16", name: "Ulrich Momba", photo: "https://images.unsplash.com/photo-1588178454780-441fa5b99fa5?w=80&h=80&fit=crop&crop=faces&q=80&auto=format", field: "Logistique", level: "Master 1", school: "IPM", score: 89 },
+  { id: "17", name: "Dorcas Moussavou", photo: "https://images.unsplash.com/photo-1530785602389-07594beb8b73?w=80&h=80&fit=crop&crop=faces&q=80&auto=format", field: "Management", level: "Master 1", school: "ESTIC", score: 87 },
+  { id: "18", name: "Mélanie Nguema", photo: "https://images.unsplash.com/photo-1561406636-b80293969660?w=80&h=80&fit=crop&crop=faces&q=80&auto=format", field: "Ressources Humaines", level: "Licence 2", school: "INSG", score: 85 },
+  { id: "19", name: "Pierre Mba", photo: "https://images.unsplash.com/photo-1596529257881-85dfcdc8f880?w=80&h=80&fit=crop&crop=faces&q=80&auto=format", field: "Gestion", level: "Licence 1", school: "IPM", score: 87 },
+  { id: "20", name: "Charlène Bourdes", photo: "https://images.unsplash.com/photo-1573497491765-dccce02b29df?w=80&h=80&fit=crop&crop=faces&q=80&auto=format", field: "Ressources Humaines", level: "Licence 3", school: "SUP DE COM", score: 88 },
 ];
 
 const companyCatalog: LiveCompany[] = [
@@ -98,7 +98,7 @@ const QUICK_ACTIONS: Record<string, QuickAction[]> = {
   recruiter: [
     { icon: <Plus className="w-4 h-4" />, label: "Publier une offre", description: "Diffusez votre poste en 5 min", badge: "Rapide", badgeColor: "bg-primary/10 text-primary", href: "/recruiter/post-job" },
     { icon: <Eye className="w-4 h-4" />, label: "Parcourir la CVthèque", description: "2 500+ profils certifiés", href: "/recruiter/cvtheque" },
-    { icon: <Trophy className="w-4 h-4" />, label: "Top 25 Talents", description: "Les meilleurs profils du mois", badge: "⭐ Sélection", href: "/recruiter/top25" },
+    { icon: <ListOrdered className="w-4 h-4" />, label: "Top 25 Talents", description: "Les meilleurs profils du mois", badge: "Sélection", href: "/recruiter/top25" },
     { icon: <BarChart2 className="w-4 h-4" />, label: "Mon tableau de bord", description: "Suivre mes candidatures", href: "/recruiter/dashboard" },
     { icon: <Bell className="w-4 h-4" />, label: "Mes candidatures reçues", description: "Voir les nouvelles postulations", href: "/recruiter/dashboard" },
   ],
@@ -172,7 +172,7 @@ const CONTEXTUAL_MAP: Array<{ keys: string[]; actions: QuickAction[] }> = [
     keys: ["market", "finance", "info", "develop", "génie", "rh", "ressource", "logist"],
     actions: [
       { icon: <User className="w-4 h-4" />, label: "Profils par spécialité", description: "Filtrer la CVthèque", badge: "Recherche", href: "/recruiter/cvtheque" },
-      { icon: <Trophy className="w-4 h-4" />, label: "Top 25 Talents", description: "Meilleurs profils certifiés", badge: "⭐", href: "/recruiter/top25" },
+      { icon: <ListOrdered className="w-4 h-4" />, label: "Top 25 Talents", description: "Meilleurs profils certifiés", badge: "Sélection", href: "/recruiter/top25" },
     ],
   },
 ];
@@ -531,7 +531,7 @@ const SearchBar = ({ variant = "default" }: SearchBarProps) => {
                   {contextualActions.length > 0 && (
                     <>
                       <Divider />
-                      <SectionHeader icon={<Sparkles className="w-3.5 h-3.5" />} label="Actions suggérées" />
+                      <SectionHeader icon={<Lightbulb className="w-3.5 h-3.5" />} label="Actions suggérées" />
                       {contextualActions.map((a, i) => (
                         <ActionRow key={`ctx-${i}`} action={a} onClick={handleActionClick} highlight />
                       ))}
@@ -543,7 +543,7 @@ const SearchBar = ({ variant = "default" }: SearchBarProps) => {
               {/* ════ TYPING but NO live results yet ════ */}
               {isTyping && !hasLiveResults && !isSearching && contextualActions.length > 0 && (
                 <>
-                  <SectionHeader icon={<Sparkles className="w-3.5 h-3.5" />} label="Actions suggérées" />
+                  <SectionHeader icon={<Lightbulb className="w-3.5 h-3.5" />} label="Actions suggérées" />
                   {contextualActions.map((a, i) => (
                     <ActionRow key={`ctx2-${i}`} action={a} onClick={handleActionClick} highlight />
                   ))}
@@ -567,7 +567,7 @@ const SearchBar = ({ variant = "default" }: SearchBarProps) => {
               {!keyword.trim() && (
                 <>
                   <div className="mb-1">
-                    <SectionHeader icon={<Zap className="w-3.5 h-3.5" />} label="Actions rapides" />
+                    <SectionHeader icon={<MousePointerClick className="w-3.5 h-3.5" />} label="Actions rapides" />
                     <div className="grid grid-cols-1 gap-0.5">
                       {quickActions.map((a, i) => (
                         <ActionRow key={`qa-${i}`} action={a} onClick={handleActionClick} />
@@ -668,13 +668,13 @@ const ActionRow = ({ action, onClick, highlight = false }: { action: QuickAction
 
 /* ── No Results Fallback ── */
 const featuredPorteCVs = [
-  { name: "Marie Ndong", title: "Master Informatique", school: "ESTIC", score: 99, photo: "https://images.unsplash.com/photo-1573497019940-1c28c88b4f3e?w=80", href: "/portecv/marie-ndong" },
-  { name: "Geoff Mouelet", title: "Développement Web", school: "ESTIC", score: 97, photo: "https://images.unsplash.com/photo-1500648767791-00dcc994a43e?w=80", href: "/portecv/geoff-mouelet" },
-  { name: "Sandra Moussodji", title: "Marketing Digital", school: "SUP DE COM", score: 96, photo: "https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=80", href: "/portecv/sandra-moussodji" },
+  { name: "Marie Ndong", title: "Master Informatique", school: "ESTIC", score: 99, photo: "https://images.unsplash.com/photo-1592520113018-180c8bc831c9?w=80&h=80&fit=crop&crop=faces&q=80&auto=format", href: "/portecv/marie-ndong" },
+  { name: "Geoff Mouelet", title: "Développement Web", school: "ESTIC", score: 97, photo: "https://images.unsplash.com/photo-1620932934121-64b011924f08?w=80&h=80&fit=crop&crop=faces&q=80&auto=format", href: "/portecv/geoff-mouelet" },
+  { name: "Sandra Moussodji", title: "Marketing Digital", school: "SUP DE COM", score: 96, photo: "https://images.unsplash.com/photo-1645736353780-e70a7d508088?w=80&h=80&fit=crop&crop=faces&q=80&auto=format", href: "/portecv/sandra-moussodji" },
 ];
 
 const relatedFeatures: Array<{ icon: React.ReactNode; label: string; desc: string; href: string }> = [
-  { icon: <Trophy className="w-5 h-5" />, label: "Top 25 Talents", desc: "Meilleurs profils certifiés", href: "/recruiter/top25" },
+  { icon: <ListOrdered className="w-5 h-5" />, label: "Top 25 Talents", desc: "Meilleurs profils certifiés", href: "/recruiter/top25" },
   { icon: <Briefcase className="w-5 h-5" />, label: "Offres d'emploi", desc: "Postes ouverts au Gabon", href: "/jobs" },
   { icon: <GraduationCap className="w-5 h-5" />, label: "Écoles partenaires", desc: "Formations reconnues", href: "/ecoles-partenaires" },
 ];

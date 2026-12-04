@@ -20,7 +20,7 @@ interface PaymentMethodsProps {
   totalAmount: number;
 }
 
-/** Paiement uniquement par mobile money local : Airtel Money ou Mobicash. */
+/** Paiement uniquement par mobile money local : Airtel Money ou Moov Money. */
 const PaymentMethods = ({ onPaymentSelect, isProcessing, totalAmount }: PaymentMethodsProps) => {
   const [selected, setSelected] = useState<MobileMoneyId | "">("");
   const [phoneNumber, setPhoneNumber] = useState(() => localStorage.getItem("portecv_default_momo_phone") || "");

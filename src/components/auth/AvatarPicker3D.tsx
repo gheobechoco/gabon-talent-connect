@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Upload, Sparkles, RefreshCw } from "lucide-react";
+import { Upload, UserRound, RefreshCw } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Label } from "@/components/ui/label";
@@ -91,7 +91,7 @@ const AvatarPicker3D = ({ onAvatarSelect, onFileSelect }: AvatarPicker3DProps) =
     <div className="space-y-3">
       <div className="flex items-center justify-between">
         <Label className="flex items-center gap-2 text-foreground">
-          <Sparkles className="w-4 h-4 text-primary" />
+          <UserRound className="w-4 h-4 text-primary" />
           Choisissez votre avatar
         </Label>
         <Button

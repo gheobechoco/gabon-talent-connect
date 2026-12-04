@@ -1,3 +1,4 @@
+import { lazy, Suspense } from "react";
 import { Toaster } from "@/components/ui/toaster";
 import { Toaster as Sonner } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
@@ -11,74 +12,91 @@ import RequireAuth from "@/components/auth/RequireAuth";
 import RequireRole from "@/components/auth/RequireRole";
 
 // Pages publiques
-import Index from "./pages/Index";
+const Index = lazy(() => import("./pages/Index"));
 import Presentation from "./pages/Presentation";
-import Tarifs from "./pages/Tarifs";
-import { Fonctionnalites, Solution } from "./pages/Fonctionnalites";
-import { Aide, AideArticle } from "./pages/Aide";
-import { ForgotPassword, ResetPassword } from "./pages/PasswordReset";
-import Statut from "./pages/Statut";
-import Onboarding from "./pages/Onboarding";
-import Settings from "./pages/Settings";
-import Equipe from "./pages/Equipe";
-import Facturation from "./pages/Facturation";
+const Tarifs = lazy(() => import("./pages/Tarifs"));
+const Fonctionnalites = lazy(() => import("./pages/Fonctionnalites").then((m) => ({ default: m.Fonctionnalites })));
+const Solution = lazy(() => import("./pages/Fonctionnalites").then((m) => ({ default: m.Solution })));
+const Aide = lazy(() => import("./pages/Aide").then((m) => ({ default: m.Aide })));
+const AideArticle = lazy(() => import("./pages/Aide").then((m) => ({ default: m.AideArticle })));
+const ForgotPassword = lazy(() => import("./pages/PasswordReset").then((m) => ({ default: m.ForgotPassword })));
+const ResetPassword = lazy(() => import("./pages/PasswordReset").then((m) => ({ default: m.ResetPassword })));
+const Statut = lazy(() => import("./pages/Statut"));
+const Onboarding = lazy(() => import("./pages/Onboarding"));
+const Settings = lazy(() => import("./pages/Settings"));
+const Equipe = lazy(() => import("./pages/Equipe"));
+const Facturation = lazy(() => import("./pages/Facturation"));
 import MfaGate from "./components/auth/MfaGate";
-import Auth from "./pages/Auth";
-import About from "./pages/About";
-import FAQ from "./pages/FAQ";
-import Contact from "./pages/Contact";
-import CGU from "./pages/CGU";
-import DevenirPartenaire from "./pages/DevenirPartenaire";
-import EcolesPartenaires from "./pages/EcolesPartenaires";
-import EcoleDetail from "./pages/EcoleDetail";
-import Entreprises from "./pages/Entreprises";
-import Privacy from "./pages/Privacy";
-import MentionsLegales from "./pages/MentionsLegales";
-import Jobs from "./pages/Jobs";
-import PorteCVPublic from "./pages/PorteCVPublic";
-import News from "./pages/News";
-import NotFound from "./pages/NotFound";
-import ApplyJob from "./pages/ApplyJob";
-import CompanyDetail from "./pages/CompanyDetail";
+import CookieBanner from "./components/legal/CookieBanner";
+import OAuthRoleSync from "./components/auth/OAuthRoleSync";
+const Auth = lazy(() => import("./pages/Auth"));
+const About = lazy(() => import("./pages/About"));
+const FAQ = lazy(() => import("./pages/FAQ"));
+const Contact = lazy(() => import("./pages/Contact"));
+const CGU = lazy(() => import("./pages/CGU"));
+const DevenirPartenaire = lazy(() => import("./pages/DevenirPartenaire"));
+const EcolesPartenaires = lazy(() => import("./pages/EcolesPartenaires"));
+const EcoleDetail = lazy(() => import("./pages/EcoleDetail"));
+const Entreprises = lazy(() => import("./pages/Entreprises"));
+const Privacy = lazy(() => import("./pages/Privacy"));
+const MentionsLegales = lazy(() => import("./pages/MentionsLegales"));
+const Jobs = lazy(() => import("./pages/Jobs"));
+const PorteCVPublic = lazy(() => import("./pages/PorteCVPublic"));
+const News = lazy(() => import("./pages/News"));
+const NotFound = lazy(() => import("./pages/NotFound"));
+const ApplyJob = lazy(() => import("./pages/ApplyJob"));
+const CompanyDetail = lazy(() => import("./pages/CompanyDetail"));
 
 // Dashboard unifié
-import Dashboard from "./pages/Dashboard";
+const Dashboard = lazy(() => import("./pages/Dashboard"));
 
 // Pages recruteur
-import EspaceRecruteur from "./pages/EspaceRecruteur";
-import PostJob from "./pages/recruiter/PostJob";
-import CVTheque from "./pages/recruiter/CVTheque";
-import Top25 from "./pages/recruiter/Top25";
-import Favorites from "./pages/recruiter/Favorites";
-import EditJob from "./pages/recruiter/EditJob";
-import JobDetail from "./pages/recruiter/JobDetail";
-import Applications from "./pages/dashboard/Applications";
-import Calendrier from "./pages/Calendrier";
+const EspaceRecruteur = lazy(() => import("./pages/EspaceRecruteur"));
+const PostJob = lazy(() => import("./pages/recruiter/PostJob"));
+const CVTheque = lazy(() => import("./pages/recruiter/CVTheque"));
+const Top25 = lazy(() => import("./pages/recruiter/Top25"));
+const Favorites = lazy(() => import("./pages/recruiter/Favorites"));
+const EditJob = lazy(() => import("./pages/recruiter/EditJob"));
+const JobDetail = lazy(() => import("./pages/recruiter/JobDetail"));
+const Candidatures = lazy(() => import("./pages/recruiter/Candidatures"));
+const Entreprise = lazy(() => import("./pages/recruiter/Entreprise"));
+const AdminVerifications = lazy(() => import("./pages/admin/Verifications"));
+const Barometre = lazy(() => import("./pages/Barometre"));
+const CVGame = lazy(() => import("./pages/student/CVGame"));
+const Applications = lazy(() => import("./pages/dashboard/Applications"));
+const Calendrier = lazy(() => import("./pages/Calendrier"));
 
 // Pages étudiant
-import PorteCVEntryScreen from "./pages/student/PorteCVEntryScreen";
-import PorteCVSelect from "./pages/student/PorteCVSelect";
-import PorteCVCreate from "./pages/student/PorteCVCreate";
-import PorteCVCreateMedium from "./pages/student/PorteCVCreateMedium";
-import PorteCVSuccess from "./pages/student/PorteCVSuccess";
-import PorteCVEdit from "./pages/student/PorteCVEdit";
-import PortecvPreview from "./pages/student/PortecvPreview";
-import CertificationRequest from "./pages/student/CertificationRequest";
-import StudentCertifications from "./pages/student/StudentCertifications";
-import PublierAnnonce from "./pages/PublierAnnonce";
-import ContactCommercial from "./pages/ContactCommercial";
+const PorteCVEntryScreen = lazy(() => import("./pages/student/PorteCVEntryScreen"));
+const PorteCVSelect = lazy(() => import("./pages/student/PorteCVSelect"));
+const PorteCVCreate = lazy(() => import("./pages/student/PorteCVCreate"));
+const PorteCVCreateMedium = lazy(() => import("./pages/student/PorteCVCreateMedium"));
+const PorteCVSuccess = lazy(() => import("./pages/student/PorteCVSuccess"));
+const PorteCVEdit = lazy(() => import("./pages/student/PorteCVEdit"));
+const PortecvPreview = lazy(() => import("./pages/student/PortecvPreview"));
+const CertificationRequest = lazy(() => import("./pages/student/CertificationRequest"));
+const StudentCertifications = lazy(() => import("./pages/student/StudentCertifications"));
+const PublierAnnonce = lazy(() => import("./pages/PublierAnnonce"));
+const ContactCommercial = lazy(() => import("./pages/ContactCommercial"));
 
 // Pages espace-ecole (privé avec layout)
 import SchoolLayout from "./components/layout/SchoolLayout";
-import EcoleDashboard from "./pages/espace-ecole/Dashboard";
-import EcoleEtudiants from "./pages/espace-ecole/Etudiants";
-import EcoleCertifications from "./pages/espace-ecole/Certifications";
-import EcoleStatistiques from "./pages/espace-ecole/Statistiques";
-import EcoleParametres from "./pages/espace-ecole/Parametres";
-import StudentImport from "./pages/school/StudentImport";
+const EcoleDashboard = lazy(() => import("./pages/espace-ecole/Dashboard"));
+const EcoleEtudiants = lazy(() => import("./pages/espace-ecole/Etudiants"));
+const EcoleCertifications = lazy(() => import("./pages/espace-ecole/Certifications"));
+const EcoleStatistiques = lazy(() => import("./pages/espace-ecole/Statistiques"));
+const EcoleParametres = lazy(() => import("./pages/espace-ecole/Parametres"));
+const StudentImport = lazy(() => import("./pages/school/StudentImport"));
 
 // Autres
-import Checkout from "./pages/Checkout";
+const Checkout = lazy(() => import("./pages/Checkout"));
+
+/** Affiché pendant le téléchargement d'une page (découpage du code par route) */
+const PageLoader = () => (
+  <div className="flex min-h-screen items-center justify-center" role="status" aria-label="Chargement">
+    <div className="h-10 w-10 animate-spin rounded-full border-4 border-primary border-t-transparent" />
+  </div>
+);
 
 const queryClient = new QueryClient();
 
@@ -108,6 +126,7 @@ const App = () => (
             }}
           >
           <MfaGate>
+          <Suspense fallback={<PageLoader />}>
           <Routes>
             {/* ═══════ Routes publiques ═══════ */}
             <Route path="/" element={<Presentation />} />
@@ -130,6 +149,7 @@ const App = () => (
             <Route path="/mentions-legales" element={<MentionsLegales />} />
             <Route path="/devenir-partenaire" element={<DevenirPartenaire />} />
             <Route path="/jobs" element={<Jobs />} />
+            <Route path="/barometre" element={<Barometre />} />
             <Route path="/jobs/:jobId" element={<JobDetail />} />
             <Route path="/jobs/:jobId/apply" element={<ApplyJob />} />
             <Route path="/entreprise/:companyId" element={<CompanyDetail />} />
@@ -148,6 +168,7 @@ const App = () => (
             {/* ═══════ Dashboard unifié (redirige selon rôle) ═══════ */}
             <Route path="/dashboard" element={<RequireAuth><Dashboard /></RequireAuth>} />
             <Route path="/student/dashboard" element={<RequireAuth><RequireRole allowedRoles={["student"]}><Dashboard /></RequireRole></RequireAuth>} />
+            <Route path="/student/jeu" element={<RequireAuth><RequireRole allowedRoles={["student"]}><CVGame /></RequireRole></RequireAuth>} />
             <Route path="/recruiter/dashboard" element={<RequireAuth><RequireRole allowedRoles={["recruiter"]}><Dashboard /></RequireRole></RequireAuth>} />
 
             {/* ═══════ Espace École (privé, layout avec sidebar) ═══════ */}
@@ -186,7 +207,9 @@ const App = () => (
             {/* ═══════ Routes recruteur protégées ═══════ */}
             <Route path="/recruiter/post-job" element={<RequireAuth><RequireRole allowedRoles={["recruiter"]}><PostJob /></RequireRole></RequireAuth>} />
             <Route path="/recruiter/favoris" element={<RequireAuth><RequireRole allowedRoles={["recruiter"]}><Favorites /></RequireRole></RequireAuth>} />
-            <Route path="/recruiter/applications" element={<RequireAuth><RequireRole allowedRoles={["recruiter"]}><Dashboard /></RequireRole></RequireAuth>} />
+            <Route path="/recruiter/applications" element={<RequireAuth><RequireRole allowedRoles={["recruiter"]}><Candidatures /></RequireRole></RequireAuth>} />
+            <Route path="/recruiter/entreprise" element={<RequireAuth><RequireRole allowedRoles={["recruiter"]}><Entreprise /></RequireRole></RequireAuth>} />
+            <Route path="/admin/verifications" element={<RequireAuth><AdminVerifications /></RequireAuth>} />
             <Route path="/recruiter/edit-job/:jobId" element={<RequireAuth><RequireRole allowedRoles={["recruiter"]}><EditJob /></RequireRole></RequireAuth>} />
             <Route path="/recruiter/top25" element={<Top25 />} />
             <Route path="/recruiter/actualites" element={<News />} />
@@ -199,7 +222,10 @@ const App = () => (
             {/* ═══════ 404 ═══════ */}
             <Route path="*" element={<NotFound />} />
           </Routes>
+          </Suspense>
           </MfaGate>
+          <CookieBanner />
+          <OAuthRoleSync />
         </BrowserRouter>
         </TooltipProvider>
       </LanguageProvider>

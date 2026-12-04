@@ -429,7 +429,7 @@ const DocumentsStep = ({ data, onChange }: DocumentsStepProps) => {
               onClick={addCertification}
               className="mt-2"
             >
-              + Ajouter votre première certification
+              Ajouter une certification
             </Button>
           </div>
         )}

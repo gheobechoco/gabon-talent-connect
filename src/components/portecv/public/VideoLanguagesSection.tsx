@@ -1,4 +1,5 @@
 import { useState, useRef, useEffect } from "react";
+import { Flag } from "@/components/ui/flag";
 import { motion } from "framer-motion";
 import { Play, Pause, Volume2, FileText } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -212,7 +213,7 @@ const VideoLanguagesSection = ({ data }: VideoLanguagesSectionProps) => {
                       : "border-border hover:border-accent/50 bg-card"
                   }`}
                 >
-                  <p className="text-3xl mb-1">{lang.flag || "🌐"}</p>
+                  <Flag code={[lang.flag, lang.code, lang.name]} className="mx-auto mb-1 h-5 w-[30px]" />
                   <p className="text-2xl font-bold text-foreground mb-0.5">
                     {getLanguageCode(lang)}
                   </p>
@@ -228,7 +229,7 @@ const VideoLanguagesSection = ({ data }: VideoLanguagesSectionProps) => {
                 <audio ref={audioRef} src={selectedLanguage.audioUrl} preload="metadata" />
                 
                 <div className="flex items-center gap-4 mb-4">
-                  <span className="text-3xl">{selectedLanguage.flag || "🌐"}</span>
+                  <Flag code={[selectedLanguage.flag, selectedLanguage.code, selectedLanguage.name]} className="h-6 w-9" />
                   <div>
                     <p className="font-bold text-lg text-foreground">
                       {selectedLanguage.name}
@@ -243,7 +244,7 @@ const VideoLanguagesSection = ({ data }: VideoLanguagesSectionProps) => {
                 <div className="flex items-center gap-3 mb-3">
                   <Button
                     size="icon"
-                    className="bg-accent hover:bg-accent/90 w-10 h-10 rounded-full"
+                    className="bg-accent hover:bg-accent/90"
                     onClick={togglePlay}
                   >
                     {isPlaying ? (

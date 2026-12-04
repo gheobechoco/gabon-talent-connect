@@ -494,7 +494,7 @@ const CompanyDetail = () => {
                     className="gap-2"
                     onClick={() => navigate(`/recruiter/post-job?company=${company.id}`)}
                   >
-                    <Briefcase className="w-4 h-4" /> Publier une offre pour cette entreprise
+                    <Briefcase className="w-4 h-4" /> Publier une offre
                   </Button>
                 )}
               </Card>

@@ -311,7 +311,7 @@ const Step4ExperiencesPro = ({ data, onChange, availableSkills = [] }: Step4Prop
             variant="ghost"
             size="icon"
             onClick={handleRemoveImage}
-            className="absolute top-2 right-2 bg-black/50 text-white hover:bg-black/70 rounded-full"
+            className="absolute top-2 right-2 bg-black/50 text-white hover:bg-black/70"
           >
             <Trash2 className="w-4 h-4" />
           </Button>

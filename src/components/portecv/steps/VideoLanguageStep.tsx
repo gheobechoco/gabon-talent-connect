@@ -1,4 +1,5 @@
 import { Input } from "@/components/ui/input";
+import { Flag } from "@/components/ui/flag";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { Button } from "@/components/ui/button";
@@ -166,7 +167,7 @@ const VideoLanguageStep = ({ data, onChange }: VideoLanguageStepProps) => {
             <Card key={lang.code} className="p-4">
               <div className="flex items-start justify-between gap-4">
                 <div className="flex items-center gap-3">
-                  <span className="text-2xl">{lang.flag}</span>
+                  <Flag code={[lang.flag, lang.code, lang.name]} className="h-5 w-[30px]" />
                   <div>
                     <p className="font-medium">{lang.name}</p>
                     <p className="text-sm text-muted-foreground">{lang.level}</p>
@@ -237,7 +238,7 @@ const VideoLanguageStep = ({ data, onChange }: VideoLanguageStepProps) => {
                   onClick={() => addLanguage(lang.code)}
                 >
                   <Plus className="w-3 h-3" />
-                  {lang.flag} {lang.name}
+                  <Flag code={[lang.flag, lang.code, lang.name]} className="mr-1.5" />{lang.name}
                 </Badge>
               ))}
           </div>

@@ -1,7 +1,18 @@
 {
   "installCommand": "npm install --legacy-peer-deps",
   "rewrites": [
-    { "source": "/(.*)", "destination": "/" }
+    {
+      "source": "/portecv/:id",
+      "has": [
+        {
+          "type": "header",
+          "key": "user-agent",
+          "value": "(?i).*(facebookexternalhit|facebot|whatsapp|linkedinbot|twitterbot|slackbot|telegrambot|discordbot|skypeuripreview|pinterest|embedly).*"
+        }
+      ],
+      "destination": "/api/og-portecv?id=:id"
+    },
+    { "source": "/((?!api/).*)", "destination": "/" }
   ],
   "redirects": [
     {

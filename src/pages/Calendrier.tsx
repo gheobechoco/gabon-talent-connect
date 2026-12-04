@@ -49,7 +49,7 @@ const mockEvents: Event[] = [
     important: true,
     profile: {
       name: "Sergent Lazare",
-      photo: "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=200",
+      photo: "https://images.unsplash.com/photo-1605980776566-0486c3ac7617?w=200&h=200&fit=crop&crop=faces&q=80&auto=format",
       role: "Candidat - Génie Civil"
     }
   },
@@ -91,7 +91,7 @@ const mockEvents: Event[] = [
     important: false,
     profile: {
       name: "Marie Ndong",
-      photo: "https://images.unsplash.com/photo-1580489944761-15a19d654956?w=200",
+      photo: "https://images.unsplash.com/photo-1530785602389-07594beb8b73?w=200&h=200&fit=crop&crop=faces&q=80&auto=format",
       role: "Candidat - Management"
     }
   },

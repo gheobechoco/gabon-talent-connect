@@ -33,7 +33,7 @@ const partnerSchools = [
     phone: "+241 01 72 34 56",
     verified: true,
     featured: true,
-    image: "https://images.unsplash.com/photo-1523050854058-8df90110c9f1?w=800",
+    image: "https://images.unsplash.com/photo-1530785602389-07594beb8b73?w=200&h=200&fit=crop&crop=faces&q=80&auto=format",
     stats: {
       insertion: 78,
       satisfaction: 92,
@@ -65,7 +65,7 @@ const partnerSchools = [
     phone: "+241 01 44 55 66",
     verified: true,
     featured: true,
-    image: "https://images.unsplash.com/photo-1541339907198-e08756dedf3f?w=800",
+    image: "https://images.unsplash.com/photo-1561406636-b80293969660?w=200&h=200&fit=crop&crop=faces&q=80&auto=format",
     stats: {
       insertion: 72,
       satisfaction: 88,
@@ -97,7 +97,7 @@ const partnerSchools = [
     phone: "+241 07 88 99 00",
     verified: true,
     featured: false,
-    image: "https://images.unsplash.com/photo-1524178232363-1fb2b075b655?w=800",
+    image: "https://images.unsplash.com/photo-1573497491765-dccce02b29df?w=200&h=200&fit=crop&crop=faces&q=80&auto=format",
     stats: {
       insertion: 68,
       satisfaction: 85,
@@ -129,7 +129,7 @@ const partnerSchools = [
     phone: "+241 02 33 44 55",
     verified: false,
     featured: false,
-    image: "https://images.unsplash.com/photo-1492538368677-f6e0afe31dcc?w=800",
+    image: "https://images.unsplash.com/photo-1592520113018-180c8bc831c9?w=200&h=200&fit=crop&crop=faces&q=80&auto=format",
     stats: {
       insertion: 62,
       satisfaction: 79,

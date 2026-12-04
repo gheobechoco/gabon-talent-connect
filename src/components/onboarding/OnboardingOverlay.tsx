@@ -1,6 +1,6 @@
 import { useState, useEffect, useRef } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import { X, ChevronRight, ChevronLeft, Sparkles } from "lucide-react";
+import { X, ChevronRight, ChevronLeft } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 
@@ -186,7 +186,6 @@ const OnboardingOverlay = ({ steps, storageKey, onComplete }: OnboardingOverlayP
             {/* Header */}
             <div className="flex items-center gap-2 mb-2">
               {step.icon && <span className="text-xl">{step.icon}</span>}
-              <Sparkles className="w-4 h-4 text-accent" />
               <span className="text-xs font-medium text-accent uppercase tracking-wider">
                 Étape {currentStep + 1}/{steps.length}
               </span>

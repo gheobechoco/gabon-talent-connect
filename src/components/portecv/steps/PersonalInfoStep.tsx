@@ -1,3 +1,4 @@
+import { Flag } from "@/components/ui/flag";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Button } from "@/components/ui/button";
@@ -38,7 +39,7 @@ const PersonalInfoStep = ({ data, onChange, profile }: PersonalInfoStepProps) =>
           <Button
             size="sm"
             variant="secondary"
-            className="absolute -bottom-2 left-1/2 -translate-x-1/2 rounded-full shadow-lg"
+            className="absolute -bottom-2 left-1/2 -translate-x-1/2"
           >
             <Upload className="w-4 h-4 mr-1" />
             Photo
@@ -90,8 +91,8 @@ const PersonalInfoStep = ({ data, onChange, profile }: PersonalInfoStepProps) =>
       <div className="space-y-2">
         <Label htmlFor="phone">Téléphone / WhatsApp <span className="text-destructive">*</span></Label>
         <div className="flex gap-2">
-          <div className="flex items-center px-3 bg-muted rounded-md border text-sm font-medium">
-            🇬🇦 +241
+          <div className="flex items-center gap-1.5 px-3 bg-muted rounded-md border text-sm font-medium">
+            <Flag code="GA" />+241
           </div>
           <Input
             id="phone"

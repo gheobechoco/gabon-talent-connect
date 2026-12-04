@@ -8,6 +8,7 @@ import { Card } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Label } from "@/components/ui/label";
+import { useTx } from "@/contexts/LanguageContext";
 import { 
   ArrowLeft, 
   Building2, 
@@ -22,10 +23,11 @@ import {
   FileText, 
   Send, 
   ChevronRight,
-  Sparkles
+  Handshake
 } from "lucide-react";
 
 const DevenirPartenaire = () => {
+  const tx = useTx();
   const [formData, setFormData] = useState({
     schoolName: "",
     type: "",
@@ -65,10 +67,10 @@ const DevenirPartenaire = () => {
   };
 
   const benefits = [
-    { icon: Users, text: "Accédez à un vivier de talents certifiés" },
-    { icon: Award, text: "Certifiez officiellement vos étudiants" },
-    { icon: GraduationCap, text: "Suivez leur taux d'insertion professionnelle" },
-    { icon: Globe, text: "Gagnez en visibilité auprès des recruteurs" }
+    { icon: Users, text: tx("Accédez à un vivier de talents certifiés", "Access a pool of certified talent") },
+    { icon: Award, text: tx("Certifiez officiellement vos étudiants", "Officially certify your students") },
+    { icon: GraduationCap, text: tx("Suivez leur taux d'insertion professionnelle", "Track their job placement rate") },
+    { icon: Globe, text: tx("Gagnez en visibilité auprès des recruteurs", "Gain visibility among recruiters") }
   ];
 
   return (
@@ -81,11 +83,11 @@ const DevenirPartenaire = () => {
           <div className="container mx-auto px-4">
             {/* Fil d'Ariane */}
             <nav className="flex items-center gap-2 text-sm text-primary-foreground/80 mb-8">
-              <Link to="/" className="hover:text-white transition-colors">Accueil</Link>
+              <Link to="/" className="hover:text-white transition-colors">{tx("Accueil", "Home")}</Link>
               <ChevronRight className="w-4 h-4" />
-              <Link to="/ecoles-partenaires" className="hover:text-white transition-colors">Écoles partenaires</Link>
+              <Link to="/ecoles-partenaires" className="hover:text-white transition-colors">{tx("Écoles partenaires", "Partner schools")}</Link>
               <ChevronRight className="w-4 h-4" />
-              <span className="text-white font-medium">Devenir partenaire</span>
+              <span className="text-white font-medium">{tx("Devenir partenaire", "Become a partner")}</span>
             </nav>
 
             <motion.div
@@ -96,15 +98,15 @@ const DevenirPartenaire = () => {
             >
               {/* Badge */}
               <div className="inline-flex items-center gap-2 bg-white/20 text-white px-4 py-2 rounded-full mb-6 backdrop-blur-sm border border-white/30">
-                <Sparkles className="w-4 h-4" />
-                <span className="text-sm font-semibold">Partenariat institutionnel</span>
+                <Handshake className="w-4 h-4" />
+                <span className="text-sm font-semibold">{tx("Partenariat institutionnel", "Institutional partnership")}</span>
               </div>
 
               <h1 className="text-4xl md:text-5xl font-display font-bold mb-4">
-                Devenez partenaire PorteCV
+                {tx("Devenez partenaire PorteCV", "Become a PorteCV partner")}
               </h1>
               <p className="text-lg text-primary-foreground/80 max-w-2xl mx-auto">
-                Rejoignez notre réseau et offrez à vos étudiants une plateforme unique pour valoriser leur parcours.
+                {tx("Rejoignez notre réseau et offrez à vos étudiants une plateforme unique pour valoriser leur parcours.", "Join our network and give your students a unique platform to showcase their journey.")}
               </p>
             </motion.div>
           </div>
@@ -144,21 +146,21 @@ const DevenirPartenaire = () => {
                       exit={{ opacity: 0, x: -20 }}
                       className="space-y-4"
                     >
-                      <h2 className="text-xl font-semibold mb-4">Informations de l'établissement</h2>
+                      <h2 className="text-xl font-semibold mb-4">{tx("Informations de l'établissement", "Institution information")}</h2>
                       
                       <div className="grid md:grid-cols-2 gap-4">
                         <div className="space-y-2">
-                          <Label>Nom de l'établissement *</Label>
+                          <Label>{tx("Nom de l'établissement *", "Institution name *")}</Label>
                           <Input
                             name="schoolName"
                             value={formData.schoolName}
                             onChange={handleChange}
-                            placeholder="Ex: SUP DE COM"
+                            placeholder={tx("Ex: SUP DE COM", "E.g.: SUP DE COM")}
                             required
                           />
                         </div>
                         <div className="space-y-2">
-                          <Label>Type d'établissement *</Label>
+                          <Label>{tx("Type d'établissement *", "Institution type *")}</Label>
                           <select
                             name="type"
                             value={formData.type}
@@ -166,28 +168,28 @@ const DevenirPartenaire = () => {
                             className="w-full h-10 px-3 rounded-lg border border-input bg-background focus:outline-none focus:ring-2 focus:ring-primary/30"
                             required
                           >
-                            <option value="">Sélectionner</option>
-                            <option value="universite">Université</option>
-                            <option value="ecole">École supérieure</option>
-                            <option value="institut">Institut</option>
-                            <option value="lycee">Lycée technique</option>
-                            <option value="autre">Autre</option>
+                            <option value="">{tx("Sélectionner", "Select")}</option>
+                            <option value="universite">{tx("Université", "University")}</option>
+                            <option value="ecole">{tx("École supérieure", "Higher education school")}</option>
+                            <option value="institut">{tx("Institut", "Institute")}</option>
+                            <option value="lycee">{tx("Lycée technique", "Technical high school")}</option>
+                            <option value="autre">{tx("Autre", "Other")}</option>
                           </select>
                         </div>
                       </div>
 
                       <div className="grid md:grid-cols-2 gap-4">
                         <div className="space-y-2">
-                          <Label>Adresse</Label>
+                          <Label>{tx("Adresse", "Address")}</Label>
                           <Input
                             name="address"
                             value={formData.address}
                             onChange={handleChange}
-                            placeholder="Adresse"
+                            placeholder={tx("Adresse", "Address")}
                           />
                         </div>
                         <div className="space-y-2">
-                          <Label>Ville *</Label>
+                          <Label>{tx("Ville *", "City *")}</Label>
                           <Input
                             name="city"
                             value={formData.city}
@@ -200,7 +202,7 @@ const DevenirPartenaire = () => {
 
                       <div className="grid md:grid-cols-2 gap-4">
                         <div className="space-y-2">
-                          <Label>Pays</Label>
+                          <Label>{tx("Pays", "Country")}</Label>
                           <Input
                             name="country"
                             value={formData.country}
@@ -209,12 +211,12 @@ const DevenirPartenaire = () => {
                           />
                         </div>
                         <div className="space-y-2">
-                          <Label>Nombre approximatif d'étudiants</Label>
+                          <Label>{tx("Nombre approximatif d'étudiants", "Approximate number of students")}</Label>
                           <Input
                             name="students"
                             value={formData.students}
                             onChange={handleChange}
-                            placeholder="Ex: 1500"
+                            placeholder={tx("Ex: 1500", "E.g.: 1500")}
                             type="number"
                           />
                         </div>
@@ -222,7 +224,7 @@ const DevenirPartenaire = () => {
 
                       <div className="flex justify-end pt-4">
                         <Button type="button" onClick={() => setStep(2)} className="gap-2">
-                          Suivant <ChevronRight className="w-4 h-4" />
+                          {tx("Suivant", "Next")} <ChevronRight className="w-4 h-4" />
                         </Button>
                       </div>
                     </motion.div>
@@ -235,26 +237,26 @@ const DevenirPartenaire = () => {
                       exit={{ opacity: 0, x: -20 }}
                       className="space-y-4"
                     >
-                      <h2 className="text-xl font-semibold mb-4">Personne de contact</h2>
+                      <h2 className="text-xl font-semibold mb-4">{tx("Personne de contact", "Contact person")}</h2>
                       
                       <div className="grid md:grid-cols-2 gap-4">
                         <div className="space-y-2">
-                          <Label>Nom du responsable *</Label>
+                          <Label>{tx("Nom du responsable *", "Contact person's name *")}</Label>
                           <Input
                             name="responsibleName"
                             value={formData.responsibleName}
                             onChange={handleChange}
-                            placeholder="Nom et prénom"
+                            placeholder={tx("Nom et prénom", "Full name")}
                             required
                           />
                         </div>
                         <div className="space-y-2">
-                          <Label>Fonction *</Label>
+                          <Label>{tx("Fonction *", "Position *")}</Label>
                           <Input
                             name="responsiblePosition"
                             value={formData.responsiblePosition}
                             onChange={handleChange}
-                            placeholder="Ex: Directeur"
+                            placeholder={tx("Ex: Directeur", "E.g.: Director")}
                             required
                           />
                         </div>
@@ -262,7 +264,7 @@ const DevenirPartenaire = () => {
 
                       <div className="grid md:grid-cols-2 gap-4">
                         <div className="space-y-2">
-                          <Label>Email professionnel *</Label>
+                          <Label>{tx("Email professionnel *", "Work email *")}</Label>
                           <Input
                             name="email"
                             type="email"
@@ -273,7 +275,7 @@ const DevenirPartenaire = () => {
                           />
                         </div>
                         <div className="space-y-2">
-                          <Label>Téléphone *</Label>
+                          <Label>{tx("Téléphone *", "Phone *")}</Label>
                           <Input
                             name="phone"
                             value={formData.phone}
@@ -285,7 +287,7 @@ const DevenirPartenaire = () => {
                       </div>
 
                       <div className="space-y-2">
-                        <Label>Site web (optionnel)</Label>
+                        <Label>{tx("Site web (optionnel)", "Website (optional)")}</Label>
                         <Input
                           name="website"
                           value={formData.website}
@@ -295,22 +297,22 @@ const DevenirPartenaire = () => {
                       </div>
 
                       <div className="space-y-2">
-                        <Label>Message (optionnel)</Label>
+                        <Label>{tx("Message (optionnel)", "Message (optional)")}</Label>
                         <Textarea
                           name="message"
                           value={formData.message}
                           onChange={handleChange}
-                          placeholder="Dites-nous en plus sur votre établissement..."
+                          placeholder={tx("Dites-nous en plus sur votre établissement...", "Tell us more about your institution...")}
                           rows={4}
                         />
                       </div>
 
                       <div className="flex justify-between pt-4">
                         <Button type="button" variant="outline" onClick={() => setStep(1)}>
-                          Retour
+                          {tx("Retour", "Back")}
                         </Button>
                         <Button type="button" onClick={() => setStep(3)} className="gap-2">
-                          Suivant <ChevronRight className="w-4 h-4" />
+                          {tx("Suivant", "Next")} <ChevronRight className="w-4 h-4" />
                         </Button>
                       </div>
                     </motion.div>
@@ -323,18 +325,18 @@ const DevenirPartenaire = () => {
                       exit={{ opacity: 0, x: -20 }}
                       className="space-y-4"
                     >
-                      <h2 className="text-xl font-semibold mb-4">Confirmation</h2>
+                      <h2 className="text-xl font-semibold mb-4">{tx("Confirmation", "Confirmation")}</h2>
                       
                       <div className="bg-muted/30 p-4 rounded-lg space-y-3">
-                        <p className="text-sm font-medium">Récapitulatif de votre demande</p>
+                        <p className="text-sm font-medium">{tx("Récapitulatif de votre demande", "Summary of your request")}</p>
                         <div className="grid grid-cols-2 gap-2 text-sm">
-                          <span className="text-muted-foreground">Établissement:</span>
+                          <span className="text-muted-foreground">{tx("Établissement:", "Institution:")}</span>
                           <span className="font-medium">{formData.schoolName}</span>
-                          <span className="text-muted-foreground">Ville:</span>
+                          <span className="text-muted-foreground">{tx("Ville:", "City:")}</span>
                           <span className="font-medium">{formData.city}</span>
-                          <span className="text-muted-foreground">Responsable:</span>
+                          <span className="text-muted-foreground">{tx("Responsable:", "Contact person:")}</span>
                           <span className="font-medium">{formData.responsibleName}</span>
-                          <span className="text-muted-foreground">Email:</span>
+                          <span className="text-muted-foreground">{tx("Email:", "Email:")}</span>
                           <span className="font-medium">{formData.email}</span>
                         </div>
                       </div>
@@ -350,21 +352,21 @@ const DevenirPartenaire = () => {
                           required
                         />
                         <Label htmlFor="acceptTerms" className="text-sm cursor-pointer">
-                          J'accepte que PorteCV utilise mes informations pour me contacter concernant le partenariat
+                          {tx("J'accepte que PorteCV utilise mes informations pour me contacter concernant le partenariat", "I agree that PorteCV may use my information to contact me about the partnership")}
                         </Label>
                       </div>
 
                       <div className="flex justify-between pt-4">
                         <Button type="button" variant="outline" onClick={() => setStep(2)}>
-                          Retour
+                          {tx("Retour", "Back")}
                         </Button>
                         <Button type="submit" disabled={isSubmitting} className="gap-2">
                           {isSubmitting ? (
-                            <>Envoi en cours...</>
+                            <>{tx("Envoi en cours...", "Sending...")}</>
                           ) : (
                             <>
                               <Send className="w-4 h-4" />
-                              Envoyer la demande
+                              {tx("Envoyer la demande", "Submit request")}
                             </>
                           )}
                         </Button>
@@ -381,12 +383,12 @@ const DevenirPartenaire = () => {
                       <div className="w-20 h-20 rounded-full bg-green-100 flex items-center justify-center mx-auto mb-6">
                         <CheckCircle2 className="w-10 h-10 text-green-600" />
                       </div>
-                      <h2 className="text-2xl font-bold mb-4">Demande envoyée !</h2>
+                      <h2 className="text-2xl font-bold mb-4">{tx("Demande envoyée !", "Request sent!")}</h2>
                       <p className="text-muted-foreground mb-8">
-                        Merci de votre intérêt pour PorteCV. Notre équipe vous contactera dans les plus brefs délais pour discuter de votre partenariat.
+                        {tx("Merci de votre intérêt pour PorteCV. Notre équipe vous contactera dans les plus brefs délais pour discuter de votre partenariat.", "Thank you for your interest in PorteCV. Our team will contact you shortly to discuss your partnership.")}
                       </p>
                       <Link to="/ecoles-partenaires">
-                        <Button>Retour aux écoles partenaires</Button>
+                        <Button>{tx("Retour aux écoles partenaires", "Back to partner schools")}</Button>
                       </Link>
                     </motion.div>
                   )}
@@ -397,7 +399,7 @@ const DevenirPartenaire = () => {
             {/* Sidebar avec avantages */}
             <div className="lg:col-span-1">
               <Card className="p-6 bg-gradient-to-br from-primary/5 to-accent/5 sticky top-24">
-                <h3 className="font-semibold text-lg mb-4">Avantages du partenariat</h3>
+                <h3 className="font-semibold text-lg mb-4">{tx("Avantages du partenariat", "Partnership benefits")}</h3>
                 <div className="space-y-4">
                   {benefits.map((benefit, index) => (
                     <div key={index} className="flex items-start gap-3">
@@ -410,14 +412,14 @@ const DevenirPartenaire = () => {
                 </div>
 
                 <div className="mt-6 pt-6 border-t border-border">
-                  <p className="text-sm font-medium mb-2">Vous avez des questions ?</p>
+                  <p className="text-sm font-medium mb-2">{tx("Vous avez des questions ?", "Have any questions?")}</p>
                   <p className="text-sm text-muted-foreground mb-4">
-                    Notre équipe est à votre disposition pour vous accompagner.
+                    {tx("Notre équipe est à votre disposition pour vous accompagner.", "Our team is at your disposal to support you.")}
                   </p>
                   <Link to="/contact">
                     <Button variant="outline" className="w-full gap-2">
                       <Mail className="w-4 h-4" />
-                      Nous contacter
+                      {tx("Nous contacter", "Contact us")}
                     </Button>
                   </Link>
                 </div>

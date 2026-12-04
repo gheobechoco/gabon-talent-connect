@@ -1,4 +1,4 @@
-import { Monitor, Briefcase, ShoppingCart, MessageSquare, Truck, FileText, Zap } from "lucide-react";
+import { Monitor, Briefcase, ShoppingCart, MessageSquare, Truck, FileText, Filter, LayoutGrid } from "lucide-react";
 import { useEffect, useRef, useState, useMemo, useCallback } from "react";
 import counterUp from "counterup2";
 import FloatingDots from "./FloatingDots";
@@ -31,7 +31,7 @@ const defaultExperiences = [
       { name: "Travail en Équipe Coordonné", level: 88 },
     ],
     result: "+15% de pourboires",
-    image: "https://images.unsplash.com/photo-1517248135467-4c7edcad34c4?w=400&h=250&fit=crop",
+    image: "https://images.unsplash.com/photo-1530785602389-07594beb8b73?w=200&h=250&fit=crop&crop=faces&q=80&auto=format",
   },
   {
     title: "CECA Gabon Distribution",
@@ -43,7 +43,7 @@ const defaultExperiences = [
       { name: "Préparation de Devis", level: 82 },
     ],
     result: "24% de taux de conversion",
-    image: "https://images.unsplash.com/photo-1556761175-4b46a572b786?w=400&h=250&fit=crop",
+    image: "https://images.unsplash.com/photo-1561406636-b80293969660?w=200&h=250&fit=crop&crop=faces&q=80&auto=format",
   },
   {
     title: "Événementiel Sup de Com",
@@ -55,7 +55,7 @@ const defaultExperiences = [
       { name: "Négociation Fournisseurs", level: 80 },
     ],
     result: "15% d'économie sur budget",
-    image: "https://images.unsplash.com/photo-1540575467063-178a50c2df87?w=400&h=250&fit=crop",
+    image: "https://images.unsplash.com/photo-1573497491765-dccce02b29df?w=200&h=250&fit=crop&crop=faces&q=80&auto=format",
   },
 ];
 
@@ -84,9 +84,9 @@ export interface PremiumExperience { title: string; role: string; period: string
 export interface PremiumDomain { name: string; subdomains: { name: string; skills: { name: string; description?: string; level?: number; certification?: boolean; evidence?: string[] }[] }[] }
 
 const expImages = [
-  "https://images.unsplash.com/photo-1517248135467-4c7edcad34c4?w=400&h=250&fit=crop",
-  "https://images.unsplash.com/photo-1556761175-4b46a572b786?w=400&h=250&fit=crop",
-  "https://images.unsplash.com/photo-1540575467063-178a50c2df87?w=400&h=250&fit=crop",
+  "https://images.unsplash.com/photo-1592520113018-180c8bc831c9?w=200&h=250&fit=crop&crop=faces&q=80&auto=format",
+  "https://images.unsplash.com/photo-1645736353780-e70a7d508088?w=200&h=250&fit=crop&crop=faces&q=80&auto=format",
+  "https://images.unsplash.com/photo-1611432579402-7037e3e2c1e4?w=200&h=250&fit=crop&crop=faces&q=80&auto=format",
 ];
 
 export default function Skills({ domains, experiences: expInput }: { domains?: PremiumDomain[]; experiences?: PremiumExperience[] }) {
@@ -158,13 +158,13 @@ export default function Skills({ domains, experiences: expInput }: { domains?: P
           <p className="text-sm font-medium text-accent mb-2">Filtrer par domaine professionnel</p>
           <Select value={selectedFilter} onValueChange={setSelectedFilter}>
             <SelectTrigger className="w-full max-w-md">
-              <Zap className="h-4 w-4 mr-2 text-accent" />
+              <Filter className="h-4 w-4 mr-2 text-accent" />
               <SelectValue placeholder="Tous les domaines" />
             </SelectTrigger>
             <SelectContent>
               <SelectItem value="all">
                 <span className="flex items-center gap-2">
-                  <Zap className="h-4 w-4" />
+                  <LayoutGrid className="h-4 w-4" />
                   Tous les domaines
                 </span>
               </SelectItem>

@@ -1,8 +1,10 @@
 /**
  * Moyens de paiement acceptés par PorteCV : uniquement le mobile money local.
- * Airtel Money (numéros 07 / 077 / 074…) et Mobicash (numéros 06 / 066 / 062…).
+ * Airtel Money (numéros 07…) et Moov Money, ex-Mobicash (numéros 06…).
+ * L'identifiant stocké reste « mobicash » pour ne pas casser les paiements existants.
  */
 import airtelMoneyLogo from "@/assets/payments/airtel-money.png";
+import moovMoneyLogo from "@/assets/payments/moov-money.png";
 import { cn } from "@/lib/utils";
 
 export type MobileMoneyId = "airtel_money" | "mobicash";
@@ -27,16 +29,17 @@ export const MOBILE_MONEY: MobileMoneyMethod[] = [
   },
   {
     id: "mobicash",
-    name: "Mobicash",
+    name: "Moov Money",
     operator: "Moov Africa Gabon Telecom",
     prefixes: ["06"],
     hint: "Numéro Moov commençant par 06",
+    logo: moovMoneyLogo,
   },
 ];
 
 export const paymentMethodLabel = (id?: string | null) =>
   MOBILE_MONEY.find((m) => m.id === id)?.name ??
-  (id === "moov_money" ? "Mobicash" : id ? id.replace(/_/g, " ") : "—");
+  (id === "moov_money" ? "Moov Money" : id ? id.replace(/_/g, " ") : "—");
 
 /** Normalise un numéro gabonais saisi (espaces, +241) en 9 chiffres locaux. */
 export const normalizeGabonPhone = (raw: string) => raw.replace(/\D/g, "").replace(/^241/, "");
@@ -50,21 +53,8 @@ export const isValidMobileMoneyNumber = (id: MobileMoneyId, raw: string) => {
   return /^0\d{8}$/.test(local) && method.prefixes.some((p) => local.startsWith(p));
 };
 
-/** Petit logo : image pour Airtel Money, marque typographique pour Mobicash. */
+/** Logo officiel de l'opérateur (Airtel Money ou Moov Money). */
 export const MobileMoneyBadge = ({ id, className }: { id: MobileMoneyId; className?: string }) => {
   const m = MOBILE_MONEY.find((x) => x.id === id)!;
-  if (m.logo) {
-    return <img src={m.logo} alt={m.name} className={cn("h-8 w-auto rounded bg-white object-contain p-1", className)} />;
-  }
-  return (
-    <span
-      className={cn(
-        "inline-flex h-8 items-center rounded bg-[#0057a8] px-2 text-xs font-extrabold tracking-tight text-white",
-        className,
-      )}
-      aria-label={m.name}
-    >
-      mobi<span className="text-[#ffb400]">cash</span>
-    </span>
-  );
+  return <img src={m.logo} alt={m.name} width={32} height={32} className={cn("h-8 w-8 rounded-md object-cover", className)} />;
 };

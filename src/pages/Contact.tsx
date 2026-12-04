@@ -8,6 +8,7 @@ import { Card } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Label } from "@/components/ui/label";
+import { useTx } from "@/contexts/LanguageContext";
 import {
   ArrowLeft,
   Mail,
@@ -25,6 +26,7 @@ import {
 } from "lucide-react";
 
 const Contact = () => {
+  const tx = useTx();
   const [formData, setFormData] = useState({
     name: "",
     email: "",
@@ -58,37 +60,37 @@ const Contact = () => {
   const contactInfo = [
     {
       icon: Mail,
-      title: "Email",
+      title: tx("Email", "Email"),
       details: "contact@portecv.ga",
-      description: "Réponse sous 24-48h"
+      description: tx("Réponse sous 24-48h", "Reply within 24-48h")
     },
     {
       icon: Phone,
-      title: "Téléphone",
+      title: tx("Téléphone", "Phone"),
       details: "+241 01 23 45 67",
-      description: "Lun-Ven, 9h-18h"
+      description: tx("Lun-Ven, 9h-18h", "Mon-Fri, 9am-6pm")
     },
     {
       icon: MapPin,
-      title: "Adresse",
+      title: tx("Adresse", "Address"),
       details: "Libreville, Gabon",
-      description: "BP 1234"
+      description: tx("BP 1234", "P.O. Box 1234")
     },
     {
       icon: Clock,
-      title: "Horaires",
-      details: "Lun-Ven: 9h-18h",
-      description: "Sam-Dim: Fermé"
+      title: tx("Horaires", "Opening hours"),
+      details: tx("Lun-Ven: 9h-18h", "Mon-Fri: 9am-6pm"),
+      description: tx("Sam-Dim: Fermé", "Sat-Sun: Closed")
     }
   ];
 
   const subjectOptions = [
-    { value: "general", label: "Question générale" },
-    { value: "partnership", label: "Devenir partenaire" },
-    { value: "student", label: "Support étudiant" },
-    { value: "recruiter", label: "Support recruteur" },
-    { value: "technical", label: "Problème technique" },
-    { value: "other", label: "Autre" }
+    { value: "general", label: tx("Question générale", "General question") },
+    { value: "partnership", label: tx("Devenir partenaire", "Become a partner") },
+    { value: "student", label: tx("Support étudiant", "Student support") },
+    { value: "recruiter", label: tx("Support recruteur", "Recruiter support") },
+    { value: "technical", label: tx("Problème technique", "Technical issue") },
+    { value: "other", label: tx("Autre", "Other") }
   ];
 
   return (
@@ -99,7 +101,7 @@ const Contact = () => {
         {/* Fil d'Ariane - repositionné en haut avec padding */}
         <div className="container mx-auto px-4 pt-6">
           <nav className="flex items-center gap-2 text-sm text-muted-foreground">
-            <Link to="/" className="hover:text-primary transition-colors">Accueil</Link>
+            <Link to="/" className="hover:text-primary transition-colors">{tx("Accueil", "Home")}</Link>
             <ChevronRight className="w-4 h-4" />
             <span className="text-foreground font-medium">Contact</span>
           </nav>
@@ -117,14 +119,14 @@ const Contact = () => {
               {/* Badge */}
               <div className="inline-flex items-center gap-2 bg-primary/10 text-primary px-4 py-2 rounded-full mb-6">
                 <MessageSquare className="w-4 h-4" />
-                <span className="text-sm font-semibold">Support & Assistance</span>
+                <span className="text-sm font-semibold">{tx("Support & Assistance", "Support & Assistance")}</span>
               </div>
 
               <h1 className="text-4xl md:text-5xl font-display font-bold mb-4">
-                Contactez-nous
+                {tx("Contactez-nous", "Contact us")}
               </h1>
               <p className="text-lg text-muted-foreground max-w-2xl mx-auto">
-                Une question ? Un projet ? Notre équipe est là pour vous répondre.
+                {tx("Une question ? Un projet ? Notre équipe est là pour vous répondre.", "A question? A project? Our team is here to help.")}
               </p>
             </motion.div>
           </div>
@@ -161,18 +163,18 @@ const Contact = () => {
               <Card className="p-6 md:p-8 shadow-md">
                 {!isSubmitted ? (
                   <>
-                    <h2 className="text-2xl font-display font-semibold mb-6">Envoyez-nous un message</h2>
+                    <h2 className="text-2xl font-display font-semibold mb-6">{tx("Envoyez-nous un message", "Send us a message")}</h2>
 
                     <form onSubmit={handleSubmit} className="space-y-5">
                       <div className="grid md:grid-cols-2 gap-4">
                         <div className="space-y-2">
-                          <Label htmlFor="name">Nom complet *</Label>
+                          <Label htmlFor="name">{tx("Nom complet *", "Full name *")}</Label>
                           <Input
                             id="name"
                             name="name"
                             value={formData.name}
                             onChange={handleChange}
-                            placeholder="Votre nom"
+                            placeholder={tx("Votre nom", "Your name")}
                             required
                           />
                         </div>
@@ -184,7 +186,7 @@ const Contact = () => {
                             type="email"
                             value={formData.email}
                             onChange={handleChange}
-                            placeholder="votre@email.com"
+                            placeholder={tx("votre@email.com", "your@email.com")}
                             required
                           />
                         </div>
@@ -192,7 +194,7 @@ const Contact = () => {
 
                       <div className="grid md:grid-cols-2 gap-4">
                         <div className="space-y-2">
-                          <Label htmlFor="phone">Téléphone</Label>
+                          <Label htmlFor="phone">{tx("Téléphone", "Phone")}</Label>
                           <Input
                             id="phone"
                             name="phone"
@@ -202,7 +204,7 @@ const Contact = () => {
                           />
                         </div>
                         <div className="space-y-2">
-                          <Label htmlFor="subject">Sujet *</Label>
+                          <Label htmlFor="subject">{tx("Sujet *", "Subject *")}</Label>
                           <select
                             id="subject"
                             name="subject"
@@ -211,7 +213,7 @@ const Contact = () => {
                             className="w-full h-10 px-3 rounded-lg border border-input bg-background focus:outline-none focus:ring-2 focus:ring-primary/30"
                             required
                           >
-                            <option value="">Sélectionner</option>
+                            <option value="">{tx("Sélectionner", "Select")}</option>
                             {subjectOptions.map(opt => (
                               <option key={opt.value} value={opt.value}>{opt.label}</option>
                             ))}
@@ -226,19 +228,19 @@ const Contact = () => {
                           name="message"
                           value={formData.message}
                           onChange={handleChange}
-                          placeholder="Décrivez votre demande..."
+                          placeholder={tx("Décrivez votre demande...", "Describe your request...")}
                           rows={6}
                           required
                         />
                       </div>
 
-                      <Button type="submit" disabled={isSubmitting} className="w-full gap-2 h-12 text-base">
+                      <Button type="submit" disabled={isSubmitting} className="w-full gap-2" size="lg">
                         {isSubmitting ? (
-                          <>Envoi en cours...</>
+                          <>{tx("Envoi en cours...", "Sending...")}</>
                         ) : (
                           <>
                             <Send className="w-4 h-4" />
-                            Envoyer le message
+                            {tx("Envoyer le message", "Send message")}
                           </>
                         )}
                       </Button>
@@ -253,12 +255,12 @@ const Contact = () => {
                     <div className="w-20 h-20 rounded-full bg-green-100 flex items-center justify-center mx-auto mb-6">
                       <CheckCircle2 className="w-10 h-10 text-green-600" />
                     </div>
-                    <h2 className="text-2xl font-bold mb-4">Message envoyé !</h2>
+                    <h2 className="text-2xl font-bold mb-4">{tx("Message envoyé !", "Message sent!")}</h2>
                     <p className="text-muted-foreground mb-8">
-                      Merci de nous avoir contactés. Notre équipe vous répondra dans les plus brefs délais.
+                      {tx("Merci de nous avoir contactés. Notre équipe vous répondra dans les plus brefs délais.", "Thank you for contacting us. Our team will get back to you as soon as possible.")}
                     </p>
                     <Button onClick={() => setIsSubmitted(false)} variant="outline">
-                      Envoyer un autre message
+                      {tx("Envoyer un autre message", "Send another message")}
                     </Button>
                   </motion.div>
                 )}
@@ -270,15 +272,15 @@ const Contact = () => {
               <Card className="p-6 md:p-8 bg-gradient-to-br from-primary/5 via-primary/5 to-accent/5 border-primary/10 shadow-md sticky top-24">
                 <h3 className="font-display text-xl font-semibold mb-6 flex items-center gap-2">
                   <MessageSquare className="w-5 h-5 text-primary" />
-                  Pourquoi nous contacter ?
+                  {tx("Pourquoi nous contacter ?", "Why contact us?")}
                 </h3>
 
                 <div className="space-y-5">
                   {[
-                    { icon: Users, title: "Vous êtes étudiant ?", desc: "Aide à la création de votre PorteCV" },
-                    { icon: Building2, title: "Vous êtes recruteur ?", desc: "Informations sur nos offres" },
-                    { icon: GraduationCap, title: "Vous êtes une école ?", desc: "Devenir partenaire PorteCV" },
-                    { icon: Briefcase, title: "Autre demande ?", desc: "Nous sommes là pour vous aider" },
+                    { icon: Users, title: tx("Vous êtes étudiant ?", "Are you a student?"), desc: tx("Aide à la création de votre PorteCV", "Help creating your PorteCV") },
+                    { icon: Building2, title: tx("Vous êtes recruteur ?", "Are you a recruiter?"), desc: tx("Informations sur nos offres", "Information about our plans") },
+                    { icon: GraduationCap, title: tx("Vous êtes une école ?", "Are you a school?"), desc: tx("Devenir partenaire PorteCV", "Become a PorteCV partner") },
+                    { icon: Briefcase, title: tx("Autre demande ?", "Another request?"), desc: tx("Nous sommes là pour vous aider", "We are here to help") },
                   ].map((item, i) => (
                     <div key={i} className="flex items-start gap-3 group">
                       <div className="w-10 h-10 rounded-full bg-primary/10 flex items-center justify-center shrink-0 group-hover:bg-primary/20 transition-colors">
@@ -295,10 +297,10 @@ const Contact = () => {
                 <div className="mt-8 pt-6 border-t border-border">
                   <p className="text-sm font-medium text-foreground mb-3 flex items-center gap-2">
                     <Clock className="w-4 h-4 text-primary" />
-                    Temps de réponse moyen
+                    {tx("Temps de réponse moyen", "Average response time")}
                   </p>
                   <p className="text-sm text-muted-foreground ml-6">
-                    24 à 48 heures ouvrées
+                    {tx("24 à 48 heures ouvrées", "24 to 48 business hours")}
                   </p>
                 </div>
               </Card>
