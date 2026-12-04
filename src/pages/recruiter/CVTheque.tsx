@@ -702,7 +702,7 @@ const CVTheque = () => {
               <AnimatePresence>
                 {selectedIds.size > 0 && (
                 <motion.div
-                  className="fixed bottom-5 left-1/2 -translate-x-1/2 z-50 flex items-center gap-2 rounded-lg border border-border bg-card p-1.5 pl-3 shadow-md"
+                  className="fixed bottom-[calc(1.25rem+var(--tabbar-h,0px))] left-1/2 -translate-x-1/2 z-50 flex items-center gap-2 rounded-lg border border-border bg-card p-1.5 pl-3 shadow-md"
                   initial={{ y: 12, opacity: 0 }}
                   animate={{ y: 0, opacity: 1 }}
                   exit={{ y: 12, opacity: 0 }}
@@ -721,7 +721,7 @@ const CVTheque = () => {
               {isRecruiter && selectedCvIds.size > 0 && (
                 <AnimatePresence>
                   <motion.div
-                    className="fixed bottom-20 left-1/2 -translate-x-1/2 z-50"
+                    className="fixed bottom-[calc(5rem+var(--tabbar-h,0px))] left-1/2 -translate-x-1/2 z-50"
                     initial={{ y: 20, opacity: 0 }}
                     animate={{ y: 0, opacity: 1 }}
                     exit={{ y: 20, opacity: 0 }}

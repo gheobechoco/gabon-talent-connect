@@ -2,7 +2,8 @@ import { useState, useEffect } from "react";
 import { Button } from "@/components/ui/button";
 import { Building2, ChevronDown, GraduationCap, LayoutDashboard, LifeBuoy, ListChecks, LogOut, Menu, Receipt, SettingsIcon, ShoppingCart, User, Users, X } from "lucide-react";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel, DropdownMenuSeparator, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
-import { Link, useNavigate } from "react-router-dom";
+import { Link, useLocation, useNavigate } from "react-router-dom";
+import { MobileTabBar } from "@/components/layout/MobileTabBar";
 import { useAuth } from "@/contexts/AuthContext";
 import { useLanguage, useTx } from "@/contexts/LanguageContext";
 import { useCart } from "@/hooks/useCart";
@@ -19,6 +20,8 @@ const Header = () => {
   const tx = useTx();
   const { itemCount } = useCart();
   const navigate = useNavigate();
+  const { pathname } = useLocation();
+  const isCurrent = (href: string) => (href === "/" ? pathname === "/" : pathname === href || pathname.startsWith(`${href}/`));
 
   useEffect(() => {
     const handleScroll = () => {
@@ -96,10 +99,11 @@ const Header = () => {
   };
 
   return (
+    <>
     <header
       className={`sticky top-0 z-50 transition-all duration-300 ${
         isScrolled
-          ? "bg-background/95 backdrop-blur-md border-border shadow-md"
+          ? "bg-background/95 backdrop-blur-md border-border"
           : "bg-background/80 backdrop-blur-sm border-border/50"
       } border-b`}
     >
@@ -122,7 +126,8 @@ const Header = () => {
               <Link
                 key={link.href}
                 to={link.href}
-                className="px-4 py-2 text-sm font-medium text-muted-foreground hover:text-primary transition-colors rounded-md hover:bg-muted"
+                aria-current={isCurrent(link.href) ? "page" : undefined}
+                className={`px-3 py-2 text-sm font-medium transition-colors rounded-md hover:bg-muted ${isCurrent(link.href) ? "text-foreground bg-muted" : "text-muted-foreground hover:text-foreground"}`}
               >
                 {link.label}
               </Link>
@@ -190,9 +195,11 @@ const Header = () => {
 
           {/* Bouton menu mobile */}
           <button
-            className="lg:hidden p-2 rounded-md hover:bg-muted transition-colors"
+            type="button"
+            className="lg:hidden -mr-2 flex h-11 w-11 items-center justify-center rounded-md hover:bg-muted transition-colors"
             onClick={() => setIsMenuOpen(!isMenuOpen)}
-            aria-label="Toggle menu"
+            aria-label={isMenuOpen ? tx("Fermer le menu", "Close menu") : tx("Ouvrir le menu", "Open menu")}
+            aria-expanded={isMenuOpen}
           >
             {isMenuOpen ? <X className="w-6 h-6" /> : <Menu className="w-6 h-6" />}
           </button>
@@ -206,7 +213,8 @@ const Header = () => {
                 <Link
                   key={link.href}
                   to={link.href}
-                  className="px-4 py-3 text-sm font-medium text-muted-foreground hover:text-primary hover:bg-muted rounded-md transition-colors"
+                  aria-current={isCurrent(link.href) ? "page" : undefined}
+                  className={`px-4 py-3 text-sm font-medium hover:bg-muted rounded-md transition-colors ${isCurrent(link.href) ? "text-foreground bg-muted" : "text-muted-foreground hover:text-foreground"}`}
                   onClick={() => setIsMenuOpen(false)}
                 >
                   {link.label}
@@ -254,6 +262,8 @@ const Header = () => {
         )}
       </div>
     </header>
+    <MobileTabBar />
+    </>
   );
 };
 

@@ -7,7 +7,7 @@
  */
 import { useEffect, useMemo, useState } from "react";
 import { Link } from "react-router-dom";
-import { AnimatePresence, motion } from "framer-motion";
+import { AnimatePresence, MotionConfig, motion, useReducedMotion } from "framer-motion";
 import {
   ArrowRight, BadgeCheck, Bell, Briefcase, Building2, CalendarCheck, Check, ChevronDown, Eye,
   FileText, GraduationCap, Languages, ListChecks, Menu, MessageCircle, Mic, MonitorSmartphone, PenLine, Play,
@@ -45,10 +45,6 @@ import escomLogo from "@/assets/Ecole-img/ES-COM-Logo.jpg";
 
 const ROTATING = ["convainc", "rassure", "parle pour vous", "décroche l'entretien"];
 
-const MARQUEE = [
-  "PorteCV", "Vidéo de présentation", "Langues à l'oral", "Compétences scorées", "Certification école",
-  "CVthèque", "Offres d'emploi", "Stages", "Alternance", "QR code", "Rendez-vous", "WhatsApp", "Airtel Money", "Moov Money",
-];
 
 const SCHOOLS = [
   { name: "Université Omar Bongo", logo: uobLogo }, { name: "Sup de Com", logo: supComLogo }, { name: "BBS", logo: bbsLogo },
@@ -90,10 +86,6 @@ const FAQ: Record<FaqGroup, Array<{ q: string; a: string }>> = {
 
 const ROTATING_EN = ["convinces", "reassures", "speaks for you", "lands the interview"];
 
-const MARQUEE_EN = [
-  "PorteCV", "Video introduction", "Spoken languages", "Scored skills", "School certification",
-  "CV library", "Job offers", "Internships", "Work-study", "QR code", "Appointments", "WhatsApp", "Airtel Money", "Moov Money",
-];
 
 const STEPS_EN = [
   { n: "1", title: "Create", icon: PenLine, text: "A 6-step assistant guides you: identity, video and languages, skills, experience, documents, contact. The preview updates live." },
@@ -204,20 +196,21 @@ const Presentation = () => {
   const toggleTheme = () => setTheme(light ? "dark" : "light");
   const themeLabel = light ? tx("Passer en mode sombre", "Switch to dark mode") : tx("Passer en mode clair", "Switch to light mode");
   const rotating = pickLang(language, ROTATING, ROTATING_EN);
-  const marquee = pickLang(language, MARQUEE, MARQUEE_EN);
   const steps = pickLang(language, STEPS, STEPS_EN);
   const faqData = pickLang(language, FAQ, FAQ_EN);
   const jsonLd = useMemo(() => buildLandingJsonLd(faqData, language), [faqData, language]);
   const [word, setWord] = useState(0);
+  const reduceMotion = useReducedMotion();
   const [menuOpen, setMenuOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
   const [faqGroup, setFaqGroup] = useState<FaqGroup>("Étudiants");
   const [openQ, setOpenQ] = useState<number | null>(0);
 
   useEffect(() => {
+    if (reduceMotion) return;
     const id = window.setInterval(() => setWord((w) => (w + 1) % ROTATING.length), 2600);
     return () => window.clearInterval(id);
-  }, []);
+  }, [reduceMotion]);
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 20);
     onScroll();
@@ -246,6 +239,7 @@ const Presentation = () => {
   ];
 
   return (
+    <MotionConfig reducedMotion="user">
     <div className={`pcv-landing min-h-screen overflow-x-clip ${light ? "l-light" : ""}`}>
       {/* ═════════ Navigation ═════════ */}
       <header className={`fixed inset-x-0 top-0 z-50 transition-all duration-300 ${scrolled ? "l-glass py-3" : "py-5"}`}>
@@ -263,7 +257,7 @@ const Presentation = () => {
             <Link to="/auth" className="text-sm font-semibold text-white/80 hover:text-white">{tx("Se connecter", "Log in")}</Link>
             <Link to="/student/portecv/select" className="l-invert inline-flex h-9 items-center rounded-md bg-white px-3.5 text-sm font-semibold text-[#0b1220] transition hover:bg-white/90">{tx("Créer mon PorteCV", "Create my PorteCV")}</Link>
           </div>
-          <button type="button" className="rounded-lg p-2 lg:hidden" onClick={() => setMenuOpen((o) => !o)} aria-label={menuOpen ? tx("Fermer le menu", "Close menu") : tx("Ouvrir le menu", "Open menu")} aria-expanded={menuOpen}>
+          <button type="button" className="-mr-2 flex h-11 w-11 items-center justify-center rounded-lg lg:hidden" onClick={() => setMenuOpen((o) => !o)} aria-label={menuOpen ? tx("Fermer le menu", "Close menu") : tx("Ouvrir le menu", "Open menu")} aria-expanded={menuOpen}>
             {menuOpen ? <X className="h-6 w-6" /> : <Menu className="h-6 w-6" />}
           </button>
         </div>
@@ -350,16 +344,21 @@ const Presentation = () => {
           </div>
         </section>
 
-        {/* ═════════ Bandeau défilant ═════════ */}
-        <section aria-label={tx("Fonctionnalités", "Features")} className="border-y border-white/10 bg-[hsl(var(--l-surface))] py-5">
-          <div className="overflow-hidden">
-            <div className="l-marquee gap-10">
-              {[...marquee, ...marquee].map((m, i) => (
-                <span key={i} className="flex items-center gap-10 whitespace-nowrap text-lg font-semibold text-white/80">
-                  {m}<span className="h-1.5 w-1.5 rounded-full bg-[hsl(var(--l-yellow))]" />
-                </span>
-              ))}
-            </div>
+        {/* ═════════ Deux portes : étudiant ou recruteur ═════════ */}
+        <section aria-label={tx("Choisir son espace", "Choose your side")} className="border-y border-white/10">
+          <div className="grid lg:grid-cols-2">
+            {[
+              { to: "/student/portecv/select", img: studentLaptop, top: tx("Je suis", "I'm a"), word: tx("étudiant", "student"), text: tx("Créez votre PorteCV gratuit et faites-le certifier par votre école.", "Create your free PorteCV and get it certified by your school."), cta: tx("Créer mon PorteCV", "Create my PorteCV") },
+              { to: "/espace-recruteur", img: recruiterLaptop, top: tx("Je suis", "I'm a"), word: tx("recruteur", "recruiter"), text: tx("Trouvez des profils dont l'école a vérifié les compétences.", "Find profiles whose skills the school has checked."), cta: tx("Voir la CVthèque", "Browse profiles") },
+            ].map((d, i) => (
+              <Link key={d.to} to={d.to} className={`group relative isolate overflow-hidden px-6 py-14 sm:px-10 lg:px-14 lg:py-24 ${i === 0 ? "border-b border-white/10 lg:border-b-0 lg:border-r" : ""}`}>
+                <img src={d.img} alt="" loading="lazy" className="absolute inset-0 -z-10 h-full w-full object-cover opacity-0 transition-opacity duration-500 group-hover:opacity-20 group-focus-visible:opacity-20 motion-reduce:transition-none" />
+                <p className="l-muted text-lg font-medium">{d.top}</p>
+                <p className="font-display text-6xl font-bold leading-[0.95] tracking-tight sm:text-7xl xl:text-8xl">{d.word}</p>
+                <p className="l-muted mt-6 max-w-sm text-base leading-relaxed">{d.text}</p>
+                <span className="mt-6 inline-flex items-center gap-2 text-sm font-semibold text-[hsl(var(--l-yellow))]">{d.cta}<ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1 motion-reduce:transition-none" /></span>
+              </Link>
+            ))}
           </div>
         </section>
 
@@ -617,7 +616,7 @@ const Presentation = () => {
         <section className="relative overflow-hidden py-28 lg:py-40">
           <div className="container mx-auto px-4">
             <Reveal>
-              <p className="mx-auto max-w-5xl text-center font-display text-3xl font-bold leading-tight sm:text-5xl lg:text-6xl">
+              <p className="max-w-5xl font-display text-4xl font-bold leading-[1.05] tracking-tight sm:text-6xl lg:text-7xl">
                 {tx("Fini le CV papier qu'on oublie au fond d'un tiroir. ", "No more paper CVs forgotten at the bottom of a drawer. ")}<span className="l-serif text-[hsl(var(--l-yellow))]">{tx("Votre talent devient visible, vérifiable et joignable.", "Your talent becomes visible, verifiable and reachable.")}</span>
               </p>
             </Reveal>
@@ -627,35 +626,31 @@ const Presentation = () => {
         {/* ═════════ Chiffres clés ═════════ */}
         <section className="pb-24 lg:pb-32">
           <div className="container mx-auto px-4">
-            <div className="l-gabon-bar mx-auto mb-12 h-1 w-24 rounded-full" />
-            <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
+            <div className="l-gabon-bar mb-10 h-1 w-24 rounded-full" />
+            <dl className="grid border-t border-white/10 sm:grid-cols-2 lg:grid-cols-4">
               {[
                 ["0 F", tx("pour créer et publier votre PorteCV", "to create and publish your PorteCV")],
                 ["6", tx("étapes guidées, avec aperçu en direct", "guided steps, with live preview")],
                 ["2", tx("modèles au choix : Medium ou Premium", "templates to choose from: Medium or Premium")],
                 [tx("24 h/24", "24/7"), tx("votre PorteCV travaille pour vous", "your PorteCV works for you")],
-              ].map(([n, t], i) => (
-                <Reveal key={t} delay={i * 0.06}>
-                  <div className="l-card h-full p-6 text-center">
-                    <p className="font-display text-4xl font-bold text-[hsl(var(--l-yellow))]">{n}</p>
-                    <p className="l-muted mt-2 text-sm">{t}</p>
-                  </div>
-                </Reveal>
+              ].map(([n, t]) => (
+                <div key={t} className="flex flex-col-reverse border-b border-white/10 py-8 sm:pr-8 lg:border-b-0">
+                  <dt className="l-muted mt-2 text-sm">{t}</dt>
+                  <dd className="font-display text-6xl font-bold lining-nums tabular-nums tracking-tight lg:text-7xl">{n}</dd>
+                </div>
               ))}
-            </div>
+            </dl>
           </div>
         </section>
 
         {/* ═════════ Écoles partenaires ═════════ */}
         <section aria-label={tx("Écoles partenaires", "Partner schools")} className="border-y border-white/10 bg-white py-10">
           <p className="mb-6 text-center text-sm font-medium text-slate-500">{tx("Nos écoles partenaires", "Our partner schools")}</p>
-          <div className="overflow-hidden">
-            <div className="l-marquee reverse items-center gap-14">
-              {[...SCHOOLS, ...SCHOOLS].map((s, i) => (
-                <img key={i} src={s.logo} alt={s.name} title={s.name} className="h-12 w-auto max-w-[140px] object-contain" loading="lazy" />
-              ))}
-            </div>
-          </div>
+          <ul className="container mx-auto flex flex-wrap items-center justify-center gap-x-12 gap-y-8 px-4">
+            {SCHOOLS.map((s) => (
+              <li key={s.name}><img src={s.logo} alt={s.name} title={s.name} className="h-10 w-auto max-w-[120px] object-contain" loading="lazy" /></li>
+            ))}
+          </ul>
         </section>
 
         {/* ═════════ FAQ ═════════ */}
@@ -732,12 +727,16 @@ const Presentation = () => {
                 </div>
               </div>
             </Reveal>
+            <p aria-hidden className="mt-20 select-none font-display text-[13vw] font-bold leading-[0.85] tracking-tighter text-white/10 lg:text-[10rem]">
+              {tx("Montrez-le", "Show it")}
+            </p>
           </div>
         </section>
       </main>
 
       <Footer />
     </div>
+    </MotionConfig>
   );
 };
 

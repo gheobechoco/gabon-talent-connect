@@ -490,7 +490,7 @@ const Top25 = () => {
         {/* Floating comparison */}
         <motion.div 
           initial={{ y: 100, opacity: 0 }} animate={{ y: 0, opacity: 1 }} transition={{ delay: 0.5 }}
-          className="fixed bottom-4 sm:bottom-6 left-1/2 -translate-x-1/2 z-50"
+          className="fixed bottom-[calc(1rem+var(--tabbar-h,0px))] sm:bottom-[calc(1.5rem+var(--tabbar-h,0px))] left-1/2 -translate-x-1/2 z-50"
         >
           <button className="bg-accent hover:bg-accent/90 text-accent-foreground rounded-full px-4 sm:px-6 py-2.5 sm:py-3 shadow-xl font-semibold flex items-center gap-2 text-xs sm:text-sm hover:scale-105 transition-transform">
             <Star className="w-3.5 h-3.5 sm:w-4 sm:h-4" /> Lancer la comparaison
