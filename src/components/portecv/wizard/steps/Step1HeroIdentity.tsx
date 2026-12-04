@@ -6,9 +6,10 @@ import { Switch } from "@/components/ui/switch";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
-import { X, Plus, User, Camera, IdCard, Upload, Award, Briefcase, MapPin, Mail, Phone } from "lucide-react";
+import { X, Plus, Camera, IdCard, Upload, Check, Trash2 } from "lucide-react";
 import { useState, useRef, useEffect } from "react";
-import { motion } from "framer-motion";
+import { useTx } from "@/contexts/LanguageContext";
+import { cn } from "@/lib/utils";
 
 interface Step1Props {
   data: {
@@ -36,9 +37,17 @@ const suggestedSearchTypes = [
   "Stage", "Alternance", "CDI", "CDD", "Freelance", "Mission"
 ];
 
+const chipClass = (active: boolean) =>
+  cn(
+    "inline-flex h-9 items-center gap-1.5 rounded-md border px-3 text-sm transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
+    active
+      ? "border-primary bg-primary text-primary-foreground"
+      : "border-input bg-background hover:border-primary hover:bg-primary/5"
+  );
+
 const Step1HeroIdentity = ({ data, onChange }: Step1Props) => {
+  const tx = useTx();
   const [newRole, setNewRole] = useState("");
-  const [newSearch, setNewSearch] = useState("");
   const [photoPreview, setPhotoPreview] = useState<string | null>(data.photoUrl || null);
   const fileInputRef = useRef<HTMLInputElement>(null);
 
@@ -99,250 +108,229 @@ const Step1HeroIdentity = ({ data, onChange }: Step1Props) => {
   };
 
   return (
-    <div className="space-y-8">
+    <div className="space-y-6">
       {/* Section Header */}
       <div className="flex items-center gap-3 pb-4 border-b">
-        <div className="w-10 h-10 rounded-lg bg-primary/10 flex items-center justify-center">
+        <div className="w-10 h-10 shrink-0 rounded-md bg-primary/10 flex items-center justify-center">
           <IdCard className="w-5 h-5 text-primary" />
         </div>
-        <div>
-          <h3 className="font-semibold">En-tête Premium</h3>
-          <p className="text-sm text-muted-foreground">Créez une première impression mémorable</p>
+        <div className="min-w-0">
+          <h3 className="font-sans font-semibold">{tx("Votre identité", "Your identity")}</h3>
+          <p className="text-sm text-muted-foreground">
+            {tx("Nom, titre et photo affichés en haut de votre PorteCV", "Name, title and photo shown at the top of your PorteCV")}
+          </p>
         </div>
       </div>
 
       {/* Photo Upload */}
-      <Card className="p-6 bg-gradient-to-br from-gray-900 to-gray-800 text-white relative overflow-hidden border-0">
-        <div className="absolute inset-0 bg-gradient-to-br from-white/5 to-transparent backdrop-blur-[2px]" />
-        <div className="relative z-10">
-          <Label className="text-white/80 text-xs uppercase tracking-wider mb-4 block">
-            Photo de profil
-          </Label>
-          <div className="flex items-start gap-6">
-            <div className="relative shrink-0">
-              <div 
-                className="w-32 h-40 rounded-2xl bg-gradient-to-br from-[hsl(215,25%,25%)] to-[hsl(215,25%,20%)] p-1 shadow-2xl cursor-pointer transition-transform hover:scale-105"
-                onClick={triggerPhotoUpload}
-              >
-                <div className="w-full h-full rounded-xl bg-gradient-to-br from-white/10 to-white/5 border-2 border-white/20 overflow-hidden shadow-inner flex items-center justify-center">
-                  {photoPreview ? (
-                    <img src={photoPreview} alt="Photo" className="w-full h-full object-cover" />
-                  ) : (
-                    <div className="flex flex-col items-center justify-center text-white/40">
-                      <Camera className="w-10 h-10 mb-2" />
-                      <span className="text-[10px]">Ajouter photo</span>
-                    </div>
-                  )}
-                </div>
-              </div>
+      <Card className="p-4 sm:p-5 shadow-none">
+        <Label className="text-sm font-medium mb-3 block">
+          {tx("Photo de profil", "Profile photo")}
+        </Label>
+        <div className="flex items-start gap-4">
+          <button
+            type="button"
+            onClick={triggerPhotoUpload}
+            aria-label={photoPreview ? tx("Changer la photo", "Change photo") : tx("Ajouter une photo", "Add a photo")}
+            className="w-24 h-32 shrink-0 rounded-lg border bg-muted overflow-hidden flex items-center justify-center hover:border-primary transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+          >
+            {photoPreview ? (
+              <img src={photoPreview} alt="" className="w-full h-full object-cover" />
+            ) : (
+              <span className="flex flex-col items-center justify-center gap-1 text-muted-foreground">
+                <Camera className="w-5 h-5" />
+                <span className="text-xs">{tx("Ajouter", "Add")}</span>
+              </span>
+            )}
+          </button>
 
-              <motion.div
-                initial={{ scale: 0 }}
-                animate={{ scale: 1 }}
-                transition={{ delay: 0.2, type: "spring" }}
-                className="absolute -top-2 -right-2 bg-white text-gray-900 rounded-lg px-2 py-1 shadow-lg"
+          <div className="flex-1 min-w-0 space-y-2">
+            <input
+              ref={fileInputRef}
+              type="file"
+              accept="image/*"
+              onChange={handlePhotoUpload}
+              className="hidden"
+            />
+            <Button
+              type="button"
+              variant="outline"
+              onClick={triggerPhotoUpload}
+              className="w-full gap-2 h-11 sm:h-9"
+            >
+              <Upload className="w-4 h-4" />
+              {photoPreview ? tx("Changer la photo", "Change photo") : tx("Ajouter une photo", "Add a photo")}
+            </Button>
+            {photoPreview && (
+              <Button
+                type="button"
+                variant="ghost"
+                size="sm"
+                onClick={removePhoto}
+                className="w-full gap-2 text-muted-foreground hover:text-destructive"
               >
-                <p className="text-xs font-bold text-primary">{data.projectsCount || 12}+</p>
-                <p className="text-[7px] text-gray-600">Projets</p>
-              </motion.div>
-
-              <motion.div
-                initial={{ scale: 0 }}
-                animate={{ scale: 1 }}
-                transition={{ delay: 0.3, type: "spring" }}
-                className="absolute -bottom-2 left-1/2 -translate-x-1/2 bg-gradient-to-r from-primary to-accent text-white rounded-lg px-3 py-1 shadow-lg whitespace-nowrap"
-              >
-                <p className="text-xs font-bold">{data.skillsCount || 15}+</p>
-                <p className="text-[7px] opacity-80 text-center">Compétences</p>
-              </motion.div>
-
-              {photoPreview && (
-                <button
-                  onClick={removePhoto}
-                  className="absolute -top-1 -left-1 w-6 h-6 bg-red-500 rounded-full flex items-center justify-center text-white shadow-lg hover:bg-red-600 transition-colors"
-                >
-                  <X className="w-3 h-3" />
-                </button>
-              )}
-            </div>
-
-            <div className="flex-1 space-y-3">
-              <input
-                ref={fileInputRef}
-                type="file"
-                accept="image/*"
-                onChange={handlePhotoUpload}
-                className="hidden"
-              />
-              <Button 
-                type="button" 
-                variant="secondary"
-                onClick={triggerPhotoUpload}
-                className="w-full gap-2 bg-white/10 hover:bg-white/20 text-white border-white/20"
-              >
-                <Upload className="w-4 h-4" />
-                {photoPreview ? "Changer la photo" : "Télécharger une photo"}
+                <Trash2 className="w-4 h-4" />
+                {tx("Retirer la photo", "Remove photo")}
               </Button>
-              <p className="text-xs text-white/50">
-                Format carré recommandé • Photo professionnelle • Max 5 Mo
-              </p>
-            </div>
+            )}
+            <p className="text-xs text-muted-foreground">
+              {tx("Photo professionnelle, format portrait, 5 Mo maximum", "Professional photo, portrait format, 5 MB max")}
+            </p>
           </div>
         </div>
       </Card>
 
-      {/* Name - Full width with emphasis */}
-      <Card className="p-5">
-        <div className="space-y-2">
-          <Label htmlFor="hero_name" className="text-base font-semibold flex items-center gap-2">
-            <User className="w-4 h-4 text-primary" />
-            Nom complet <span className="text-destructive">*</span>
-          </Label>
-          <Input
-            id="hero_name"
-            placeholder="SERGENT LAZARE PRINCE"
-            value={data.name}
-            onChange={(e) => onChange("name", e.target.value.toUpperCase())}
-            className="text-lg font-bold bg-muted/50 h-12 uppercase tracking-wide"
-          />
-          <p className="text-xs text-muted-foreground">
-            Votre nom sera affiché en majuscules pour plus d'impact
-          </p>
-        </div>
-      </Card>
+      {/* Name */}
+      <div className="space-y-2">
+        <Label htmlFor="hero_name" className="text-sm font-medium">
+          {tx("Nom complet", "Full name")} <span className="text-destructive">*</span>
+        </Label>
+        <Input
+          id="hero_name"
+          placeholder="SERGENT LAZARE PRINCE"
+          value={data.name}
+          onChange={(e) => onChange("name", e.target.value.toUpperCase())}
+          className="h-11 sm:h-10 font-semibold uppercase"
+        />
+        <p className="text-xs text-muted-foreground">
+          {tx("Votre nom s'affiche en majuscules", "Your name is shown in capitals")}
+        </p>
+      </div>
 
       {/* Title */}
-      <Card className="p-5">
-        <div className="space-y-2">
-          <Label htmlFor="hero_title" className="text-base font-semibold">
-            Titre professionnel <span className="text-destructive">*</span>
-          </Label>
-          <Input
-            id="hero_title"
-            placeholder="Étudiant en Communication"
-            value={data.title}
-            onChange={(e) => onChange("title", e.target.value)}
-            maxLength={60}
-          />
-          <div className="text-xs text-muted-foreground text-right">{data.title.length}/60</div>
-        </div>
-      </Card>
+      <div className="space-y-2">
+        <Label htmlFor="hero_title" className="text-sm font-medium">
+          {tx("Titre professionnel", "Professional title")} <span className="text-destructive">*</span>
+        </Label>
+        <Input
+          id="hero_title"
+          placeholder="Étudiant en Communication"
+          value={data.title}
+          onChange={(e) => onChange("title", e.target.value)}
+          maxLength={60}
+          className="h-11 sm:h-10"
+        />
+        <div className="text-xs text-muted-foreground text-right tabular-nums">{data.title.length}/60</div>
+      </div>
 
       {/* Tagline */}
-      <Card className="p-5">
-        <div className="space-y-2">
-          <Label htmlFor="hero_tagline" className="text-base font-semibold">
-            Phare d'accroche <span className="text-destructive">*</span>
-          </Label>
-          <div className="relative">
-            <Textarea
-              id="hero_tagline"
-              placeholder="De l'idée au projet, du potentiel à l'opportunité"
-              value={data.tagline}
-              onChange={(e) => onChange("tagline", e.target.value)}
-              maxLength={120}
-              rows={2}
-              className="bg-muted/50 resize-none pr-16"
-            />
-            <span className="absolute bottom-2 right-3 text-xs text-muted-foreground">
-              {data.tagline.length}/120
-            </span>
-          </div>
+      <div className="space-y-2">
+        <Label htmlFor="hero_tagline" className="text-sm font-medium">
+          {tx("Phrase d'accroche", "Tagline")} <span className="text-destructive">*</span>
+        </Label>
+        <div className="relative">
+          <Textarea
+            id="hero_tagline"
+            placeholder="De l'idée au projet, du potentiel à l'opportunité"
+            value={data.tagline}
+            onChange={(e) => onChange("tagline", e.target.value)}
+            maxLength={120}
+            rows={2}
+            className="resize-none pr-16"
+          />
+          <span className="absolute bottom-2 right-3 text-xs text-muted-foreground tabular-nums">
+            {data.tagline.length}/120
+          </span>
         </div>
-      </Card>
+      </div>
 
       {/* Description */}
-      <Card className="p-5">
-        <div className="space-y-2">
-          <Label htmlFor="hero_description" className="text-base font-semibold">
-            Présentation <span className="text-destructive">*</span>
-          </Label>
-          <div className="relative">
-            <Textarea
-              id="hero_description"
-              placeholder="Étudiant passionné et déterminé, je transforme mes compétences académiques en solutions concrètes avec une vision claire : contribuer à des projets innovants et développer mon expertise professionnelle."
-              value={data.description}
-              onChange={(e) => onChange("description", e.target.value)}
-              maxLength={300}
-              rows={4}
-              className="bg-muted/50 resize-none pr-16"
-            />
-            <span className="absolute bottom-2 right-3 text-xs text-muted-foreground">
-              {data.description.length}/300
-            </span>
-          </div>
+      <div className="space-y-2">
+        <Label htmlFor="hero_description" className="text-sm font-medium">
+          {tx("Présentation", "About you")} <span className="text-destructive">*</span>
+        </Label>
+        <div className="relative">
+          <Textarea
+            id="hero_description"
+            placeholder={tx(
+              "Étudiant en 3e année à Libreville, je cherche un stage de 6 mois en communication. J'ai déjà géré les réseaux sociaux d'une association étudiante.",
+              "Third-year student in Libreville, looking for a 6-month internship in communication. I already ran the social media of a student association."
+            )}
+            value={data.description}
+            onChange={(e) => onChange("description", e.target.value)}
+            maxLength={300}
+            rows={4}
+            className="resize-none pr-16"
+          />
+          <span className="absolute bottom-2 right-3 text-xs text-muted-foreground tabular-nums">
+            {data.description.length}/300
+          </span>
         </div>
-      </Card>
+      </div>
 
-      {/* Stats badges */}
-      <Card className="p-5">
-        <h4 className="text-sm font-medium mb-3 flex items-center gap-2">
-          <Award className="w-4 h-4 text-primary" />
-          Statistiques
-        </h4>
-        <div className="grid grid-cols-2 gap-4">
+      {/* Stats */}
+      <Card className="p-4 sm:p-5 shadow-none">
+        <h4 className="font-sans text-sm font-semibold mb-3">{tx("Chiffres clés", "Key figures")}</h4>
+        <div className="grid grid-cols-2 gap-3">
           <div className="space-y-2">
-            <Label htmlFor="projectsCount" className="text-sm">
-              Projets réalisés
+            <Label htmlFor="projectsCount" className="text-sm font-medium">
+              {tx("Projets réalisés", "Projects completed")}
             </Label>
             <Input
               id="projectsCount"
               type="number"
+              inputMode="numeric"
               min={0}
               value={data.projectsCount}
               onChange={(e) => onChange("projectsCount", parseInt(e.target.value) || 0)}
-              className="bg-muted/50"
+              className="h-11 sm:h-10 tabular-nums"
             />
           </div>
           <div className="space-y-2">
-            <Label htmlFor="skillsCount" className="text-sm">
-              Compétences
+            <Label htmlFor="skillsCount" className="text-sm font-medium">
+              {tx("Compétences", "Skills")}
             </Label>
             <Input
               id="skillsCount"
               type="number"
+              inputMode="numeric"
               min={0}
               value={data.skillsCount}
               onChange={(e) => onChange("skillsCount", parseInt(e.target.value) || 0)}
-              className="bg-muted/50"
+              className="h-11 sm:h-10 tabular-nums"
             />
           </div>
         </div>
       </Card>
 
-      {/* Search Types - Toggle buttons */}
-      <Card className="p-5">
-        <h4 className="text-sm font-medium mb-3">Type de recherche</h4>
+      {/* Search Types */}
+      <Card className="p-4 sm:p-5 shadow-none">
+        <h4 className="font-sans text-sm font-semibold mb-3">{tx("Type de recherche", "Looking for")}</h4>
         <div className="flex flex-wrap gap-2">
-          {suggestedSearchTypes.map((type) => (
-            <Badge
-              key={type}
-              variant={data.searchTypes.includes(type) ? "default" : "outline"}
-              className={`cursor-pointer px-4 py-2 text-sm transition-all ${
-                data.searchTypes.includes(type) 
-                  ? "bg-primary hover:bg-primary/90" 
-                  : "hover:bg-primary/10 hover:border-primary"
-              }`}
-              onClick={() => toggleSearchType(type)}
-            >
-              {data.searchTypes.includes(type) && "✓ "}
-              {type}
-            </Badge>
-          ))}
+          {suggestedSearchTypes.map((type) => {
+            const active = data.searchTypes.includes(type);
+            return (
+              <button
+                key={type}
+                type="button"
+                aria-pressed={active}
+                className={chipClass(active)}
+                onClick={() => toggleSearchType(type)}
+              >
+                {active && <Check className="w-4 h-4" aria-hidden />}
+                {type}
+              </button>
+            );
+          })}
         </div>
       </Card>
 
       {/* Roles */}
-      <Card className="p-5">
-        <h4 className="text-sm font-medium mb-3">Rôles/Métiers recherchés</h4>
-        
+      <Card className="p-4 sm:p-5 shadow-none">
+        <h4 className="font-sans text-sm font-semibold mb-3">{tx("Métiers recherchés", "Target roles")}</h4>
+
         {data.roles.length > 0 && (
           <div className="flex flex-wrap gap-2 mb-3">
             {data.roles.map((role) => (
-              <Badge key={role} className="gap-1.5 bg-secondary text-secondary-foreground px-3 py-1.5">
+              <Badge key={role} variant="secondary" className="gap-1 rounded-md py-1 pl-3 pr-1 text-sm font-medium">
                 {role}
-                <button onClick={() => removeRole(role)} className="ml-1 hover:text-destructive">
-                  <X className="w-3 h-3" />
+                <button
+                  type="button"
+                  onClick={() => removeRole(role)}
+                  aria-label={tx(`Retirer ${role}`, `Remove ${role}`)}
+                  className="inline-flex h-6 w-6 items-center justify-center rounded hover:text-destructive"
+                >
+                  <X className="w-3.5 h-3.5" />
                 </button>
               </Badge>
             ))}
@@ -351,55 +339,58 @@ const Step1HeroIdentity = ({ data, onChange }: Step1Props) => {
 
         <div className="flex gap-2 mb-3">
           <Input
-            placeholder="Ajouter un rôle personnalisé..."
+            placeholder={tx("Ajouter un métier", "Add a role")}
+            aria-label={tx("Ajouter un métier", "Add a role")}
             value={newRole}
             onChange={(e) => setNewRole(e.target.value)}
             onKeyDown={(e) => e.key === "Enter" && (e.preventDefault(), addRole(newRole))}
-            className="bg-muted/50"
+            className="h-11 sm:h-10"
           />
-          <Button type="button" variant="outline" onClick={() => addRole(newRole)}>
+          <Button
+            type="button"
+            variant="outline"
+            size="icon"
+            onClick={() => addRole(newRole)}
+            aria-label={tx("Ajouter le métier", "Add role")}
+            className="h-11 w-11 shrink-0 sm:h-10 sm:w-10"
+          >
             <Plus className="w-4 h-4" />
           </Button>
         </div>
 
-        <div className="flex flex-wrap gap-1.5">
+        <div className="flex flex-wrap gap-2">
           {suggestedRoles
             .filter(r => !data.roles.includes(r))
             .slice(0, 6)
             .map((role) => (
-              <Badge
+              <button
                 key={role}
-                variant="outline"
-                className="cursor-pointer hover:bg-primary hover:text-primary-foreground transition-colors"
+                type="button"
+                className={chipClass(false)}
                 onClick={() => addRole(role)}
               >
-                <Plus className="w-3 h-3 mr-1" />
+                <Plus className="w-3.5 h-3.5" aria-hidden />
                 {role}
-              </Badge>
+              </button>
             ))}
         </div>
       </Card>
 
       {/* Freelance Toggle */}
-      <Card className="p-5 bg-gradient-to-r from-green-50 to-emerald-50 dark:from-green-950/20 dark:to-emerald-950/20 border border-green-200 dark:border-green-800">
-        <div className="flex items-center justify-between">
-          <div className="flex items-center gap-3">
-            <div className="w-10 h-10 bg-green-100 dark:bg-green-900 rounded-full flex items-center justify-center">
-              <Briefcase className="w-5 h-5 text-green-600 dark:text-green-400" />
-            </div>
-            <div>
-              <Label className="text-sm font-semibold text-green-800 dark:text-green-200">
-                Disponible en Freelance
-              </Label>
-              <p className="text-xs text-green-600 dark:text-green-400">
-                Afficher le badge "Disponible Freelance" sur votre profil
-              </p>
-            </div>
+      <Card className="p-4 sm:p-5 shadow-none">
+        <div className="flex items-center justify-between gap-4">
+          <div className="min-w-0">
+            <Label htmlFor="hero_freelance" className="text-sm font-medium">
+              {tx("Disponible en freelance", "Available for freelance")}
+            </Label>
+            <p className="text-xs text-muted-foreground">
+              {tx("Affiche le badge « Disponible freelance » sur votre profil", "Shows the “Available for freelance” badge on your profile")}
+            </p>
           </div>
           <Switch
+            id="hero_freelance"
             checked={data.isFreelance}
             onCheckedChange={(checked) => onChange("isFreelance", checked)}
-            className="data-[state=checked]:bg-green-500"
           />
         </div>
       </Card>

@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import Header from "@/components/layout/Header";
 import { useNavigate } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
@@ -7,8 +8,8 @@ import { Badge } from "@/components/ui/badge";
 import { Textarea } from "@/components/ui/textarea";
 import { Label } from "@/components/ui/label";
 import { toast } from "sonner";
-import { Award, Clock, CheckCircle2, XCircle, Send, ArrowLeft } from "lucide-react";
-import { motion } from "framer-motion";
+import { Award, Clock, CheckCircle2, XCircle, Send, ArrowLeft, Loader2, FileText, School } from "lucide-react";
+import { useTx } from "@/contexts/LanguageContext";
 
 interface Certification {
   id: string;
@@ -26,6 +27,7 @@ interface Certification {
 
 const StudentCertifications = () => {
   const navigate = useNavigate();
+  const tx = useTx();
   const [loading, setLoading] = useState(true);
   const [requesting, setRequesting] = useState(false);
   const [certifications, setCertifications] = useState<Certification[]>([]);
@@ -84,7 +86,7 @@ const StudentCertifications = () => {
       }
     } catch (error) {
       console.error("Error fetching data:", error);
-      toast.error("Erreur lors du chargement des données");
+      toast.error(tx("Erreur lors du chargement des données", "Could not load your data"));
     } finally {
       setLoading(false);
     }
@@ -92,12 +94,12 @@ const StudentCertifications = () => {
 
   const handleRequestCertification = async () => {
     if (!studentId || !schoolId || !portecvId) {
-      toast.error("Données manquantes pour la demande");
+      toast.error(tx("Données manquantes pour la demande", "Missing data for the request"));
       return;
     }
 
     if (!requestDescription.trim()) {
-      toast.error("Veuillez décrire votre demande");
+      toast.error(tx("Veuillez décrire votre demande", "Please describe your request"));
       return;
     }
 
@@ -120,32 +122,14 @@ const StudentCertifications = () => {
 
       if (certError) throw certError;
 
-      // Get school admins to notify
-      const { data: adminsData } = await supabase
-        .from("school_admins")
-        .select("user_id")
-        .eq("school_id", schoolId);
+      // Les admins de l'école sont prévenus par le serveur (trigger certifications_notify)
 
-      // Create notifications for school admins
-      if (adminsData && adminsData.length > 0) {
-        const notifications = adminsData.map(admin => ({
-          user_id: admin.user_id,
-          type: "certification_request",
-          content: "Nouvelle demande de certification PorteCV",
-          link: `/school/certifications`
-        }));
-
-        await supabase
-          .from("notifications")
-          .insert(notifications);
-      }
-
-      toast.success("✅ Demande de certification envoyée avec succès !");
+      toast.success(tx("Demande de certification envoyée", "Certification request sent"));
       setRequestDescription("");
       fetchData();
     } catch (error) {
       console.error("Error requesting certification:", error);
-      toast.error("Erreur lors de l'envoi de la demande");
+      toast.error(tx("Erreur lors de l'envoi de la demande", "Could not send the request"));
     } finally {
       setRequesting(false);
     }
@@ -155,161 +139,163 @@ const StudentCertifications = () => {
     switch (status) {
       case "validated":
         return (
-          <Badge className="bg-green-500 hover:bg-green-600">
+          <Badge className="bg-green-600 hover:bg-green-600 text-white">
             <CheckCircle2 className="h-3 w-3 mr-1" />
-            Validée
+            {tx("Validée", "Validated")}
           </Badge>
         );
       case "rejected":
         return (
           <Badge variant="destructive">
             <XCircle className="h-3 w-3 mr-1" />
-            Refusée
+            {tx("Refusée", "Rejected")}
           </Badge>
         );
       default:
         return (
           <Badge variant="secondary">
             <Clock className="h-3 w-3 mr-1" />
-            En attente
+            {tx("En attente", "Pending")}
           </Badge>
         );
     }
   };
 
+  const dateLocale = tx("fr-FR", "en-GB");
+
   if (loading) {
     return (
-      <div className="min-h-screen flex items-center justify-center">
-        <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-primary"></div>
+      <div className="min-h-screen flex items-center justify-center" role="status">
+        <Loader2 className="h-6 w-6 animate-spin text-muted-foreground" aria-label={tx("Chargement", "Loading")} />
       </div>
     );
   }
 
   return (
     <div className="min-h-screen bg-muted/30">
-      <div className="container mx-auto px-4 py-6 max-w-4xl">
+      <Header />
+      <div className="container mx-auto px-4 py-6 max-w-3xl">
         {/* Header */}
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          className="mb-6"
-        >
-          <Button onClick={() => navigate("/student/dashboard")} variant="ghost" className="mb-4 gap-2">
+        <div className="mb-6">
+          <Button onClick={() => navigate("/student/dashboard")} variant="ghost" size="sm" className="mb-4 gap-2 min-h-11 sm:min-h-0">
             <ArrowLeft className="h-4 w-4" />
-            Retour au dashboard
+            {tx("Tableau de bord", "Dashboard")}
           </Button>
-          
-          <div className="flex items-center gap-3 mb-2">
-            <div className="h-12 w-12 rounded-full bg-gradient-to-br from-green-500 to-emerald-600 flex items-center justify-center">
-              <Award className="h-6 w-6 text-white" />
+
+          <div className="flex items-center gap-3">
+            <div className="h-10 w-10 shrink-0 rounded-md border bg-card flex items-center justify-center">
+              <Award className="h-5 w-5 text-primary" aria-hidden="true" />
             </div>
             <div>
-              <h1 className="text-2xl md:text-3xl font-bold">Mes Certifications</h1>
-              <p className="text-sm text-muted-foreground">Gérez vos demandes de certification</p>
+              <h1 className="font-sans text-2xl font-semibold md:text-3xl">{tx("Mes certifications", "My certifications")}</h1>
+              <p className="text-sm text-muted-foreground">{tx("Demandez à votre école de certifier votre PorteCV", "Ask your school to certify your PorteCV")}</p>
             </div>
           </div>
-        </motion.div>
+        </div>
+
+        {/* Prérequis manquants : expliquer au lieu de masquer le formulaire */}
+        {(!schoolId || !portecvId) && (
+          <Card className="mb-6">
+            <CardContent className="flex flex-col gap-3 p-4 sm:flex-row sm:items-center sm:justify-between">
+              <div className="flex items-start gap-3">
+                {!portecvId ? (
+                  <FileText className="mt-0.5 h-5 w-5 shrink-0 text-muted-foreground" aria-hidden="true" />
+                ) : (
+                  <School className="mt-0.5 h-5 w-5 shrink-0 text-muted-foreground" aria-hidden="true" />
+                )}
+                <p className="text-sm text-muted-foreground">
+                  {!portecvId
+                    ? tx("Créez d'abord votre PorteCV : votre école certifie ce document.", "Create your PorteCV first: your school certifies this document.")
+                    : tx("Ajoutez votre école dans vos paramètres pour pouvoir lui envoyer une demande.", "Add your school in your settings to send it a request.")}
+                </p>
+              </div>
+              <Button
+                size="sm"
+                className="shrink-0 min-h-11 sm:min-h-0"
+                onClick={() => navigate(!portecvId ? "/student/portecv/select" : "/settings")}
+              >
+                {!portecvId ? tx("Créer mon PorteCV", "Create my PorteCV") : tx("Ajouter mon école", "Add my school")}
+              </Button>
+            </CardContent>
+          </Card>
+        )}
 
         {/* Request Form */}
         {schoolId && portecvId && (
-          <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ delay: 0.1 }}
-          >
-            <Card className="mb-6 border-0 shadow-md">
-              <CardHeader className="bg-gradient-to-br from-primary/5 to-transparent">
-                <CardTitle className="flex items-center gap-2">
-                  <Send className="h-5 w-5" />
-                  Demander une nouvelle certification
-                </CardTitle>
-                <CardDescription>
-                  Votre école recevra une notification pour valider votre PorteCV
-                </CardDescription>
-              </CardHeader>
-              <CardContent className="pt-6">
-                <div className="space-y-4">
-                  <div>
-                    <Label htmlFor="description">Description de votre demande</Label>
-                    <Textarea
-                      id="description"
-                      placeholder="Décrivez ce que vous souhaitez faire certifier (diplôme, compétences, projets...)"
-                      value={requestDescription}
-                      onChange={(e) => setRequestDescription(e.target.value)}
-                      rows={4}
-                      className="mt-2"
-                    />
-                  </div>
-                  <Button 
-                    onClick={handleRequestCertification} 
-                    disabled={requesting || !requestDescription.trim()}
-                    className="w-full gap-2"
-                  >
-                    <Send className="h-4 w-4" />
-                    {requesting ? "Envoi en cours..." : "Envoyer la demande"}
-                  </Button>
+          <Card className="mb-6">
+            <CardHeader>
+              <CardTitle className="font-sans text-lg font-semibold">
+                {tx("Demander une certification", "Request a certification")}
+              </CardTitle>
+              <CardDescription>
+                {tx("Votre école reçoit une notification et valide votre PorteCV", "Your school gets a notification and validates your PorteCV")}
+              </CardDescription>
+            </CardHeader>
+            <CardContent>
+              <div className="space-y-4">
+                <div>
+                  <Label htmlFor="description">{tx("Votre demande", "Your request")}</Label>
+                  <Textarea
+                    id="description"
+                    placeholder={tx("Ce que vous souhaitez faire certifier : diplôme, compétences, projets…", "What you want certified: diploma, skills, projects…")}
+                    value={requestDescription}
+                    onChange={(e) => setRequestDescription(e.target.value)}
+                    rows={4}
+                    className="mt-2"
+                  />
                 </div>
-              </CardContent>
-            </Card>
-          </motion.div>
+                <Button
+                  onClick={handleRequestCertification}
+                  disabled={requesting || !requestDescription.trim()}
+                  className="w-full gap-2 min-h-11 sm:w-auto sm:min-h-0"
+                >
+                  {requesting ? <Loader2 className="h-4 w-4 animate-spin" /> : <Send className="h-4 w-4" />}
+                  {requesting ? tx("Envoi…", "Sending…") : tx("Envoyer la demande", "Send request")}
+                </Button>
+              </div>
+            </CardContent>
+          </Card>
         )}
 
         {/* Certifications List */}
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ delay: 0.2 }}
-        >
-          <Card className="border-0 shadow-md">
-            <CardHeader>
-              <CardTitle>Historique des demandes</CardTitle>
-            </CardHeader>
-            <CardContent>
-              {certifications.length > 0 ? (
-                <div className="space-y-3">
-                  {certifications.map((cert) => (
-                    <div
-                      key={cert.id}
-                      className="p-4 rounded-xl border-0 bg-muted/30 hover:bg-muted/50 transition-colors"
-                    >
-                      <div className="flex items-start justify-between gap-3">
-                        <div className="flex-1">
-                          <div className="flex items-center gap-2 mb-2">
-                            <h4 className="font-semibold">{cert.title}</h4>
-                            {getStatusBadge(cert.status)}
-                          </div>
-                          {cert.description && (
-                            <p className="text-sm text-muted-foreground mb-2">{cert.description}</p>
-                          )}
-                          <div className="flex items-center gap-2 text-xs text-muted-foreground">
-                            <span>École: {cert.school?.name}</span>
-                            <span>•</span>
-                            <span>{new Date(cert.created_at).toLocaleDateString("fr-FR")}</span>
-                          </div>
-                          {cert.validated_at && (
-                            <p className="text-xs text-green-600 mt-1">
-                              ✓ Validée le {new Date(cert.validated_at).toLocaleDateString("fr-FR")}
-                            </p>
-                          )}
-                        </div>
-                      </div>
+        <Card>
+          <CardHeader>
+            <CardTitle className="font-sans text-lg font-semibold">{tx("Historique des demandes", "Request history")}</CardTitle>
+          </CardHeader>
+          <CardContent>
+            {certifications.length > 0 ? (
+              <ul className="divide-y">
+                {certifications.map((cert) => (
+                  <li key={cert.id} className="py-3 first:pt-0 last:pb-0">
+                    <div className="mb-1 flex flex-wrap items-center gap-2">
+                      <h3 className="font-medium">{cert.title}</h3>
+                      {getStatusBadge(cert.status)}
                     </div>
-                  ))}
-                </div>
-              ) : (
-                <div className="text-center py-12">
-                  <div className="h-16 w-16 mx-auto mb-4 rounded-full bg-muted flex items-center justify-center">
-                    <Award className="h-8 w-8 text-muted-foreground" />
-                  </div>
-                  <h3 className="font-semibold mb-2">Aucune certification</h3>
-                  <p className="text-sm text-muted-foreground">
-                    Commencez par demander votre première certification
-                  </p>
-                </div>
-              )}
-            </CardContent>
-          </Card>
-        </motion.div>
+                    {cert.description && (
+                      <p className="mb-1 text-sm text-muted-foreground">{cert.description}</p>
+                    )}
+                    <p className="text-xs text-muted-foreground tabular-nums">
+                      {cert.school?.name ? `${cert.school.name} · ` : ""}
+                      {new Date(cert.created_at).toLocaleDateString(dateLocale)}
+                      {cert.validated_at && (
+                        <> · {tx("validée le", "validated on")} {new Date(cert.validated_at).toLocaleDateString(dateLocale)}</>
+                      )}
+                    </p>
+                  </li>
+                ))}
+              </ul>
+            ) : (
+              <div className="py-8 text-center">
+                <p className="font-medium">{tx("Aucune demande pour l'instant", "No requests yet")}</p>
+                <p className="mt-1 text-sm text-muted-foreground">
+                  {schoolId && portecvId
+                    ? tx("Remplissez le formulaire ci-dessus pour envoyer votre première demande.", "Fill in the form above to send your first request.")
+                    : tx("Terminez l'étape ci-dessus pour pouvoir envoyer une demande.", "Complete the step above to send a request.")}
+                </p>
+              </div>
+            )}
+          </CardContent>
+        </Card>
       </div>
     </div>
   );

@@ -3,34 +3,31 @@ import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
-import { Badge } from "@/components/ui/badge";
 import { Switch } from "@/components/ui/switch";
-import { 
-  MapPin, Phone, Mail, Calendar, MessageCircle, Linkedin,
-  User, Globe, Clock, Bell, CheckCircle2, ArrowRight,
-  Share2, Download, ExternalLink, Copy, Sparkles,
-  ChevronRight, Play, Star, Film, Languages, HelpCircle
+import {
+  MapPin, Phone, Mail, Calendar, MessageCircle,
+  User, Bell, CheckCircle2, ExternalLink, Copy, HelpCircle
 } from "lucide-react";
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
 import { useState } from "react";
-import { motion } from "framer-motion";
+import { useTx } from "@/contexts/LanguageContext";
 
 interface Step6Props {
   data: {
-    appointment: { 
-      title: string; 
-      subtitle: string; 
-      notificationEmail: string; 
-      calendlyUrl: string; 
-      showNotifications: boolean 
+    appointment: {
+      title: string;
+      subtitle: string;
+      notificationEmail: string;
+      calendlyUrl: string;
+      showNotifications: boolean
     };
-    footer: { 
-      description: string; 
-      email: string; 
-      phone: string; 
-      location: string; 
-      linkedinUrl: string; 
-      whatsappUrl: string; 
+    footer: {
+      description: string;
+      email: string;
+      phone: string;
+      location: string;
+      linkedinUrl: string;
+      whatsappUrl: string;
       developerCredit: string;
       fullName?: string;
       initials?: string;
@@ -40,12 +37,13 @@ interface Step6Props {
 }
 
 const Step6ContactFooter = ({ data, onChange }: Step6Props) => {
+  const tx = useTx();
   const [copied, setCopied] = useState(false);
 
-  const updateAppointment = (field: string, value: string | boolean) => 
+  const updateAppointment = (field: string, value: string | boolean) =>
     onChange("appointment", { ...data.appointment, [field]: value });
-  
-  const updateFooter = (field: string, value: string) => 
+
+  const updateFooter = (field: string, value: string) =>
     onChange("footer", { ...data.footer, [field]: value });
 
   const copyToClipboard = (text: string) => {
@@ -61,354 +59,284 @@ const Step6ContactFooter = ({ data, onChange }: Step6Props) => {
     return data.footer.initials || "SLP";
   };
 
+  const helpTip = (text: string) => (
+    <TooltipProvider>
+      <Tooltip>
+        <TooltipTrigger asChild>
+          <button type="button" aria-label={tx("Aide", "Help")} className="inline-flex h-8 w-8 items-center justify-center rounded-md text-muted-foreground hover:text-foreground">
+            <HelpCircle className="w-4 h-4" />
+          </button>
+        </TooltipTrigger>
+        <TooltipContent className="max-w-xs">{text}</TooltipContent>
+      </Tooltip>
+    </TooltipProvider>
+  );
+
   return (
     <div className="space-y-6">
       {/* Header */}
       <div className="flex items-center gap-3 pb-4 border-b">
-        <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-cyan-500 to-blue-500 flex items-center justify-center">
-          <Calendar className="w-5 h-5 text-white" />
+        <div className="w-10 h-10 shrink-0 rounded-md bg-primary/10 flex items-center justify-center">
+          <Calendar className="w-5 h-5 text-primary" />
         </div>
-        <div>
-          <h3 className="font-semibold">Contact & Rendez-vous</h3>
+        <div className="min-w-0">
+          <h3 className="font-sans font-semibold">{tx("Contact et rendez-vous", "Contact and meetings")}</h3>
           <p className="text-sm text-muted-foreground">
-            Permettez aux recruteurs de vous contacter facilement
+            {tx("Comment les recruteurs vous joignent", "How recruiters reach you")}
           </p>
         </div>
       </div>
 
-      {/* Section Rendez-vous - Design exact comme dans l'image */}
-      <Card className="p-6 bg-gradient-to-br from-primary via-accent to-primary text-white relative overflow-hidden">
-        <div className="absolute inset-0 bg-grid-pattern opacity-10" />
-        
-        <div className="relative z-10 space-y-4">
-          <Badge className="bg-white/20 text-white border-white/30 text-xs w-fit gap-2">
-            <Clock className="w-3 h-3" />
-            Disponible pour entretiens
-          </Badge>
-          
-          <h4 className="text-2xl font-bold">
+      {/* Aperçu de la section Rendez-vous */}
+      <Card className="p-4 sm:p-5 shadow-none bg-muted/40">
+        <p className="text-xs text-muted-foreground mb-2">{tx("Aperçu", "Preview")}</p>
+        <div className="space-y-3">
+          <p className="inline-flex items-center gap-1.5 text-xs text-muted-foreground">
+            <Calendar className="w-3.5 h-3.5" />
+            {tx("Disponible pour entretiens", "Available for interviews")}
+          </p>
+          <h4 className="font-sans text-lg font-semibold">
             {data.appointment.title || "Prêt à Me Rencontrer ?"}
           </h4>
-          
-          <p className="text-white/80 text-sm">
+          <p className="text-sm text-muted-foreground">
             {data.appointment.subtitle || "Planifiez un entretien directement depuis mon portfolio"}
           </p>
 
-          <div className="flex flex-wrap gap-3 pt-2">
-            {/* Bouton Réserver un Appel - avec icône calendrier */}
-            <Button 
-              size="lg"
-              className="bg-white text-primary hover:bg-white/90 gap-2"
+          <div className="flex flex-col sm:flex-row gap-2 pt-1">
+            <Button
+              type="button"
+              className="gap-2 max-sm:h-11"
               onClick={() => window.open(data.appointment.calendlyUrl || 'https://calendly.com', '_blank')}
             >
               <Calendar className="w-4 h-4" />
-              Réserver un Appel
+              {tx("Réserver un appel", "Book a call")}
             </Button>
-            
-            {/* Bouton Message WhatsApp - avec icône WhatsApp */}
-            <Button 
-              size="lg"
+            <Button
+              type="button"
               variant="outline"
-              className="bg-white/10 border-white/30 text-white hover:bg-white/20 gap-2"
+              className="gap-2 bg-background max-sm:h-11"
               onClick={() => window.open(data.footer.whatsappUrl || 'https://wa.me', '_blank')}
             >
               <MessageCircle className="w-4 h-4" />
-              Message WhatsApp
+              {tx("Écrire sur WhatsApp", "Message on WhatsApp")}
             </Button>
           </div>
 
-          {/* Notifications - avec email exact */}
           {data.appointment.showNotifications && data.appointment.notificationEmail && (
-            <div className="flex items-center gap-2 pt-4 text-white/70 text-sm border-t border-white/20">
+            <p className="flex flex-wrap items-center gap-x-2 gap-y-1 pt-3 text-sm text-muted-foreground border-t">
               <Bell className="w-4 h-4" />
-              <span>Notifications envoyées à </span>
-              <span className="font-semibold text-white">{data.appointment.notificationEmail}</span>
-            </div>
+              <span>{tx("Notifications envoyées à", "Notifications sent to")}</span>
+              <span className="font-medium text-foreground break-all">{data.appointment.notificationEmail}</span>
+            </p>
           )}
         </div>
       </Card>
 
       {/* Configuration du rendez-vous */}
-      <Card className="p-5 space-y-4">
-        <h4 className="font-semibold flex items-center gap-2">
-          <Calendar className="w-4 h-4 text-primary" />
-          Configuration du rendez-vous
-        </h4>
-        
+      <Card className="p-4 sm:p-5 space-y-4 shadow-none">
+        <h4 className="font-sans font-semibold">{tx("Rendez-vous", "Meetings")}</h4>
+
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
           <div className="space-y-2">
-            <Label className="text-sm flex items-center gap-2">
-              Titre de la section
-              <TooltipProvider><Tooltip>
-                <TooltipTrigger asChild><HelpCircle className="w-3.5 h-3.5 text-muted-foreground cursor-help" /></TooltipTrigger>
-                <TooltipContent>Texte fixe non modifiable, garant de la cohérence du PorteCV.</TooltipContent>
-              </Tooltip></TooltipProvider>
-            </Label>
-            <Input value="Prêt à Me Rencontrer ?" readOnly className="bg-muted cursor-not-allowed" />
+            <Label htmlFor="appt_title" className="text-sm font-medium">{tx("Titre de la section", "Section title")}</Label>
+            <Input id="appt_title" value="Prêt à Me Rencontrer ?" readOnly className="bg-muted cursor-not-allowed" />
           </div>
           <div className="space-y-2">
-            <Label className="text-sm flex items-center gap-2">
-              Sous-titre
-              <TooltipProvider><Tooltip>
-                <TooltipTrigger asChild><HelpCircle className="w-3.5 h-3.5 text-muted-foreground cursor-help" /></TooltipTrigger>
-                <TooltipContent>Texte fixe non modifiable.</TooltipContent>
-              </Tooltip></TooltipProvider>
-            </Label>
-            <Input value="Planifiez un entretien directement depuis mon portfolio" readOnly className="bg-muted cursor-not-allowed" />
+            <Label htmlFor="appt_subtitle" className="text-sm font-medium">{tx("Sous-titre", "Subtitle")}</Label>
+            <Input id="appt_subtitle" value="Planifiez un entretien directement depuis mon portfolio" readOnly className="bg-muted cursor-not-allowed" />
           </div>
+          <p className="text-xs text-muted-foreground md:col-span-2 -mt-2">
+            {tx("Ces deux textes sont fixes pour garder un PorteCV cohérent", "These two texts are fixed to keep your PorteCV consistent")}
+          </p>
           <div className="space-y-2">
-            <Label className="text-sm flex items-center gap-2">
-              Lien Calendly
-              <TooltipProvider><Tooltip>
-                <TooltipTrigger asChild><HelpCircle className="w-3.5 h-3.5 text-muted-foreground cursor-help" /></TooltipTrigger>
-                <TooltipContent className="max-w-xs">
-                  Collez l'URL publique de votre Calendly (ex. https://calendly.com/votre-nom). Les recruteurs pourront réserver un créneau.
-                </TooltipContent>
-              </Tooltip></TooltipProvider>
-            </Label>
+            <div className="flex items-center gap-1">
+              <Label htmlFor="appt_calendly" className="text-sm font-medium">{tx("Lien Calendly", "Calendly link")}</Label>
+              {helpTip(tx(
+                "Collez l'URL publique de votre Calendly (ex. https://calendly.com/votre-nom). Les recruteurs pourront réserver un créneau.",
+                "Paste your public Calendly URL (e.g. https://calendly.com/your-name). Recruiters can then book a slot."
+              ))}
+            </div>
             <div className="flex gap-2">
               <Input
+                id="appt_calendly"
+                type="url"
+                inputMode="url"
                 placeholder="https://calendly.com/votre-nom"
                 value={data.appointment.calendlyUrl}
                 onChange={(e) => updateAppointment("calendlyUrl", e.target.value)}
-                className="flex-1"
+                className="flex-1 h-11 sm:h-10"
               />
               {data.appointment.calendlyUrl && (
                 <Button
+                  type="button"
                   variant="outline"
                   size="icon"
+                  aria-label={tx("Ouvrir le lien Calendly", "Open Calendly link")}
                   onClick={() => window.open(data.appointment.calendlyUrl, '_blank')}
+                  className="shrink-0 h-11 w-11 sm:h-10 sm:w-10"
                 >
                   <ExternalLink className="w-4 h-4" />
                 </Button>
               )}
             </div>
           </div>
-          <div className="space-y-2">
-            <Label className="text-sm">Email de notification</Label>
+          <div className="space-y-2 md:pt-2">
+            <Label htmlFor="appt_email" className="text-sm font-medium">{tx("E-mail de notification", "Notification email")}</Label>
             <div className="flex gap-2">
               <Input
+                id="appt_email"
                 type="email"
+                inputMode="email"
                 placeholder="votre@email.com"
                 value={data.appointment.notificationEmail}
                 onChange={(e) => updateAppointment("notificationEmail", e.target.value)}
-                className="flex-1"
+                className="flex-1 h-11 sm:h-10"
               />
               <Button
+                type="button"
                 variant="outline"
                 size="icon"
+                aria-label={copied ? tx("Copié", "Copied") : tx("Copier l'e-mail", "Copy email")}
                 onClick={() => copyToClipboard(data.appointment.notificationEmail)}
+                className="shrink-0 h-11 w-11 sm:h-10 sm:w-10"
               >
-                {copied ? <CheckCircle2 className="w-4 h-4 text-green-500" /> : <Copy className="w-4 h-4" />}
+                {copied ? <CheckCircle2 className="w-4 h-4 text-primary" /> : <Copy className="w-4 h-4" />}
               </Button>
             </div>
           </div>
         </div>
 
-        <div className="flex items-center gap-3 p-3 bg-muted/50 rounded-lg">
+        <div className="flex items-center gap-3 min-h-11 px-3 rounded-md border">
           <Switch
+            id="appt_notifications"
             checked={data.appointment.showNotifications}
             onCheckedChange={(checked) => updateAppointment("showNotifications", checked)}
           />
-          <Label className="text-sm cursor-pointer">Afficher les notifications par email</Label>
+          <Label htmlFor="appt_notifications" className="text-sm font-medium cursor-pointer">
+            {tx("Recevoir les notifications par e-mail", "Get email notifications")}
+          </Label>
         </div>
       </Card>
 
-      {/* Footer - Design exact comme dans l'image */}
-      <Card className="p-6 bg-gradient-to-br from-gray-900 to-gray-800 text-white">
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
-          {/* Colonne Identité */}
-          <div className="space-y-4">
-            <div className="flex items-center gap-3">
-              <div className="w-12 h-12 rounded-full bg-gradient-to-br from-primary to-accent flex items-center justify-center text-lg font-bold shadow-lg">
-                {getInitials()}
-              </div>
-              <div>
-                <p className="text-sm text-white/60">SLP</p>
-                <p className="font-semibold">{data.footer.fullName || "Sergent Lazare Prince"}</p>
-              </div>
-            </div>
-            
-            <p className="text-sm text-white/70 leading-relaxed">
-              {data.footer.description || "Étudiant passionné transformant mes compétences en opportunités professionnelles."}
-            </p>
+      {/* Aperçu du pied de page */}
+      <Card className="p-4 sm:p-5 shadow-none bg-muted/40">
+        <p className="text-xs text-muted-foreground mb-3">{tx("Aperçu du pied de page", "Footer preview")}</p>
+        <div className="flex items-center gap-3">
+          <div className="w-10 h-10 shrink-0 rounded-full bg-primary text-primary-foreground flex items-center justify-center text-sm font-semibold">
+            {getInitials()}
           </div>
-
-          {/* Colonne Navigation */}
-          <div className="space-y-4">
-            <h5 className="text-sm font-semibold uppercase tracking-wider text-white/60">Navigation</h5>
-            <ul className="space-y-2 text-sm">
-              <li className="flex items-center gap-2 text-white/70 hover:text-white transition-colors cursor-pointer group">
-                <span className="w-1 h-1 rounded-full bg-primary group-hover:w-2 transition-all" />
-                Présentation
-              </li>
-              <li className="flex items-center gap-2 text-white/70 hover:text-white transition-colors cursor-pointer group">
-                <span className="w-1 h-1 rounded-full bg-primary group-hover:w-2 transition-all" />
-                Compétences
-              </li>
-              <li className="flex items-center gap-2 text-white/70 hover:text-white transition-colors cursor-pointer group">
-                <span className="w-1 h-1 rounded-full bg-primary group-hover:w-2 transition-all" />
-                Documents
-              </li>
-              <li className="flex items-center gap-2 text-white/70 hover:text-white transition-colors cursor-pointer group">
-                <span className="w-1 h-1 rounded-full bg-primary group-hover:w-2 transition-all" />
-                Rendez-vous
-              </li>
-            </ul>
-          </div>
-
-          {/* Colonne Liens Rapides */}
-          <div className="space-y-4">
-            <h5 className="text-sm font-semibold uppercase tracking-wider text-white/60">Liens Rapides</h5>
-            <ul className="space-y-2 text-sm">
-              <li className="flex items-center gap-2 text-white/70 hover:text-white transition-colors cursor-pointer group">
-                <span className="w-1 h-1 rounded-full bg-accent group-hover:w-2 transition-all" />
-                Présentation vidéo
-              </li>
-              <li className="flex items-center gap-2 text-white/70 hover:text-white transition-colors cursor-pointer group">
-                <span className="w-1 h-1 rounded-full bg-accent group-hover:w-2 transition-all" />
-                Compétences linguistiques
-              </li>
-              <li className="flex items-center gap-2 text-white/70 hover:text-white transition-colors cursor-pointer group">
-                <span className="w-1 h-1 rounded-full bg-accent group-hover:w-2 transition-all" />
-                Mes compétences
-              </li>
-              <li className="flex items-center gap-2 text-white/70 hover:text-white transition-colors cursor-pointer group">
-                <span className="w-1 h-1 rounded-full bg-accent group-hover:w-2 transition-all" />
-                Prendre Rendez-vous
-              </li>
-            </ul>
-          </div>
+          <p className="font-sans font-semibold min-w-0 truncate">{data.footer.fullName || "Sergent Lazare Prince"}</p>
         </div>
-
-        {/* Contact Details - Exactement comme dans l'image */}
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mt-8 pt-6 border-t border-white/10">
-          <div className="space-y-2">
-            <p className="text-xs text-white/40 uppercase tracking-wider flex items-center gap-2">
-              <Mail className="w-3 h-3" /> Contact
-            </p>
-            <div className="text-sm text-white/80">
-              <span className="text-white/40">E-mail</span>
-              <p className="text-white font-medium">{data.footer.email || "contact@example.com"}</p>
-            </div>
-          </div>
-          
-          <div className="space-y-2">
-            <p className="text-xs text-white/40 uppercase tracking-wider flex items-center gap-2">
-              <Phone className="w-3 h-3" /> Téléphone
-            </p>
-            <div className="text-sm text-white/80">
-              <span className="text-white/40">Téléphone</span>
-              <p className="text-white font-medium">{data.footer.phone || "+241 077657635"}</p>
-            </div>
-          </div>
-          
-          <div className="space-y-2">
-            <p className="text-xs text-white/40 uppercase tracking-wider flex items-center gap-2">
-              <MapPin className="w-3 h-3" /> Localisation
-            </p>
-            <div className="text-sm text-white/80">
-              <span className="text-white/40">Localisation</span>
-              <p className="text-white font-medium">{data.footer.location || "Port Gentil, GABON"}</p>
-            </div>
-          </div>
-        </div>
-
-        {/* Social Links - Icône WhatsApp uniquement */}
-        <div className="flex gap-3 mt-6">
-          {data.footer.whatsappUrl && (
-            <a href={data.footer.whatsappUrl} target="_blank" rel="noopener noreferrer">
-              <Button variant="outline" size="icon" className="bg-white/10 border-white/20 text-white hover:bg-white/20 hover:text-white">
-                <MessageCircle className="w-4 h-4" />
-              </Button>
-            </a>
-          )}
-        </div>
-
-        {/* Copyright - Exactement comme dans l'image */}
-        <div className="mt-6 pt-4 text-center border-t border-white/10">
-          <p className="text-xs text-white/40">
-            © {new Date().getFullYear()} {data.footer.fullName || "Sergent Lazare Prince"}. Tous droits réservés.
-          </p>
-          <p className="text-xs text-white/40 mt-1">
-            Développé par <span className="text-primary">{data.footer.developerCredit || "Geoff MOUELET"}</span>
-          </p>
-        </div>
+        <p className="text-sm text-muted-foreground mt-3">
+          {data.footer.description || tx("Votre description apparaîtra ici", "Your description will appear here")}
+        </p>
+        <ul className="mt-4 pt-3 border-t grid gap-2 sm:grid-cols-3 text-sm">
+          <li className="flex items-center gap-2 min-w-0">
+            <Mail className="w-4 h-4 shrink-0 text-muted-foreground" />
+            <span className="truncate">{data.footer.email || "contact@example.com"}</span>
+          </li>
+          <li className="flex items-center gap-2 min-w-0">
+            <Phone className="w-4 h-4 shrink-0 text-muted-foreground" />
+            <span className="truncate tabular-nums">{data.footer.phone || "+241 077657635"}</span>
+          </li>
+          <li className="flex items-center gap-2 min-w-0">
+            <MapPin className="w-4 h-4 shrink-0 text-muted-foreground" />
+            <span className="truncate">{data.footer.location || "Port Gentil, GABON"}</span>
+          </li>
+        </ul>
+        <p className="mt-3 pt-3 border-t text-xs text-muted-foreground">
+          © {new Date().getFullYear()} {data.footer.fullName || "Sergent Lazare Prince"} · {tx("Développé par", "Built by")} {data.footer.developerCredit || "Geoff MOUELET"}
+        </p>
       </Card>
 
       {/* Formulaire d'édition du footer */}
-      <Card className="p-5 space-y-4">
-        <h4 className="font-semibold flex items-center gap-2">
-          <User className="w-4 h-4 text-primary" />
-          Informations du footer
+      <Card className="p-4 sm:p-5 space-y-4 shadow-none">
+        <h4 className="font-sans font-semibold flex items-center gap-2">
+          <User className="w-4 h-4 text-muted-foreground" />
+          {tx("Pied de page", "Footer")}
         </h4>
 
-        <div className="space-y-3">
-          <div>
-            <Label className="text-sm">Nom complet pour les initiales</Label>
+        <div className="space-y-4">
+          <div className="space-y-2">
+            <Label htmlFor="footer_fullName" className="text-sm font-medium">{tx("Nom complet (pour les initiales)", "Full name (for initials)")}</Label>
             <Input
+              id="footer_fullName"
               placeholder="Sergent Lazare Prince"
               value={data.footer.fullName || ''}
               onChange={(e) => updateFooter("fullName", e.target.value)}
+              className="h-11 sm:h-10"
             />
           </div>
 
-          <div>
-            <Label className="text-sm">Description personnelle</Label>
+          <div className="space-y-2">
+            <Label htmlFor="footer_description" className="text-sm font-medium">{tx("Description personnelle", "Short bio")}</Label>
             <Textarea
-              placeholder="Étudiant passionné transformant mes compétences en opportunités professionnelles."
+              id="footer_description"
+              placeholder={tx(
+                "Étudiante en gestion à Port-Gentil, je cherche un stage en logistique.",
+                "Management student in Port-Gentil, looking for a logistics internship."
+              )}
               value={data.footer.description}
               onChange={(e) => updateFooter("description", e.target.value)}
               rows={2}
             />
           </div>
 
-          <div className="grid grid-cols-2 gap-3">
-            <div>
-              <Label className="text-sm">Email</Label>
+          <div className="grid gap-4 sm:grid-cols-2">
+            <div className="space-y-2">
+              <Label htmlFor="footer_email" className="text-sm font-medium">{tx("E-mail", "Email")}</Label>
               <Input
+                id="footer_email"
+                type="email"
+                inputMode="email"
                 placeholder="contact@example.com"
                 value={data.footer.email}
                 onChange={(e) => updateFooter("email", e.target.value)}
+                className="h-11 sm:h-10"
               />
             </div>
-            <div>
-              <Label className="text-sm">Téléphone</Label>
+            <div className="space-y-2">
+              <Label htmlFor="footer_phone" className="text-sm font-medium">{tx("Téléphone", "Phone")}</Label>
               <Input
+                id="footer_phone"
+                type="tel"
+                inputMode="tel"
                 placeholder="+241 077657635"
                 value={data.footer.phone}
                 onChange={(e) => updateFooter("phone", e.target.value)}
+                className="h-11 sm:h-10"
               />
             </div>
           </div>
 
-          <div>
-            <Label className="text-sm">Localisation</Label>
+          <div className="space-y-2">
+            <Label htmlFor="footer_location" className="text-sm font-medium">{tx("Ville", "City")}</Label>
             <Input
+              id="footer_location"
               placeholder="Port Gentil, GABON"
               value={data.footer.location}
               onChange={(e) => updateFooter("location", e.target.value)}
+              className="h-11 sm:h-10"
             />
           </div>
 
-          <div>
-            <Label className="text-sm">WhatsApp URL</Label>
+          <div className="space-y-2">
+            <Label htmlFor="footer_whatsapp" className="text-sm font-medium">{tx("Lien WhatsApp", "WhatsApp link")}</Label>
             <Input
+              id="footer_whatsapp"
+              type="url"
+              inputMode="url"
               placeholder="https://wa.me/241..."
               value={data.footer.whatsappUrl}
               onChange={(e) => updateFooter("whatsappUrl", e.target.value)}
+              className="h-11 sm:h-10"
             />
           </div>
 
-          <div>
-            <Label className="text-sm flex items-center gap-2">
-              Crédit développeur
-              <TooltipProvider><Tooltip>
-                <TooltipTrigger asChild><HelpCircle className="w-3.5 h-3.5 text-muted-foreground cursor-help" /></TooltipTrigger>
-                <TooltipContent>Champ réservé non modifiable.</TooltipContent>
-              </Tooltip></TooltipProvider>
-            </Label>
-            <Input value="Geoff MOUELET" readOnly className="bg-muted cursor-not-allowed" />
+          <div className="space-y-2">
+            <Label htmlFor="footer_credit" className="text-sm font-medium">{tx("Crédit développeur", "Developer credit")}</Label>
+            <Input id="footer_credit" value="Geoff MOUELET" readOnly className="bg-muted cursor-not-allowed" />
+            <p className="text-xs text-muted-foreground">{tx("Champ réservé, non modifiable", "Reserved field, read-only")}</p>
           </div>
         </div>
       </Card>

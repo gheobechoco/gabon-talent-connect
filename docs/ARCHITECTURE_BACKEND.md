@@ -93,6 +93,19 @@ erDiagram
 | `match_profiles_for_job` | Onglet « Meilleurs profils » | Top 10 PorteCV publics par compétences : 70 % compétences, 20 % certification école, 10 % complétude. |
 | `job_public_stats` | `/jobs`, détail d'une offre | Nombre de candidats, dernière activité du recruteur, entreprise vérifiée (public). |
 | `job_market_barometer` | `/barometre` | Agrégats publics ; les groupes de moins de 3 offres sont masqués. |
+
+### Notifications (triggers, migration `20261205090000_notifications.sql`)
+
+Créées uniquement côté serveur par `push_notification` (non appelable depuis le navigateur), qui respecte la préférence « Appli » de `profiles.notification_preferences`. Chaque utilisateur lit, marque comme lues et supprime ses propres notifications. Page : `/notifications`.
+
+| Événement | Destinataire | Type |
+|---|---|---|
+| Nouvelle demande de certification | Admins de l'école | `certification_request` |
+| Certification validée ou refusée | Étudiant | `certification_approved` / `certification_rejected` |
+| PorteCV passé en « certified » | Étudiant | `certification_approved` |
+| Un recruteur débloque le PorteCV (CVthèque) | Étudiant (recruteur anonyme) | `recruiter_view` |
+| Nouvelle candidature sur une offre | Recruteurs de l'entreprise | `application_received` |
+| Changement de statut de candidature (`set_application_status`) | Étudiant | `application_status` |
 | `request_company_verification`, `review_company_verification`, `pending_company_verifications` | `/recruiter/entreprise`, `/admin/verifications` | Badge « Entreprise vérifiée » via RCCM et NIF. |
 | `choose_initial_role` | Retour d'une inscription Google | Passe un compte tout neuf d'« étudiant » au rôle choisi (recruteur / école). |
 | `accept_team_invitations`, `my_team_members`, `update_team_member` | `/equipe` | Gestion d'équipe. |
@@ -139,7 +152,8 @@ erDiagram
    2. `20261203120000_team_settings_billing.sql` ;
    3. `20261203140000_content_payments_credits_mfa.sql` ;
    4. `20261204090000_trust_tracking_matching.sql` ;
-   5. `20261204100000_oauth_signup.sql`.
+   5. `20261204100000_oauth_signup.sql` ;
+   6. `20261205090000_notifications.sql` (à appliquer **avant** de déployer le front correspondant : le navigateur ne crée plus lui-même les notifications de certification).
 2. **Régénérer les types TypeScript :**
    `npx supabase gen types typescript --project-id jcqcfclbrqcgsspphiov > src/integrations/supabase/types.ts`
    (ensuite, `db` dans `src/lib/db.ts` pourra être remplacé progressivement par le client typé).

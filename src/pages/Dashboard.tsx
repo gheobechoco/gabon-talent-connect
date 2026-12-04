@@ -38,19 +38,20 @@ import {
   ArrowUpRight,
 } from "lucide-react";
 import ProfilePhotoCard from "@/components/dashboard/ProfilePhotoCard";
+import { RecentNotifications } from "@/components/notifications/RecentNotifications";
 
 // ─── Animation variants ───────────────────────────────────────────────
 const container = {
   hidden: { opacity: 0 },
   show: {
     opacity: 1,
-    transition: { staggerChildren: 0.07, delayChildren: 0.1 },
+    transition: { duration: 0.2 },
   },
 };
 
 const item = {
-  hidden: { opacity: 0, y: 20 },
-  show: { opacity: 1, y: 0, transition: { type: "spring" as const, stiffness: 300, damping: 24 } },
+  hidden: { opacity: 1 },
+  show: { opacity: 1 },
 };
 
 const Dashboard = () => {
@@ -238,30 +239,13 @@ const Dashboard = () => {
     delay?: number;
   }) => (
     <motion.div variants={item}>
-      <Card className="group border-0 shadow-sm hover:shadow-xl transition-all duration-300 overflow-hidden bg-card/80 backdrop-blur-sm">
+      <Card className="group overflow-hidden border bg-card transition-colors hover:border-primary/40">
         <CardContent className="p-5">
           <div className="flex items-start justify-between mb-4">
             <GlassIcon icon={icon} color={color} size="md" delay={d} />
-            {link && (
-              <Link to={link}>
-                <motion.div
-                  className="h-8 w-8 rounded-lg bg-muted/50 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity"
-                  whileHover={{ scale: 1.1 }}
-                >
-                  <ArrowUpRight className="w-4 h-4 text-muted-foreground" />
-                </motion.div>
-              </Link>
-            )}
           </div>
           <p className="text-xs font-medium text-muted-foreground mb-1">{title}</p>
-          <motion.h3
-            className="text-2xl font-bold text-foreground"
-            initial={{ opacity: 0, scale: 0.5 }}
-            animate={{ opacity: 1, scale: 1 }}
-            transition={{ delay: d + 0.2, type: "spring" }}
-          >
-            {value}
-          </motion.h3>
+          <p className="text-2xl font-semibold tabular-nums text-foreground">{value}</p>
           {subtitle && <p className="text-xs text-muted-foreground mt-1">{subtitle}</p>}
           {link && linkLabel && (
             <Link to={link}>
@@ -301,8 +285,6 @@ const Dashboard = () => {
               ? "bg-primary/5 hover:bg-primary/10 border border-primary/20"
               : "hover:bg-muted/50 border border-transparent hover:border-border"
           }`}
-          whileHover={{ x: 4 }}
-          whileTap={{ scale: 0.98 }}
         >
           <GlassIcon icon={icon} color={color} size="sm" animate={false} />
           <span className="flex-1 text-sm font-medium text-foreground">{label}</span>
@@ -311,7 +293,7 @@ const Dashboard = () => {
               {badge}
             </Badge>
           )}
-          <ChevronRight className="w-4 h-4 text-muted-foreground opacity-0 group-hover:opacity-100" />
+          <ChevronRight className="w-4 h-4 text-muted-foreground" aria-hidden />
         </motion.div>
       </Link>
     </motion.div>
@@ -326,7 +308,7 @@ const Dashboard = () => {
           icon={<FileText />}
           color="blue"
           title="Mon PorteCV"
-          value={studentStats.portecvStatus === "published" ? "Publié ✓" : studentStats.portecvStatus === "draft" ? "Brouillon" : "Non créé"}
+          value={studentStats.portecvStatus === "published" ? "Publié" : studentStats.portecvStatus === "draft" ? "Brouillon" : "Non créé"}
           subtitle={studentStats.portecvStatus !== "none" ? `${studentStats.portecvCompletion}% complété` : "À créer"}
           link={studentStats.portecvId ? `/portecv/edit/${studentStats.portecvId}` : "/student/portecv/create"}
           linkLabel={studentStats.portecvStatus === "none" ? "Créer" : "Continuer"}
@@ -365,7 +347,7 @@ const Dashboard = () => {
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
         {/* Actions rapides */}
         <motion.div variants={item} className="lg:col-span-1">
-          <Card className="border-0 shadow-sm bg-card/80 backdrop-blur-sm h-full">
+          <Card className="border bg-card h-full">
             <CardHeader className="pb-3">
               <CardTitle className="text-base flex items-center gap-2">
                 <GlassIcon icon={<FolderOpen />} color="indigo" size="sm" animate={false} />
@@ -381,37 +363,13 @@ const Dashboard = () => {
           </Card>
         </motion.div>
 
-        {/* Offres recommandées */}
+        {/* Dernières notifications */}
         <motion.div variants={item} className="lg:col-span-2">
-          <Card className="border-0 shadow-sm bg-card/80 backdrop-blur-sm h-full">
-            <CardHeader className="pb-3">
-              <div className="flex items-center justify-between">
-                <CardTitle className="text-base flex items-center gap-2">
-                  <GlassIcon icon={<Briefcase />} color="orange" size="sm" animate={false} />
-                  Offres recommandées
-                </CardTitle>
-                <Link to="/jobs">
-                  <Button variant="ghost" size="sm" className="text-xs">Voir tout</Button>
-                </Link>
-              </div>
-              <CardDescription className="text-xs">Basées sur votre profil</CardDescription>
-            </CardHeader>
-            <CardContent>
-              <div className="flex flex-col items-center justify-center py-12 text-center">
-                <motion.div
-                  initial={{ scale: 0 }}
-                  animate={{ scale: 1 }}
-                  transition={{ delay: 0.5, type: "spring" }}
-                  className="mb-4"
-                >
-                  <GlassIcon icon={<Briefcase />} color="orange" size="lg" animate={false} />
-                </motion.div>
-                <p className="text-sm text-muted-foreground">
-                  Complétez votre PorteCV pour recevoir des recommandations
-                </p>
-              </div>
-            </CardContent>
-          </Card>
+          <RecentNotifications
+            className="h-full"
+            emptyText="Vous serez prévenu ici quand un recruteur consulte votre PorteCV, quand votre école le certifie et quand une candidature avance."
+            emptyAction={{ label: "Voir les offres", to: "/jobs" }}
+          />
         </motion.div>
       </div>
     </motion.div>
@@ -435,7 +393,7 @@ const Dashboard = () => {
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
           {/* Actions rapides */}
           <motion.div variants={item} className="lg:col-span-1">
-            <Card className="border-0 shadow-sm bg-card/80 backdrop-blur-sm h-full">
+            <Card className="border bg-card h-full">
               <CardHeader className="pb-3">
                 <CardTitle className="text-base flex items-center gap-2">
                   <GlassIcon icon={<FolderOpen />} color="indigo" size="sm" animate={false} />
@@ -454,7 +412,7 @@ const Dashboard = () => {
 
           {/* Dernières candidatures */}
           <motion.div variants={item} className="lg:col-span-2">
-            <Card className="border-0 shadow-sm bg-card/80 backdrop-blur-sm h-full">
+            <Card className="border bg-card h-full">
               <CardHeader className="pb-3">
                 <div className="flex items-center justify-between">
                   <CardTitle className="text-base flex items-center gap-2">
@@ -485,41 +443,12 @@ const Dashboard = () => {
           </motion.div>
         </div>
 
-        {/* Activity overview with mini cards */}
+        {/* Dernières notifications */}
         <motion.div variants={item}>
-          <Card className="border-0 shadow-sm bg-card/80 backdrop-blur-sm">
-            <CardHeader className="pb-3">
-              <CardTitle className="text-base flex items-center gap-2">
-                <GlassIcon icon={<BarChart3 />} color="cyan" size="sm" animate={false} />
-                Mon activité
-              </CardTitle>
-              <CardDescription className="text-xs">Vue d'ensemble de votre activité de recrutement</CardDescription>
-            </CardHeader>
-            <CardContent>
-              <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-                {[
-                  { label: "Vues profils", value: "0", icon: <Eye />, color: "teal" as GlassIconColor },
-                  { label: "Messages envoyés", value: "0", icon: <FileText />, color: "blue" as GlassIconColor },
-                  { label: "Entretiens", value: "0", icon: <Calendar />, color: "green" as GlassIconColor },
-                  { label: "Taux de réponse", value: "—", icon: <TrendingUp />, color: "gold" as GlassIconColor },
-                ].map((stat, i) => (
-                  <motion.div
-                    key={stat.label}
-                    className="flex items-center gap-3 p-3 rounded-xl bg-muted/30"
-                    initial={{ opacity: 0, y: 10 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    transition={{ delay: 0.5 + i * 0.1 }}
-                  >
-                    <GlassIcon icon={stat.icon} color={stat.color} size="sm" animate={false} />
-                    <div>
-                      <p className="text-lg font-bold text-foreground">{stat.value}</p>
-                      <p className="text-xs text-muted-foreground">{stat.label}</p>
-                    </div>
-                  </motion.div>
-                ))}
-              </div>
-            </CardContent>
-          </Card>
+          <RecentNotifications
+            emptyText="Vous serez prévenu ici à chaque nouvelle candidature reçue sur vos offres."
+            emptyAction={{ label: "Publier une offre", to: "/recruiter/post-job" }}
+          />
         </motion.div>
       </motion.div>
     );
@@ -539,7 +468,7 @@ const Dashboard = () => {
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
         {/* Actions rapides */}
         <motion.div variants={item} className="lg:col-span-1">
-          <Card className="border-0 shadow-sm bg-card/80 backdrop-blur-sm h-full">
+          <Card className="border bg-card h-full">
             <CardHeader className="pb-3">
               <CardTitle className="text-base flex items-center gap-2">
                 <GlassIcon icon={<FolderOpen />} color="indigo" size="sm" animate={false} />
@@ -547,7 +476,7 @@ const Dashboard = () => {
               </CardTitle>
             </CardHeader>
             <CardContent className="space-y-1">
-              <QuickAction icon={<Upload />} color="blue" label="Importer des étudiants (CSV)" link="/school/students/import" primary />
+              <QuickAction icon={<Upload />} color="blue" label="Importer des étudiants (CSV)" link="/espace-ecole/etudiants/import" primary />
               <QuickAction icon={<Users />} color="purple" label="Gérer les étudiants" link="/school/students" />
               <QuickAction icon={<Shield />} color="green" label="Valider les certifications" link="/school/certifications" />
               <QuickAction icon={<BarChart3 />} color="teal" label="Voir les statistiques" link="/school/statistics" />
@@ -557,7 +486,7 @@ const Dashboard = () => {
 
         {/* Certifications en attente */}
         <motion.div variants={item} className="lg:col-span-2">
-          <Card className="border-0 shadow-sm bg-card/80 backdrop-blur-sm h-full">
+          <Card className="border bg-card h-full">
             <CardHeader className="pb-3">
               <div className="flex items-center justify-between">
                 <CardTitle className="text-base flex items-center gap-2">
@@ -623,7 +552,7 @@ const Dashboard = () => {
               <ProfilePhotoCard />
               <div>
                 <div className="flex items-center gap-3 mb-1 flex-wrap">
-                  <h1 className="text-xl sm:text-2xl md:text-3xl font-display font-bold text-foreground">
+                  <h1 className="text-xl sm:text-2xl md:text-3xl font-sans font-semibold text-foreground">
                     Bonjour, {profile?.first_name || "Utilisateur"} !
                   </h1>
                   <Badge variant="secondary" className="gap-1 bg-primary/10 text-primary border-0">
@@ -637,11 +566,13 @@ const Dashboard = () => {
               </div>
             </div>
 
-            {/* Decorative glass icons */}
             <div className="hidden md:flex items-center gap-2">
-              <GlassIcon icon={<Bell />} color="gold" size="sm" delay={0.3} />
-              <GlassIcon icon={<Calendar />} color="teal" size="sm" delay={0.4} />
-              <GlassIcon icon={<Settings />} color="indigo" size="sm" delay={0.5} onClick={() => navigate("/settings")} />
+              <Button variant="outline" size="sm" asChild>
+                <Link to="/notifications"><Bell className="mr-1.5 h-4 w-4" />Notifications</Link>
+              </Button>
+              <Button variant="ghost" size="sm" asChild>
+                <Link to="/settings"><Settings className="mr-1.5 h-4 w-4" />Paramètres</Link>
+              </Button>
             </div>
           </div>
         </motion.div>

@@ -90,7 +90,7 @@ const Checkout = () => {
     setOrderSuccess(true);
     fireConfetti();
     setTimeout(() => fireStars(), 500);
-    toast({ title: "🎉 Paiement confirmé !", description: "Votre facture est disponible dans Facturation." });
+    toast({ title: "Paiement confirmé", description: "Votre facture est disponible dans Facturation." });
     setTimeout(() => navigate("/facturation"), 3000);
   };
 
@@ -133,9 +133,9 @@ const Checkout = () => {
             <motion.div
               initial={{ scale: 0 }}
               animate={{ scale: 1 }}
-              className="w-24 h-24 mx-auto mb-6 bg-gradient-to-br from-emerald-400 to-emerald-600 rounded-full flex items-center justify-center"
+              className="w-16 h-16 mx-auto mb-6 bg-emerald-600 rounded-full flex items-center justify-center"
             >
-              <CheckCircle2 className="w-14 h-14 text-white" />
+              <CheckCircle2 className="w-9 h-9 text-white" />
             </motion.div>
             <h1 className="text-3xl font-bold mb-3 flex items-center justify-center gap-2">
               Félicitations !
@@ -161,8 +161,8 @@ const Checkout = () => {
             <Link to="/espace-recruteur" className="inline-flex items-center text-sm text-muted-foreground hover:text-primary mb-4">
               <ArrowLeft className="w-4 h-4 mr-2" /> Retour
             </Link>
-            <h1 className="text-3xl font-display font-bold flex items-center gap-3">
-              <ShoppingCart className="w-8 h-8" /> Mon panier
+            <h1 className="text-2xl font-semibold flex items-center gap-2">
+              <ShoppingCart className="w-5 h-5" /> Mon panier
             </h1>
           </div>
 

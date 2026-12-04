@@ -153,7 +153,7 @@ const CVGame = () => {
   const offerChanged = step && (idx === 0 || deck[idx - 1]?.offer.id !== step.offer.id);
 
   return (
-    <PageShell noindex narrow docTitle={tx("Recruteur d'un jour", "Recruiter for a day")} title={tx("Recruteur d'un jour", "Recruiter for a day")}
+    <PageShell app noindex narrow docTitle={tx("Recruteur d'un jour", "Recruiter for a day")} title={tx("Recruteur d'un jour", "Recruiter for a day")}
       subtitle={tx("Mettez-vous à la place du recruteur : quelles lignes de CV gardez-vous pour cette offre ?", "Step into the recruiter's shoes: which CV lines do you keep for this job?")}
       actions={<Button variant="ghost" size="icon" onClick={toggleMute} aria-label={muted ? tx("Activer le son", "Turn sound on") : tx("Couper le son", "Mute")}>{muted ? <VolumeX /> : <Volume2 />}</Button>}>
 
@@ -179,10 +179,10 @@ const CVGame = () => {
             <span className="tabular-nums text-muted-foreground">{idx + 1} / {total}</span>
             <span className="flex items-center gap-1.5 tabular-nums">{combo > 1 && <span className="flex items-center text-amber-600"><TrendingUp className="h-4 w-4" />×{combo}</span>}<strong>{score}</strong> pts</span>
           </div>
-          <div className="h-1.5 overflow-hidden rounded-full bg-muted"><div className="h-full bg-primary transition-[width] duration-1000 ease-linear" style={{ width: `${(left / ROUND_SECONDS) * 100}%` }} /></div>
+          <div className="h-1.5 overflow-hidden rounded-full bg-muted"><div className="h-full bg-primary transition-[width] duration-1000 ease-linear motion-reduce:transition-none" style={{ width: `${(left / ROUND_SECONDS) * 100}%` }} /></div>
 
           {/* L'offre */}
-          <Card className={cn("p-4", offerChanged && "animate-in fade-in duration-300")}>
+          <Card className={cn("p-4", offerChanged && "animate-in fade-in duration-300 motion-reduce:animate-none")}>
             <p className="text-xs text-muted-foreground">{step.offer.company} · {step.offer.city}</p>
             <p className="font-medium">{tx(...step.offer.title)}</p>
             <div className="mt-2 flex flex-wrap gap-1.5">{step.offer.needs.map((n) => <Badge key={n[0]} variant="secondary" className="font-normal">{tx(...n)}</Badge>)}</div>
@@ -223,7 +223,7 @@ const CVGame = () => {
       {phase === "end" && (
         <div className="space-y-4">
           <Card className="p-6 text-center">
-            <Medal className="mx-auto h-5 w-5 text-amber-500" />
+            <Medal className="mx-auto h-5 w-5 text-primary" aria-hidden="true" />
             <p className="mt-2 text-3xl font-semibold tabular-nums">{score} pts</p>
             <p className="text-sm text-muted-foreground">
               {tx(`${accuracy} % de bonnes décisions`, `${accuracy}% correct decisions`)} · {tx("meilleur score", "best")} <span className="tabular-nums">{best}</span>

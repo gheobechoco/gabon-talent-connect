@@ -1,6 +1,6 @@
 import { ReactNode } from "react";
-import { motion } from "framer-motion";
 
+/** Conservé pour compatibilité : la couleur n'est plus utilisée (une seule couleur d'accent par écran). */
 export type GlassIconColor =
   | "blue"
   | "purple"
@@ -18,143 +18,45 @@ interface GlassIconProps {
   color?: GlassIconColor;
   size?: "sm" | "md" | "lg";
   className?: string;
+  /** Ignoré : plus d'animation d'apparition décorative */
   animate?: boolean;
   delay?: number;
   onClick?: () => void;
   label?: string;
 }
 
-const gradients: Record<GlassIconColor, { from: string; to: string; shadow: string; iconColor: string }> = {
-  blue: {
-    from: "from-blue-400",
-    to: "to-blue-600",
-    shadow: "shadow-blue-500/25",
-    iconColor: "text-white",
-  },
-  purple: {
-    from: "from-purple-400",
-    to: "to-purple-600",
-    shadow: "shadow-purple-500/25",
-    iconColor: "text-white",
-  },
-  red: {
-    from: "from-rose-400",
-    to: "to-red-500",
-    shadow: "shadow-rose-500/25",
-    iconColor: "text-white",
-  },
-  orange: {
-    from: "from-orange-400",
-    to: "to-amber-500",
-    shadow: "shadow-orange-500/25",
-    iconColor: "text-white",
-  },
-  green: {
-    from: "from-emerald-400",
-    to: "to-green-600",
-    shadow: "shadow-emerald-500/25",
-    iconColor: "text-white",
-  },
-  pink: {
-    from: "from-pink-400",
-    to: "to-fuchsia-500",
-    shadow: "shadow-pink-500/25",
-    iconColor: "text-white",
-  },
-  teal: {
-    from: "from-teal-400",
-    to: "to-cyan-600",
-    shadow: "shadow-teal-500/25",
-    iconColor: "text-white",
-  },
-  indigo: {
-    from: "from-indigo-400",
-    to: "to-violet-600",
-    shadow: "shadow-indigo-500/25",
-    iconColor: "text-white",
-  },
-  gold: {
-    from: "from-amber-300",
-    to: "to-yellow-500",
-    shadow: "shadow-amber-400/25",
-    iconColor: "text-white",
-  },
-  cyan: {
-    from: "from-cyan-400",
-    to: "to-sky-500",
-    shadow: "shadow-cyan-500/25",
-    iconColor: "text-white",
-  },
-};
-
 const sizes = {
-  sm: "w-10 h-10 rounded-xl [&>div>svg]:w-4 [&>div>svg]:h-4",
-  md: "w-12 h-12 rounded-xl [&>div>svg]:w-5 [&>div>svg]:h-5",
-  lg: "w-14 h-14 rounded-2xl [&>div>svg]:w-6 [&>div>svg]:h-6",
+  sm: "h-9 w-9 [&_svg]:h-4 [&_svg]:w-4",
+  md: "h-10 w-10 [&_svg]:h-[18px] [&_svg]:w-[18px]",
+  lg: "h-12 w-12 [&_svg]:h-5 [&_svg]:w-5",
 };
 
-const GlassIcon = ({
-  icon,
-  color = "blue",
-  size = "md",
-  className = "",
-  animate = true,
-  delay = 0,
-  onClick,
-  label,
-}: GlassIconProps) => {
-  const g = gradients[color];
-
-  const content = (
+/**
+ * Pastille d'icône sobre : fond teinté par la couleur d'accent, bordure de 1 px, sans dégradé
+ * ni ombre colorée (règles anti « rendu IA » du CLAUDE.md).
+ */
+const GlassIcon = ({ icon, size = "md", className = "", onClick, label }: GlassIconProps) => {
+  const tile = (
     <div
-      className={`
-        relative ${sizes[size]}
-        bg-gradient-to-br ${g.from} ${g.to}
-        ${g.shadow} shadow-lg
-        flex items-center justify-center
-        overflow-hidden
-        ${onClick ? "cursor-pointer" : ""}
-        ${className}
-      `}
-      onClick={onClick}
+      className={`flex flex-none items-center justify-center rounded-lg border border-primary/15 bg-primary/10 text-primary ${sizes[size]} ${className}`}
+      aria-hidden={label ? undefined : true}
     >
-      {/* Glass highlight overlay */}
-      <div className="absolute inset-0 bg-gradient-to-b from-white/30 via-white/10 to-transparent pointer-events-none" />
-      <div className="absolute bottom-0 left-0 right-0 h-1/3 bg-gradient-to-t from-black/10 to-transparent pointer-events-none" />
-      
-      {/* Icon */}
-      <div className={`relative z-10 ${g.iconColor}`}>
-        {icon}
-      </div>
+      {icon}
     </div>
   );
 
-  if (!animate) {
-    return label ? (
-      <div className="flex flex-col items-center gap-1.5">
-        {content}
-        <span className="text-xs font-medium text-muted-foreground">{label}</span>
-      </div>
-    ) : content;
-  }
+  const body = label ? (
+    <div className="flex flex-col items-center gap-1.5">
+      {tile}
+      <span className="text-xs font-medium text-muted-foreground">{label}</span>
+    </div>
+  ) : tile;
 
+  if (!onClick) return body;
   return (
-    <motion.div
-      className={label ? "flex flex-col items-center gap-1.5" : ""}
-      initial={{ opacity: 0, scale: 0.5, y: 10 }}
-      animate={{ opacity: 1, scale: 1, y: 0 }}
-      transition={{
-        delay,
-        type: "spring",
-        stiffness: 300,
-        damping: 20,
-      }}
-      whileHover={{ scale: 1.08, y: -2 }}
-      whileTap={{ scale: 0.95 }}
-    >
-      {content}
-      {label && <span className="text-xs font-medium text-muted-foreground">{label}</span>}
-    </motion.div>
+    <button type="button" onClick={onClick} className="rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
+      {body}
+    </button>
   );
 };
 

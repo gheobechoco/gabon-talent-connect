@@ -7,15 +7,14 @@ import { Card } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Slider } from "@/components/ui/slider";
 import { Checkbox } from "@/components/ui/checkbox";
-import { 
-  X, Plus, Briefcase, Trophy, TrendingUp, Building2, 
-  MapPin, Calendar, CheckCircle2, Image, Link2, ChevronRight,
-  ChevronLeft, Upload, Eye, Star, Award, GraduationCap,
-  FolderCheck, Code, Database, Globe, Smartphone, Trash2,
-  RefreshCw, Download
+import {
+  X, Plus, Briefcase, MapPin, Calendar, CheckCircle2, Link2,
+  ChevronRight, ChevronLeft, Upload, Trash2, Check, Pencil
 } from "lucide-react";
 import { useState, useEffect, useRef } from "react";
 import { motion, AnimatePresence } from "framer-motion";
+import { useTx } from "@/contexts/LanguageContext";
+import { cn } from "@/lib/utils";
 
 interface Experience {
   company: string;
@@ -47,6 +46,7 @@ interface Step4Props {
 }
 
 const Step4ExperiencesPro = ({ data, onChange, availableSkills = [] }: Step4Props) => {
+  const tx = useTx();
   const [newExpSkill, setNewExpSkill] = useState<{ [key: number]: string }>({});
   const [editingIndex, setEditingIndex] = useState<number | null>(null);
   const [step, setStep] = useState(1);
@@ -235,359 +235,374 @@ const Step4ExperiencesPro = ({ data, onChange, availableSkills = [] }: Step4Prop
   // Prévisualisation de la carte
   const renderPreview = () => {
     if (!tempExperience.company && !tempExperience.position && !imagePreview) return null;
+    const previewSrc = imagePreview || tempExperience.imageUrl;
 
     return (
-      <Card className="relative overflow-hidden h-48 mb-4 group">
-        {/* Image de fond */}
-        {imagePreview ? (
-          <img 
-            src={imagePreview} 
-            alt={tempExperience.company || "Prévisualisation"}
-            className="absolute inset-0 w-full h-full object-cover"
-          />
-        ) : tempExperience.imageUrl ? (
-          <img 
-            src={tempExperience.imageUrl} 
-            alt={tempExperience.company}
-            className="absolute inset-0 w-full h-full object-cover"
-            onError={(e) => {
-              (e.target as HTMLImageElement).style.display = 'none';
-            }}
-          />
-        ) : (
-          <div className="absolute inset-0 bg-gradient-to-br from-blue-600 to-purple-600" />
+      <Card className="overflow-hidden shadow-none">
+        {previewSrc && (
+          <div className="relative h-32 bg-muted">
+            <img
+              src={previewSrc}
+              alt={tempExperience.company || tx("Aperçu", "Preview")}
+              className="w-full h-full object-cover"
+              onError={(e) => {
+                (e.target as HTMLImageElement).style.display = 'none';
+              }}
+            />
+            {/* Bouton supprimer l'image (si en édition) */}
+            {imagePreview && editingIndex !== null && (
+              <Button
+                type="button"
+                variant="outline"
+                size="icon"
+                onClick={handleRemoveImage}
+                aria-label={tx("Retirer l'image", "Remove image")}
+                className="absolute top-2 right-2 bg-background"
+              >
+                <Trash2 className="w-4 h-4" />
+              </Button>
+            )}
+          </div>
         )}
-        
-        {/* Overlay gradient */}
-        <div className="absolute inset-0 bg-gradient-to-t from-black/90 via-black/50 to-transparent" />
-        
-        {/* Contenu */}
-        <div className="relative h-full p-4 flex flex-col justify-end text-white">
-          <div className="flex items-center gap-2 mb-1">
-            <Badge className="bg-blue-500/90 text-white border-none text-xs">
-              {tempExperience.position || "Poste"}
-            </Badge>
-            {tempExperience.result && (
-              <Badge className="bg-green-500/90 text-white border-none text-xs">
-                Résultat
-              </Badge>
-            )}
-          </div>
-          
-          <h4 className="font-bold text-lg">{tempExperience.company || "Entreprise"}</h4>
-          
-          <div className="flex items-center gap-3 mt-1 text-xs text-white/80">
-            {tempExperience.period && (
-              <span className="flex items-center gap-1">
-                <Calendar className="w-3 h-3" /> {tempExperience.period}
-              </span>
-            )}
-            {tempExperience.location && (
-              <span className="flex items-center gap-1">
-                <MapPin className="w-3 h-3" /> {tempExperience.location}
-              </span>
-            )}
-          </div>
 
-          {selectedSkills.length > 0 && (
-            <div className="flex flex-wrap gap-1 mt-2">
-              {selectedSkills.slice(0, 3).map((skill, i) => (
-                <span key={i} className="text-[10px] bg-white/20 backdrop-blur-sm px-2 py-0.5 rounded-full">
-                  {skill}
+        <div className="p-4 space-y-1">
+          <p className="font-sans font-semibold">{tempExperience.position || tx("Poste", "Position")}</p>
+          <p className="text-sm text-muted-foreground">{tempExperience.company || tx("Entreprise", "Company")}</p>
+
+          {(tempExperience.period || tempExperience.location) && (
+            <div className="flex flex-wrap items-center gap-3 pt-1 text-xs text-muted-foreground">
+              {tempExperience.period && (
+                <span className="flex items-center gap-1">
+                  <Calendar className="w-3.5 h-3.5" /> {tempExperience.period}
                 </span>
-              ))}
-              {selectedSkills.length > 3 && (
-                <span className="text-[10px] bg-white/20 backdrop-blur-sm px-2 py-0.5 rounded-full">
-                  +{selectedSkills.length - 3}
+              )}
+              {tempExperience.location && (
+                <span className="flex items-center gap-1">
+                  <MapPin className="w-3.5 h-3.5" /> {tempExperience.location}
                 </span>
               )}
             </div>
           )}
-        </div>
 
-        {/* Bouton supprimer l'image (si en édition) */}
-        {imagePreview && editingIndex !== null && (
-          <Button
-            variant="ghost"
-            size="icon"
-            onClick={handleRemoveImage}
-            className="absolute top-2 right-2 bg-black/50 text-white hover:bg-black/70"
-          >
-            <Trash2 className="w-4 h-4" />
-          </Button>
-        )}
+          {selectedSkills.length > 0 && (
+            <div className="flex flex-wrap gap-1 pt-2">
+              {selectedSkills.slice(0, 3).map((skill, i) => (
+                <Badge key={i} variant="secondary" className="rounded-md font-normal">
+                  {skill}
+                </Badge>
+              ))}
+              {selectedSkills.length > 3 && (
+                <Badge variant="secondary" className="rounded-md font-normal tabular-nums">
+                  +{selectedSkills.length - 3}
+                </Badge>
+              )}
+            </div>
+          )}
+        </div>
       </Card>
     );
   };
 
+  const stepLabels = [
+    tx("Informations", "Details"),
+    tx("Compétences", "Skills"),
+    tx("Vérification", "Review"),
+  ];
+
+  const stepMotion = {
+    initial: { opacity: 0, x: 12 },
+    animate: { opacity: 1, x: 0 },
+    exit: { opacity: 0, x: -12 },
+    transition: { type: "spring" as const, stiffness: 400, damping: 35 },
+  };
+
   return (
-    <div className="space-y-8">
+    <div className="space-y-6">
       {/* Header */}
-      <div className="flex items-center justify-between pb-4 border-b">
-        <div className="flex items-center gap-3">
-          <div className="w-10 h-10 rounded-xl bg-green-100 dark:bg-green-900/30 flex items-center justify-center">
-            <Briefcase className="w-5 h-5 text-green-600" />
+      <div className="flex items-center justify-between gap-3 pb-4 border-b">
+        <div className="flex items-center gap-3 min-w-0">
+          <div className="w-10 h-10 shrink-0 rounded-md bg-primary/10 flex items-center justify-center">
+            <Briefcase className="w-5 h-5 text-primary" />
           </div>
-          <div>
-            <h3 className="font-semibold">Expériences Professionnelles</h3>
+          <div className="min-w-0">
+            <h3 className="font-sans font-semibold">{tx("Expériences professionnelles", "Work experience")}</h3>
             <p className="text-sm text-muted-foreground">
-              Stages, emplois, projets - ajoutez une image de fond
+              {tx("Stages, emplois et projets", "Internships, jobs and projects")}
             </p>
           </div>
         </div>
-        <Button onClick={addExperience} className="gap-2" disabled={editingIndex !== null}>
-          <Plus className="w-4 h-4" />
-          Ajouter
-        </Button>
+        {data.experiences.length > 0 && (
+          <Button type="button" onClick={addExperience} className="gap-2 shrink-0" disabled={editingIndex !== null}>
+            <Plus className="w-4 h-4" />
+            {tx("Ajouter", "Add")}
+          </Button>
+        )}
       </div>
 
       {/* Liste des expériences existantes */}
       {data.experiences.length > 0 && editingIndex === null && (
-        <div className="space-y-4">
+        <div className="space-y-3">
           {data.experiences.map((exp, index) => (
-            <motion.div
-              key={index}
-              initial={{ opacity: 0, y: 20 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ delay: index * 0.1 }}
-            >
-              <Card className="relative overflow-hidden group cursor-pointer hover:shadow-lg transition-all"
-                onClick={() => startEditExperience(index)}>
-                {/* Image de fond */}
-                {exp.imageUrl ? (
-                  <img 
-                    src={exp.imageUrl} 
-                    alt={exp.company}
-                    className="absolute inset-0 w-full h-full object-cover"
-                    onError={(e) => {
-                      (e.target as HTMLImageElement).style.display = 'none';
-                    }}
-                  />
-                ) : (
-                  <div className="absolute inset-0 bg-gradient-to-br from-blue-600 to-purple-600" />
-                )}
-                <div className="absolute inset-0 bg-gradient-to-t from-black/90 via-black/60 to-black/30" />
-                
-                <div className="relative p-5 text-white">
-                  <div className="flex items-start justify-between mb-2">
-                    <div>
-                      <h4 className="font-bold text-lg">{exp.position}</h4>
-                      <p className="text-sm text-white/80">{exp.company}</p>
-                    </div>
-                    <Badge className="bg-primary/90 text-white border-none">
-                      {exp.period}
-                    </Badge>
-                  </div>
-
-                  <div className="flex items-center gap-3 text-xs text-white/70 mb-3">
-                    {exp.location && (
-                      <span className="flex items-center gap-1">
-                        <MapPin className="w-3 h-3" /> {exp.location}
-                      </span>
-                    )}
-                  </div>
-
-                  {exp.result && (
-                    <div className="inline-flex items-center gap-2 px-3 py-1 bg-green-500/90 rounded-lg mb-3">
-                      <CheckCircle2 className="w-4 h-4" />
-                      <span className="text-sm font-medium">{exp.result}</span>
-                    </div>
+            <Card key={index} className="flex items-stretch overflow-hidden shadow-none transition-colors hover:border-primary">
+              <button
+                type="button"
+                onClick={() => startEditExperience(index)}
+                aria-label={tx(`Modifier ${exp.position}`, `Edit ${exp.position}`)}
+                className="flex flex-1 min-w-0 gap-3 p-3 sm:p-4 text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset"
+              >
+                <span className="w-14 h-14 shrink-0 rounded-md bg-muted overflow-hidden flex items-center justify-center">
+                  {exp.imageUrl ? (
+                    <img
+                      src={exp.imageUrl}
+                      alt=""
+                      className="w-full h-full object-cover"
+                      onError={(e) => {
+                        (e.target as HTMLImageElement).style.display = 'none';
+                      }}
+                    />
+                  ) : (
+                    <Briefcase className="w-5 h-5 text-muted-foreground" />
                   )}
-
-                  {exp.skills.length > 0 && (
-                    <div className="flex flex-wrap gap-1 mt-2">
-                      {exp.skills.slice(0, 4).map((skill, i) => (
-                        <span key={i} className="text-[10px] bg-white/20 backdrop-blur-sm px-2 py-1 rounded-full">
-                          {skill.name} • {skill.percentage}%
+                </span>
+                <span className="flex-1 min-w-0 space-y-1">
+                  <span className="block font-sans font-semibold truncate">{exp.position}</span>
+                  <span className="block text-sm text-muted-foreground truncate">{exp.company}</span>
+                  {(exp.period || exp.location) && (
+                    <span className="flex flex-wrap items-center gap-3 text-xs text-muted-foreground">
+                      {exp.period && (
+                        <span className="flex items-center gap-1">
+                          <Calendar className="w-3.5 h-3.5" /> {exp.period}
                         </span>
-                      ))}
-                    </div>
+                      )}
+                      {exp.location && (
+                        <span className="flex items-center gap-1">
+                          <MapPin className="w-3.5 h-3.5" /> {exp.location}
+                        </span>
+                      )}
+                    </span>
                   )}
+                  {exp.result && (
+                    <span className="flex items-center gap-1.5 text-sm">
+                      <CheckCircle2 className="w-4 h-4 shrink-0 text-primary" />
+                      <span className="truncate">{exp.result}</span>
+                    </span>
+                  )}
+                  {exp.skills.length > 0 && (
+                    <span className="flex flex-wrap gap-1 pt-1">
+                      {exp.skills.slice(0, 4).map((skill, i) => (
+                        <Badge key={i} variant="secondary" className="rounded-md font-normal tabular-nums">
+                          {skill.name} · {skill.percentage}%
+                        </Badge>
+                      ))}
+                    </span>
+                  )}
+                </span>
+              </button>
 
-                  {/* Bouton supprimer */}
-                  <Button
-                    variant="ghost"
-                    size="icon"
-                    onClick={(e) => {
-                      e.stopPropagation();
-                      removeExperience(index);
-                    }}
-                    className="absolute top-2 right-2 text-white hover:bg-white/20 opacity-0 group-hover:opacity-100 transition-opacity"
-                  >
-                    <X className="w-4 h-4" />
-                  </Button>
-                </div>
-              </Card>
-            </motion.div>
+              <div className="flex flex-col items-center gap-1 p-1 sm:p-2">
+                <Button
+                  type="button"
+                  variant="ghost"
+                  size="icon"
+                  onClick={() => startEditExperience(index)}
+                  aria-label={tx("Modifier", "Edit")}
+                  className="text-muted-foreground"
+                >
+                  <Pencil className="w-4 h-4" />
+                </Button>
+                <Button
+                  type="button"
+                  variant="ghost"
+                  size="icon"
+                  onClick={() => removeExperience(index)}
+                  aria-label={tx("Supprimer l'expérience", "Delete experience")}
+                  className="text-muted-foreground hover:text-destructive"
+                >
+                  <Trash2 className="w-4 h-4" />
+                </Button>
+              </div>
+            </Card>
           ))}
         </div>
       )}
 
       {/* Formulaire d'édition/ajout */}
       {editingIndex !== null && (
-        <Card className="p-6 border-2 border-primary/30">
-          <div className="flex items-center justify-between mb-4">
-            <h4 className="font-semibold text-lg flex items-center gap-2">
-              <Briefcase className="w-5 h-5 text-primary" />
-              {editingIndex < data.experiences.length ? "Modifier l'expérience" : "Nouvelle expérience"}
+        <Card className="p-4 sm:p-5 shadow-none">
+          <div className="flex items-center justify-between gap-3 mb-4">
+            <h4 className="font-sans font-semibold">
+              {editingIndex < data.experiences.length ? tx("Modifier l'expérience", "Edit experience") : tx("Nouvelle expérience", "New experience")}
             </h4>
-            <Button variant="ghost" size="icon" onClick={cancelEdit}>
+            <Button type="button" variant="ghost" size="icon" onClick={cancelEdit} aria-label={tx("Fermer", "Close")}>
               <X className="w-4 h-4" />
             </Button>
           </div>
 
           {/* Stepper */}
-          <div className="flex items-center justify-between mb-6">
-            {[1, 2, 3].map((s) => (
-              <div key={s} className="flex items-center flex-1">
-                <div className={`w-8 h-8 rounded-full flex items-center justify-center text-sm font-medium
-                  ${step > s ? 'bg-green-500 text-white' : 
-                    step === s ? 'bg-primary text-white' : 'bg-muted text-muted-foreground'}`}
-                >
-                  {step > s ? <CheckCircle2 className="w-4 h-4" /> : s}
-                </div>
-                {s < 3 && (
-                  <div className={`flex-1 h-1 mx-2 rounded ${
-                    step > s ? 'bg-green-500' : 'bg-muted'
-                  }`} />
-                )}
-              </div>
-            ))}
-          </div>
+          <ol className="flex items-center gap-2 mb-6" aria-label={tx("Étapes", "Steps")}>
+            {stepLabels.map((label, i) => {
+              const s = i + 1;
+              const done = step > s;
+              const current = step === s;
+              return (
+                <li key={s} className="flex flex-1 min-w-0 items-center gap-2" aria-current={current ? "step" : undefined}>
+                  <span
+                    className={cn(
+                      "w-6 h-6 shrink-0 rounded-full flex items-center justify-center text-xs font-medium tabular-nums",
+                      done || current ? "bg-primary text-primary-foreground" : "bg-muted text-muted-foreground"
+                    )}
+                  >
+                    {done ? <Check className="w-3.5 h-3.5" /> : s}
+                  </span>
+                  <span className={cn("hidden sm:block text-xs truncate", current ? "font-medium" : "text-muted-foreground")}>
+                    {label}
+                  </span>
+                  {s < 3 && <span className={cn("flex-1 h-px", done ? "bg-primary" : "bg-border")} />}
+                </li>
+              );
+            })}
+          </ol>
 
-          <AnimatePresence mode="wait">
+          <AnimatePresence mode="wait" initial={false}>
             {/* Étape 1: Informations de base */}
             {step === 1 && (
-              <motion.div
-                key="step1"
-                initial={{ opacity: 0, x: 20 }}
-                animate={{ opacity: 1, x: 0 }}
-                exit={{ opacity: 0, x: -20 }}
-                className="space-y-4"
-              >
-                <div className="grid grid-cols-2 gap-4">
+              <motion.div key="step1" {...stepMotion} className="space-y-4">
+                <div className="grid gap-4 sm:grid-cols-2">
                   <div className="space-y-2">
-                    <Label>Entreprise *</Label>
+                    <Label htmlFor="exp_company" className="text-sm font-medium">{tx("Entreprise", "Company")} *</Label>
                     <Input
+                      id="exp_company"
                       placeholder="Ex: CECA Gabon"
                       value={tempExperience.company || ''}
-                      onChange={(e) => setTempExperience({ 
-                        ...tempExperience, 
-                        company: e.target.value 
+                      onChange={(e) => setTempExperience({
+                        ...tempExperience,
+                        company: e.target.value
                       })}
+                      className="h-11 sm:h-10"
                     />
                   </div>
                   <div className="space-y-2">
-                    <Label>Poste *</Label>
+                    <Label htmlFor="exp_position" className="text-sm font-medium">{tx("Poste", "Position")} *</Label>
                     <Input
+                      id="exp_position"
                       placeholder="Ex: Assistant Logistique"
                       value={tempExperience.position || ''}
-                      onChange={(e) => setTempExperience({ 
-                        ...tempExperience, 
-                        position: e.target.value 
+                      onChange={(e) => setTempExperience({
+                        ...tempExperience,
+                        position: e.target.value
                       })}
+                      className="h-11 sm:h-10"
                     />
                   </div>
                 </div>
 
-                <div className="grid grid-cols-2 gap-4">
+                <div className="grid gap-4 sm:grid-cols-2">
                   <div className="space-y-2">
-                    <Label>Période</Label>
+                    <Label htmlFor="exp_period" className="text-sm font-medium">{tx("Période", "Period")}</Label>
                     <Input
+                      id="exp_period"
                       placeholder="Ex: 2023-2024"
                       value={tempExperience.period || ''}
-                      onChange={(e) => setTempExperience({ 
-                        ...tempExperience, 
-                        period: e.target.value 
+                      onChange={(e) => setTempExperience({
+                        ...tempExperience,
+                        period: e.target.value
                       })}
+                      className="h-11 sm:h-10"
                     />
                   </div>
                   <div className="space-y-2">
-                    <Label>Localisation</Label>
+                    <Label htmlFor="exp_location" className="text-sm font-medium">{tx("Lieu", "Location")}</Label>
                     <Input
+                      id="exp_location"
                       placeholder="Ex: Libreville"
                       value={tempExperience.location || ''}
-                      onChange={(e) => setTempExperience({ 
-                        ...tempExperience, 
-                        location: e.target.value 
+                      onChange={(e) => setTempExperience({
+                        ...tempExperience,
+                        location: e.target.value
                       })}
+                      className="h-11 sm:h-10"
                     />
                   </div>
                 </div>
 
                 <div className="space-y-2">
-                  <Label>Résultat obtenu (optionnel)</Label>
+                  <Label htmlFor="exp_result" className="text-sm font-medium">{tx("Résultat obtenu (facultatif)", "Result achieved (optional)")}</Label>
                   <Input
+                    id="exp_result"
                     placeholder="Ex: +20% d'efficacité, 50 clients/jour..."
                     value={tempExperience.result || ''}
-                    onChange={(e) => setTempExperience({ 
-                      ...tempExperience, 
-                      result: e.target.value 
+                    onChange={(e) => setTempExperience({
+                      ...tempExperience,
+                      result: e.target.value
                     })}
+                    className="h-11 sm:h-10"
                   />
                 </div>
 
                 <div className="space-y-2">
-                  <Label>Description</Label>
+                  <Label htmlFor="exp_description" className="text-sm font-medium">{tx("Description", "Description")}</Label>
                   <Textarea
-                    placeholder="Décrivez vos missions et responsabilités..."
+                    id="exp_description"
+                    placeholder={tx("Vos missions et responsabilités", "Your tasks and responsibilities")}
                     value={tempExperience.description || ''}
-                    onChange={(e) => setTempExperience({ 
-                      ...tempExperience, 
-                      description: e.target.value 
+                    onChange={(e) => setTempExperience({
+                      ...tempExperience,
+                      description: e.target.value
                     })}
                     rows={3}
                   />
                 </div>
 
                 {/* Section Image avec choix URL ou Fichier */}
-                <div className="space-y-3 p-4 bg-muted/30 rounded-lg">
-                  <Label className="text-sm font-medium">Image de fond</Label>
-                  
-                  <div className="flex gap-2 mb-3">
+                <div className="space-y-3 p-4 rounded-lg border">
+                  <p className="text-sm font-medium">{tx("Image (facultatif)", "Image (optional)")}</p>
+
+                  <div className="grid grid-cols-2 gap-2" role="group" aria-label={tx("Source de l'image", "Image source")}>
                     <Button
                       type="button"
-                      variant={uploadMethod === "url" ? "default" : "outline"}
-                      size="sm"
+                      variant={uploadMethod === "url" ? "secondary" : "outline"}
                       onClick={() => setUploadMethod("url")}
-                      className="flex-1"
+                      aria-pressed={uploadMethod === "url"}
+                      className={cn("gap-2 max-sm:h-11", uploadMethod === "url" && "border border-primary")}
                     >
-                      <Link2 className="w-4 h-4 mr-2" />
-                      URL
+                      <Link2 className="w-4 h-4" />
+                      {tx("Lien", "Link")}
                     </Button>
                     <Button
                       type="button"
-                      variant={uploadMethod === "file" ? "default" : "outline"}
-                      size="sm"
+                      variant={uploadMethod === "file" ? "secondary" : "outline"}
                       onClick={() => setUploadMethod("file")}
-                      className="flex-1"
+                      aria-pressed={uploadMethod === "file"}
+                      className={cn("gap-2 max-sm:h-11", uploadMethod === "file" && "border border-primary")}
                     >
-                      <Upload className="w-4 h-4 mr-2" />
-                      Télécharger
+                      <Upload className="w-4 h-4" />
+                      {tx("Fichier", "File")}
                     </Button>
                   </div>
 
                   {uploadMethod === "url" ? (
-                    <div className="flex gap-2">
-                      <Input
-                        placeholder="https://exemple.com/image.jpg"
-                        value={tempExperience.imageUrl || ''}
-                        onChange={(e) => handleUrlChange(e.target.value)}
-                        className="flex-1"
-                      />
-                    </div>
+                    <Input
+                      type="url"
+                      inputMode="url"
+                      placeholder="https://exemple.com/image.jpg"
+                      aria-label={tx("Lien de l'image", "Image link")}
+                      value={tempExperience.imageUrl || ''}
+                      onChange={(e) => handleUrlChange(e.target.value)}
+                      className="h-11 sm:h-10"
+                    />
                   ) : (
                     <div className="space-y-2">
-                      <div 
-                        className="border-2 border-dashed rounded-lg p-6 text-center cursor-pointer hover:bg-muted/50 transition-colors"
+                      <button
+                        type="button"
+                        className="w-full border border-dashed rounded-lg p-5 text-center hover:bg-muted/50 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                         onClick={() => fileInputRef.current?.click()}
                       >
-                        <Upload className="w-8 h-8 mx-auto mb-2 text-muted-foreground" />
-                        <p className="text-sm font-medium">Cliquez pour sélectionner une image</p>
-                        <p className="text-xs text-muted-foreground mt-1">
-                          PNG, JPG, JPEG (Max 5 Mo)
-                        </p>
-                      </div>
+                        <Upload className="w-5 h-5 mx-auto mb-2 text-muted-foreground" />
+                        <span className="block text-sm font-medium">{tx("Choisir une image", "Choose an image")}</span>
+                        <span className="block text-xs text-muted-foreground mt-1">
+                          {tx("PNG ou JPG, 5 Mo maximum", "PNG or JPG, 5 MB max")}
+                        </span>
+                      </button>
                       <input
                         ref={fileInputRef}
                         type="file"
@@ -603,12 +618,13 @@ const Step4ExperiencesPro = ({ data, onChange, availableSkills = [] }: Step4Prop
                 {renderPreview()}
 
                 <div className="flex justify-end">
-                  <Button 
-                    onClick={() => setStep(2)} 
+                  <Button
+                    type="button"
+                    onClick={() => setStep(2)}
                     disabled={!tempExperience.company || !tempExperience.position}
-                    className="gap-2"
+                    className="gap-2 max-sm:h-11 max-sm:w-full"
                   >
-                    Suivant <ChevronRight className="w-4 h-4" />
+                    {tx("Continuer", "Continue")} <ChevronRight className="w-4 h-4" />
                   </Button>
                 </div>
               </motion.div>
@@ -616,66 +632,72 @@ const Step4ExperiencesPro = ({ data, onChange, availableSkills = [] }: Step4Prop
 
             {/* Étape 2: Compétences associées */}
             {step === 2 && (
-              <motion.div
-                key="step2"
-                initial={{ opacity: 0, x: 20 }}
-                animate={{ opacity: 1, x: 0 }}
-                exit={{ opacity: 0, x: -20 }}
-                className="space-y-4"
-              >
-                <p className="text-sm text-muted-foreground mb-4">
-                  Sélectionnez les compétences mises en œuvre dans cette expérience
+              <motion.div key="step2" {...stepMotion} className="space-y-4">
+                <p className="text-sm text-muted-foreground">
+                  {tx("Choisissez les compétences utilisées dans cette expérience", "Pick the skills you used in this experience")}
                 </p>
 
-                <div className="space-y-3 max-h-80 overflow-y-auto pr-2">
-                  {skillsList.map((skill, i) => (
-                    <div
-                      key={i}
-                      className={`p-4 rounded-lg border-2 cursor-pointer transition-all
-                        ${selectedSkills.includes(skill.name) 
-                          ? 'border-primary bg-primary/5' 
-                          : 'border-border hover:border-primary/30'}`}
-                      onClick={() => toggleSkill(skill.name)}
-                    >
-                      <div className="flex items-center justify-between">
-                        <div className="flex-1">
-                          <div className="flex items-center gap-2">
-                            <span className="font-medium">{skill.name}</span>
-                            {skill.domain && (
-                              <Badge variant="outline" className="text-[10px]">
-                                {skill.domain}
-                              </Badge>
-                            )}
-                          </div>
-                          <div className="flex items-center gap-2 mt-2">
-                            <span className="text-xs text-muted-foreground">Niveau de base:</span>
-                            <div className="w-24 h-1.5 bg-secondary rounded-full overflow-hidden">
-                              <div 
-                                className="h-full bg-primary rounded-full"
-                                style={{ width: `${skill.percentage}%` }}
-                              />
-                            </div>
-                            <span className="text-xs font-medium">{skill.percentage}%</span>
-                          </div>
-                        </div>
-                        {selectedSkills.includes(skill.name) && (
-                          <CheckCircle2 className="w-5 h-5 text-primary" />
+                <div className="space-y-2 max-h-80 overflow-y-auto">
+                  {skillsList.map((skill, i) => {
+                    const selected = selectedSkills.includes(skill.name);
+                    return (
+                      <button
+                        key={i}
+                        type="button"
+                        aria-pressed={selected}
+                        className={cn(
+                          "w-full p-3 rounded-lg border text-left transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
+                          selected ? "border-primary bg-primary/5" : "border-border hover:border-primary/50"
                         )}
-                      </div>
-                    </div>
-                  ))}
+                        onClick={() => toggleSkill(skill.name)}
+                      >
+                        <span className="flex items-center justify-between gap-3">
+                          <span className="flex-1 min-w-0">
+                            <span className="flex flex-wrap items-center gap-2">
+                              <span className="font-medium">{skill.name}</span>
+                              {skill.domain && (
+                                <Badge variant="outline" className="rounded-md text-[11px] font-normal">
+                                  {skill.domain}
+                                </Badge>
+                              )}
+                            </span>
+                            <span className="flex items-center gap-2 mt-2">
+                              <span className="text-xs text-muted-foreground">{tx("Niveau", "Level")}</span>
+                              <span className="w-24 h-1.5 bg-secondary rounded-full overflow-hidden">
+                                <span
+                                  className="block h-full bg-primary rounded-full"
+                                  style={{ width: `${skill.percentage}%` }}
+                                />
+                              </span>
+                              <span className="text-xs font-medium tabular-nums">{skill.percentage}%</span>
+                            </span>
+                          </span>
+                          <span
+                            className={cn(
+                              "w-5 h-5 shrink-0 rounded border flex items-center justify-center",
+                              selected ? "border-primary bg-primary text-primary-foreground" : "border-input"
+                            )}
+                            aria-hidden
+                          >
+                            {selected && <Check className="w-3.5 h-3.5" />}
+                          </span>
+                        </span>
+                      </button>
+                    );
+                  })}
                 </div>
 
-                <div className="flex gap-3 pt-4">
-                  <Button variant="outline" onClick={() => setStep(1)} className="gap-2">
-                    <ChevronLeft className="w-4 h-4" /> Retour
+                <div className="flex gap-3 pt-2">
+                  <Button type="button" variant="outline" onClick={() => setStep(1)} className="gap-2 max-sm:h-11">
+                    <ChevronLeft className="w-4 h-4" /> {tx("Retour", "Back")}
                   </Button>
-                  <Button 
-                    onClick={() => setStep(3)} 
-                    className="flex-1 gap-2"
+                  <Button
+                    type="button"
+                    onClick={() => setStep(3)}
+                    className="flex-1 gap-2 max-sm:h-11"
                     disabled={selectedSkills.length === 0}
                   >
-                    Vérifier et finaliser <ChevronRight className="w-4 h-4" />
+                    {tx("Vérifier", "Review")} <ChevronRight className="w-4 h-4" />
                   </Button>
                 </div>
               </motion.div>
@@ -683,52 +705,60 @@ const Step4ExperiencesPro = ({ data, onChange, availableSkills = [] }: Step4Prop
 
             {/* Étape 3: Récapitulatif */}
             {step === 3 && (
-              <motion.div
-                key="step3"
-                initial={{ opacity: 0, x: 20 }}
-                animate={{ opacity: 1, x: 0 }}
-                exit={{ opacity: 0, x: -20 }}
-                className="space-y-4"
-              >
-                <h5 className="font-medium mb-3">Récapitulatif de l'expérience</h5>
-                
+              <motion.div key="step3" {...stepMotion} className="space-y-4">
+                <h5 className="font-sans font-semibold">{tx("Récapitulatif", "Summary")}</h5>
+
                 {renderPreview()}
 
-                <div className="space-y-2 p-4 bg-muted/30 rounded-lg">
-                  <p className="text-sm"><span className="font-medium">Entreprise:</span> {tempExperience.company}</p>
-                  <p className="text-sm"><span className="font-medium">Poste:</span> {tempExperience.position}</p>
+                <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-2 p-4 rounded-lg border text-sm">
+                  <dt className="text-muted-foreground">{tx("Entreprise", "Company")}</dt>
+                  <dd className="min-w-0 break-words">{tempExperience.company}</dd>
+                  <dt className="text-muted-foreground">{tx("Poste", "Position")}</dt>
+                  <dd className="min-w-0 break-words">{tempExperience.position}</dd>
                   {tempExperience.period && (
-                    <p className="text-sm"><span className="font-medium">Période:</span> {tempExperience.period}</p>
+                    <>
+                      <dt className="text-muted-foreground">{tx("Période", "Period")}</dt>
+                      <dd className="min-w-0 break-words">{tempExperience.period}</dd>
+                    </>
                   )}
                   {tempExperience.location && (
-                    <p className="text-sm"><span className="font-medium">Localisation:</span> {tempExperience.location}</p>
+                    <>
+                      <dt className="text-muted-foreground">{tx("Lieu", "Location")}</dt>
+                      <dd className="min-w-0 break-words">{tempExperience.location}</dd>
+                    </>
                   )}
                   {tempExperience.result && (
-                    <p className="text-sm"><span className="font-medium">Résultat:</span> {tempExperience.result}</p>
+                    <>
+                      <dt className="text-muted-foreground">{tx("Résultat", "Result")}</dt>
+                      <dd className="min-w-0 break-words">{tempExperience.result}</dd>
+                    </>
                   )}
-                </div>
+                </dl>
 
                 <div>
-                  <p className="text-sm font-medium mb-2">Compétences associées ({selectedSkills.length}) :</p>
+                  <p className="text-sm font-medium mb-2 tabular-nums">
+                    {tx("Compétences associées", "Linked skills")} ({selectedSkills.length})
+                  </p>
                   <div className="flex flex-wrap gap-2">
                     {selectedSkills.map((skill, i) => (
-                      <Badge key={i} variant="secondary" className="px-3 py-1">
+                      <Badge key={i} variant="secondary" className="rounded-md px-2.5 py-1 font-normal">
                         {skill}
                       </Badge>
                     ))}
                   </div>
                 </div>
 
-                <div className="flex gap-3 pt-4">
-                  <Button variant="outline" onClick={() => setStep(2)} className="gap-2">
-                    <ChevronLeft className="w-4 h-4" /> Modifier
+                <div className="flex gap-3 pt-2">
+                  <Button type="button" variant="outline" onClick={() => setStep(2)} className="gap-2 max-sm:h-11">
+                    <ChevronLeft className="w-4 h-4" /> {tx("Retour", "Back")}
                   </Button>
-                  <Button 
-                    onClick={saveExperience} 
-                    className="flex-1 bg-primary hover:bg-primary/90 gap-2"
+                  <Button
+                    type="button"
+                    onClick={saveExperience}
+                    className="flex-1 gap-2 max-sm:h-11"
                   >
-                    <CheckCircle2 className="w-4 h-4" />
-                    {editingIndex < data.experiences.length ? "Mettre à jour" : "Ajouter l'expérience"}
+                    <Check className="w-4 h-4" />
+                    {editingIndex < data.experiences.length ? tx("Enregistrer", "Save") : tx("Ajouter l'expérience", "Add experience")}
                   </Button>
                 </div>
               </motion.div>
@@ -739,15 +769,15 @@ const Step4ExperiencesPro = ({ data, onChange, availableSkills = [] }: Step4Prop
 
       {/* Message si aucune expérience */}
       {data.experiences.length === 0 && editingIndex === null && (
-        <Card className="p-8 text-center bg-muted/30 border-dashed">
-          <Briefcase className="w-12 h-12 mx-auto mb-3 text-muted-foreground" />
-          <p className="font-medium">Aucune expérience ajoutée</p>
+        <Card className="p-6 text-center shadow-none border-dashed">
+          <Briefcase className="w-5 h-5 mx-auto mb-2 text-muted-foreground" />
+          <p className="font-medium">{tx("Aucune expérience ajoutée", "No experience yet")}</p>
           <p className="text-sm text-muted-foreground mt-1 mb-4">
-            Ajoutez vos stages, emplois ou projets avec une image de fond
+            {tx("Ajoutez vos stages, emplois ou projets", "Add your internships, jobs or projects")}
           </p>
-          <Button onClick={addExperience} variant="outline" className="gap-2">
+          <Button type="button" onClick={addExperience} className="gap-2 max-sm:h-11">
             <Plus className="w-4 h-4" />
-            Ajouter ma première expérience
+            {tx("Ajouter une expérience", "Add experience")}
           </Button>
         </Card>
       )}

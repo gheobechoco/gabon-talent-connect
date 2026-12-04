@@ -117,14 +117,14 @@ const Facturation = () => {
 
   if (primaryRole === "student") {
     return (
-      <PageShell noindex docTitle="Facturation" narrow eyebrow="Mon compte" title="Facturation" subtitle="Votre PorteCV est gratuit : vous n'avez rien à payer.">
+      <PageShell app noindex docTitle="Facturation" narrow eyebrow="Mon compte" title="Facturation" subtitle="Votre PorteCV est gratuit : vous n'avez rien à payer.">
         <Button asChild><Link to="/student/dashboard">Retour au tableau de bord</Link></Button>
       </PageShell>
     );
   }
 
   return (
-    <PageShell noindex docTitle="Facturation" eyebrow="Mon compte" title="Facturation" subtitle="Vos achats, vos factures et vos moyens de paiement."
+    <PageShell app noindex docTitle="Facturation" eyebrow="Mon compte" title="Facturation" subtitle="Vos achats, vos factures et vos moyens de paiement."
       actions={<><Button asChild><Link to={`/tarifs?pour=${primaryRole === "school" ? "ecoles" : "recruteurs"}`}><ArrowUpRight className="mr-2 h-4 w-4" />{primaryRole === "school" ? "Voir le forfait école" : "Acheter des annonces ou des CV"}</Link></Button>{primaryRole === "recruiter" && <Button asChild variant="outline"><Link to="/checkout"><ShoppingCart className="mr-2 h-4 w-4" />Mon panier</Link></Button>}</>}
     >
       <div className="grid gap-4 md:grid-cols-4">

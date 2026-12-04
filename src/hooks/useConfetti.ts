@@ -2,6 +2,7 @@ import confetti from "canvas-confetti";
 
 export const useConfetti = () => {
   const fireConfetti = () => {
+    if (typeof window !== "undefined" && window.matchMedia?.("(prefers-reduced-motion: reduce)").matches) return;
     const count = 200;
     const defaults = {
       origin: { y: 0.7 },

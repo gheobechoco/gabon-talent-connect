@@ -1,11 +1,14 @@
 import { useState, useEffect } from "react";
-import { motion, AnimatePresence } from "framer-motion";
+import { motion, AnimatePresence, MotionConfig } from "framer-motion";
 import { Link } from "react-router-dom";
 import Header from "@/components/layout/Header";
 import { Flag } from "@/components/ui/flag";
 import Footer from "@/components/layout/Footer";
 import { Badge } from "@/components/ui/badge";
-import { Search, Star, ChevronDown, ChevronUp, X, CheckCircle2, Eye, Play, Globe, School, GraduationCap, Award, Users, Loader2 } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { useTx } from "@/contexts/LanguageContext";
+import { useToast } from "@/hooks/use-toast";
+import { Search, ChevronDown, ChevronUp, X, CheckCircle2, Eye, Play, Globe, School, GraduationCap, Award, Loader2 } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { demoProfiles as sharedDemoProfiles } from "@/data/demoProfiles";
 
@@ -28,16 +31,16 @@ const schoolLogos: Record<string, string> = {
 };
 
 const partnerSchools = [
-  { name: "SUP DE COM", logo: SupComLogo, students: 45 },
-  { name: "ES-COM", logo: ESCOMLogo, students: 38 },
-  { name: "UOB", logo: UOBLogo, students: 120 },
-  { name: "SUP Management", logo: SupManagementLogo, students: 32 },
-  { name: "ISTA", logo: ISTALogo, students: 28 },
-  { name: "AUM Gabon", logo: AUMLogo, students: 22 },
-  { name: "BBS", logo: BBSLogo, students: 18 },
-  { name: "EM Gabon", logo: EMLogo, students: 15 },
-  { name: "ESGI", logo: ESGILogo, students: 42 },
-  { name: "UPS", logo: UPSLogo, students: 35 },
+  { name: "SUP DE COM", logo: SupComLogo },
+  { name: "ES-COM", logo: ESCOMLogo },
+  { name: "UOB", logo: UOBLogo },
+  { name: "SUP Management", logo: SupManagementLogo },
+  { name: "ISTA", logo: ISTALogo },
+  { name: "AUM Gabon", logo: AUMLogo },
+  { name: "BBS", logo: BBSLogo },
+  { name: "EM Gabon", logo: EMLogo },
+  { name: "ESGI", logo: ESGILogo },
+  { name: "UPS", logo: UPSLogo },
 ];
 
 interface ProfileData {
@@ -75,13 +78,9 @@ const demoProfiles: ProfileData[] = sharedDemoProfiles.map((profile) => ({
 
 const levels = ["Licence 1", "Licence 2", "Licence 3", "Master 1", "Master 2"];
 
-const getScoreColor = (s: number) => {
-  if (s >= 90) return "text-emerald-600 bg-emerald-50 dark:bg-emerald-950/50 dark:text-emerald-400";
-  if (s >= 80) return "text-blue-600 bg-blue-50 dark:bg-blue-950/50 dark:text-blue-400";
-  return "text-amber-600 bg-amber-50 dark:bg-amber-950/50 dark:text-amber-400";
-};
-
 const Top25 = () => {
+  const tx = useTx();
+  const { toast } = useToast();
   const [searchQuery, setSearchQuery] = useState("");
   const [activeTab, setActiveTab] = useState("Tous");
   const [expandedLevels, setExpandedLevels] = useState<Record<string, boolean>>({ 
@@ -171,7 +170,8 @@ const Top25 = () => {
             filiere: student.field_of_study || p.title || "Non spécifié",
             stats: { competences: `${skills}+`, projets: `${exps}+` },
             score: p.completion_percentage || 0,
-            certifie: true,
+            // Pas de certification supposée : le badge « Publié » distingue ces profils réels
+            certifie: false,
             photo: profile?.avatar_url || `https://ui-avatars.com/api/?name=${encodeURIComponent(nom)}&background=6366f1&color=fff&size=200`,
             video: false,
             langues: langs.map((l: any) => ({
@@ -195,12 +195,14 @@ const Top25 = () => {
         setAllProfiles(merged);
       } catch (err) {
         console.error("Error fetching published PorteCVs:", err);
+        toast({ title: tx("Chargement impossible", "Could not load"), description: tx("Les PorteCV publiés n'ont pas pu être chargés.", "Published PorteCVs could not be loaded."), variant: "destructive" });
       } finally {
         setLoadingReal(false);
       }
     };
 
     fetchPublishedPorteCVs();
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- chargement unique
   }, []);
 
   const toggleLevel = (level: string) => setExpandedLevels((p) => ({ ...p, [level]: !p[level] }));
@@ -223,246 +225,213 @@ const Top25 = () => {
   }, {} as Record<string, ProfileData[]>);
 
   const tabs = [
-    { label: "Tous", count: filtered.length },
-    ...levels.map((l) => ({ label: l, count: filtered.filter(p => p.level === l).length }))
+    { label: "Tous", display: tx("Tous", "All"), count: filtered.length },
+    ...levels.map((l) => ({ label: l, display: l, count: filtered.filter(p => p.level === l).length }))
   ];
 
-  const renderCard = (p: ProfileData, i: number) => (
-    <motion.div
-      key={p.id}
-      initial={{ opacity: 0, y: 20 }}
-      whileInView={{ opacity: 1, y: 0 }}
-      viewport={{ once: true }}
-      transition={{ duration: 0.4, delay: i * 0.06 }}
-      whileHover={{ y: -4 }}
-      className="bg-card rounded-2xl shadow-md hover:shadow-xl transition-all border border-border overflow-hidden group"
-    >
-      <div className="p-4 sm:p-5">
-        <div className="flex items-start gap-3 sm:gap-4">
+  const renderCard = (p: ProfileData) => (
+    <div key={p.id} className="bg-card rounded-lg border border-border overflow-hidden flex flex-col">
+      <div className="p-4 flex-1">
+        <div className="flex items-start gap-3">
           <div className="relative shrink-0">
-            <div className={`w-12 h-12 sm:w-16 sm:h-16 rounded-full overflow-hidden border-[3px] ${p.certifie ? 'border-accent ring-2 ring-accent/30' : 'border-card'} shadow-md`}>
-              <img src={p.photo} alt={p.nom} className="w-full h-full object-cover" />
+            <div className="w-12 h-12 rounded-full overflow-hidden border border-border">
+              <img src={p.photo} alt={p.nom} className="w-full h-full object-cover" loading="lazy" />
             </div>
             {p.video && (
-              <div className="absolute -bottom-1 -right-1 w-5 h-5 sm:w-6 sm:h-6 rounded-full bg-primary text-primary-foreground flex items-center justify-center shadow-lg">
-                <Play className="w-2.5 h-2.5 sm:w-3 sm:h-3 fill-current" />
-              </div>
-            )}
-            {p.isReal && (
-              <div className="absolute -top-1 -left-1 w-5 h-5 rounded-full bg-emerald-500 text-white flex items-center justify-center shadow-lg" title="PorteCV publié">
-                <CheckCircle2 className="w-3 h-3" />
+              <div className="absolute -bottom-1 -right-1 w-5 h-5 rounded-full bg-primary text-primary-foreground flex items-center justify-center ring-2 ring-card" title={tx("Vidéo de présentation", "Intro video")}>
+                <Play className="w-2.5 h-2.5 fill-current" />
               </div>
             )}
           </div>
 
           <div className="flex-1 min-w-0">
-            <div className="flex items-start justify-between gap-1 sm:gap-2">
+            <div className="flex items-start justify-between gap-2">
               <div className="min-w-0">
-                <h3 className="font-bold text-foreground text-sm sm:text-base leading-tight group-hover:text-primary transition-colors truncate">{p.nom}</h3>
-                <p className="text-xs sm:text-sm text-primary font-medium truncate">{p.filiere}</p>
+                <h3 className="font-semibold text-foreground text-sm sm:text-base leading-tight truncate">{p.nom}</h3>
+                <p className="text-sm text-muted-foreground truncate">{p.filiere}</p>
                 {p.ecole && (
-                  <div className="flex items-center gap-1.5 mt-0.5 sm:mt-1">
+                  <div className="flex items-center gap-1.5 mt-1">
                     {schoolLogos[p.ecole] ? (
-                      <img src={schoolLogos[p.ecole]} alt={p.ecole} className="w-3.5 h-3.5 sm:w-4 sm:h-4 rounded object-contain" />
+                      <img src={schoolLogos[p.ecole]} alt="" className="w-4 h-4 rounded object-contain" />
                     ) : (
-                      <School className="w-3 h-3 sm:w-3.5 sm:h-3.5 text-muted-foreground" />
+                      <School className="w-3.5 h-3.5 text-muted-foreground" />
                     )}
-                    <span className="text-[10px] sm:text-xs text-muted-foreground truncate">{p.ecole}</span>
+                    <span className="text-xs text-muted-foreground truncate">{p.ecole}</span>
                   </div>
                 )}
               </div>
-              {p.certifie && (
-                <Badge className="bg-accent text-accent-foreground border-0 text-[9px] sm:text-[10px] gap-0.5 sm:gap-1 px-1.5 sm:px-2 py-0.5 rounded-full shrink-0 shadow-sm">
-                  <CheckCircle2 className="w-2.5 h-2.5 sm:w-3 sm:h-3" /> Certifié
+              {p.certifie ? (
+                <Badge variant="secondary" className="text-[10px] gap-1 px-1.5 py-0.5 shrink-0 font-medium">
+                  <CheckCircle2 className="w-3 h-3" /> {tx("Certifié", "Certified")}
                 </Badge>
-              )}
+              ) : p.isReal ? (
+                <Badge variant="outline" className="text-[10px] px-1.5 py-0.5 shrink-0 font-medium">
+                  {tx("Publié", "Published")}
+                </Badge>
+              ) : null}
             </div>
-            <div className="flex gap-1.5 sm:gap-2 mt-1.5 sm:mt-2 text-[10px] sm:text-[11px] text-muted-foreground">
-              <span className="bg-muted px-1.5 sm:px-2 py-0.5 rounded-lg">{p.stats.competences} compétences</span>
-              <span className="bg-muted px-1.5 sm:px-2 py-0.5 rounded-lg">{p.stats.projets} projets</span>
+            <div className="flex gap-2 mt-2 text-xs text-muted-foreground tabular-nums">
+              <span>{p.stats.competences} {tx("compétences", "skills")}</span>
+              <span aria-hidden="true">·</span>
+              <span>{p.stats.projets} {tx("projets", "projects")}</span>
             </div>
           </div>
         </div>
 
         {/* Langues */}
-        <div className="mt-3 sm:mt-4">
-          <div className="flex items-center gap-1.5 mb-1.5 sm:mb-2">
-            <Globe className="w-3 h-3 sm:w-3.5 sm:h-3.5 text-muted-foreground" />
-            <span className="text-[10px] sm:text-[11px] font-semibold text-muted-foreground uppercase tracking-wider">Langues</span>
+        {p.langues.length > 0 && (
+          <div className="mt-3">
+            <p className="flex items-center gap-1.5 mb-1.5 text-xs font-medium text-muted-foreground">
+              <Globe className="w-3.5 h-3.5" /> {tx("Langues", "Languages")}
+            </p>
+            <div className="flex flex-wrap gap-1.5">
+              {p.langues.slice(0, 3).map((l) => (
+                <span key={l.code} className="flex items-center gap-1.5 text-xs bg-muted px-2 py-0.5 rounded-md">
+                  <Flag code={l.code} />
+                  <span className="text-muted-foreground hidden sm:inline">{l.niveau}</span>
+                  <span className="text-muted-foreground sm:hidden">{l.langue}</span>
+                </span>
+              ))}
+            </div>
           </div>
-          <div className="flex flex-wrap gap-1.5 sm:gap-2">
-            {p.langues.slice(0, 3).map((l) => (
-              <span key={l.code} className="flex items-center gap-1 sm:gap-1.5 text-[10px] sm:text-xs bg-muted px-2 py-0.5 sm:py-1 rounded-lg">
-                <Flag code={l.code} />
-                <span className="text-muted-foreground hidden sm:inline">{l.niveau}</span>
-                <span className="text-muted-foreground sm:hidden">{l.langue}</span>
-              </span>
-            ))}
-          </div>
-        </div>
+        )}
       </div>
 
-      {/* Footer */}
-      <div className="px-4 sm:px-5 pb-3 sm:pb-4 pt-2 border-t border-border flex items-center justify-between">
-        <span className={`text-xs sm:text-sm font-bold px-2.5 sm:px-3 py-0.5 sm:py-1 rounded-full ${getScoreColor(p.score)}`}>{p.score}%</span>
-        <Link to={p.lien}>
-          <button className="px-3 sm:px-4 py-1.5 sm:py-2 rounded-full bg-primary text-primary-foreground text-[10px] sm:text-xs font-medium hover:bg-primary/90 transition-colors flex items-center gap-1 sm:gap-1.5 shadow-sm">
-            <Eye className="w-3 h-3 sm:w-3.5 sm:h-3.5" /> Voir PorteCV
-          </button>
-        </Link>
+      <div className="px-4 py-3 border-t border-border flex items-center justify-end">
+        <Button asChild size="sm" variant="outline" className="min-h-11 sm:min-h-0">
+          <Link to={p.lien}><Eye className="mr-1.5 h-4 w-4" />{tx("Voir le PorteCV", "View PorteCV")}</Link>
+        </Button>
       </div>
-    </motion.div>
+    </div>
   );
 
   return (
-    <div className="min-h-screen bg-muted/30 flex flex-col">
+    <div className="min-h-screen bg-background flex flex-col">
       <Header />
       <main className="flex-1">
-        {/* Hero */}
-        <section className="gradient-hero text-primary-foreground py-8 sm:py-12 md:py-16">
-          <div className="container mx-auto px-4 text-center">
-            <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.5 }}>
-              <div className="inline-flex items-center gap-2 bg-accent/20 text-accent px-3 sm:px-4 py-1.5 rounded-full text-xs font-semibold mb-3 sm:mb-4">
-                <Award className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
-                PorteCVs certifiés par niveau
-              </div>
-              <h1 className="font-display text-2xl sm:text-3xl md:text-5xl font-bold mb-3 sm:mb-4">
-                Les <span className="text-accent">25</span> Meilleurs PorteCV
-              </h1>
-              <p className="text-xs sm:text-sm md:text-base text-primary-foreground/80 max-w-xl mx-auto">
-                Découvrez les talents les plus prometteurs du Gabon, certifiés par leurs écoles partenaires
-              </p>
-            </motion.div>
-
-            <motion.div 
-              initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.5, delay: 0.2 }}
-              className="flex justify-center gap-4 sm:gap-6 md:gap-12 mt-6 sm:mt-8"
-            >
-              {[{ val: "25", lbl: "Talents" }, { val: "10+", lbl: "Écoles" }, { val: "100%", lbl: "Certifiés" }].map(s => (
-                <div key={s.lbl} className="text-center">
-                  <div className="text-xl sm:text-2xl md:text-3xl font-bold text-accent">{s.val}</div>
-                  <div className="text-[10px] sm:text-xs text-primary-foreground/70">{s.lbl}</div>
-                </div>
-              ))}
-            </motion.div>
+        {/* En-tête */}
+        <section className="border-b border-border py-8 sm:py-12">
+          <div className="container mx-auto px-4">
+            <p className="mb-2 flex items-center gap-1.5 text-sm font-medium text-primary">
+              <Award className="w-4 h-4" /> {tx("PorteCV classés par niveau d'études", "PorteCVs by study level")}
+            </p>
+            <h1 className="font-display text-3xl sm:text-4xl font-bold text-foreground">
+              {tx("Les 25 meilleurs PorteCV", "The top 25 PorteCVs")}
+            </h1>
+            <p className="mt-3 text-sm sm:text-base text-muted-foreground max-w-xl">
+              {tx("Les profils publics les plus complets, du Licence 1 au Master 2.", "The most complete public profiles, from first-year to master's level.")}
+            </p>
           </div>
         </section>
 
-        {/* Écoles Partenaires */}
-        <section className="py-6 sm:py-8 bg-card border-b border-border">
+        {/* Écoles partenaires */}
+        <section className="py-6 border-b border-border">
           <div className="container mx-auto px-4">
-            <div className="flex items-center justify-between mb-4 sm:mb-5">
-              <div className="flex items-center gap-2">
-                <GraduationCap className="w-4 h-4 sm:w-5 sm:h-5 text-primary" />
-                <h2 className="text-xs sm:text-sm font-semibold text-foreground">Écoles Partenaires</h2>
-              </div>
-              <Link to="/ecoles-partenaires" className="text-[10px] sm:text-xs text-primary hover:underline">
-                Voir toutes →
+            <div className="flex items-center justify-between mb-4">
+              <h2 className="flex items-center gap-2 text-sm font-semibold text-foreground">
+                <GraduationCap className="w-4 h-4 text-muted-foreground" />
+                {tx("Écoles partenaires", "Partner schools")}
+              </h2>
+              <Link to="/ecoles-partenaires" className="text-sm text-primary hover:underline">
+                {tx("Voir toutes", "See all")}
               </Link>
             </div>
-            <div className="flex gap-3 sm:gap-4 overflow-x-auto pb-2 scrollbar-hide">
-              {partnerSchools.map((school, index) => (
-                <motion.div
-                  key={school.name}
-                  initial={{ opacity: 0, scale: 0.9 }}
-                  animate={{ opacity: 1, scale: 1 }}
-                  transition={{ duration: 0.3, delay: index * 0.05 }}
-                  whileHover={{ y: -4, scale: 1.02 }}
-                  className="flex-shrink-0 bg-muted/50 rounded-xl p-3 sm:p-4 border border-border hover:border-primary/30 hover:shadow-md transition-all cursor-pointer group min-w-[100px] sm:min-w-[140px]"
-                >
-                  <div className="w-8 h-8 sm:w-12 sm:h-12 mx-auto mb-1.5 sm:mb-2 rounded-lg overflow-hidden bg-white p-1 sm:p-1.5 shadow-sm group-hover:shadow-md transition-shadow">
-                    <img src={school.logo} alt={school.name} className="w-full h-full object-contain" />
+            <ul className="flex gap-3 overflow-x-auto pb-2 scrollbar-hide">
+              {partnerSchools.map((school) => (
+                <li key={school.name} className="flex-shrink-0 rounded-lg border border-border bg-card p-3 min-w-[104px]">
+                  <div className="w-10 h-10 mx-auto mb-1.5 rounded-md overflow-hidden bg-white p-1">
+                    <img src={school.logo} alt="" className="w-full h-full object-contain" />
                   </div>
-                  <p className="text-[10px] sm:text-xs font-medium text-foreground text-center truncate">{school.name}</p>
-                  <div className="flex items-center justify-center gap-1 mt-0.5 sm:mt-1">
-                    <Users className="w-2.5 h-2.5 sm:w-3 sm:h-3 text-muted-foreground" />
-                    <span className="text-[8px] sm:text-[10px] text-muted-foreground">{school.students}</span>
-                  </div>
-                </motion.div>
+                  <p className="text-xs font-medium text-foreground text-center truncate">{school.name}</p>
+                </li>
               ))}
-            </div>
+            </ul>
           </div>
         </section>
-
-        {/* Loading indicator for real data */}
-        {loadingReal && (
-          <div className="flex items-center justify-center py-4 gap-2 text-sm text-muted-foreground">
-            <Loader2 className="w-4 h-4 animate-spin" />
-            Chargement des PorteCV publiés...
-          </div>
-        )}
 
         {/* Search + Tabs */}
         <div className="bg-card border-b border-border sticky top-14 sm:top-16 lg:top-20 z-40">
-          <div className="container mx-auto px-4 py-2.5 sm:py-3">
-            <div className="relative mb-2.5 sm:mb-3">
-              <Search className="absolute left-3 sm:left-4 top-1/2 -translate-y-1/2 w-3.5 h-3.5 sm:w-4 sm:h-4 text-muted-foreground" />
+          <div className="container mx-auto px-4 py-3">
+            <div className="relative mb-3">
+              <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
               <input 
                 value={searchQuery} 
                 onChange={(e) => setSearchQuery(e.target.value)} 
-                placeholder="Rechercher par nom, filière, école..." 
-                className="w-full h-9 sm:h-11 pl-9 sm:pl-11 pr-8 sm:pr-10 rounded-full border border-border bg-muted/30 text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-primary/30 text-xs sm:text-sm" 
+                placeholder={tx("Rechercher par nom, filière, école…", "Search by name, field, school…")}
+                aria-label={tx("Rechercher un profil", "Search profiles")}
+                className="w-full h-10 pl-9 pr-10 rounded-md border border-input bg-background text-foreground placeholder:text-muted-foreground focus:outline-none focus-visible:ring-2 focus-visible:ring-ring text-sm" 
               />
               {searchQuery && (
-                <button onClick={() => setSearchQuery("")} className="absolute right-3 sm:right-4 top-1/2 -translate-y-1/2 hover:bg-muted rounded-full p-0.5 sm:p-1">
-                  <X className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-muted-foreground" />
+                <button
+                  onClick={() => setSearchQuery("")}
+                  aria-label={tx("Effacer la recherche", "Clear search")}
+                  className="absolute right-0 top-1/2 -translate-y-1/2 flex h-10 w-10 items-center justify-center rounded-md hover:bg-muted"
+                >
+                  <X className="w-4 h-4 text-muted-foreground" />
                 </button>
               )}
             </div>
-            <div className="flex gap-1.5 sm:gap-2 overflow-x-auto pb-1 scrollbar-hide">
+            <div className="flex gap-1.5 overflow-x-auto pb-1 scrollbar-hide" role="group" aria-label={tx("Filtrer par niveau", "Filter by level")}>
               {tabs.map((tab) => (
                 <button
                   key={tab.label}
                   onClick={() => setActiveTab(tab.label)}
-                  className={`shrink-0 px-3 sm:px-4 py-1.5 sm:py-2 rounded-full text-[10px] sm:text-xs font-semibold transition-all ${
+                  aria-pressed={activeTab === tab.label}
+                  title={tx(`${tab.count} profil(s)`, `${tab.count} profile(s)`)}
+                  className={`shrink-0 h-8 px-3 rounded-md border text-xs font-medium transition-colors ${
                     activeTab === tab.label 
-                      ? "bg-primary text-primary-foreground shadow-md" 
-                      : "bg-muted text-muted-foreground hover:bg-muted/80"
+                      ? "border-primary bg-primary text-primary-foreground" 
+                      : "border-border bg-card text-muted-foreground hover:text-foreground"
                   }`}
                 >
-                  {tab.label} <span className="opacity-70">({tab.count})</span>
+                  {tab.display}
                 </button>
               ))}
             </div>
           </div>
         </div>
 
+        {/* Loading indicator for real data */}
+        {loadingReal && (
+          <div className="flex items-center justify-center py-4 gap-2 text-sm text-muted-foreground" role="status">
+            <Loader2 className="w-4 h-4 animate-spin" />
+            {tx("Chargement des PorteCV publiés…", "Loading published PorteCVs…")}
+          </div>
+        )}
+
         {/* Content */}
-        <div className="container mx-auto px-4 py-4 sm:py-6">
+        <MotionConfig reducedMotion="user">
+        <div className="container mx-auto px-4 py-6">
           {activeTab === "Tous" ? (
             levels.map((level) => {
               const profiles = byLevel[level];
               if (!profiles || profiles.length === 0) return null;
               const isOpen = expandedLevels[level];
               return (
-                <div key={level} className="mb-4 sm:mb-6">
+                <div key={level} className="mb-4">
                   <button
                     onClick={() => toggleLevel(level)}
-                    className="w-full flex items-center justify-between p-3 sm:p-4 bg-card rounded-xl border border-border mb-2 sm:mb-3 hover:bg-muted/50 transition-colors shadow-sm"
+                    aria-expanded={isOpen}
+                    className="w-full min-h-11 flex items-center justify-between px-4 py-3 bg-card rounded-lg border border-border mb-3 hover:bg-muted/50 transition-colors"
                   >
-                    <div className="flex items-center gap-2 sm:gap-3">
-                      <div className="w-8 h-8 sm:w-10 sm:h-10 rounded-full bg-primary/10 flex items-center justify-center">
-                        <GraduationCap className="w-4 h-4 sm:w-5 sm:h-5 text-primary" />
-                      </div>
-                      <span className="font-semibold text-foreground text-sm sm:text-base">
-                        {level} <span className="text-muted-foreground font-normal">({profiles.length})</span>
-                      </span>
-                    </div>
-                    <div className={`w-7 h-7 sm:w-8 sm:h-8 rounded-full flex items-center justify-center transition-colors ${isOpen ? 'bg-primary text-primary-foreground' : 'bg-muted'}`}>
-                      {isOpen ? <ChevronUp className="w-4 h-4 sm:w-5 sm:h-5" /> : <ChevronDown className="w-4 h-4 sm:w-5 sm:h-5 text-muted-foreground" />}
-                    </div>
+                    <span className="flex items-center gap-2 font-semibold text-foreground text-sm sm:text-base">
+                      <GraduationCap className="w-4 h-4 text-muted-foreground" />
+                      {level}
+                      <span className="text-xs font-normal text-muted-foreground tabular-nums">· {tx(`${profiles.length} profil${profiles.length > 1 ? "s" : ""}`, `${profiles.length} profile${profiles.length > 1 ? "s" : ""}`)}</span>
+                    </span>
+                    {isOpen ? <ChevronUp className="w-4 h-4 text-muted-foreground" /> : <ChevronDown className="w-4 h-4 text-muted-foreground" />}
                   </button>
-                  <AnimatePresence>
+                  <AnimatePresence initial={false}>
                     {isOpen && (
                       <motion.div
                         initial={{ height: 0, opacity: 0 }}
                         animate={{ height: "auto", opacity: 1 }}
                         exit={{ height: 0, opacity: 0 }}
-                        transition={{ duration: 0.3 }}
+                        transition={{ type: "spring", stiffness: 400, damping: 40 }}
                         className="overflow-hidden"
                       >
-                        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 sm:gap-5">
-                          {profiles.map((p, i) => renderCard(p, i))}
+                        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 sm:gap-4">
+                          {profiles.map((p) => renderCard(p))}
                         </div>
                       </motion.div>
                     )}
@@ -471,31 +440,23 @@ const Top25 = () => {
               );
             })
           ) : (
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 sm:gap-5">
-              {filtered.map((p, i) => renderCard(p, i))}
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 sm:gap-4">
+              {filtered.map((p) => renderCard(p))}
             </div>
           )}
           
           {filtered.length === 0 && (
-            <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="text-center py-12 sm:py-16">
-              <div className="w-12 h-12 sm:w-16 sm:h-16 mx-auto mb-3 sm:mb-4 rounded-full bg-muted flex items-center justify-center">
-                <Search className="w-6 h-6 sm:w-8 sm:h-8 text-muted-foreground" />
-              </div>
-              <h3 className="text-base sm:text-lg font-semibold text-foreground mb-2">Aucun résultat</h3>
-              <p className="text-xs sm:text-sm text-muted-foreground">Essayez de modifier votre recherche ou vos filtres</p>
-            </motion.div>
+            <div className="text-center py-12">
+              <Search className="w-5 h-5 mx-auto mb-3 text-muted-foreground" />
+              <h2 className="text-base font-semibold text-foreground mb-1">{tx("Aucun résultat", "No results")}</h2>
+              <p className="text-sm text-muted-foreground mb-4">{tx("Essayez un autre mot ou un autre niveau.", "Try another word or level.")}</p>
+              <Button size="sm" variant="outline" onClick={() => { setSearchQuery(""); setActiveTab("Tous"); }}>
+                {tx("Effacer les filtres", "Clear filters")}
+              </Button>
+            </div>
           )}
         </div>
-
-        {/* Floating comparison */}
-        <motion.div 
-          initial={{ y: 100, opacity: 0 }} animate={{ y: 0, opacity: 1 }} transition={{ delay: 0.5 }}
-          className="fixed bottom-[calc(1rem+var(--tabbar-h,0px))] sm:bottom-[calc(1.5rem+var(--tabbar-h,0px))] left-1/2 -translate-x-1/2 z-50"
-        >
-          <button className="bg-accent hover:bg-accent/90 text-accent-foreground rounded-full px-4 sm:px-6 py-2.5 sm:py-3 shadow-xl font-semibold flex items-center gap-2 text-xs sm:text-sm hover:scale-105 transition-transform">
-            <Star className="w-3.5 h-3.5 sm:w-4 sm:h-4" /> Lancer la comparaison
-          </button>
-        </motion.div>
+        </MotionConfig>
       </main>
       <Footer />
     </div>

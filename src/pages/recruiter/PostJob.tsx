@@ -1,8 +1,9 @@
 // PostJob.tsx
 import { useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { motion, AnimatePresence } from "framer-motion";
+import { motion, AnimatePresence, MotionConfig } from "framer-motion";
 import { useAuth } from "@/contexts/AuthContext";
+import { useTx } from "@/contexts/LanguageContext";
 import Header from "@/components/layout/Header";
 import Footer from "@/components/layout/Footer";
 import { Button } from "@/components/ui/button";
@@ -41,10 +42,10 @@ import { db, isMissingSchema } from "@/lib/db";
 import { createOrder, startPayment, waitForPayment, type CatalogCode } from "@/lib/payments";
 
 const steps = [
-  { id: 1, label: "INFORMATIONS", icon: Info },
-  { id: 2, label: "PROFIL", icon: CheckCircle2 },
-  { id: 3, label: "VALIDATION", icon: Check },
-  { id: 4, label: "PAIEMENT", icon: CheckCircle2 },
+  { id: 1, fr: "Informations", en: "Details", icon: Info },
+  { id: 2, fr: "Profil", en: "Profile", icon: Users },
+  { id: 3, fr: "Validation", en: "Review", icon: Check },
+  { id: 4, fr: "Paiement", en: "Payment", icon: Receipt },
 ];
 
 const contractTypes = ["Stage", "Alternance", "CDI", "CDD", "Freelance", "Job étudiant"];
@@ -73,6 +74,7 @@ const PostJob = () => {
   const { user } = useAuth();
   const navigate = useNavigate();
   const { toast } = useToast();
+  const tx = useTx();
   const { fireConfetti, fireSideConfetti } = useConfetti();
   const [currentStep, setCurrentStep] = useState(1);
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -91,7 +93,6 @@ const PostJob = () => {
     salaryPeriod: "mois",
     benefits: [] as string[],
     description: "",
-    matchScore: 75,
     skills: [] as string[],
     newSkill: "",
     educationLevel: "",
@@ -161,7 +162,7 @@ const PostJob = () => {
   const fail = (error: unknown) => {
     console.error(error);
     const message = error instanceof Error ? error.message : (error as { message?: string })?.message;
-    toast({ title: "Erreur", description: message || "Impossible de publier", variant: "destructive" });
+    toast({ title: tx("Publication impossible", "Could not post"), description: message || tx("Réessayez dans un instant.", "Try again in a moment."), variant: "destructive" });
   };
 
   /** Annonce Basic, ou payante déjà couverte par un crédit */
@@ -175,7 +176,7 @@ const PostJob = () => {
         toast({ title: "Paiement requis", description: "Votre annonce est enregistrée : réglez le forfait pour la publier." });
         return;
       }
-      celebrate("🎉 Annonce publiée !", "Votre offre est maintenant visible");
+      celebrate(tx("Annonce publiée", "Job posted"), tx("Votre offre est maintenant visible.", "Your job is now live."));
     } catch (error) {
       fail(error);
     } finally {
@@ -193,12 +194,12 @@ const PostJob = () => {
       const orderId = await createOrder([selectedPlan.code], method, phone);
       localStorage.setItem("portecv_default_momo_phone", phone);
       const started = await startPayment(orderId);
-      if (started.status === "paid") return celebrate("🎉 Annonce publiée !", "Paiement confirmé, votre offre est en ligne");
+      if (started.status === "paid") return celebrate(tx("Annonce publiée", "Job posted"), tx("Paiement confirmé, votre offre est en ligne.", "Payment confirmed, your job is live."));
 
       setWaitingPhone(phone);
       const status = await waitForPayment(orderId);
       setWaitingPhone(null);
-      if (status === "paid") return celebrate("🎉 Annonce publiée !", "Paiement confirmé, votre offre est en ligne");
+      if (status === "paid") return celebrate(tx("Annonce publiée", "Job posted"), tx("Paiement confirmé, votre offre est en ligne.", "Payment confirmed, your job is live."));
       toast({
         title: status === "failed" ? "Paiement refusé" : "Paiement en attente",
         description: "Votre annonce est enregistrée et sera publiée dès la confirmation du paiement (voir Facturation).",
@@ -245,31 +246,33 @@ const PostJob = () => {
       <div className="min-h-screen bg-muted/30 flex flex-col">
         <Header />
         <main className="flex-1 container mx-auto px-4 py-16 flex items-center justify-center">
-          <motion.div initial={{ opacity: 0, scale: 0.8 }} animate={{ opacity: 1, scale: 1 }} className="text-center max-w-lg">
-            <div className="w-24 h-24 mx-auto mb-6 bg-gradient-to-br from-accent to-accent/80 rounded-full flex items-center justify-center">
-              <CheckCircle2 className="w-14 h-14 text-accent-foreground" />
+          <MotionConfig reducedMotion="user">
+          <motion.div initial={{ opacity: 0, scale: 0.96 }} animate={{ opacity: 1, scale: 1 }} transition={{ type: "spring", stiffness: 300, damping: 30 }} className="text-center max-w-lg">
+            <div className="w-14 h-14 mx-auto mb-5 bg-emerald-100 dark:bg-emerald-950/50 rounded-full flex items-center justify-center">
+              <CheckCircle2 className="w-7 h-7 text-emerald-700 dark:text-emerald-400" />
             </div>
-            <h1 className="text-3xl font-bold text-foreground mb-3 flex items-center justify-center gap-2">
-              Félicitations !
+            <h1 className="font-sans text-2xl font-semibold text-foreground mb-2">
+              {tx("Annonce publiée", "Job posted")}
             </h1>
-            <p className="text-lg text-muted-foreground mb-4">
-              Votre annonce {selectedPlanId !== "basic" ? `${selectedPlan.label} ` : ""}a été publiée avec succès !
+            <p className="text-base text-muted-foreground mb-4">
+              {tx(`Votre annonce ${selectedPlanId !== "basic" ? `${selectedPlan.label} ` : ""}est en ligne.`, `Your ${selectedPlanId !== "basic" ? `${selectedPlan.label} ` : ""}job is live.`)}
             </p>
-            <div className="bg-card/50 rounded-xl p-4 mb-6 border">
-              <p className="text-sm font-medium mb-3">Et maintenant ?</p>
+            <div className="bg-card rounded-lg p-4 mb-6 border">
+              <p className="text-sm font-medium mb-3">{tx("Et maintenant ?", "What next?")}</p>
               <div className="flex flex-col sm:flex-row gap-3 justify-center">
                 <Button variant="default" onClick={() => navigate("/cvtheque")} className="gap-2">
-                  <Users className="w-4 h-4" /> Explorer la CVthèque
+                  <Users className="w-4 h-4" /> {tx("Explorer la CVthèque", "Browse CVs")}
                 </Button>
                 <Button variant="outline" onClick={() => navigate("/jobs")} className="gap-2">
-                  <Eye className="w-4 h-4" /> Voir mes annonces
+                  <Eye className="w-4 h-4" /> {tx("Voir mes annonces", "See my jobs")}
                 </Button>
               </div>
             </div>
             <div className="flex items-center justify-center gap-2 text-sm text-muted-foreground">
-              <Loader2 className="w-4 h-4 animate-spin" /> Redirection...
+              <Loader2 className="w-4 h-4 animate-spin" /> {tx("Redirection…", "Redirecting…")}
             </div>
           </motion.div>
+          </MotionConfig>
         </main>
         <Footer />
       </div>
@@ -281,8 +284,8 @@ const PostJob = () => {
       <Header />
       <main className="flex-1 container mx-auto px-4 py-6 max-w-2xl">
         <div className="mb-6">
-          <h1 className="text-2xl font-bold text-foreground">
-            {currentStep === 4 ? "Paiement" : currentStep === 3 ? "Récapitulatif" : currentStep === 2 ? "Profil du Candidat" : "Nouvelle Annonce"}
+          <h1 className="font-sans text-2xl font-semibold text-foreground">
+            {currentStep === 4 ? tx("Paiement", "Payment") : currentStep === 3 ? tx("Récapitulatif", "Summary") : currentStep === 2 ? tx("Profil du candidat", "Candidate profile") : tx("Nouvelle annonce", "New job")}
           </h1>
           <p className="text-muted-foreground text-sm">
             {currentStep === 4 ? `Finalisez le paiement de votre annonce ${selectedPlan.label}.` : currentStep === 3 ? "Vérifiez les détails." : currentStep === 2 ? "Définissez le profil idéal." : "Complétez les informations."}
@@ -290,26 +293,27 @@ const PostJob = () => {
         </div>
 
         {/* Steps indicator */}
-        <div className="flex items-center justify-center gap-4 sm:gap-8 mb-8">
+        <ol className="flex items-center justify-center gap-4 sm:gap-8 mb-8" aria-label={tx("Étapes", "Steps")}>
           {steps.filter(s => selectedPlanId === "basic" ? s.id <= 3 : true).map((step) => {
             const StepIcon = step.icon;
             const isCompleted = currentStep > step.id;
             const isActive = currentStep === step.id;
             return (
-              <div key={step.id} className="flex flex-col items-center gap-1.5">
-                <div className={`w-12 h-12 rounded-full flex items-center justify-center transition-colors ${
-                  isCompleted ? "bg-emerald-500 text-white" : isActive ? "bg-accent text-accent-foreground" : "bg-muted text-muted-foreground"
+              <li key={step.id} className="flex flex-col items-center gap-1.5" aria-current={isActive ? "step" : undefined}>
+                <div className={`w-9 h-9 rounded-full flex items-center justify-center border transition-colors ${
+                  isCompleted ? "border-emerald-600 bg-emerald-600 text-white" : isActive ? "border-accent bg-accent text-accent-foreground" : "border-border bg-card text-muted-foreground"
                 }`}>
-                  {isCompleted ? <Check className="w-5 h-5" /> : <StepIcon className="w-5 h-5" />}
+                  {isCompleted ? <Check className="w-4 h-4" /> : <StepIcon className="w-4 h-4" />}
                 </div>
-                <span className={`text-[10px] font-semibold uppercase ${isActive ? "text-accent" : "text-muted-foreground"}`}>
-                  {step.label}
+                <span className={`text-xs font-medium ${isActive ? "text-foreground" : "text-muted-foreground"}`}>
+                  {tx(step.fr, step.en)}
                 </span>
-              </div>
+              </li>
             );
           })}
-        </div>
+        </ol>
 
+        <MotionConfig reducedMotion="user">
         <AnimatePresence mode="wait">
           <motion.div key={currentStep} initial={{ opacity: 0, x: 20 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: -20 }} transition={{ duration: 0.2 }}>
             {/* Step 1 : Informations (inchangé) */}
@@ -318,7 +322,7 @@ const PostJob = () => {
                 {/* ... gardez le contenu existant ... */}
                 <div className="space-y-1.5">
                   <Label>Titre de l'annonce</Label>
-                  <Input value={formData.title} onChange={(e) => update("title", e.target.value)} className="h-12 rounded-xl" />
+                  <Input value={formData.title} onChange={(e) => update("title", e.target.value)} />
                 </div>
                 <div className="grid grid-cols-2 gap-4">
                   <div><Label>Type de contrat</Label><Select onValueChange={(v) => update("contractType", v)}><SelectTrigger><SelectValue /></SelectTrigger><SelectContent>{contractTypes.map(t => <SelectItem key={t} value={t}>{t}</SelectItem>)}</SelectContent></Select></div>
@@ -333,8 +337,7 @@ const PostJob = () => {
                 <p className="-mt-2 text-xs text-muted-foreground">Obligatoire : les offres avec rémunération reçoivent nettement plus de candidatures.</p>
                 <div><Label>Avantages</Label><div className="flex flex-wrap gap-1.5">{benefitOptions.map((b) => { const on = formData.benefits.includes(b); return <button key={b} type="button" onClick={() => update("benefits", on ? formData.benefits.filter((x) => x !== b) : [...formData.benefits, b])} aria-pressed={on} className={`rounded-full border px-2.5 py-1 text-xs transition-colors ${on ? "border-accent bg-accent/10 text-foreground" : "text-muted-foreground hover:border-accent/40"}`}>{b}</button>; })}</div></div>
                 <div><Label>Description</Label><Textarea value={formData.description} onChange={(e) => update("description", e.target.value)} className="min-h-[160px]" /></div>
-                <Card className="p-4"><div className="flex justify-between"><span>Score de matching requis</span><span className="font-bold text-accent">{formData.matchScore}%</span></div><input type="range" min="50" max="100" value={formData.matchScore} onChange={(e) => update("matchScore", parseInt(e.target.value))} className="w-full accent-accent" /></Card>
-                <div><Label>Compétences clés</Label><div className="flex flex-wrap gap-2">{formData.skills.map(s => <Badge key={s}>{s}<button onClick={() => update("skills", formData.skills.filter(sk => sk !== s))}><X className="w-3 h-3" /></button></Badge>)}<Input value={formData.newSkill} onChange={(e) => update("newSkill", e.target.value)} onKeyDown={(e) => e.key === "Enter" && addSkill()} placeholder="+ Ajouter" className="h-8 w-28 rounded-full" /></div><div className="flex flex-wrap gap-1.5 mt-1">{skillSuggestions.filter(s => !formData.skills.includes(s)).slice(0,5).map(s => <button key={s} onClick={() => addSkill(s)} className="text-xs border-dashed rounded-full px-2 py-0.5">+ {s}</button>)}</div></div>
+                <div><Label>Compétences clés</Label><div className="flex flex-wrap gap-2">{formData.skills.map(s => <Badge key={s} className="gap-1">{s}<button type="button" aria-label={tx(`Retirer ${s}`, `Remove ${s}`)} onClick={() => update("skills", formData.skills.filter(sk => sk !== s))}><X className="w-3 h-3" /></button></Badge>)}<Input value={formData.newSkill} onChange={(e) => update("newSkill", e.target.value)} onKeyDown={(e) => e.key === "Enter" && addSkill()} placeholder={tx("Ajouter", "Add")} aria-label={tx("Nouvelle compétence", "New skill")} className="h-8 w-32" /></div><div className="flex flex-wrap gap-1.5 mt-1">{skillSuggestions.filter(s => !formData.skills.includes(s)).slice(0,5).map(s => <button key={s} type="button" onClick={() => addSkill(s)} className="rounded-md border border-dashed px-2 py-1 text-xs text-muted-foreground hover:text-foreground">+ {s}</button>)}</div></div>
               </div>
             )}
 
@@ -342,10 +345,10 @@ const PostJob = () => {
             {currentStep === 2 && (
               <div className="space-y-5">
                 <div><Label>Niveau d'études</Label><Select onValueChange={(v) => update("educationLevel", v)}><SelectTrigger><SelectValue /></SelectTrigger><SelectContent>{educationLevels.map(l => <SelectItem key={l} value={l}>{l}</SelectItem>)}</SelectContent></Select></div>
-                <div><Label>Expérience</Label><RadioGroup onValueChange={(v) => update("experience", v)} className="space-y-2">{experienceLevels.map(l => <label key={l.value} className="flex items-center gap-3 p-4 border rounded-xl"><RadioGroupItem value={l.value} /><span>{l.label}</span></label>)}</RadioGroup></div>
-                <div><Label>Langues</Label><div className="flex flex-wrap gap-2">{formData.languages.map((l,i) => <Badge key={i}>{l.name} ({l.level})<button onClick={() => update("languages", formData.languages.filter((_,idx) => idx !== i))}><X className="w-3 h-3" /></button></Badge>)}<button className="text-sm border-dashed rounded-full px-3 py-1"><Plus className="w-3 h-3" /> Ajouter</button></div></div>
-                <div><Label>Qualités</Label><div className="flex flex-wrap gap-2">{formData.softSkills.map(s => <Badge key={s}>{s}<button onClick={() => update("softSkills", formData.softSkills.filter(sk => sk !== s))}><X className="w-3 h-3" /></button></Badge>)}</div><div className="flex flex-wrap gap-1.5">{softSkillSuggestions.filter(s => !formData.softSkills.includes(s)).map(s => <button key={s} onClick={() => update("softSkills", [...formData.softSkills, s])} className="text-xs border-dashed rounded-full px-2 py-0.5">+ {s}</button>)}</div></div>
-                <div><Label>Questions</Label>{formData.questions.map((q,i) => <Textarea key={i} value={q} onChange={(e) => { const qs = [...formData.questions]; qs[i] = e.target.value; update("questions", qs); }} className="min-h-[80px]" />)}<button onClick={() => update("questions", [...formData.questions, ""])} className="text-accent flex items-center gap-1"><Plus className="w-4 h-4" /> Ajouter une question</button></div>
+                <div><Label>Expérience</Label><RadioGroup onValueChange={(v) => update("experience", v)} className="space-y-2">{experienceLevels.map(l => <label key={l.value} className="flex min-h-11 items-center gap-3 rounded-lg border p-3"><RadioGroupItem value={l.value} /><span>{l.label}</span></label>)}</RadioGroup></div>
+                <div><Label>Langues</Label><div className="flex flex-wrap gap-2">{formData.languages.map((l,i) => <Badge key={i} className="gap-1">{l.name} ({l.level})<button type="button" aria-label={tx(`Retirer ${l.name}`, `Remove ${l.name}`)} onClick={() => update("languages", formData.languages.filter((_,idx) => idx !== i))}><X className="w-3 h-3" /></button></Badge>)}</div></div>
+                <div><Label>Qualités</Label><div className="flex flex-wrap gap-2">{formData.softSkills.map(s => <Badge key={s} className="gap-1">{s}<button type="button" aria-label={tx(`Retirer ${s}`, `Remove ${s}`)} onClick={() => update("softSkills", formData.softSkills.filter(sk => sk !== s))}><X className="w-3 h-3" /></button></Badge>)}</div><div className="mt-1 flex flex-wrap gap-1.5">{softSkillSuggestions.filter(s => !formData.softSkills.includes(s)).map(s => <button key={s} type="button" onClick={() => update("softSkills", [...formData.softSkills, s])} className="rounded-md border border-dashed px-2 py-1 text-xs text-muted-foreground hover:text-foreground">+ {s}</button>)}</div></div>
+                <div><Label>Questions</Label>{formData.questions.map((q,i) => <Textarea key={i} value={q} onChange={(e) => { const qs = [...formData.questions]; qs[i] = e.target.value; update("questions", qs); }} className="min-h-[80px]" />)}<Button type="button" variant="ghost" size="sm" onClick={() => update("questions", [...formData.questions, ""])} className="mt-1"><Plus className="mr-1 h-4 w-4" /> {tx("Ajouter une question", "Add a question")}</Button></div>
               </div>
             )}
 
@@ -354,23 +357,22 @@ const PostJob = () => {
               <div className="space-y-5">
                 <Card className="p-4">
                   <div className="flex items-center justify-between">
-                    <div className="flex gap-3"><div className="w-10 h-10 rounded-lg bg-accent/10 flex items-center justify-center"><Briefcase className="w-5 h-5 text-accent" /></div><div><h3 className="font-bold">{formData.title || "Titre"}</h3><div className="flex gap-2 text-xs text-muted-foreground"><MapPin className="w-3 h-3" /> {formData.location || "Localisation"} · <Briefcase className="w-3 h-3" /> {formData.contractType || "Type"}</div></div></div>
-                    <button onClick={() => setCurrentStep(1)} className="text-accent text-sm">Modifier</button>
+                    <div className="flex gap-3"><div className="w-10 h-10 rounded-lg bg-accent/10 flex items-center justify-center"><Briefcase className="w-5 h-5 text-accent" /></div><div><h3 className="font-semibold">{formData.title || tx("Titre", "Title")}</h3><div className="flex gap-2 text-xs text-muted-foreground"><MapPin className="w-3 h-3" /> {formData.location || "Localisation"} · <Briefcase className="w-3 h-3" /> {formData.contractType || "Type"}</div></div></div>
+                    <Button variant="ghost" size="sm" onClick={() => setCurrentStep(1)}>{tx("Modifier", "Edit")}</Button>
                   </div>
                 </Card>
 
-                <Card className="p-5 bg-gradient-to-r from-primary to-primary-light text-primary-foreground">
-                  <div className="flex justify-between"><div><p className="text-3xl font-bold">142</p><p className="text-sm">talents correspondent</p><p className="text-xs opacity-70">Prêts à être notifiés</p></div><Users className="w-10 h-10 opacity-50" /></div>
-                </Card>
 
                 <div>
-                  <Label className="text-xs font-semibold uppercase mb-2 block">Choisissez votre forfait</Label>
+                  <Label className="text-sm font-medium mb-2 block">{tx("Choisissez votre forfait", "Choose your plan")}</Label>
                   <div className="space-y-3">
                     {visibilityPlans.map((plan) => (
                       <button
                         key={plan.id}
+                        type="button"
                         onClick={() => setSelectedPlanId(plan.id)}
-                        className={`w-full flex items-center gap-3 p-4 rounded-xl border-2 text-left transition-colors ${
+                        aria-pressed={selectedPlanId === plan.id}
+                        className={`w-full flex items-center gap-3 p-4 rounded-lg border text-left transition-colors ${
                           selectedPlanId === plan.id ? "border-accent bg-accent/5" : "border-border hover:border-accent/30"
                         }`}
                       >
@@ -380,12 +382,12 @@ const PostJob = () => {
                         <div className="flex-1">
                           <p className="font-semibold text-foreground flex items-center gap-1">
                             {plan.label}
-                            {plan.popular && <Badge className="bg-accent text-accent-foreground text-[10px] ml-2">Populaire</Badge>}
+                            {plan.popular && <Badge variant="secondary" className="text-[10px] ml-2">{tx("Populaire", "Popular")}</Badge>}
                           </p>
                           <p className="text-xs text-muted-foreground">{plan.desc}</p>
                         </div>
-                        <span className={`font-bold text-sm ${plan.price === 0 ? "text-emerald-600" : "text-foreground"}`}>
-                          {plan.price === 0 ? "Gratuit" : `${plan.price.toLocaleString("fr-FR")} FCFA`}
+                        <span className="font-semibold text-sm tabular-nums text-foreground">
+                          {plan.price === 0 ? tx("Gratuit", "Free") : `${plan.price.toLocaleString("fr-FR")} FCFA`}
                         </span>
                       </button>
                     ))}
@@ -397,17 +399,17 @@ const PostJob = () => {
             {/* Step 4 : Paiement (uniquement pour Premium/Illimité) */}
             {currentStep === 4 && (
               <div className="space-y-5">
-                <Card className="p-4 rounded-xl bg-gradient-to-r from-accent/10 to-primary/10">
+                <Card className="p-4">
                   <div className="flex items-center gap-3">
-                    <div className="w-10 h-10 rounded-full bg-accent/20 flex items-center justify-center"><Receipt className="w-5 h-5 text-accent" /></div>
-                    <div className="flex-1"><p className="font-bold">Annonce {selectedPlan.label}</p><p className="text-sm text-muted-foreground">{formData.title}</p></div>
-                    <span className="text-lg font-bold">{selectedPlan.price.toLocaleString("fr-FR")} FCFA</span>
+                    <div className="w-10 h-10 rounded-md bg-muted flex items-center justify-center"><Receipt className="w-5 h-5 text-muted-foreground" /></div>
+                    <div className="flex-1"><p className="font-semibold">{tx("Annonce", "Job")} {selectedPlan.label}</p><p className="text-sm text-muted-foreground">{formData.title}</p></div>
+                    <span className="text-base font-semibold tabular-nums">{selectedPlan.price.toLocaleString("fr-FR")} FCFA</span>
                   </div>
                 </Card>
 
                 {waitingPhone ? (
-                  <Card className="p-6 rounded-xl text-center" role="status" aria-live="polite">
-                    <Loader2 className="w-10 h-10 mx-auto mb-4 animate-spin text-accent" />
+                  <Card className="p-6 text-center" role="status" aria-live="polite">
+                    <Loader2 className="w-6 h-6 mx-auto mb-4 animate-spin text-muted-foreground" />
                     <p className="font-semibold mb-1">Validez le paiement sur votre téléphone</p>
                     <p className="text-sm text-muted-foreground">
                       Une demande a été envoyée au {waitingPhone}. Composez votre code secret Mobile Money pour confirmer.
@@ -425,15 +427,17 @@ const PostJob = () => {
             )}
           </motion.div>
         </AnimatePresence>
+        </MotionConfig>
 
         {/* Navigation */}
         {!publishSuccess && (
-          <div className="flex justify-between mt-8">
-            <Button variant="ghost" onClick={() => currentStep > 1 ? setCurrentStep(p => p-1) : navigate(-1)}><ChevronLeft className="w-4 h-4" /> Précédent</Button>
-            {currentStep < 3 && <Button onClick={goNext} className="bg-accent">Continuer <ChevronRight className="w-4 h-4" /></Button>}
+          <div className="flex justify-between gap-3 mt-8">
+            <Button variant="ghost" className="min-h-11 sm:min-h-0" onClick={() => currentStep > 1 ? setCurrentStep(p => p-1) : navigate(-1)}><ChevronLeft className="mr-1 h-4 w-4" /> {tx("Précédent", "Back")}</Button>
+            {currentStep < 3 && <Button size="lg" className="min-h-11 sm:min-h-0" onClick={goNext}>{tx("Continuer", "Continue")} <ChevronRight className="ml-1 h-4 w-4" /></Button>}
             {currentStep === 3 && (
-              <Button onClick={handleNextFromStep3} disabled={isSubmitting} className="bg-accent">
-                {selectedPlanId === "basic" ? "Publier l'annonce" : "Continuer vers le paiement"} <ChevronRight className="w-4 h-4" />
+              <Button size="lg" className="min-h-11 sm:min-h-0" onClick={handleNextFromStep3} disabled={isSubmitting}>
+                {isSubmitting && <Loader2 className="mr-1.5 h-4 w-4 animate-spin" />}
+                {selectedPlanId === "basic" ? <><Send className="mr-1.5 h-4 w-4" />{tx("Publier", "Publish")}</> : <>{tx("Payer", "Pay")} <ChevronRight className="ml-1 h-4 w-4" /></>}
               </Button>
             )}
           </div>

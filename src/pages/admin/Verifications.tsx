@@ -43,7 +43,7 @@ const Verifications = () => {
   };
 
   return (
-    <PageShell noindex docTitle="Vérifications entreprises" title="Vérifications entreprises"
+    <PageShell app noindex docTitle="Vérifications entreprises" title="Vérifications entreprises"
       subtitle="Contrôlez le RCCM et le NIF avec le justificatif avant d'accorder le badge.">
       {rows === null ? <div className="flex justify-center py-16"><Loader2 className="h-6 w-6 animate-spin text-muted-foreground" /></div> :
        rows.length === 0 ? <p className="py-10 text-center text-sm text-muted-foreground">Aucune demande en attente (ou accès réservé à l'équipe PorteCV).</p> : (

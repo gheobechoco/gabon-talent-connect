@@ -22,7 +22,7 @@ const WizardMobileProgress = ({ steps, currentStep, completedSteps, onStepClick 
       {/* Current step indicator */}
       <div className="flex items-center justify-between mb-4">
         <div className="flex items-center gap-3">
-          <span className="text-2xl">{steps[currentStep - 1]?.icon}</span>
+          <span className="flex h-8 w-8 items-center justify-center rounded-full bg-primary text-sm font-semibold tabular-nums text-primary-foreground">{currentStep}</span>
           <div>
             <p className="font-semibold">{steps[currentStep - 1]?.title}</p>
             <p className="text-sm text-muted-foreground">
@@ -31,7 +31,7 @@ const WizardMobileProgress = ({ steps, currentStep, completedSteps, onStepClick 
           </div>
         </div>
         <div className="text-right">
-          <span className="text-2xl font-bold text-primary">
+          <span className="text-lg font-semibold tabular-nums text-primary">
             {Math.round((completedSteps.length / steps.length) * 100)}%
           </span>
         </div>
@@ -40,7 +40,7 @@ const WizardMobileProgress = ({ steps, currentStep, completedSteps, onStepClick 
       {/* Progress bar */}
       <div className="relative h-2 bg-muted rounded-full overflow-hidden">
         <div 
-          className="absolute inset-y-0 left-0 bg-gradient-to-r from-primary to-accent rounded-full transition-all duration-500"
+          className="absolute inset-y-0 left-0 bg-primary rounded-full transition-all duration-500 motion-reduce:transition-none"
           style={{ width: `${progressPercentage}%` }}
         />
       </div>
@@ -57,10 +57,12 @@ const WizardMobileProgress = ({ steps, currentStep, completedSteps, onStepClick 
               key={step.id}
               onClick={() => isAccessible && onStepClick(step.id)}
               disabled={!isAccessible}
+              aria-label={`Étape ${step.id} : ${step.title}`}
+              aria-current={isCurrent ? "step" : undefined}
               className={cn(
-                "w-6 h-6 rounded-full flex items-center justify-center text-xs transition-all",
-                isCurrent && "bg-primary text-primary-foreground scale-110",
-                isCompleted && !isCurrent && "bg-green-500 text-white",
+                "w-7 h-7 rounded-full flex items-center justify-center text-xs transition-all",
+                isCurrent && "bg-primary text-primary-foreground",
+                isCompleted && !isCurrent && "bg-emerald-600 text-white",
                 !isCurrent && !isCompleted && "bg-muted text-muted-foreground",
                 !isAccessible && "opacity-40"
               )}

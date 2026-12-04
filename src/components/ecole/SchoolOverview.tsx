@@ -87,14 +87,13 @@ const SchoolOverview = () => {
     <div className="space-y-6">
       {/* Stats Grid */}
       <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-4">
-        {stats.map((stat, index) => (
+        {stats.map((stat) => (
           <motion.div
             key={stat.label}
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
-            transition={{ delay: index * 0.1 }}
           >
-            <Card className="hover:shadow-md transition-shadow">
+            <Card className="hover:border-primary/40 transition-colors">
               <CardContent className="p-4">
                 <div className={`w-10 h-10 rounded-lg ${stat.color} flex items-center justify-center mb-3`}>
                   <stat.icon className="w-5 h-5 text-primary-foreground" />
@@ -114,12 +113,11 @@ const SchoolOverview = () => {
         <CardContent className="p-6">
           <h3 className="font-semibold text-lg mb-4">Répartition par niveau académique</h3>
           <div className="space-y-4">
-            {levelDistribution.map((item, index) => (
+            {levelDistribution.map((item) => (
               <motion.div
                 key={item.level}
                 initial={{ opacity: 0, x: -20 }}
                 animate={{ opacity: 1, x: 0 }}
-                transition={{ delay: index * 0.1 }}
                 className="flex items-center gap-4"
               >
                 <span className="w-12 font-semibold text-secondary">{item.level}</span>
@@ -127,7 +125,7 @@ const SchoolOverview = () => {
                   <motion.div
                     initial={{ width: 0 }}
                     animate={{ width: `${item.percentage}%` }}
-                    transition={{ delay: 0.5 + index * 0.1, duration: 0.8 }}
+                    transition={{ duration: 0.4 }}
                     className="h-full bg-primary rounded-full"
                   />
                 </div>

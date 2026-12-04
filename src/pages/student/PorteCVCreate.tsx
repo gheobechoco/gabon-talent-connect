@@ -1,6 +1,6 @@
 import { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
-import { motion, AnimatePresence } from "framer-motion";
+import { motion, AnimatePresence, useReducedMotion } from "framer-motion";
 import { useAuth } from "@/contexts/AuthContext";
 import { supabase } from "@/integrations/supabase/client";
 import Header from "@/components/layout/Header";
@@ -8,6 +8,7 @@ import { Button } from "@/components/ui/button";
 import { useToast } from "@/hooks/use-toast";
 import { ChevronLeft, ChevronRight, Save, Send, AlertCircle, LogOut } from "lucide-react";
 import { useConfetti } from "@/hooks/useConfetti";
+import { useTx } from "@/contexts/LanguageContext";
 
 import WizardSidebar from "@/components/portecv/wizard/WizardSidebar";
 import WizardMobileProgress from "@/components/portecv/wizard/WizardMobileProgress";
@@ -20,12 +21,12 @@ import Step5AcademicVault from "@/components/portecv/wizard/steps/Step5AcademicV
 import Step6ContactFooter from "@/components/portecv/wizard/steps/Step6ContactFooter";
 
 const steps = [
-  { id: 1, title: "En-tête Premium", icon: "✨", description: "Identité & Photo" },
-  { id: 2, title: "Présentation & Langues", icon: "🎬", description: "Vidéo & CECRL" },
-  { id: 3, title: "Compétences", icon: "💪", description: "Skills & Outils" },
-  { id: 4, title: "Expériences", icon: "🚀", description: "Stages & Projets" },
-  { id: 5, title: "Documents", icon: "📄", description: "CV & Diplômes" },
-  { id: 6, title: "Contact & RDV", icon: "📅", description: "Calendly & Infos" },
+  { id: 1, title: "En-tête Premium", icon: "1", description: "Identité & Photo" },
+  { id: 2, title: "Présentation & Langues", icon: "2", description: "Vidéo & CECRL" },
+  { id: 3, title: "Compétences", icon: "3", description: "Skills & Outils" },
+  { id: 4, title: "Expériences", icon: "4", description: "Stages & Projets" },
+  { id: 5, title: "Documents", icon: "5", description: "CV & Diplômes" },
+  { id: 6, title: "Contact & RDV", icon: "6", description: "Calendly & Infos" },
 ];
 
 interface AcademicDocument {
@@ -45,6 +46,8 @@ const PorteCVCreate = () => {
   const navigate = useNavigate();
   const { toast } = useToast();
   const { fireConfetti, fireSideConfetti } = useConfetti();
+  const tx = useTx();
+  const reduceMotion = useReducedMotion();
 
   const [currentStep, setCurrentStep] = useState(1);
   const [completedSteps, setCompletedSteps] = useState<number[]>([]);
@@ -265,7 +268,7 @@ const PorteCVCreate = () => {
       await saveMetadata(portecvId, false);
       localStorage.setItem("portecv_form_data", JSON.stringify({ ...formData, portecvType: "premium" }));
       localStorage.setItem("portecv_documents", JSON.stringify(formData.documents));
-      toast({ title: "💾 Brouillon enregistré", description: "Votre PorteCV a été sauvegardé" });
+      toast({ title: tx("Brouillon enregistré", "Draft saved"), description: tx("Votre PorteCV a été sauvegardé", "Your PorteCV has been saved") });
     } catch (error: any) {
       console.error("Save error:", error);
       toast({ title: "Erreur de sauvegarde", description: error.message || "Impossible de sauvegarder", variant: "destructive" });
@@ -335,7 +338,7 @@ const PorteCVCreate = () => {
       fireConfetti();
       setTimeout(() => fireSideConfetti(), 300);
 
-      toast({ title: "🎉 PorteCV publié !", description: "Votre profil est maintenant visible par les recruteurs" });
+      toast({ title: tx("PorteCV publié", "PorteCV published"), description: tx("Votre profil est maintenant visible par les recruteurs", "Recruiters can now see your profile") });
       navigate(`/student/portecv/success/${portecvId}`);
     } catch (error: any) {
       console.error("Publish error:", error);
@@ -367,15 +370,15 @@ const PorteCVCreate = () => {
           {/* Header */}
           <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 mb-4 md:mb-6">
             <div>
-              <h1 className="text-xl sm:text-2xl font-bold">Créer mon PorteCV Premium</h1>
-              <p className="text-muted-foreground text-xs sm:text-sm">Assistant 6 étapes vers le succès</p>
+              <h1 className="font-sans text-xl font-semibold sm:text-2xl">{tx("Créer mon PorteCV Premium", "Create my Premium PorteCV")}</h1>
+              <p className="text-muted-foreground text-xs sm:text-sm">{tx("6 étapes. Vous pouvez enregistrer à tout moment.", "6 steps. You can save at any time.")}</p>
             </div>
             <div className="flex gap-2 self-start sm:self-auto">
               <Button variant="outline" size="sm" onClick={handleSave} disabled={isSaving}>
-                <Save className="w-4 h-4 mr-2" /> Enregistrer
+                <Save className="w-4 h-4 mr-2" /> {tx("Enregistrer", "Save")}
               </Button>
               <Button variant="ghost" size="sm" onClick={handleExit}>
-                <LogOut className="w-4 h-4 mr-2" /> Quitter
+                <LogOut className="w-4 h-4 mr-2" /> {tx("Quitter", "Exit")}
               </Button>
             </div>
           </div>
@@ -390,9 +393,9 @@ const PorteCVCreate = () => {
             </div>
 
             <div className="lg:col-span-5">
-              <div className="bg-card rounded-2xl shadow-lg border p-4 md:p-6">
+              <div className="bg-card rounded-lg border p-4 md:p-6">
                 <AnimatePresence mode="wait">
-                  <motion.div key={currentStep} initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -10 }} transition={{ duration: 0.2 }}>
+                  <motion.div key={currentStep} initial={reduceMotion ? false : { opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} exit={reduceMotion ? undefined : { opacity: 0, y: -10 }} transition={{ duration: 0.2 }}>
                     {renderStep()}
                   </motion.div>
                 </AnimatePresence>
@@ -405,16 +408,16 @@ const PorteCVCreate = () => {
                 )}
 
                 <div className="flex justify-between mt-8 pt-6 border-t">
-                  <Button variant="outline" onClick={handleBack} disabled={currentStep === 1}>
-                    <ChevronLeft className="w-4 h-4 mr-1" /> Retour
+                  <Button variant="outline" onClick={handleBack} disabled={currentStep === 1} className="min-h-11 sm:min-h-0">
+                    <ChevronLeft className="w-4 h-4 mr-1" /> {tx("Retour", "Back")}
                   </Button>
                   {currentStep < 6 ? (
-                    <Button onClick={handleNext} disabled={isNextDisabled} className="gap-1">
-                      Continuer <ChevronRight className="w-4 h-4" />
+                    <Button onClick={handleNext} disabled={isNextDisabled} className="gap-1 min-h-11 sm:min-h-0">
+                      {tx("Continuer", "Continue")} <ChevronRight className="w-4 h-4" />
                     </Button>
                   ) : (
-                    <Button onClick={handlePublish} disabled={isSaving} className="gap-2">
-                      <Send className="w-4 h-4" /> Publier mon PorteCV
+                    <Button onClick={handlePublish} disabled={isSaving} className="gap-2 min-h-11 sm:min-h-0">
+                      <Send className="w-4 h-4" /> {tx("Publier", "Publish")}
                     </Button>
                   )}
                 </div>

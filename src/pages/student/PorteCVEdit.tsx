@@ -1,7 +1,7 @@
 // src/pages/PorteCVEdit.tsx
 import { useState, useEffect, useRef, type ComponentProps } from "react";
 import { useNavigate, useParams } from "react-router-dom";
-import { motion, AnimatePresence } from "framer-motion";
+import { motion, AnimatePresence, useReducedMotion } from "framer-motion";
 import { useAuth } from "@/contexts/AuthContext";
 import { supabase } from "@/integrations/supabase/client";
 import Header from "@/components/layout/Header";
@@ -12,7 +12,8 @@ import { Badge } from "@/components/ui/badge";
 import { Progress } from "@/components/ui/progress";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { useToast } from "@/hooks/use-toast";
-import { Save, Send, ChevronLeft, ChevronRight, ArrowLeft, AlertTriangle } from "lucide-react";
+import { Save, Send, ChevronLeft, ChevronRight, ArrowLeft, AlertTriangle, Loader2 } from "lucide-react";
+import { useTx } from "@/contexts/LanguageContext";
 
 import { PortfolioData, PreviewData, DEFAULT_PORTFOLIO } from "@/types/portfolio";
 import WizardSidebar from "@/components/portecv/wizard/WizardSidebar";
@@ -31,12 +32,12 @@ import { persistMedia, MediaUploadError } from "@/lib/portecvContent";
 type SkillDomainList = NonNullable<ComponentProps<typeof Step3SkillsManagement>["data"]["professionalDomains"]>;
 
 const steps = [
-  { id: 1, title: "En-tête Premium", icon: "✨", description: "Identité & Photo" },
-  { id: 2, title: "Présentation & Langues", icon: "🎬", description: "Vidéo & CECRL" },
-  { id: 3, title: "Compétences", icon: "💪", description: "Skills & Outils" },
-  { id: 4, title: "Expériences", icon: "🚀", description: "Stages & Projets" },
-  { id: 5, title: "Documents", icon: "📄", description: "CV & Diplômes" },
-  { id: 6, title: "Contact & RDV", icon: "📅", description: "Calendly & Infos" },
+  { id: 1, title: "En-tête Premium", icon: "1", description: "Identité & Photo" },
+  { id: 2, title: "Présentation & Langues", icon: "2", description: "Vidéo & CECRL" },
+  { id: 3, title: "Compétences", icon: "3", description: "Skills & Outils" },
+  { id: 4, title: "Expériences", icon: "4", description: "Stages & Projets" },
+  { id: 5, title: "Documents", icon: "5", description: "CV & Diplômes" },
+  { id: 6, title: "Contact & RDV", icon: "6", description: "Calendly & Infos" },
 ];
 
 const PorteCVEdit = () => {
@@ -44,6 +45,8 @@ const PorteCVEdit = () => {
   const { user, profile, isLoading: authLoading } = useAuth();
   const navigate = useNavigate();
   const { toast } = useToast();
+  const tx = useTx();
+  const reduceMotion = useReducedMotion();
 
   const [currentStep, setCurrentStep] = useState(1);
   const [completedSteps, setCompletedSteps] = useState<number[]>([]);
@@ -349,7 +352,7 @@ const PorteCVEdit = () => {
         );
       }
 
-      toast({ title: "💾 Modifications enregistrées", description: "Votre PorteCV a été mis à jour" });
+      toast({ title: tx("Modifications enregistrées", "Changes saved"), description: tx("Votre PorteCV a été mis à jour", "Your PorteCV has been updated") });
     } catch (error) {
       console.error("Error saving:", error);
       toast({ title: "Erreur", description: "Impossible d'enregistrer", variant: "destructive" });
@@ -368,7 +371,7 @@ const PorteCVEdit = () => {
   const handlePublish = async () => {
     if (!formData.hero.name || !formData.hero.title) {
       toast({
-        title: "⚠️ Informations manquantes",
+        title: tx("Informations manquantes", "Missing information"),
         description: "Veuillez renseigner votre nom et votre titre avant de publier",
         variant: "destructive",
       });
@@ -387,7 +390,7 @@ const PorteCVEdit = () => {
           })
           .eq("id", portecvId);
       }
-      toast({ title: "🎉 PorteCV publié !", description: "Votre profil est maintenant visible publiquement" });
+      toast({ title: tx("PorteCV publié", "PorteCV published"), description: tx("Votre profil est maintenant visible publiquement", "Your profile is now public") });
       navigate(`/portecv/${studentId}`);
     } catch (error) {
       console.error("Error publishing:", error);
@@ -525,7 +528,7 @@ const PorteCVEdit = () => {
   if (authLoading || loading) {
     return (
       <div className="min-h-screen bg-background flex items-center justify-center">
-        <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-primary"></div>
+        <Loader2 className="h-6 w-6 animate-spin text-muted-foreground" aria-label={tx("Chargement", "Loading")} />
       </div>
     );
   }
@@ -535,30 +538,28 @@ const PorteCVEdit = () => {
       <Header />
       <main className="flex-1 container mx-auto px-4 py-8">
         <div className="mb-4">
-          <Button variant="ghost" onClick={() => navigate(-1)} className="gap-2">
-            <ArrowLeft className="w-4 h-4" /> Retour
+          <Button variant="ghost" size="sm" onClick={() => navigate(-1)} className="gap-2">
+            <ArrowLeft className="w-4 h-4" /> {tx("Retour", "Back")}
           </Button>
         </div>
 
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.5 }}
-        >
+        <div>
           <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-6">
             <div>
-              <h1 className="text-3xl font-display font-bold flex items-center gap-2">
-                Modifier mon PorteCV {portecvType === "premium" ? "Premium" : "Medium"}
+              <h1 className="font-sans text-2xl font-semibold md:text-3xl">
+                {portecvType === "premium"
+                  ? tx("Modifier mon PorteCV Premium", "Edit my Premium PorteCV")
+                  : tx("Modifier mon PorteCV Medium", "Edit my Medium PorteCV")}
               </h1>
-              <p className="text-muted-foreground">Mettez à jour votre profil en 6 étapes</p>
+              <p className="text-muted-foreground">{tx("Mettez à jour votre profil en 6 étapes", "Update your profile in 6 steps")}</p>
             </div>
             <div className="flex items-center gap-3">
-              <Badge variant="secondary" className="text-lg px-4 py-2">
-                {completionPercentage}% complété
+              <Badge variant="secondary" className="tabular-nums">
+                {tx(`${completionPercentage} % complété`, `${completionPercentage}% complete`)}
               </Badge>
               <Button variant="outline" onClick={handleSave} disabled={isSaving} className="gap-2">
-                <Save className="w-4 h-4" />
-                {isSaving ? "Sauvegarde..." : "Enregistrer"}
+                {isSaving ? <Loader2 className="w-4 h-4 animate-spin" /> : <Save className="w-4 h-4" />}
+                {isSaving ? tx("Enregistrement…", "Saving…") : tx("Enregistrer", "Save")}
               </Button>
             </div>
           </div>
@@ -579,7 +580,7 @@ const PorteCVEdit = () => {
             <Alert className="mb-4 border-amber-500/50 bg-amber-50 dark:bg-amber-950/20">
               <AlertTriangle className="h-4 w-4 text-amber-600" />
               <AlertTitle className="text-amber-900 dark:text-amber-200">
-                {missingFields.length} élément(s) à compléter
+                {tx(`${missingFields.length} élément(s) à compléter`, `${missingFields.length} item(s) to complete`)}
               </AlertTitle>
               <AlertDescription>
                 <ul className="mt-2 grid grid-cols-1 sm:grid-cols-2 gap-1 text-sm">
@@ -590,7 +591,7 @@ const PorteCVEdit = () => {
                         onClick={() => setCurrentStep(f.step)}
                         className="text-left underline hover:text-primary"
                       >
-                        {f.label} <span className="text-muted-foreground">(étape {f.step})</span>
+                        {f.label} <span className="text-muted-foreground">({tx("étape", "step")} {f.step})</span>
                       </button>
                     </li>
                   ))}
@@ -610,36 +611,36 @@ const PorteCVEdit = () => {
             </div>
 
             <div className="lg:col-span-5">
-              <Card className="p-6 shadow-lg border-2 border-primary/10">
+              <Card className="p-4 md:p-6">
                 <AnimatePresence mode="wait">
                   <motion.div
                     key={currentStep}
-                    initial={{ opacity: 0, x: 20 }}
+                    initial={reduceMotion ? false : { opacity: 0, x: 20 }}
                     animate={{ opacity: 1, x: 0 }}
-                    exit={{ opacity: 0, x: -20 }}
-                    transition={{ duration: 0.3 }}
+                    exit={reduceMotion ? undefined : { opacity: 0, x: -20 }}
+                    transition={{ duration: 0.2 }}
                   >
                     {renderStep()}
                   </motion.div>
                 </AnimatePresence>
 
-                <div className="flex justify-between mt-8 pt-6 border-t">
-                  <Button variant="outline" onClick={handleBack} disabled={currentStep === 1} className="gap-2">
+                <div className="flex justify-between gap-2 mt-8 pt-6 border-t">
+                  <Button variant="outline" onClick={handleBack} disabled={currentStep === 1} className="gap-2 min-h-11 sm:min-h-0">
                     <ChevronLeft className="w-4 h-4" />
-                    Retour
+                    {tx("Retour", "Back")}
                   </Button>
                   {currentStep === steps.length ? (
                     <Button
                       onClick={handlePublish}
                       disabled={isPublishing}
-                      className="gap-2"
+                      className="gap-2 min-h-11 sm:min-h-0"
                     >
-                      <Send className="w-4 h-4" />
-                      {isPublishing ? "Publication..." : "Publier les modifications"}
+                      {isPublishing ? <Loader2 className="w-4 h-4 animate-spin" /> : <Send className="w-4 h-4" />}
+                      {isPublishing ? tx("Publication…", "Publishing…") : tx("Publier", "Publish")}
                     </Button>
                   ) : (
-                    <Button onClick={handleNext} className="gap-2">
-                      Continuer
+                    <Button onClick={handleNext} className="gap-2 min-h-11 sm:min-h-0">
+                      {tx("Continuer", "Continue")}
                       <ChevronRight className="w-4 h-4" />
                     </Button>
                   )}
@@ -656,7 +657,7 @@ const PorteCVEdit = () => {
               )}
             </div>
           </div>
-        </motion.div>
+        </div>
       </main>
       <Footer />
     </div>

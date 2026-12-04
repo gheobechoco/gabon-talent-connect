@@ -5,14 +5,11 @@ import { Label } from "@/components/ui/label";
 import { Card } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Textarea } from "@/components/ui/textarea";
+import { useTx } from "@/contexts/LanguageContext";
+import { cn } from "@/lib/utils";
 import {
-  Carousel,
-  CarouselContent,
-  CarouselItem,
-  CarouselNext,
-  CarouselPrevious,
-} from "@/components/ui/carousel";
-import {
+  FolderOpen,
+  Check,
   FileText,
   Plus,
   Trash2,
@@ -93,15 +90,16 @@ const getDocumentIcon = (type: string) => {
 // Icône pour l'aperçu de fichier
 const getFileIcon = (fileName: string) => {
   const ext = fileName.split('.').pop()?.toLowerCase();
-  if (ext === 'pdf') return <FileText className="w-4 h-4 text-red-500" />;
-  if (['jpg', 'jpeg', 'png', 'gif'].includes(ext || '')) return <Image className="w-4 h-4 text-blue-500" />;
-  if (['xls', 'xlsx'].includes(ext || '')) return <Sheet className="w-4 h-4 text-green-500" />;
-  if (['doc', 'docx'].includes(ext || '')) return <FileText className="w-4 h-4 text-blue-600" />;
-  return <File className="w-4 h-4 text-gray-500" />;
+  if (ext === 'pdf') return <FileText className="w-4 h-4 shrink-0 text-muted-foreground" />;
+  if (['jpg', 'jpeg', 'png', 'gif'].includes(ext || '')) return <Image className="w-4 h-4 shrink-0 text-muted-foreground" />;
+  if (['xls', 'xlsx'].includes(ext || '')) return <Sheet className="w-4 h-4 shrink-0 text-muted-foreground" />;
+  if (['doc', 'docx'].includes(ext || '')) return <FileText className="w-4 h-4 shrink-0 text-muted-foreground" />;
+  return <File className="w-4 h-4 shrink-0 text-muted-foreground" />;
 };
 
 const Step5AcademicVault = ({ data, onChange }: Step5AcademicVaultProps) => {
   const { toast } = useToast();
+  const tx = useTx();
   const [showAddForm, setShowAddForm] = useState(false);
   const [newDoc, setNewDoc] = useState<Partial<AcademicDocument>>({
     title: "",
@@ -240,131 +238,146 @@ const Step5AcademicVault = ({ data, onChange }: Step5AcademicVaultProps) => {
   const maxDocuments = 5;
   const canAdd = data.documents.length < maxDocuments;
 
+  const selectClass =
+    "w-full h-11 sm:h-10 px-3 rounded-md border border-input bg-background text-base md:text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring";
+
   return (
     <div className="space-y-6">
-      <div>
-        <h2 className="text-2xl font-bold mb-2">Documents académiques</h2>
-        <p className="text-muted-foreground">
-          Diplômes, attestations et certifications disponibles en téléchargement
-        </p>
+      <div className="flex items-center justify-between gap-3 pb-4 border-b">
+        <div className="flex items-center gap-3 min-w-0">
+          <div className="w-10 h-10 shrink-0 rounded-md bg-primary/10 flex items-center justify-center">
+            <FolderOpen className="w-5 h-5 text-primary" />
+          </div>
+          <div className="min-w-0">
+            <h3 className="font-sans font-semibold">{tx("Documents académiques", "Academic documents")}</h3>
+            <p className="text-sm text-muted-foreground">
+              {tx("Diplômes, attestations et certificats à télécharger", "Degrees, certificates and letters to download")}
+            </p>
+          </div>
+        </div>
+        <span className="shrink-0 text-sm text-muted-foreground tabular-nums">
+          {data.documents.length}/{maxDocuments}
+        </span>
       </div>
 
-      {/* Liste des documents en carrousel */}
+      {/* Liste des documents */}
       {data.documents.length === 0 ? (
-        <Card className="p-12 text-center border-dashed">
-          <FileText className="w-12 h-12 mx-auto text-muted-foreground mb-4" />
-          <p className="text-muted-foreground mb-4">Aucun document pour l'instant</p>
-          <Button onClick={() => setShowAddForm(true)} variant="outline">
-            <Plus className="w-4 h-4 mr-2" />
-            Ajouter un document
-          </Button>
-        </Card>
+        !showAddForm && (
+          <Card className="p-6 text-center shadow-none border-dashed">
+            <FileText className="w-5 h-5 mx-auto text-muted-foreground mb-2" />
+            <p className="font-medium">{tx("Aucun document pour l'instant", "No documents yet")}</p>
+            <p className="text-sm text-muted-foreground mt-1 mb-4">
+              {tx("Ajoutez votre CV, vos diplômes ou vos relevés de notes", "Add your CV, degrees or transcripts")}
+            </p>
+            <Button type="button" onClick={() => setShowAddForm(true)} className="gap-2 max-sm:h-11">
+              <Plus className="w-4 h-4" />
+              {tx("Ajouter un document", "Add a document")}
+            </Button>
+          </Card>
+        )
       ) : (
-        <div className="relative px-10 md:px-12">
-          <Carousel
-            opts={{ align: "start", loop: false }}
-            className="w-full"
-          >
-            <CarouselContent>
-              {data.documents.map((doc, idx) => {
-                const Icon = getDocumentIcon(doc.type);
-                return (
-                  <CarouselItem key={idx} className="md:basis-1/2 lg:basis-1/3">
-                    <Card className="h-full flex flex-col overflow-hidden border-0 shadow-md hover:shadow-lg transition-all">
-                      <div className="relative h-32 bg-gradient-to-br from-primary/20 to-accent/20 flex items-center justify-center p-4">
-                        <div className="absolute top-2 right-2">
-                          <Badge className={`bg-gradient-to-r ${doc.color} text-white border-0`}>
-                            {doc.badge}
-                          </Badge>
-                        </div>
-                        <Icon className="w-12 h-12 text-primary" />
+        <ul className="grid gap-3 sm:grid-cols-2">
+          {data.documents.map((doc, idx) => {
+            const Icon = getDocumentIcon(doc.type);
+            return (
+              <li key={idx}>
+                <Card className="h-full flex flex-col p-4 shadow-none">
+                  <div className="flex items-start gap-3">
+                    <span className="w-10 h-10 shrink-0 rounded-md bg-primary/10 flex items-center justify-center">
+                      <Icon className="w-5 h-5 text-primary" />
+                    </span>
+                    <div className="flex-1 min-w-0">
+                      <div className="flex items-start justify-between gap-2">
+                        <p className="font-sans font-semibold break-words">{doc.title}</p>
+                        <Badge variant="secondary" className="shrink-0 rounded-md font-normal">
+                          {doc.badge}
+                        </Badge>
                       </div>
-                      <div className="p-4 flex flex-col flex-1">
-                        <h3 className="font-bold text-lg mb-1">{doc.title}</h3>
-                        <p className="text-sm text-muted-foreground">{doc.type}</p>
-                        {doc.description && (
-                          <p className="text-sm mt-2 line-clamp-2">{doc.description}</p>
-                        )}
-                        <div className="flex items-center justify-between mt-4 pt-2 border-t border-border">
-                          <span className="text-xs text-muted-foreground">{doc.size}</span>
-                          <div className="flex gap-1">
-                            <Button variant="ghost" size="icon" onClick={() => handlePreview(doc)}>
-                              <Eye className="w-4 h-4" />
-                            </Button>
-                            <Button variant="ghost" size="icon" onClick={() => handleDownload(doc)}>
-                              <Download className="w-4 h-4" />
-                            </Button>
-                            <Button
-                              variant="ghost"
-                              size="icon"
-                              onClick={() => removeDocument(idx)}
-                              className="text-destructive hover:text-destructive"
-                            >
-                              <Trash2 className="w-4 h-4" />
-                            </Button>
-                          </div>
-                        </div>
-                      </div>
-                    </Card>
-                  </CarouselItem>
-                );
-              })}
-            </CarouselContent>
-            <CarouselPrevious className="-left-8" />
-            <CarouselNext className="-right-8" />
-          </Carousel>
-        </div>
+                      <p className="text-sm text-muted-foreground">{doc.type}</p>
+                      {doc.description && (
+                        <p className="text-sm mt-1 line-clamp-2">{doc.description}</p>
+                      )}
+                    </div>
+                  </div>
+                  <div className="flex items-center justify-between mt-3 pt-2 border-t">
+                    <span className="text-xs text-muted-foreground tabular-nums">{doc.size}</span>
+                    <div className="flex gap-1">
+                      <Button type="button" variant="ghost" size="icon" onClick={() => handlePreview(doc)} aria-label={tx(`Voir ${doc.title}`, `View ${doc.title}`)}>
+                        <Eye className="w-4 h-4" />
+                      </Button>
+                      <Button type="button" variant="ghost" size="icon" onClick={() => handleDownload(doc)} aria-label={tx(`Télécharger ${doc.title}`, `Download ${doc.title}`)}>
+                        <Download className="w-4 h-4" />
+                      </Button>
+                      <Button
+                        type="button"
+                        variant="ghost"
+                        size="icon"
+                        onClick={() => removeDocument(idx)}
+                        aria-label={tx(`Supprimer ${doc.title}`, `Delete ${doc.title}`)}
+                        className="text-muted-foreground hover:text-destructive"
+                      >
+                        <Trash2 className="w-4 h-4" />
+                      </Button>
+                    </div>
+                  </div>
+                </Card>
+              </li>
+            );
+          })}
+        </ul>
       )}
 
       {/* Bouton Ajouter si formulaire masqué */}
       {!showAddForm && canAdd && data.documents.length > 0 && (
-        <div className="flex justify-center mt-4">
-          <Button variant="outline" onClick={() => setShowAddForm(true)}>
-            <Plus className="w-4 h-4 mr-2" />
-            Ajouter un document
-          </Button>
-        </div>
+        <Button type="button" variant="outline" onClick={() => setShowAddForm(true)} className="gap-2 max-sm:h-11 max-sm:w-full">
+          <Plus className="w-4 h-4" />
+          {tx("Ajouter un document", "Add a document")}
+        </Button>
       )}
 
       {/* Formulaire d'ajout */}
       {showAddForm && (
-        <Card className="p-6 border-2 border-primary/20">
-          <div className="flex justify-between items-center mb-4">
-            <h3 className="text-lg font-semibold">Nouveau document</h3>
-            <Button variant="ghost" size="icon" onClick={() => setShowAddForm(false)}>
+        <Card className="p-4 sm:p-5 shadow-none">
+          <div className="flex justify-between items-center gap-3 mb-4">
+            <h4 className="font-sans font-semibold">{tx("Nouveau document", "New document")}</h4>
+            <Button type="button" variant="ghost" size="icon" onClick={() => setShowAddForm(false)} aria-label={tx("Fermer", "Close")}>
               <X className="w-4 h-4" />
             </Button>
           </div>
 
           <div className="space-y-4">
-            <div>
-              <Label>Titre *</Label>
+            <div className="space-y-2">
+              <Label htmlFor="doc_title" className="text-sm font-medium">{tx("Titre", "Title")} *</Label>
               <Input
+                id="doc_title"
                 placeholder="Curriculum Vitae"
                 value={newDoc.title}
                 onChange={(e) => setNewDoc({ ...newDoc, title: e.target.value })}
+                className="h-11 sm:h-10"
               />
             </div>
 
-            <div className="grid grid-cols-2 gap-4">
-              <div>
-                <Label>Type</Label>
+            <div className="grid gap-4 sm:grid-cols-2">
+              <div className="space-y-2">
+                <Label htmlFor="doc_type" className="text-sm font-medium">{tx("Type", "Type")}</Label>
                 <select
+                  id="doc_type"
                   value={newDoc.type}
                   onChange={(e) => setNewDoc({ ...newDoc, type: e.target.value })}
-                  className="w-full h-10 px-3 rounded-md border border-input bg-background"
+                  className={selectClass}
                 >
                   {documentTypes.map(t => (
                     <option key={t} value={t}>{t}</option>
                   ))}
                 </select>
               </div>
-              <div>
-                <Label>Badge</Label>
+              <div className="space-y-2">
+                <Label htmlFor="doc_badge" className="text-sm font-medium">{tx("Étiquette", "Label")}</Label>
                 <select
+                  id="doc_badge"
                   value={newDoc.badge}
                   onChange={(e) => setNewDoc({ ...newDoc, badge: e.target.value })}
-                  className="w-full h-10 px-3 rounded-md border border-input bg-background"
+                  className={selectClass}
                 >
                   {badgeOptions.map(b => (
                     <option key={b} value={b}>{b}</option>
@@ -373,38 +386,50 @@ const Step5AcademicVault = ({ data, onChange }: Step5AcademicVaultProps) => {
               </div>
             </div>
 
-            <div>
-              <Label>Description</Label>
+            <div className="space-y-2">
+              <Label htmlFor="doc_description" className="text-sm font-medium">{tx("Description", "Description")}</Label>
               <Textarea
-                placeholder="Description du document..."
+                id="doc_description"
+                placeholder={tx("Ex. : Licence en gestion, Université Omar Bongo, 2024", "E.g. Bachelor in management, Omar Bongo University, 2024")}
                 value={newDoc.description}
                 onChange={(e) => setNewDoc({ ...newDoc, description: e.target.value })}
                 rows={2}
               />
             </div>
 
-            <div>
-              <Label>Couleur</Label>
-              <div className="flex gap-2 mt-2">
-                {colorOptions.map(color => (
-                  <button
-                    key={color.value}
-                    type="button"
-                    className={`w-8 h-8 rounded-full ${color.preview} border-2 transition-all ${
-                      newDoc.color === color.value
-                        ? "border-foreground scale-110"
-                        : "border-transparent"
-                    }`}
-                    onClick={() => setNewDoc({ ...newDoc, color: color.value })}
-                    title={color.label}
-                  />
-                ))}
+            <div className="space-y-2">
+              <p className="text-sm font-medium" id="doc_color_label">{tx("Couleur sur le PorteCV", "Color on the PorteCV")}</p>
+              <div className="flex flex-wrap gap-1" role="group" aria-labelledby="doc_color_label">
+                {colorOptions.map(color => {
+                  const selected = newDoc.color === color.value;
+                  return (
+                    <button
+                      key={color.value}
+                      type="button"
+                      aria-pressed={selected}
+                      aria-label={color.label}
+                      title={color.label}
+                      className="w-11 h-11 rounded-md flex items-center justify-center focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                      onClick={() => setNewDoc({ ...newDoc, color: color.value })}
+                    >
+                      <span
+                        className={cn(
+                          "w-7 h-7 rounded-full flex items-center justify-center ring-offset-2 ring-offset-background",
+                          color.preview,
+                          selected ? "ring-2 ring-foreground" : "ring-1 ring-black/10"
+                        )}
+                      >
+                        {selected && <Check className="w-4 h-4 text-white" />}
+                      </span>
+                    </button>
+                  );
+                })}
               </div>
             </div>
 
-            <div>
-              <Label>Fichier *</Label>
-              <div className="border-2 border-dashed rounded-lg p-4 text-center mt-1">
+            <div className="space-y-2">
+              <p className="text-sm font-medium">{tx("Fichier", "File")} *</p>
+              <div className="border border-dashed rounded-lg p-4 text-center">
                 <input
                   ref={fileInputRef}
                   type="file"
@@ -416,14 +441,16 @@ const Step5AcademicVault = ({ data, onChange }: Step5AcademicVaultProps) => {
                   }}
                 />
                 {newDoc.file ? (
-                  <div className="flex items-center justify-between p-2 bg-muted/50 rounded">
-                    <div className="flex items-center gap-2">
+                  <div className="flex items-center justify-between gap-2 p-2 bg-muted/50 rounded-md">
+                    <div className="flex items-center gap-2 min-w-0">
                       {getFileIcon(newDoc.file.name)}
-                      <span className="text-sm truncate max-w-[150px]">{newDoc.file.name}</span>
+                      <span className="text-sm truncate">{newDoc.file.name}</span>
                     </div>
                     <Button
+                      type="button"
                       variant="ghost"
-                      size="sm"
+                      size="icon"
+                      aria-label={tx("Retirer le fichier", "Remove file")}
                       onClick={() => {
                         if (newDoc.fileUrl) URL.revokeObjectURL(newDoc.fileUrl);
                         setNewDoc({ ...newDoc, file: undefined, fileUrl: undefined, size: "" });
@@ -434,28 +461,29 @@ const Step5AcademicVault = ({ data, onChange }: Step5AcademicVaultProps) => {
                   </div>
                 ) : (
                   <Button
+                    type="button"
                     variant="outline"
                     onClick={triggerFileInput}
                     disabled={uploading}
-                    className="w-full"
+                    className="w-full gap-2 max-sm:h-11"
                   >
-                    <Upload className="w-4 h-4 mr-2" />
-                    Choisir un fichier
+                    <Upload className="w-4 h-4" />
+                    {tx("Choisir un fichier", "Choose a file")}
                   </Button>
                 )}
                 <p className="text-xs text-muted-foreground mt-2">
-                  PDF, DOC, Images, XLS • Max 10MB
+                  {tx("PDF, Word, Excel, PowerPoint ou image, 10 Mo maximum", "PDF, Word, Excel, PowerPoint or image, 10 MB max")}
                 </p>
               </div>
             </div>
 
-            <div className="flex justify-end gap-2 pt-4">
-              <Button variant="outline" onClick={() => setShowAddForm(false)}>
-                Annuler
+            <div className="flex flex-col-reverse sm:flex-row sm:justify-end gap-2 pt-2">
+              <Button type="button" variant="outline" onClick={() => setShowAddForm(false)} className="max-sm:h-11">
+                {tx("Annuler", "Cancel")}
               </Button>
-              <Button onClick={addDocument}>
-                <Plus className="w-4 h-4 mr-2" />
-                Ajouter
+              <Button type="button" onClick={addDocument} className="gap-2 max-sm:h-11">
+                <Plus className="w-4 h-4" />
+                {tx("Ajouter", "Add")}
               </Button>
             </div>
           </div>
@@ -467,7 +495,7 @@ const Step5AcademicVault = ({ data, onChange }: Step5AcademicVaultProps) => {
         <Dialog open={!!previewFile} onOpenChange={() => setPreviewFile(null)}>
           <DialogContent className="max-w-4xl">
             <DialogHeader>
-              <DialogTitle className="flex items-center gap-2">
+              <DialogTitle className="flex items-center gap-2 font-sans font-semibold">
                 {getFileIcon(previewFile.name)}
                 {previewFile.name}
               </DialogTitle>
@@ -479,12 +507,12 @@ const Step5AcademicVault = ({ data, onChange }: Step5AcademicVaultProps) => {
                 <img src={previewFile.url} alt={previewFile.name} className="max-w-full mx-auto" />
               ) : (
                 <div className="text-center py-12">
-                  <File className="w-16 h-16 mx-auto mb-4 text-muted-foreground" />
-                  <p className="mb-4">Ce type de fichier ne peut pas être prévisualisé</p>
+                  <File className="w-5 h-5 mx-auto mb-3 text-muted-foreground" />
+                  <p className="mb-4">{tx("Ce type de fichier ne peut pas être prévisualisé", "This file type can't be previewed")}</p>
                   <Button asChild>
-                    <a href={previewFile.url} download={previewFile.name}>
-                      <Download className="w-4 h-4 mr-2" />
-                      Télécharger
+                    <a href={previewFile.url} download={previewFile.name} className="gap-2">
+                      <Download className="w-4 h-4" />
+                      {tx("Télécharger", "Download")}
                     </a>
                   </Button>
                 </div>

@@ -1,6 +1,6 @@
 // src/pages/CVTheque.tsx
 import { useState, useRef, useCallback, useEffect } from "react";
-import { motion, AnimatePresence } from "framer-motion";
+import { motion, AnimatePresence, MotionConfig } from "framer-motion";
 import { Link, useNavigate } from "react-router-dom";
 import Header from "@/components/layout/Header";
 import { Flag } from "@/components/ui/flag";
@@ -14,8 +14,8 @@ import { useFavorites } from "@/hooks/useFavorites";
 import { useCart } from "@/hooks/useCart";
 import { useToast } from "@/hooks/use-toast";
 import { useCvAccess } from "@/hooks/useCvAccess";
+import { useTx } from "@/contexts/LanguageContext";
 import { Spoiler } from "@/components/ui/spoiler";
-import GlassIcon from "@/components/ui/GlassIcon";
 import {
   Search,
   Filter,
@@ -37,6 +37,7 @@ import {
   Eye,
   School,
   ShoppingCart,
+  Loader2,
 } from "lucide-react";
 import { demoProfiles, DemoProfile as OriginalDemoProfile } from "@/data/demoProfiles";
 
@@ -72,7 +73,7 @@ const ComparisonModal = ({
 }) => {
   const navigate = useNavigate();
   const { user } = useAuth();
-  const { toast } = useToast();
+  const tx = useTx();
 
   const { viewProfile: handleViewProfile } = useCvAccess();
 
@@ -82,7 +83,7 @@ const ComparisonModal = ({
     { label: "Niveau", icon: <BarChart3 className="w-4 h-4" />, get: (p: ExtendedDemoProfile) => p.level },
     { label: "Localisation", icon: <MapPin className="w-4 h-4" />, get: (p: ExtendedDemoProfile) => p.localisation },
     { label: "Disponibilité", icon: <Calendar className="w-4 h-4" />, get: (p: ExtendedDemoProfile) => p.disponibilite },
-    { label: "Certifié", icon: <CheckCircle2 className="w-4 h-4" />, get: (p: ExtendedDemoProfile) => (p.certifie ? "✅ Oui" : "❌ Non") },
+    { label: "Certifié", icon: <CheckCircle2 className="w-4 h-4" />, get: (p: ExtendedDemoProfile) => (p.certifie ? tx("Oui", "Yes") : tx("Non", "No")) },
     { label: "Langues", icon: <Globe className="w-4 h-4" />, get: (p: ExtendedDemoProfile) => p.languages.map((l) => `${l.name} (${l.level})`).join(", ") },
     { label: "Domaines", icon: <Briefcase className="w-4 h-4" />, get: (p: ExtendedDemoProfile) => p.domaines.join(", ") },
     { label: "Expériences", icon: <UserCheck className="w-4 h-4" />, get: (p: ExtendedDemoProfile) => `${p.experiences.length} expérience(s)` },
@@ -92,51 +93,46 @@ const ComparisonModal = ({
     <Dialog open={open} onOpenChange={onClose}>
       <DialogContent className="max-w-4xl max-h-[90vh] p-0 overflow-hidden">
         <DialogHeader className="p-6 pb-0">
-          <DialogTitle className="text-xl font-bold flex items-center gap-2">
-            <GlassIcon icon={<BarChart3 />} color="blue" size="sm" animate={false} />
-            Comparaison de profils
+          <DialogTitle className="text-lg font-semibold flex items-center gap-2">
+            <BarChart3 className="h-5 w-5 text-muted-foreground" />
+            {tx("Comparaison de profils", "Profile comparison")}
           </DialogTitle>
         </DialogHeader>
         <ScrollArea className="max-h-[75vh]">
           <div className="p-6 pt-4">
             <div className="grid gap-4" style={{ gridTemplateColumns: `180px repeat(${profiles.length}, 1fr)` }}>
               <div />
-              {profiles.map((p, i) => (
-                <motion.div key={p.id} initial={{ opacity: 0, y: -10 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: i * 0.1 }} className="text-center">
-                  <div className="w-16 h-16 mx-auto rounded-full overflow-hidden border-4 border-primary/20 shadow-lg mb-2">
+              {profiles.map((p) => (
+                <div key={p.id} className="text-center">
+                  <div className="w-16 h-16 mx-auto rounded-full overflow-hidden border border-border mb-2">
                     <img src={p.photo} alt={p.name} className="w-full h-full object-cover" />
                   </div>
-                  <p className="font-bold text-sm text-foreground">{p.name}</p>
+                  <p className="font-semibold text-sm text-foreground">{p.name}</p>
                   <p className="text-xs text-muted-foreground">{p.diplome}</p>
                   {p.certifie && (
-                    <Badge className="mt-1 bg-green-500/10 text-green-600 border-green-500/20 text-[10px]">
-                      <CheckCircle2 className="w-3 h-3 mr-1" /> Certifié
+                    <Badge variant="secondary" className="mt-1 text-[10px]">
+                      <CheckCircle2 className="w-3 h-3 mr-1" /> {tx("Certifié", "Certified")}
                     </Badge>
                   )}
-                </motion.div>
+                </div>
               ))}
             </div>
             <div className="mt-6 space-y-0">
               {criteriaRows.map((row, rowIdx) => {
                 const values = profiles.map((p) => row.get(p));
-                const bestIdx = row.label === "Score" && values.length > 0 ? values.indexOf(values.reduce((a, b) => (parseInt(a) > parseInt(b) ? a : b))) : -1;
                 return (
-                  <motion.div
+                  <div
                     key={row.label}
-                    initial={{ opacity: 0, x: -10 }}
-                    animate={{ opacity: 1, x: 0 }}
-                    transition={{ delay: 0.2 + rowIdx * 0.04 }}
                     className={`grid gap-4 py-3 px-3 rounded-lg ${rowIdx % 2 === 0 ? "bg-muted/30" : ""}`}
                     style={{ gridTemplateColumns: `180px repeat(${profiles.length}, 1fr)` }}
                   >
                     <div className="flex items-center gap-2 text-sm font-medium text-muted-foreground">{row.icon}{row.label}</div>
                     {values.map((val, colIdx) => (
-                      <div key={colIdx} className={`text-sm text-center ${bestIdx === colIdx ? "font-bold text-primary" : "text-foreground"}`}>
+                      <div key={colIdx} className="text-sm text-center text-foreground">
                         {val}
-                        {bestIdx === colIdx && <span className="ml-1 text-xs text-primary">⭐</span>}
                       </div>
                     ))}
-                  </motion.div>
+                  </div>
                 );
               })}
             </div>
@@ -159,6 +155,7 @@ const CVTheque = () => {
   const { user, primaryRole } = useAuth();
   const navigate = useNavigate();
   const { toast } = useToast();
+  const tx = useTx();
   const { isSaved, toggleSave, getFavoriteCount } = useFavorites();
   const { addToCart } = useCart();
 
@@ -351,6 +348,7 @@ const CVTheque = () => {
   }, []);
 
   return (
+    <MotionConfig reducedMotion="user">
     <div className="min-h-screen bg-background flex flex-col">
       <Header />
       <main className="flex-1">
@@ -385,11 +383,12 @@ const CVTheque = () => {
                 <input
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
-                  placeholder="Profil, école, talent..."
+                  placeholder={tx("Profil, école, talent…", "Profile, school, talent…")}
+                  aria-label={tx("Rechercher un profil", "Search profiles")}
                   className="w-full h-9 pl-9 pr-9 rounded-md border border-border bg-background text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-primary/30 focus:border-primary transition-all text-sm"
                 />
                 {searchQuery && (
-                  <button onClick={() => setSearchQuery("")} aria-label="Effacer la recherche" className="absolute right-3 top-1/2 -translate-y-1/2">
+                  <button onClick={() => setSearchQuery("")} aria-label={tx("Effacer la recherche", "Clear search")} className="absolute right-0 top-1/2 -translate-y-1/2 flex h-9 w-9 items-center justify-center rounded-md hover:bg-muted">
                     <X className="w-4 h-4 text-muted-foreground" />
                   </button>
                 )}
@@ -422,11 +421,12 @@ const CVTheque = () => {
                       { label: "Diplôme", value: selectedDiplome, setter: setSelectedDiplome, options: diplomeOptions },
                     ].map((f) => (
                       <div key={f.label}>
-                        <label className="text-xs font-semibold text-muted-foreground uppercase tracking-wider mb-1.5 block">{f.label}</label>
+                        <label htmlFor={`cvt-${f.label}`} className="text-sm font-medium text-foreground mb-1.5 block">{f.label}</label>
                         <select
+                          id={`cvt-${f.label}`}
                           value={f.value}
                           onChange={(e) => f.setter(e.target.value)}
-                          className="w-full h-10 px-3 rounded-xl border border-border bg-background text-foreground text-sm focus:outline-none focus:ring-2 focus:ring-primary/30 appearance-none cursor-pointer"
+                          className="w-full h-10 px-3 rounded-md border border-border bg-background text-foreground text-sm focus:outline-none focus:ring-2 focus:ring-primary/30 appearance-none cursor-pointer"
                         >
                           {f.options.map((o) => (
                             <option key={o} value={o}>
@@ -438,9 +438,9 @@ const CVTheque = () => {
                     ))}
                   </div>
                   <div className="flex justify-end gap-3 mt-4">
-                    <button onClick={resetFilters} className="text-sm text-muted-foreground hover:text-foreground flex items-center gap-1.5">
-                      <RotateCcw className="w-3.5 h-3.5" /> Réinitialiser
-                    </button>
+                    <Button variant="ghost" size="sm" onClick={resetFilters} className="text-muted-foreground">
+                      <RotateCcw className="mr-1.5 h-3.5 w-3.5" /> Réinitialiser
+                    </Button>
                     <Button size="sm" onClick={() => setShowFilters(false)}>
                       Appliquer
                     </Button>
@@ -454,27 +454,27 @@ const CVTheque = () => {
         {/* Favoris bar */}
         {isRecruiter && (
           <div className="container mx-auto px-4 mt-4">
-            <div className="flex items-center justify-between bg-card rounded-xl p-3 shadow-sm border border-border">
+            <div className="flex flex-wrap items-center justify-between gap-2 bg-card rounded-lg p-3 border border-border">
               <div className="flex items-center gap-2">
-                <Heart className={`w-4 h-4 ${favoriteCount > 0 ? "fill-accent text-accent" : "text-muted-foreground"}`} />
+                <Heart className={`w-4 h-4 ${favoriteCount > 0 ? "fill-current text-foreground" : "text-muted-foreground"}`} />
                 <span className="text-sm font-medium">Mes favoris</span>
                 {cvCreditsLeft !== null && (
-                  <Link to="/tarifs?pour=recruteurs" className="ml-3 text-xs text-muted-foreground hover:text-accent">
+                  <Link to="/tarifs?pour=recruteurs" className="ml-1 text-xs text-muted-foreground hover:text-foreground tabular-nums">
                     · <strong className={cvCreditsLeft === 0 ? "text-destructive" : "text-foreground"}>{cvCreditsLeft}</strong> profil{cvCreditsLeft > 1 ? "s" : ""} consultable{cvCreditsLeft > 1 ? "s" : ""}
                     {cvCreditsLeft === 0 && " — acheter un pack"}
                   </Link>
                 )}
               </div>
-              <Link to="/recruiter/favoris">
-                <Button variant="outline" size="sm" className="gap-2 text-xs">
-                  Voir mes favoris
+              <Button asChild variant="outline" size="sm" className="gap-2">
+                <Link to="/recruiter/favoris">
+                  {tx("Voir mes favoris", "See saved")}
                   {favoriteCount > 0 && (
-                    <Badge variant="secondary" className="ml-1 bg-accent text-white text-xs">
+                    <Badge variant="secondary" className="ml-1 text-xs tabular-nums">
                       {favoriteCount}
                     </Badge>
                   )}
-                </Button>
-              </Link>
+                </Link>
+              </Button>
             </div>
           </div>
         )}
@@ -483,8 +483,8 @@ const CVTheque = () => {
         <div className="container mx-auto px-4 mt-4 mb-2">
           <div className="flex items-center justify-between">
             <p className="text-sm text-muted-foreground">
-              <span className="font-semibold text-foreground">{filtered.length}</span> profils disponibles
-              {selectedIds.size > 0 && <span className="ml-2 text-primary font-medium">· {selectedIds.size} sélectionné(s)</span>}
+              <span className="font-semibold text-foreground tabular-nums">{filtered.length}</span> profils disponibles
+              {selectedIds.size > 0 && <span className="ml-2 text-foreground font-medium tabular-nums">· {selectedIds.size} sélectionné(s)</span>}
             </p>
             <Badge variant="secondary" className="text-xs gap-1">
               <CheckCircle2 className="w-3 h-3" /> Talents vérifiés
@@ -495,56 +495,51 @@ const CVTheque = () => {
         {/* Grid des profils */}
         <div className="container mx-auto px-4 py-4">
           {displayedProfiles.length === 0 ? (
-            <div className="text-center py-12 bg-card rounded-2xl border border-border">
-              <Library className="w-16 h-16 mx-auto mb-4 text-muted-foreground/50" />
-              <h3 className="text-xl font-semibold mb-2">Aucun profil trouvé</h3>
-              <p className="text-muted-foreground mb-4">Aucun profil ne correspond à vos critères.</p>
-              <Button onClick={resetFilters} variant="outline">
+            <div className="text-center py-12 bg-card rounded-lg border border-border">
+              <Library className="w-5 h-5 mx-auto mb-3 text-muted-foreground" />
+              <h3 className="text-base font-semibold mb-1">Aucun profil trouvé</h3>
+              <p className="text-sm text-muted-foreground mb-4">Aucun profil ne correspond à vos critères.</p>
+              <Button onClick={resetFilters} variant="outline" size="sm">
                 Réinitialiser les filtres
               </Button>
             </div>
           ) : (
             <>
               <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                {displayedProfiles.map((p, i) => {
+                {displayedProfiles.map((p) => {
                   const isSelected = selectedIds.has(p.id);
                   const isSelectedForCart = selectedCvIds.has(p.id);
                   const profileType = p.portecvType;
                   return (
-                    <motion.div
-                      key={p.id}
-                      initial={{ opacity: 0, y: 30 }}
-                      whileInView={{ opacity: 1, y: 0 }}
-                      viewport={{ once: true, margin: "-40px" }}
-                      transition={{ duration: 0.4, delay: i * 0.08 }}
-                      className="relative group"
-                    >
+                    <div key={p.id} className="relative group">
                       {/* Checkbox de sélection pour la comparaison */}
                       <button
                         onClick={() => toggleSelect(p.id)}
                         aria-pressed={isSelected}
-                        aria-label={isSelected ? "Retirer de la comparaison" : "Ajouter à la comparaison"}
-                        className={`absolute top-3 left-3 z-20 w-7 h-7 rounded-md flex items-center justify-center transition-colors border ${
+                        aria-label={isSelected ? tx("Retirer de la comparaison", "Remove from comparison") : tx("Ajouter à la comparaison", "Add to comparison")}
+                        className={`absolute top-2 left-2 z-20 w-9 h-9 rounded-md flex items-center justify-center transition-colors border ${
                           isSelected
                             ? "bg-primary border-primary text-primary-foreground"
-                            : "bg-white/90 backdrop-blur-sm border-border hover:border-accent/50 text-transparent hover:text-accent/50"
+                            : "bg-card border-border text-muted-foreground/40 hover:text-foreground"
                         }`}
-                        title="Sélectionner pour comparer"
+                        title={tx("Sélectionner pour comparer", "Select to compare")}
                       >
                         <CheckCircle2 className="w-4 h-4" />
                       </button>
 
                       {/* Case à cocher pour l'achat individuel (visible uniquement pour les recruteurs) */}
                       {isRecruiter && (
-                        <div className="absolute top-3 right-12 z-20">
+                        <div className="absolute top-2 right-12 z-20">
                           <button
                             onClick={() => toggleSelectForCart(p.id, profileType)}
-                            className={`w-7 h-7 rounded-lg flex items-center justify-center transition-all border-2 ${
+                            aria-pressed={isSelectedForCart}
+                            aria-label={isSelectedForCart ? tx("Retirer de la sélection panier", "Remove from cart selection") : tx("Sélectionner pour le panier", "Select for cart")}
+                            className={`w-9 h-9 rounded-md flex items-center justify-center transition-colors border ${
                               isSelectedForCart
-                                ? "bg-accent border-accent text-accent-foreground shadow-md"
-                                : "bg-white/90 backdrop-blur-sm border-border hover:border-accent/50"
+                                ? "bg-primary border-primary text-primary-foreground"
+                                : "bg-card border-border text-muted-foreground hover:text-foreground"
                             }`}
-                            title="Ajouter au panier"
+                            title={tx("Ajouter au panier", "Add to cart")}
                           >
                             <ShoppingCart className="w-4 h-4" />
                           </button>
@@ -555,16 +550,17 @@ const CVTheque = () => {
                       {isRecruiter && (
                         <button
                           onClick={(e) => handleToggleFavorite(p, e)}
-                          className="absolute top-3 right-3 z-20 p-2 rounded-full bg-white/90 backdrop-blur-sm shadow-md hover:bg-white transition-all border border-border"
-                          title={isSaved(p.id) ? "Retirer des favoris" : "Ajouter aux favoris"}
+                          aria-pressed={isSaved(p.id)}
+                          aria-label={isSaved(p.id) ? tx("Retirer des favoris", "Remove from saved") : tx("Ajouter aux favoris", "Save profile")}
+                          className="absolute top-2 right-2 z-20 w-9 h-9 flex items-center justify-center rounded-md bg-card border border-border hover:bg-muted transition-colors"
                         >
-                          <Heart className={`w-4 h-4 transition-colors ${isSaved(p.id) ? "fill-accent text-accent" : "text-muted-foreground hover:text-accent"}`} />
+                          <Heart className={`w-4 h-4 transition-colors ${isSaved(p.id) ? "fill-current text-foreground" : "text-muted-foreground"}`} />
                         </button>
                       )}
 
                       <div
-                        className={`bg-card rounded-2xl shadow-md hover:shadow-xl transition-all border-2 overflow-hidden ${
-                          isSelected ? "border-accent ring-2 ring-accent/20" : "border-border"
+                        className={`bg-card rounded-lg transition-colors border overflow-hidden ${
+                          isSelected ? "border-primary ring-1 ring-primary" : "border-border hover:border-foreground/20"
                         }`}
                       >
                         {/* Section Vidéo */}
@@ -574,7 +570,7 @@ const CVTheque = () => {
                             alt=""
                             className="w-full h-full object-cover object-[50%_35%]" loading="lazy"
                           />
-                          <div className="absolute inset-0 bg-gradient-to-t from-black/40 to-transparent" />
+                          <div className="absolute inset-0 bg-black/20" />
                           <div className="absolute inset-0 flex items-center justify-center">
                             <div className="w-10 h-10 bg-white/90 rounded-full flex items-center justify-center">
                               <Play className="h-4 w-4 text-foreground ml-0.5" />
@@ -592,16 +588,16 @@ const CVTheque = () => {
                         <div className="p-4">
                           {/* En-tête avec photo, nom, filière, école */}
                           <div className="flex items-start gap-3 mb-3">
-                            <div className="w-12 h-12 rounded-full overflow-hidden border-2 border-accent/30 flex-shrink-0">
+                            <div className="w-12 h-12 rounded-full overflow-hidden border border-border flex-shrink-0">
                               <img src={p.photo} alt={p.name} className="w-full h-full object-cover" />
                             </div>
                             <div className="flex-1 min-w-0">
-                              <h3 className="font-bold text-base text-foreground truncate">
+                              <h3 className="font-semibold text-base text-foreground truncate">
                                 {locked ? (
                                   <>{p.name.split(" ")[0]}{" "}<Spoiler locked onLockedClick={onLockedClick} label={lockedLabel} placeholder="Xxxxxxxx" /></>
                                 ) : p.name}
                               </h3>
-                              <p className="text-sm text-primary truncate">{p.filiere}</p>
+                              <p className="text-sm text-muted-foreground truncate">{p.filiere}</p>
                               {p.ecole && (
                                 <div className="flex items-center gap-1 mt-0.5">
                                   <School className="w-3 h-3 text-muted-foreground" />
@@ -611,16 +607,13 @@ const CVTheque = () => {
                             </div>
                             <div className="flex flex-col items-end gap-1">
                               {p.certifie && (
-                                <Badge className="bg-accent text-accent-foreground border-0 text-[10px] px-2 py-0.5 rounded-full shadow-sm">
-                                  <CheckCircle2 className="w-3 h-3 mr-1" /> Certifié
+                                <Badge variant="secondary" className="text-[10px] px-2 py-0.5 font-medium">
+                                  <CheckCircle2 className="w-3 h-3 mr-1" /> {tx("Certifié", "Certified")}
                                 </Badge>
                               )}
                               <Badge
-                                className={`text-[10px] px-2 py-0.5 rounded-full ${
-                                  profileType === "premium"
-                                    ? "bg-amber-500/20 text-amber-700"
-                                    : "bg-blue-500/20 text-blue-700"
-                                }`}
+                                variant="outline"
+                                className="text-[10px] px-2 py-0.5 font-medium"
                               >
                                 {profileType === "premium" ? "Premium" : "Medium"}
                               </Badge>
@@ -637,15 +630,17 @@ const CVTheque = () => {
                                 {p.languages.map((lang) => {
                                   const isPlaying = playingLanguage?.profileId === p.id && playingLanguage?.langCode === lang.code;
                                   return (
-                                    <div key={lang.code} className="flex items-center gap-1 text-xs bg-card px-2 py-1 rounded-full border border-border">
+                                    <div key={lang.code} className="flex items-center gap-1 text-xs bg-card pl-2 rounded-md border border-border">
                                       <Flag code={lang.code} />
                                       <span className="text-foreground">{lang.code}</span>
                                       <span className="text-muted-foreground text-[10px]">{lang.level}</span>
                                       <button
                                         onClick={() => playLanguage(p, lang)}
-                                        className="ml-1 p-0.5 rounded-full hover:bg-accent/10 transition-colors"
+                                        aria-pressed={isPlaying}
+                                        aria-label={isPlaying ? tx(`Arrêter l'écoute (${lang.name})`, `Stop audio (${lang.name})`) : tx(`Écouter (${lang.name})`, `Listen (${lang.name})`)}
+                                        className="flex h-7 w-7 items-center justify-center rounded-md hover:bg-muted transition-colors"
                                       >
-                                        {isPlaying ? <Pause className="w-3 h-3 text-accent" /> : <Play className="w-3 h-3 text-accent" />}
+                                        {isPlaying ? <Pause className="w-3 h-3 text-foreground" /> : <Play className="w-3 h-3 text-foreground" />}
                                       </button>
                                     </div>
                                   );
@@ -684,16 +679,13 @@ const CVTheque = () => {
                           {/* Score et bouton Voir */}
                           <div className="flex items-center justify-between mt-3 pt-3 border-t border-border">
                             <span className="text-xs text-muted-foreground">{p.disponibilite ? `Disponible : ${p.disponibilite}` : p.niveau}</span>
-                            <button
-                              onClick={() => handleViewProfile(p.id)}
-                              className="h-8 px-3 rounded-md bg-primary text-primary-foreground text-xs font-medium hover:bg-primary/90 transition-colors flex items-center gap-1.5"
-                            >
-                              <Eye className="w-3.5 h-3.5" /> Voir le profil
-                            </button>
+                            <Button size="sm" className="min-h-11 sm:min-h-0" onClick={() => handleViewProfile(p.id)}>
+                              <Eye className="mr-1.5 h-4 w-4" /> {tx("Voir le profil", "View profile")}
+                            </Button>
                           </div>
                         </div>
                       </div>
-                    </motion.div>
+                    </div>
                   );
                 })}
               </div>
@@ -730,7 +722,7 @@ const CVTheque = () => {
                     <Button
                       onClick={handleAddSelectedToCart}
                       size="sm"
-                      className="bg-accent hover:bg-accent/90 text-accent-foreground shadow-md gap-1.5"
+                      className="shadow-sm gap-1.5"
                     >
                       <ShoppingCart className="w-4 h-4" />
                       Ajouter {selectedCvIds.size} CV au panier
@@ -745,7 +737,7 @@ const CVTheque = () => {
                   <Button onClick={handleLoadMore} disabled={isLoading} variant="outline">
                     {isLoading ? (
                       <>
-                        <span className="animate-spin mr-2">⏳</span>Chargement...
+                        <Loader2 className="mr-2 h-4 w-4 animate-spin" />{tx("Chargement…", "Loading…")}
                       </>
                     ) : (
                       <>Charger plus de profils ({filtered.length - displayedProfiles.length} restants)</>
@@ -760,6 +752,7 @@ const CVTheque = () => {
       <Footer />
       <ComparisonModal open={showComparison} onClose={() => setShowComparison(false)} profiles={selectedProfiles} />
     </div>
+    </MotionConfig>
   );
 };
 

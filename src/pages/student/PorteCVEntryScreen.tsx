@@ -2,7 +2,8 @@ import { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import { useAuth } from "@/contexts/AuthContext";
 import { supabase } from "@/integrations/supabase/client";
-import { Briefcase } from "lucide-react";
+import { Briefcase, Loader2 } from "lucide-react";
+import { useTx } from "@/contexts/LanguageContext";
 
 export default function PorteCVEntryScreen() {
   const [progress, setProgress] = useState(0);
@@ -10,6 +11,7 @@ export default function PorteCVEntryScreen() {
   const [studentId, setStudentId] = useState<string | null>(null);
   const { user } = useAuth();
   const navigate = useNavigate();
+  const tx = useTx();
 
   // Vérifier si l'utilisateur a un PorteCV et récupérer l'ID de l'étudiant
   useEffect(() => {
@@ -59,49 +61,24 @@ export default function PorteCVEntryScreen() {
   }, [checking, studentId, navigate]);
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center overflow-hidden">
-      {/* Fond avec dégradé bleu de la plateforme */}
-      <div className="absolute inset-0 bg-gradient-to-br from-[#136AD5] to-[#0E4FA0]"></div>
-      
-      {/* Éléments décoratifs */}
-      <div className="absolute inset-0 bg-grid-pattern opacity-10"></div>
-      <div className="absolute top-1/4 left-1/4 w-96 h-96 bg-white/10 rounded-full blur-3xl animate-pulse"></div>
-      <div className="absolute bottom-1/4 right-1/4 w-96 h-96 bg-white/5 rounded-full blur-3xl animate-pulse" style={{ animationDelay: "1s" }}></div>
-
-      <div className="relative z-10 text-center space-y-8">
-        {/* Logo statique */}
-        <div className="relative">
-          <div className="absolute inset-0 bg-white/20 rounded-full blur-2xl"></div>
-          <div className="relative bg-white rounded-3xl p-8 shadow-2xl">
-            <Briefcase className="w-20 h-20 text-[#136AD5] mx-auto mb-4" />
-            <h1 className="text-4xl font-bold text-gray-900">
-              PorteCV<span className="text-[#F5B01B]">+</span>
-            </h1>
-            <p className="text-sm text-gray-500 mt-2">Premium Edition</p>
-          </div>
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-background px-4">
+      <div className="w-full max-w-xs space-y-4 text-center" role="status" aria-live="polite">
+        <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-md border bg-card">
+          <Briefcase className="h-5 w-5 text-primary" aria-hidden="true" />
         </div>
-
-        {/* Barre de progression animée */}
-        <div className="w-80 mx-auto space-y-3">
-          <div className="h-2 bg-white/20 rounded-full overflow-hidden backdrop-blur-sm">
-            <div
-              className="h-full bg-gradient-to-r from-[#F5B01B] to-[#D48D0C] rounded-full transition-all duration-300 ease-out relative"
-              style={{ width: `${progress}%` }}
-            >
-              <div className="absolute inset-0 bg-white/30 animate-pulse"></div>
-            </div>
-          </div>
-          <p className="text-white text-sm font-medium">
-            Chargement... {progress}%
-          </p>
+        <p className="font-sans text-lg font-semibold">PorteCV</p>
+        <div className="h-1.5 overflow-hidden rounded-full bg-muted">
+          <div
+            className="h-full bg-primary transition-[width] duration-300 ease-out motion-reduce:transition-none"
+            style={{ width: `${progress}%` }}
+          />
         </div>
-
-        {/* Points de chargement animés */}
-        <div className="flex items-center justify-center gap-2">
-          <div className="w-3 h-3 bg-white rounded-full animate-bounce"></div>
-          <div className="w-3 h-3 bg-white rounded-full animate-bounce" style={{ animationDelay: "0.2s" }}></div>
-          <div className="w-3 h-3 bg-white rounded-full animate-bounce" style={{ animationDelay: "0.4s" }}></div>
-        </div>
+        <p className="flex items-center justify-center gap-2 text-sm text-muted-foreground">
+          <Loader2 className="h-4 w-4 animate-spin motion-reduce:animate-none" aria-hidden="true" />
+          {studentId || checking
+            ? tx("Ouverture de votre PorteCV…", "Opening your PorteCV…")
+            : tx("Préparation de l'assistant…", "Preparing the wizard…")}
+        </p>
       </div>
     </div>
   );

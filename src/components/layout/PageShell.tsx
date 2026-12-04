@@ -19,6 +19,7 @@ const PageShell = ({
   description,
   noindex,
   jsonLd,
+  app = false,
 }: {
   eyebrow?: ReactNode;
   title: ReactNode;
@@ -32,6 +33,8 @@ const PageShell = ({
   description?: string;
   noindex?: boolean;
   jsonLd?: object | object[];
+  /** Écran d'un espace connecté : titre en font-sans (Playfair réservé aux pages publiques) */
+  app?: boolean;
 }) => {
   useSeo({ title: docTitle ?? textOf(title), description: description ?? textOf(subtitle), noindex, jsonLd });
 
@@ -39,11 +42,11 @@ const PageShell = ({
     <div className="flex min-h-screen flex-col bg-background">
       <Header />
       <main className="flex-1">
-        <section className={cn("border-b pb-10 pt-12 lg:pb-14 lg:pt-16", heroClassName)}>
+        <section className={cn("border-b", app ? "pb-6 pt-8 lg:pb-8 lg:pt-10" : "pb-10 pt-12 lg:pb-14 lg:pt-16", heroClassName)}>
           <div className={cn("container mx-auto px-4", narrow && "max-w-4xl")}>
             {eyebrow && <p className="mb-3 text-sm font-medium text-primary">{eyebrow}</p>}
-            <h1 className="font-display text-3xl font-bold leading-tight sm:text-4xl lg:text-5xl">{title}</h1>
-            {subtitle && <p className="mt-4 max-w-2xl text-lg text-muted-foreground">{subtitle}</p>}
+            <h1 className={app ? "text-2xl font-semibold leading-tight sm:text-3xl" : "font-display text-3xl font-bold leading-tight sm:text-4xl lg:text-5xl"}>{title}</h1>
+            {subtitle && <p className={cn("max-w-2xl text-muted-foreground", app ? "mt-2 text-base" : "mt-4 text-lg")}>{subtitle}</p>}
             {actions && <div className="mt-6 flex flex-wrap gap-3">{actions}</div>}
           </div>
         </section>

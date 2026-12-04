@@ -56,21 +56,21 @@ const StudentPorteCVView = ({ student, onClose, onCertify }: StudentPorteCVViewP
       initial={{ opacity: 0 }}
       animate={{ opacity: 1 }}
       exit={{ opacity: 0 }}
-      className="fixed inset-0 z-50 bg-background/80 backdrop-blur-sm flex items-center justify-center p-4"
+      className="fixed inset-0 z-50 bg-background/80 flex items-center justify-center p-4"
       onClick={onClose}
     >
       <motion.div
         initial={{ scale: 0.95, opacity: 0 }}
         animate={{ scale: 1, opacity: 1 }}
         exit={{ scale: 0.95, opacity: 0 }}
-        className="bg-card rounded-xl shadow-lg max-w-3xl w-full max-h-[90vh] overflow-y-auto"
+        className="bg-card rounded-xl border shadow-sm max-w-3xl w-full max-h-[90vh] overflow-y-auto"
         onClick={(e) => e.stopPropagation()}
       >
         {/* Header */}
         <div className="sticky top-0 bg-primary text-primary-foreground p-6 rounded-t-xl">
           <div className="flex items-center justify-between">
             <div>
-              <h2 className="text-2xl font-bold font-display">
+              <h2 className="text-2xl font-sans font-semibold">
                 {student.nom} {student.prenom}
               </h2>
               <p className="text-primary-foreground/80 mt-1">
@@ -129,7 +129,7 @@ const StudentPorteCVView = ({ student, onClose, onCertify }: StudentPorteCVViewP
               <div>
                 <p className="text-sm text-muted-foreground">Statut</p>
                 <Badge variant={student.status === "certifie" ? "default" : "outline"}>
-                  {student.status === "certifie" ? "Certifié ✓" : student.status === "complet" ? "Complet" : "Incomplet"}
+                  {student.status === "certifie" ? "Certifié" : student.status === "complet" ? "Complet" : "Incomplet"}
                 </Badge>
               </div>
             </CardContent>

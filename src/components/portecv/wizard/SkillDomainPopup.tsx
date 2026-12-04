@@ -7,14 +7,21 @@ import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Card } from "@/components/ui/card";
 import { Slider } from "@/components/ui/slider";
-import { 
-  X, Plus, CheckCircle2, Award, MessageSquare, FileText, 
-  Building2, TrendingUp, Upload, Download, Eye, Send, Mail,
-  Briefcase, File, Image, Sheet
+import {
+  X, Plus, CheckCircle2, Award, MessageSquare, FileText,
+  Building2, Upload, Download, Eye, Send, Mail,
+  Briefcase, File, Image, Sheet, Loader2
 } from "lucide-react";
 import { useRef, useState } from "react";
 import { useToast } from "@/hooks/use-toast";
 import { supabase } from "@/integrations/supabase/client";
+import { useTx } from "@/contexts/LanguageContext";
+
+const suggestionChip =
+  "inline-flex h-8 items-center gap-1 rounded-md border border-input bg-background px-2.5 text-xs transition-colors hover:border-primary hover:bg-primary/5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring";
+
+/** Les preuves fichier sont stockées avec le préfixe « 📄 » : on l'enlève à l'affichage */
+const evidenceLabel = (ev: string) => ev.replace(/^📄\s/, "");
 
 interface Skill {
   name: string;
@@ -47,6 +54,7 @@ interface SkillDomainPopupProps {
 
 const SkillDomainPopup = ({ isOpen, onClose, domain, onUpdate }: SkillDomainPopupProps) => {
   const { toast } = useToast();
+  const tx = useTx();
   const [newSkillName, setNewSkillName] = useState("");
   const [newEvidence, setNewEvidence] = useState<{ [key: number]: string }>({});
   const [newTestimony, setNewTestimony] = useState<Testimony>({
@@ -262,20 +270,13 @@ const SkillDomainPopup = ({ isOpen, onClose, domain, onUpdate }: SkillDomainPopu
     });
   };
 
-  const getScoreColor = (percentage: number) => {
-    if (percentage >= 80) return "text-green-600";
-    if (percentage >= 60) return "text-blue-600";
-    if (percentage >= 40) return "text-yellow-600";
-    return "text-gray-500";
-  };
-
   const getFileIcon = (fileName: string) => {
     const ext = fileName.split('.').pop()?.toLowerCase();
-    if (ext === 'pdf') return <FileText className="w-4 h-4 text-red-500" />;
-    if (['jpg', 'jpeg', 'png', 'gif'].includes(ext || '')) return <Image className="w-4 h-4 text-blue-500" />;
-    if (['xls', 'xlsx'].includes(ext || '')) return <Sheet className="w-4 h-4 text-green-500" />;
-    if (['doc', 'docx'].includes(ext || '')) return <FileText className="w-4 h-4 text-blue-600" />;
-    return <File className="w-4 h-4 text-gray-500" />;
+    if (ext === 'pdf') return <FileText className="w-4 h-4 shrink-0 text-muted-foreground" />;
+    if (['jpg', 'jpeg', 'png', 'gif'].includes(ext || '')) return <Image className="w-4 h-4 shrink-0 text-muted-foreground" />;
+    if (['xls', 'xlsx'].includes(ext || '')) return <Sheet className="w-4 h-4 shrink-0 text-muted-foreground" />;
+    if (['doc', 'docx'].includes(ext || '')) return <FileText className="w-4 h-4 shrink-0 text-muted-foreground" />;
+    return <File className="w-4 h-4 shrink-0 text-muted-foreground" />;
   };
 
   const averageScore = domain.skills.length > 0
@@ -286,98 +287,107 @@ const SkillDomainPopup = ({ isOpen, onClose, domain, onUpdate }: SkillDomainPopu
 
   return (
     <Dialog open={isOpen} onOpenChange={onClose}>
-      <DialogContent className="max-w-4xl max-h-[90vh] overflow-y-auto">
-        <DialogHeader>
-          <div className="flex items-center justify-between">
-            <div className="flex items-center gap-3">
-              <div className="w-12 h-12 rounded-xl bg-gradient-to-br from-primary to-accent flex items-center justify-center text-white">
-                {domain.icon}
+      <DialogContent className="max-w-4xl max-h-[90vh] overflow-y-auto p-4 sm:p-6">
+        <DialogHeader className="text-left">
+          <div className="flex flex-wrap items-center justify-between gap-3 pr-8">
+            <div className="flex items-center gap-3 min-w-0">
+              <div className="w-10 h-10 shrink-0 rounded-md bg-primary/10 text-primary flex items-center justify-center [&_svg]:w-5 [&_svg]:h-5">
+                {domain.icon ?? <Briefcase />}
               </div>
-              <div>
-                <DialogTitle className="text-xl font-bold">{domain.name}</DialogTitle>
-                <p className="text-sm text-muted-foreground">
-                  {domain.skills.length} compétences • Score moyen: {averageScore}%
+              <div className="min-w-0">
+                <DialogTitle className="font-sans text-lg font-semibold">{domain.name}</DialogTitle>
+                <p className="text-sm text-muted-foreground tabular-nums">
+                  {domain.skills.length} {tx("compétences", "skills")} · {tx("moyenne", "average")} {averageScore} %
                 </p>
               </div>
             </div>
             {certifiedCount > 0 && (
-              <Badge className="bg-green-100 text-green-700 border-green-300">
-                <Award className="w-3 h-3 mr-1" />
-                {certifiedCount} certifiée{certifiedCount > 1 ? "s" : ""}
+              <Badge variant="secondary" className="rounded-md gap-1 font-normal tabular-nums">
+                <Award className="w-3.5 h-3.5" />
+                {certifiedCount} {tx(certifiedCount > 1 ? "certifiées" : "certifiée", "certified")}
               </Badge>
             )}
           </div>
         </DialogHeader>
 
         <Tabs defaultValue="competences" className="mt-4">
-          <TabsList className="grid w-full grid-cols-3">
-            <TabsTrigger value="competences" className="gap-2">
-              <CheckCircle2 className="w-4 h-4" />
-              Compétences
+          <TabsList className="grid w-full grid-cols-3 h-11">
+            <TabsTrigger value="competences" className="gap-2 h-9">
+              <CheckCircle2 className="w-4 h-4 hidden sm:block" />
+              {tx("Compétences", "Skills")}
             </TabsTrigger>
-            <TabsTrigger value="preuves" className="gap-2">
-              <FileText className="w-4 h-4" />
-              Preuves
+            <TabsTrigger value="preuves" className="gap-2 h-9">
+              <FileText className="w-4 h-4 hidden sm:block" />
+              {tx("Preuves", "Evidence")}
             </TabsTrigger>
-            <TabsTrigger value="temoignages" className="gap-2">
-              <MessageSquare className="w-4 h-4" />
-              Témoignages
+            <TabsTrigger value="temoignages" className="gap-2 h-9">
+              <MessageSquare className="w-4 h-4 hidden sm:block" />
+              {tx("Témoignages", "Testimonials")}
             </TabsTrigger>
           </TabsList>
 
           {/* Compétences Tab */}
-          <TabsContent value="competences" className="space-y-4 mt-4">
+          <TabsContent value="competences" className="space-y-3 mt-4">
+            {domain.skills.length === 0 && (
+              <p className="text-sm text-muted-foreground">
+                {tx("Aucune compétence dans ce domaine. Ajoutez-en une ci-dessous.", "No skills in this field yet. Add one below.")}
+              </p>
+            )}
             {domain.skills.map((skill, index) => (
-              <Card key={index} className="p-4">
-                <div className="flex items-start justify-between gap-4">
-                  <div className="flex-1">
-                    <div className="flex items-center gap-2 mb-2">
-                      <h4 className="font-semibold">{skill.name}</h4>
+              <Card key={index} className="p-4 shadow-none">
+                <div className="flex items-start justify-between gap-3">
+                  <div className="flex-1 min-w-0 space-y-3">
+                    <div className="flex flex-wrap items-center gap-2">
+                      <h4 className="font-sans font-semibold">{skill.name}</h4>
                       {skill.certification && (
-                        <Badge className="bg-green-100 text-green-700 text-xs">
-                          <Award className="w-3 h-3 mr-1" />
-                          Certifié
+                        <Badge variant="secondary" className="rounded-md gap-1 text-xs font-normal">
+                          <Award className="w-3.5 h-3.5" />
+                          {tx("Certifiée", "Certified")}
                         </Badge>
                       )}
                     </div>
                     <Input
-                      placeholder="Description de la compétence..."
+                      placeholder={tx("Description de la compétence", "Skill description")}
+                      aria-label={tx(`Description de ${skill.name}`, `${skill.name} description`)}
                       value={skill.description}
                       onChange={(e) => updateSkill(index, "description", e.target.value)}
-                      className="mb-3 text-sm"
+                      className="h-11 sm:h-10"
                     />
                     <div className="flex items-center gap-3">
-                      <Label className="text-xs text-muted-foreground min-w-[100px]">
-                        Score calculé
-                      </Label>
+                      <span className="text-xs text-muted-foreground shrink-0">
+                        {tx("Niveau", "Level")}
+                      </span>
                       <Slider
                         value={[skill.percentage]}
                         onValueChange={([value]) => updateSkill(index, "percentage", value)}
                         max={100}
                         step={5}
-                        className="flex-1"
+                        aria-label={tx(`Niveau de ${skill.name}`, `${skill.name} level`)}
+                        className="flex-1 py-2"
                       />
-                      <span className={`font-bold text-sm ${getScoreColor(skill.percentage)}`}>
+                      <span className="w-10 text-right font-medium text-sm tabular-nums">
                         {skill.percentage}%
                       </span>
                     </div>
-                    <div className="flex items-center gap-3 mt-3">
+                    <label className="flex items-center gap-3 min-h-11 sm:min-h-0 cursor-pointer">
                       <input
                         type="checkbox"
                         checked={skill.certification}
                         onChange={(e) => updateSkill(index, "certification", e.target.checked)}
-                        className="rounded"
+                        className="h-4 w-4 rounded border-input accent-primary"
                       />
-                      <Label className="text-sm cursor-pointer">
-                        Compétence certifiée
-                      </Label>
-                    </div>
+                      <span className="text-sm font-medium">
+                        {tx("Compétence certifiée", "Certified skill")}
+                      </span>
+                    </label>
                   </div>
                   <Button
+                    type="button"
                     variant="ghost"
                     size="icon"
                     onClick={() => removeSkill(index)}
-                    className="text-muted-foreground hover:text-destructive"
+                    aria-label={tx(`Retirer ${skill.name}`, `Remove ${skill.name}`)}
+                    className="shrink-0 text-muted-foreground hover:text-destructive"
                   >
                     <X className="w-4 h-4" />
                   </Button>
@@ -387,70 +397,80 @@ const SkillDomainPopup = ({ isOpen, onClose, domain, onUpdate }: SkillDomainPopu
 
             <div className="flex gap-2">
               <Input
-                placeholder="Nom de la nouvelle compétence..."
+                placeholder={tx("Nom de la compétence", "Skill name")}
+                aria-label={tx("Nom de la compétence", "Skill name")}
                 value={newSkillName}
                 onChange={(e) => setNewSkillName(e.target.value)}
                 onKeyDown={(e) => e.key === "Enter" && (e.preventDefault(), addSkill())}
+                className="h-11 sm:h-10"
               />
-              <Button onClick={addSkill}>
-                <Plus className="w-4 h-4 mr-1" />
-                Ajouter
+              <Button type="button" onClick={addSkill} className="shrink-0 gap-1 max-sm:h-11">
+                <Plus className="w-4 h-4" />
+                {tx("Ajouter", "Add")}
               </Button>
             </div>
           </TabsContent>
 
           {/* Preuves Tab */}
-          <TabsContent value="preuves" className="space-y-4 mt-4">
+          <TabsContent value="preuves" className="space-y-3 mt-4">
+            {domain.skills.length === 0 && (
+              <p className="text-sm text-muted-foreground">
+                {tx("Ajoutez d'abord une compétence dans l'onglet Compétences.", "Add a skill first in the Skills tab.")}
+              </p>
+            )}
             {domain.skills.map((skill, skillIndex) => (
-              <Card key={skillIndex} className="p-4">
-                <h4 className="font-semibold mb-3 flex items-center gap-2">
+              <Card key={skillIndex} className="p-4 shadow-none">
+                <h4 className="font-sans font-semibold mb-3 flex items-center gap-2">
                   {skill.name}
-                  <span className={`text-sm font-normal ${getScoreColor(skill.percentage)}`}>
+                  <span className="text-sm font-normal text-muted-foreground tabular-nums">
                     {skill.percentage}%
                   </span>
                 </h4>
-                
+
                 {/* Liste des preuves existantes */}
                 {skill.evidence.length > 0 && (
-                  <div className="space-y-2 mb-4">
+                  <ul className="space-y-2 mb-4">
                     {skill.evidence.map((ev, evIndex) => (
-                      <div key={evIndex} className="flex items-center justify-between p-2 bg-muted/50 rounded-lg">
-                        <div className="flex items-center gap-2">
-                          {ev.startsWith('📄') ? getFileIcon(ev) : <FileText className="w-4 h-4 text-blue-500" />}
-                          <span className="text-sm truncate max-w-[200px]">{ev}</span>
+                      <li key={evIndex} className="flex items-center justify-between gap-2 p-2 bg-muted/50 rounded-md">
+                        <div className="flex items-center gap-2 min-w-0">
+                          {ev.startsWith('📄') ? getFileIcon(evidenceLabel(ev).split(' (')[0]) : <FileText className="w-4 h-4 shrink-0 text-muted-foreground" />}
+                          <span className="text-sm truncate">{evidenceLabel(ev)}</span>
                         </div>
-                        <div className="flex items-center gap-1">
+                        <div className="flex items-center shrink-0">
                           {ev.startsWith('📄') && (
                             <>
-                              <Button 
-                                variant="ghost" 
-                                size="icon" 
-                                className="h-7 w-7"
+                              <Button
+                                type="button"
+                                variant="ghost"
+                                size="icon"
+                                aria-label={tx("Voir le fichier", "View file")}
                                 onClick={() => handlePreview(ev)}
                               >
-                                <Eye className="w-3 h-3" />
+                                <Eye className="w-4 h-4" />
                               </Button>
-                              <Button variant="ghost" size="icon" className="h-7 w-7">
-                                <Download className="w-3 h-3" />
+                              <Button type="button" variant="ghost" size="icon" aria-label={tx("Télécharger le fichier", "Download file")}>
+                                <Download className="w-4 h-4" />
                               </Button>
                             </>
                           )}
-                          <Button 
-                            variant="ghost" 
-                            size="icon" 
-                            className="h-7 w-7 text-destructive"
+                          <Button
+                            type="button"
+                            variant="ghost"
+                            size="icon"
+                            className="text-muted-foreground hover:text-destructive"
+                            aria-label={tx("Retirer la preuve", "Remove evidence")}
                             onClick={() => removeEvidence(skillIndex, evIndex)}
                           >
-                            <X className="w-3 h-3" />
+                            <X className="w-4 h-4" />
                           </Button>
                         </div>
-                      </div>
+                      </li>
                     ))}
-                  </div>
+                  </ul>
                 )}
 
                 {/* Zone d'upload de fichiers */}
-                <div className="border-2 border-dashed rounded-lg p-4 text-center mb-3">
+                <div className="border border-dashed rounded-lg p-4 text-center mb-3">
                   <input
                     ref={el => fileInputRefs.current[skillIndex] = el}
                     type="file"
@@ -462,46 +482,58 @@ const SkillDomainPopup = ({ isOpen, onClose, domain, onUpdate }: SkillDomainPopu
                     accept=".pdf,.doc,.docx,.jpg,.jpeg,.png,.xls,.xlsx,.ppt,.pptx"
                   />
                   <Button
+                    type="button"
                     variant="outline"
                     onClick={() => fileInputRefs.current[skillIndex]?.click()}
                     disabled={uploadingForSkill === skillIndex}
-                    className="w-full"
+                    className="w-full gap-2 max-sm:h-11"
                   >
                     {uploadingForSkill === skillIndex ? (
-                      <>Upload en cours...</>
+                      <>
+                        <Loader2 className="w-4 h-4 animate-spin motion-reduce:animate-none" />
+                        {tx("Envoi en cours…", "Uploading…")}
+                      </>
                     ) : (
                       <>
-                        <Upload className="w-4 h-4 mr-2" />
-                        Téléverser un document
+                        <Upload className="w-4 h-4" />
+                        {tx("Ajouter un fichier", "Add a file")}
                       </>
                     )}
                   </Button>
                   <p className="text-xs text-muted-foreground mt-2">
-                    PDF, DOC, Images, XLS • Max 10MB
+                    {tx("PDF, Word, Excel, PowerPoint ou image, 10 Mo maximum", "PDF, Word, Excel, PowerPoint or image, 10 MB max")}
                   </p>
                 </div>
 
                 {/* Saisie de preuve textuelle */}
                 <div className="flex gap-2 mb-3">
                   <Input
-                    placeholder="Formation, Stage, Projet..."
+                    placeholder={tx("Formation, stage, projet…", "Course, internship, project…")}
+                    aria-label={tx("Nouvelle preuve", "New evidence")}
                     value={newEvidence[skillIndex] || ""}
                     onChange={(e) => setNewEvidence({ ...newEvidence, [skillIndex]: e.target.value })}
                     onKeyDown={(e) => e.key === "Enter" && (e.preventDefault(), addEvidence(skillIndex))}
-                    className="text-sm"
+                    className="h-11 sm:h-10"
                   />
-                  <Button variant="outline" size="sm" onClick={() => addEvidence(skillIndex)}>
+                  <Button
+                    type="button"
+                    variant="outline"
+                    size="icon"
+                    onClick={() => addEvidence(skillIndex)}
+                    aria-label={tx("Ajouter la preuve", "Add evidence")}
+                    className="shrink-0 h-11 w-11 sm:h-10 sm:w-10"
+                  >
                     <Plus className="w-4 h-4" />
                   </Button>
                 </div>
-                
+
                 {/* Suggestions rapides */}
-                <div className="flex flex-wrap gap-1.5 mt-2">
+                <div className="flex flex-wrap gap-2">
                   {["Formation", "Stage", "Projet académique", "Certificat", "Recommandation"].map((suggestion) => (
-                    <Badge
+                    <button
                       key={suggestion}
-                      variant="outline"
-                      className="cursor-pointer hover:bg-primary hover:text-primary-foreground text-xs"
+                      type="button"
+                      className={suggestionChip}
                       onClick={() => {
                         if (!skill.evidence.includes(suggestion)) {
                           const updatedSkills = domain.skills.map((s, i) =>
@@ -511,9 +543,9 @@ const SkillDomainPopup = ({ isOpen, onClose, domain, onUpdate }: SkillDomainPopu
                         }
                       }}
                     >
-                      <Plus className="w-2 h-2 mr-1" />
+                      <Plus className="w-3 h-3" aria-hidden />
                       {suggestion}
-                    </Badge>
+                    </button>
                   ))}
                 </div>
               </Card>
@@ -521,26 +553,28 @@ const SkillDomainPopup = ({ isOpen, onClose, domain, onUpdate }: SkillDomainPopu
           </TabsContent>
 
           {/* Témoignages Tab */}
-          <TabsContent value="temoignages" className="space-y-4 mt-4">
+          <TabsContent value="temoignages" className="space-y-3 mt-4">
             {/* Témoignages existants */}
             {domain.testimonies.map((testimony, index) => (
-              <Card key={index} className="p-4">
-                <div className="flex items-start justify-between gap-4">
-                  <div className="flex-1">
-                    <div className="flex items-center gap-2 mb-2">
+              <Card key={index} className="p-4 shadow-none">
+                <div className="flex items-start justify-between gap-3">
+                  <div className="flex-1 min-w-0">
+                    <div className="flex flex-wrap items-center gap-x-2 gap-y-1 mb-2">
                       <Building2 className="w-4 h-4 text-muted-foreground" />
-                      <span className="font-semibold">{testimony.company}</span>
-                      <span className="text-muted-foreground">•</span>
+                      <span className="font-medium">{testimony.company}</span>
+                      <span className="text-muted-foreground">·</span>
                       <span className="text-sm text-muted-foreground">{testimony.role}</span>
                     </div>
-                    <p className="text-sm text-muted-foreground italic">"{testimony.text}"</p>
-                    <p className="text-xs text-muted-foreground mt-2">— {testimony.author}</p>
+                    <p className="text-sm">« {testimony.text} »</p>
+                    <p className="text-xs text-muted-foreground mt-2">{testimony.author}</p>
                   </div>
                   <Button
+                    type="button"
                     variant="ghost"
                     size="icon"
                     onClick={() => removeTestimony(index)}
-                    className="text-muted-foreground hover:text-destructive"
+                    aria-label={tx(`Retirer le témoignage de ${testimony.author}`, `Remove testimonial from ${testimony.author}`)}
+                    className="shrink-0 text-muted-foreground hover:text-destructive"
                   >
                     <X className="w-4 h-4" />
                   </Button>
@@ -549,101 +583,116 @@ const SkillDomainPopup = ({ isOpen, onClose, domain, onUpdate }: SkillDomainPopu
             ))}
 
             {/* Formulaire d'ajout manuel de témoignage */}
-            <Card className="p-4 bg-muted/30 border-dashed">
-              <h4 className="font-medium mb-3 flex items-center gap-2">
-                <Plus className="w-4 h-4" />
-                Ajouter un témoignage manuellement
+            <Card className="p-4 shadow-none border-dashed space-y-3">
+              <h4 className="font-sans font-semibold">
+                {tx("Ajouter un témoignage reçu", "Add a testimonial you received")}
               </h4>
-              <div className="grid grid-cols-2 gap-3 mb-3">
+              <div className="grid gap-3 sm:grid-cols-2">
                 <Input
-                  placeholder="Nom du témoin"
+                  placeholder={tx("Nom de la personne", "Person's name")}
+                  aria-label={tx("Nom de la personne", "Person's name")}
                   value={newTestimony.author}
                   onChange={(e) => setNewTestimony({ ...newTestimony, author: e.target.value })}
+                  className="h-11 sm:h-10"
                 />
                 <Input
-                  placeholder="Entreprise"
+                  placeholder={tx("Entreprise", "Company")}
+                  aria-label={tx("Entreprise", "Company")}
                   value={newTestimony.company}
                   onChange={(e) => setNewTestimony({ ...newTestimony, company: e.target.value })}
+                  className="h-11 sm:h-10"
                 />
               </div>
               <Input
-                placeholder="Poste du témoin"
+                placeholder={tx("Poste de la personne", "Person's job title")}
+                aria-label={tx("Poste de la personne", "Person's job title")}
                 value={newTestimony.role}
                 onChange={(e) => setNewTestimony({ ...newTestimony, role: e.target.value })}
-                className="mb-3"
+                className="h-11 sm:h-10"
               />
               <Textarea
-                placeholder="Témoignage..."
+                placeholder={tx("Texte du témoignage", "Testimonial text")}
+                aria-label={tx("Texte du témoignage", "Testimonial text")}
                 value={newTestimony.text}
                 onChange={(e) => setNewTestimony({ ...newTestimony, text: e.target.value })}
                 rows={3}
-                className="mb-3"
               />
-              <Button onClick={addTestimony} className="w-full" variant="outline">
-                <Plus className="w-4 h-4 mr-2" />
-                Ajouter ce témoignage
+              <Button type="button" onClick={addTestimony} className="w-full gap-2 max-sm:h-11" variant="outline">
+                <Plus className="w-4 h-4" />
+                {tx("Ajouter le témoignage", "Add testimonial")}
               </Button>
             </Card>
 
             {/* Section demande de témoignage */}
             {!showRequestForm ? (
-              <Button 
-                className="w-full"
+              <Button
+                type="button"
+                className="w-full gap-2 max-sm:h-11"
                 onClick={() => setShowRequestForm(true)}
               >
-                <Send className="w-4 h-4 mr-2" />
-                Demander un témoignage
+                <Send className="w-4 h-4" />
+                {tx("Demander un témoignage", "Request a testimonial")}
               </Button>
             ) : (
-              <Card className="p-4 border-2 border-primary/20">
-                <h4 className="font-medium mb-3 flex items-center gap-2">
-                  <Mail className="w-4 h-4" />
-                  Nouvelle demande de témoignage
+              <Card className="p-4 shadow-none">
+                <h4 className="font-sans font-semibold mb-3 flex items-center gap-2">
+                  <Mail className="w-4 h-4 text-muted-foreground" />
+                  {tx("Demande de témoignage", "Testimonial request")}
                 </h4>
-                
+
                 <div className="space-y-3">
-                  <div className="grid grid-cols-2 gap-3">
-                    <div>
-                      <Label>Nom du témoin *</Label>
+                  <div className="grid gap-3 sm:grid-cols-2">
+                    <div className="space-y-2">
+                      <Label htmlFor="req_name" className="text-sm font-medium">{tx("Nom", "Name")} *</Label>
                       <Input
+                        id="req_name"
                         placeholder="Ex: Pr. Jean MBOULE"
                         value={requestForm.name}
                         onChange={(e) => setRequestForm({ ...requestForm, name: e.target.value })}
+                        className="h-11 sm:h-10"
                       />
                     </div>
-                    <div>
-                      <Label>Email *</Label>
+                    <div className="space-y-2">
+                      <Label htmlFor="req_email" className="text-sm font-medium">{tx("E-mail", "Email")} *</Label>
                       <Input
+                        id="req_email"
                         type="email"
+                        inputMode="email"
                         placeholder="email@exemple.com"
                         value={requestForm.email}
                         onChange={(e) => setRequestForm({ ...requestForm, email: e.target.value })}
+                        className="h-11 sm:h-10"
                       />
                     </div>
                   </div>
 
-                  <div className="grid grid-cols-2 gap-3">
-                    <div>
-                      <Label>Rôle/Qualité *</Label>
+                  <div className="grid gap-3 sm:grid-cols-2">
+                    <div className="space-y-2">
+                      <Label htmlFor="req_role" className="text-sm font-medium">{tx("Fonction", "Role")} *</Label>
                       <Input
-                        placeholder="Ex: Professeur, Employeur..."
+                        id="req_role"
+                        placeholder={tx("Ex: Professeur, employeur", "E.g. Teacher, employer")}
                         value={requestForm.role}
                         onChange={(e) => setRequestForm({ ...requestForm, role: e.target.value })}
+                        className="h-11 sm:h-10"
                       />
                     </div>
-                    <div>
-                      <Label>Entreprise/École</Label>
+                    <div className="space-y-2">
+                      <Label htmlFor="req_company" className="text-sm font-medium">{tx("Entreprise ou école", "Company or school")}</Label>
                       <Input
+                        id="req_company"
                         placeholder="Ex: Université Omar Bongo"
                         value={requestForm.company}
                         onChange={(e) => setRequestForm({ ...requestForm, company: e.target.value })}
+                        className="h-11 sm:h-10"
                       />
                     </div>
                   </div>
 
-                  <div>
-                    <Label>Message personnalisé</Label>
+                  <div className="space-y-2">
+                    <Label htmlFor="req_message" className="text-sm font-medium">{tx("Message", "Message")}</Label>
                     <Textarea
+                      id="req_message"
                       placeholder="Bonjour, je sollicite votre témoignage concernant..."
                       value={requestForm.message}
                       onChange={(e) => setRequestForm({ ...requestForm, message: e.target.value })}
@@ -651,20 +700,22 @@ const SkillDomainPopup = ({ isOpen, onClose, domain, onUpdate }: SkillDomainPopu
                     />
                   </div>
 
-                  <div className="flex gap-2">
-                    <Button 
-                      variant="outline" 
-                      className="flex-1"
+                  <div className="flex flex-col-reverse sm:flex-row gap-2">
+                    <Button
+                      type="button"
+                      variant="outline"
+                      className="sm:flex-1 max-sm:h-11"
                       onClick={() => setShowRequestForm(false)}
                     >
-                      Annuler
+                      {tx("Annuler", "Cancel")}
                     </Button>
-                    <Button 
-                      className="flex-1"
+                    <Button
+                      type="button"
+                      className="sm:flex-1 gap-2 max-sm:h-11"
                       onClick={sendTestimonyRequest}
                     >
-                      <Send className="w-4 h-4 mr-2" />
-                      Envoyer la demande
+                      <Send className="w-4 h-4" />
+                      {tx("Envoyer la demande", "Send request")}
                     </Button>
                   </div>
                 </div>
@@ -673,13 +724,9 @@ const SkillDomainPopup = ({ isOpen, onClose, domain, onUpdate }: SkillDomainPopu
           </TabsContent>
         </Tabs>
 
-        <div className="flex justify-between mt-6 pt-4 border-t">
-          <Button variant="outline" onClick={onClose}>
-            Fermer
-          </Button>
-          <Button onClick={onClose} className="gap-2">
-            <TrendingUp className="w-4 h-4" />
-            Partager ce domaine
+        <div className="flex justify-end mt-6 pt-4 border-t">
+          <Button type="button" onClick={onClose} className="max-sm:h-11 max-sm:w-full">
+            {tx("Terminer", "Done")}
           </Button>
         </div>
       </DialogContent>
@@ -689,24 +736,24 @@ const SkillDomainPopup = ({ isOpen, onClose, domain, onUpdate }: SkillDomainPopu
         <Dialog open={!!previewFile} onOpenChange={() => setPreviewFile(null)}>
           <DialogContent className="max-w-4xl">
             <DialogHeader>
-              <DialogTitle className="flex items-center gap-2">
+              <DialogTitle className="flex items-center gap-2 font-sans font-semibold">
                 {getFileIcon(previewFile.name)}
                 {previewFile.name}
               </DialogTitle>
             </DialogHeader>
             <div className="mt-4 overflow-auto max-h-[70vh]">
               {previewFile.type === 'pdf' ? (
-                <iframe src={previewFile.url} className="w-full h-[70vh]" />
+                <iframe src={previewFile.url} className="w-full h-[70vh]" title={previewFile.name} />
               ) : ['jpg', 'jpeg', 'png', 'gif'].includes(previewFile.type) ? (
                 <img src={previewFile.url} alt={previewFile.name} className="max-w-full mx-auto" />
               ) : (
                 <div className="text-center py-12">
-                  <File className="w-16 h-16 mx-auto mb-4 text-muted-foreground" />
-                  <p className="mb-4">Ce type de fichier ne peut pas être prévisualisé</p>
+                  <File className="w-5 h-5 mx-auto mb-3 text-muted-foreground" />
+                  <p className="mb-4">{tx("Ce type de fichier ne peut pas être prévisualisé", "This file type can't be previewed")}</p>
                   <Button asChild>
-                    <a href={previewFile.url} download={previewFile.name}>
-                      <Download className="w-4 h-4 mr-2" />
-                      Télécharger
+                    <a href={previewFile.url} download={previewFile.name} className="gap-2">
+                      <Download className="w-4 h-4" />
+                      {tx("Télécharger", "Download")}
                     </a>
                   </Button>
                 </div>

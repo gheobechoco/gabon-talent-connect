@@ -7,16 +7,16 @@ import { Badge } from "@/components/ui/badge";
 import { Card } from "@/components/ui/card";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Switch } from "@/components/ui/switch";
-import { 
-  X, Plus, Play, Globe, Video, Languages, Upload, Mic, FileAudio,
-  Film, Music, Volume2, CheckCircle2, Download, ArrowRight,
-  ChevronRight, HelpCircle
+import {
+  Plus, Play, Globe, Video, Languages, Upload, Mic,
+  CheckCircle2, HelpCircle, Trash2, Loader2
 } from "lucide-react";
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
 import { useRef, useState } from "react";
-import { motion } from "framer-motion";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
+import { useTx } from "@/contexts/LanguageContext";
+import { cn } from "@/lib/utils";
 
 interface Language {
   code: string;
@@ -57,16 +57,17 @@ const languageOptions = [
 ];
 
 const levelOptions = [
-  { value: "A1", label: "A1 - Débutant", color: "bg-gray-100 text-gray-700" },
-  { value: "A2", label: "A2 - Élémentaire", color: "bg-blue-100 text-blue-700" },
-  { value: "B1", label: "B1 - Intermédiaire", color: "bg-green-100 text-green-700" },
-  { value: "B2", label: "B2 - Avancé", color: "bg-yellow-100 text-yellow-700" },
-  { value: "C1", label: "C1 - Autonome", color: "bg-orange-100 text-orange-700" },
-  { value: "C2", label: "C2 - Maîtrise", color: "bg-purple-100 text-purple-700" },
-  { value: "Natif", label: "Natif", color: "bg-primary/10 text-primary" },
+  { value: "A1", label: "A1 - Débutant" },
+  { value: "A2", label: "A2 - Élémentaire" },
+  { value: "B1", label: "B1 - Intermédiaire" },
+  { value: "B2", label: "B2 - Avancé" },
+  { value: "C1", label: "C1 - Autonome" },
+  { value: "C2", label: "C2 - Maîtrise" },
+  { value: "Natif", label: "Natif" },
 ];
 
 const Step2VideoLinguistics = ({ data, onChange }: Step2Props) => {
+  const tx = useTx();
   const [activeLanguage, setActiveLanguage] = useState(0);
   const [isTranscribing, setIsTranscribing] = useState(false);
   const audioInputRefs = useRef<{ [key: string]: HTMLInputElement | null }>({});
@@ -147,208 +148,188 @@ const Step2VideoLinguistics = ({ data, onChange }: Step2Props) => {
     audioInputRefs.current[langCode]?.click();
   };
 
+  const active = data.languages[activeLanguage];
+
   return (
     <div className="space-y-8">
       {/* Video Section */}
       <div className="space-y-5">
         <div className="flex items-center gap-3 pb-4 border-b">
-          <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-red-500 to-pink-500 flex items-center justify-center">
-            <Video className="w-5 h-5 text-white" />
+          <div className="w-10 h-10 shrink-0 rounded-md bg-primary/10 flex items-center justify-center">
+            <Video className="w-5 h-5 text-primary" />
           </div>
-          <div>
-            <h3 className="font-semibold">Présentation Vidéo</h3>
+          <div className="min-w-0">
+            <h3 className="font-sans font-semibold">{tx("Présentation vidéo", "Video introduction")}</h3>
             <p className="text-sm text-muted-foreground">
-              Une vidéo vaut mille mots ! Présentez-vous en 2-3 minutes
+              {tx("Présentez-vous en 2 à 3 minutes", "Introduce yourself in 2 to 3 minutes")}
             </p>
           </div>
         </div>
 
-        <Card className="p-5">
+        <Card className="p-4 sm:p-5 shadow-none">
           <div className="space-y-4">
             <div className="space-y-2">
-              <Label htmlFor="videoUrl" className="text-sm font-medium flex items-center gap-2">
-                <Play className="w-4 h-4 text-red-500" />
-                Lien Vidéo (YouTube/Vimeo)
+              <div className="flex items-center gap-1">
+                <Label htmlFor="videoUrl" className="text-sm font-medium">
+                  {tx("Lien de la vidéo (YouTube ou Vimeo)", "Video link (YouTube or Vimeo)")}
+                </Label>
                 <TooltipProvider>
                   <Tooltip>
                     <TooltipTrigger asChild>
-                      <HelpCircle className="w-3.5 h-3.5 text-muted-foreground cursor-help" />
+                      <button type="button" aria-label={tx("Aide", "Help")} className="inline-flex h-8 w-8 items-center justify-center rounded-md text-muted-foreground hover:text-foreground">
+                        <HelpCircle className="w-4 h-4" />
+                      </button>
                     </TooltipTrigger>
                     <TooltipContent className="max-w-xs">
-                      Collez l'URL <strong>embed</strong> de votre vidéo (ex. https://www.youtube.com/embed/XXXX). Présentez-vous en 2-3 minutes.
+                      {tx(
+                        "Collez l'URL embed de votre vidéo (ex. https://www.youtube.com/embed/XXXX)",
+                        "Paste the embed URL of your video (e.g. https://www.youtube.com/embed/XXXX)"
+                      )}
                     </TooltipContent>
                   </Tooltip>
                 </TooltipProvider>
-              </Label>
+              </div>
               <div className="relative">
                 <Play className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
                 <Input
                   id="videoUrl"
+                  type="url"
+                  inputMode="url"
                   placeholder="https://www.youtube.com/embed/..."
                   value={data.video.url}
                   onChange={(e) => updateVideo("url", e.target.value)}
-                  className="pl-10 bg-muted/50"
+                  className="pl-10 h-11 sm:h-10"
                 />
               </div>
               <p className="text-xs text-muted-foreground">
-                Utilisez le format embed pour YouTube ou Vimeo
+                {tx("Utilisez le format embed pour YouTube ou Vimeo", "Use the embed format for YouTube or Vimeo")}
               </p>
             </div>
 
             {data.video.url && (
-              <motion.div 
-                initial={{ opacity: 0, y: 20 }}
-                animate={{ opacity: 1, y: 0 }}
-                className="aspect-video rounded-xl overflow-hidden bg-black shadow-lg"
-              >
+              <div className="aspect-video rounded-lg overflow-hidden bg-black border">
                 <iframe
                   src={data.video.url}
+                  title={tx("Aperçu de la vidéo", "Video preview")}
                   className="w-full h-full"
                   allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
                   allowFullScreen
                 />
-              </motion.div>
+              </div>
             )}
 
             {/* Titre & sous-titre : champs réservés (readonly) — texte fixe pour cohérence visuelle */}
-            <div className="space-y-2">
-              <Label className="flex items-center gap-2">
-                Titre de la section
-                <TooltipProvider>
-                  <Tooltip>
-                    <TooltipTrigger asChild><HelpCircle className="w-3.5 h-3.5 text-muted-foreground cursor-help" /></TooltipTrigger>
-                    <TooltipContent>Texte fixe non modifiable, garant de la cohérence du PorteCV.</TooltipContent>
-                  </Tooltip>
-                </TooltipProvider>
-              </Label>
-              <Input value="Ma Présentation en Vidéo" readOnly className="bg-muted cursor-not-allowed" />
+            <div className="grid gap-4 sm:grid-cols-2">
+              <div className="space-y-2">
+                <Label htmlFor="videoSectionTitle" className="text-sm font-medium">{tx("Titre de la section", "Section title")}</Label>
+                <Input id="videoSectionTitle" value="Ma Présentation en Vidéo" readOnly className="bg-muted cursor-not-allowed" />
+              </div>
+              <div className="space-y-2">
+                <Label htmlFor="videoSectionSubtitle" className="text-sm font-medium">{tx("Sous-titre", "Subtitle")}</Label>
+                <Input id="videoSectionSubtitle" value="Découvrez mon parcours" readOnly className="bg-muted cursor-not-allowed" />
+              </div>
+              <p className="text-xs text-muted-foreground sm:col-span-2">
+                {tx("Ces deux textes sont fixes pour garder un PorteCV cohérent", "These two texts are fixed to keep your PorteCV consistent")}
+              </p>
             </div>
 
             <div className="space-y-2">
-              <Label className="flex items-center gap-2">
-                Sous-titre
-                <TooltipProvider>
-                  <Tooltip>
-                    <TooltipTrigger asChild><HelpCircle className="w-3.5 h-3.5 text-muted-foreground cursor-help" /></TooltipTrigger>
-                    <TooltipContent>Texte fixe non modifiable.</TooltipContent>
-                  </Tooltip>
-                </TooltipProvider>
-              </Label>
-              <Input value="Découvrez mon parcours" readOnly className="bg-muted cursor-not-allowed" />
-            </div>
-
-            <div className="space-y-2">
-              <div className="flex items-center justify-between">
-                <Label>Transcription</Label>
+              <div className="flex items-center justify-between gap-2">
+                <Label htmlFor="videoTranscript" className="text-sm font-medium">{tx("Transcription", "Transcript")}</Label>
                 <Button
                   type="button"
                   size="sm"
                   variant="outline"
                   onClick={handleGenerateTranscript}
                   disabled={isTranscribing || !data.video.url}
-                  className="gap-2 text-xs"
+                  className="gap-2"
                 >
-                  <Mic className="w-3.5 h-3.5" />
-                  {isTranscribing ? "Génération..." : "Générer avec l'IA"}
+                  {isTranscribing ? <Loader2 className="w-4 h-4 animate-spin motion-reduce:animate-none" /> : <Mic className="w-4 h-4" />}
+                  {isTranscribing ? tx("Transcription…", "Transcribing…") : tx("Transcrire la vidéo", "Transcribe video")}
                 </Button>
               </div>
               <Textarea
-                placeholder="Transcrivez le contenu de votre vidéo..."
+                id="videoTranscript"
+                placeholder={tx("Transcrivez le contenu de votre vidéo", "Write down what you say in your video")}
                 value={data.video.transcript}
                 onChange={(e) => updateVideo("transcript", e.target.value)}
                 rows={4}
-                className="bg-muted/50"
               />
             </div>
           </div>
         </Card>
       </div>
 
-      {/* Bande de séparation - Design exact comme dans l'image */}
-      <div className="relative py-6">
-        <div className="absolute inset-0 flex items-center">
-          <div className="w-full border-t border-gray-300" />
-        </div>
-        <div className="relative flex justify-center">
-          <span className="bg-white px-6 py-2.5 text-sm font-medium text-gray-800 rounded-full border border-gray-200 shadow-sm flex items-center gap-2">
-            <Languages className="w-4 h-4 text-primary" />
-            Mes Compétences Linguistiques
-          </span>
-        </div>
-      </div>
-
       {/* Languages Section */}
       <div className="space-y-5">
-        <Card className="p-5">
-          <div className="flex items-center gap-3 mb-4">
-            <div className="w-8 h-8 rounded-full bg-gradient-to-br from-blue-500 to-cyan-500 flex items-center justify-center">
-              <Languages className="w-4 h-4 text-white" />
-            </div>
-            <h4 className="font-semibold">Langues maîtrisées</h4>
-            <Badge variant="outline" className="ml-auto">
-              {data.languages.length} langue(s)
-            </Badge>
+        <div className="flex items-center gap-3 pb-4 border-b">
+          <div className="w-10 h-10 shrink-0 rounded-md bg-primary/10 flex items-center justify-center">
+            <Languages className="w-5 h-5 text-primary" />
           </div>
+          <div className="min-w-0 flex-1">
+            <h3 className="font-sans font-semibold">{tx("Langues", "Languages")}</h3>
+            <p className="text-sm text-muted-foreground">
+              {tx("Niveau et extrait audio pour chaque langue", "Level and audio sample for each language")}
+            </p>
+          </div>
+          <Badge variant="outline" className="shrink-0 tabular-nums">
+            {data.languages.length} {tx("langue(s)", "language(s)")}
+          </Badge>
+        </div>
 
-          {/* Language Tabs - comme dans l'image */}
+        <Card className="p-4 sm:p-5 shadow-none">
           {data.languages.length > 0 && (
             <div className="mb-6">
-              <div className="flex gap-2 mb-4 overflow-x-auto pb-2">
+              <div className="flex gap-2 mb-4 overflow-x-auto pb-2" role="group" aria-label={tx("Langues ajoutées", "Added languages")}>
                 {data.languages.map((lang, i) => (
                   <button
                     key={lang.code}
+                    type="button"
+                    aria-pressed={activeLanguage === i}
                     onClick={() => setActiveLanguage(i)}
-                    className={`shrink-0 px-4 py-2 rounded-lg text-center transition-all min-w-[100px] ${
-                      activeLanguage === i 
-                        ? "bg-primary/10 border-2 border-primary shadow-sm" 
-                        : "bg-gray-50 border border-gray-200 hover:border-gray-300"
-                    }`}
+                    className={cn(
+                      "shrink-0 min-h-11 px-3 py-2 rounded-md border flex items-center gap-2 text-left transition-colors",
+                      activeLanguage === i
+                        ? "border-primary bg-primary/5"
+                        : "border-input bg-background hover:border-primary/50"
+                    )}
                   >
-                    <Flag code={[lang.flag, lang.code, lang.name]} className="mx-auto mb-1 h-5 w-[30px]" />
-                    <p className="text-xs font-semibold">{lang.name}</p>
-                    <p className="text-[10px] text-gray-500">{lang.level}</p>
+                    <Flag code={[lang.flag, lang.code, lang.name]} />
+                    <span className="text-sm font-medium">{lang.name}</span>
+                    <span className="text-xs text-muted-foreground">{lang.level}</span>
                   </button>
                 ))}
               </div>
 
               {/* Détails de la langue active */}
-              {data.languages[activeLanguage] && (
-                <motion.div
-                  key={activeLanguage}
-                  initial={{ opacity: 0, y: 10 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  className="space-y-4"
-                >
-                  <div className="flex items-center justify-between">
-                    <div className="flex items-center gap-3">
-                      <span className="text-4xl">{data.languages[activeLanguage].flag}</span>
-                      <div>
-                        <p className="font-bold text-lg">{data.languages[activeLanguage].name}</p>
-                        <Badge 
-                          className={levelOptions.find(l => l.value === data.languages[activeLanguage].level)?.color}
-                        >
-                          {data.languages[activeLanguage].level}
-                        </Badge>
-                      </div>
+              {active && (
+                <div className="space-y-4">
+                  <div className="flex items-center justify-between gap-3">
+                    <div className="flex items-center gap-3 min-w-0">
+                      <Flag code={[active.flag, active.code, active.name]} className="h-5 w-[30px]" />
+                      <p className="font-sans font-semibold truncate">{active.name}</p>
+                      <Badge variant="secondary" className="rounded-md">{active.level}</Badge>
                     </div>
                     <Button
+                      type="button"
                       variant="ghost"
                       size="icon"
-                      onClick={() => removeLanguage(data.languages[activeLanguage].code)}
-                      className="text-muted-foreground hover:text-destructive"
+                      onClick={() => removeLanguage(active.code)}
+                      aria-label={tx(`Retirer ${active.name}`, `Remove ${active.name}`)}
+                      className="shrink-0 text-muted-foreground hover:text-destructive"
                     >
-                      <X className="w-4 h-4" />
+                      <Trash2 className="w-4 h-4" />
                     </Button>
                   </div>
 
-                  <div className="grid grid-cols-2 gap-4">
+                  <div className="grid gap-4 sm:grid-cols-2">
                     <div className="space-y-2">
-                      <Label>Niveau CECRL</Label>
+                      <Label className="text-sm font-medium">{tx("Niveau CECRL", "CEFR level")}</Label>
                       <Select
-                        value={data.languages[activeLanguage].level}
-                        onValueChange={(value) => updateLanguage(data.languages[activeLanguage].code, "level", value)}
+                        value={active.level}
+                        onValueChange={(value) => updateLanguage(active.code, "level", value)}
                       >
-                        <SelectTrigger>
+                        <SelectTrigger className="h-11 sm:h-10">
                           <SelectValue />
                         </SelectTrigger>
                         <SelectContent>
@@ -361,93 +342,95 @@ const Step2VideoLinguistics = ({ data, onChange }: Step2Props) => {
                       </Select>
                     </div>
 
-                    <div className="flex items-center gap-3 p-3 bg-muted/50 rounded-lg">
+                    <div className="flex items-center gap-3 min-h-11 px-3 rounded-md border sm:self-end sm:h-10 sm:min-h-0">
                       <Switch
-                        checked={data.languages[activeLanguage].isNative}
-                        onCheckedChange={(checked) => updateLanguage(data.languages[activeLanguage].code, "isNative", checked)}
+                        id={`native-${active.code}`}
+                        checked={active.isNative}
+                        onCheckedChange={(checked) => updateLanguage(active.code, "isNative", checked)}
                       />
-                      <Label className="text-sm cursor-pointer">Langue maternelle</Label>
+                      <Label htmlFor={`native-${active.code}`} className="text-sm font-medium cursor-pointer">
+                        {tx("Langue maternelle", "Native language")}
+                      </Label>
                     </div>
                   </div>
 
                   {/* Audio Upload */}
-                  <div className="space-y-3 p-4 bg-gradient-to-r from-blue-50 to-indigo-50 dark:from-blue-950/20 dark:to-indigo-950/20 rounded-xl border border-blue-200 dark:border-blue-800">
+                  <div className="space-y-3 p-4 rounded-lg border bg-muted/40">
                     <div className="flex items-center gap-2">
-                      <Mic className="w-4 h-4 text-blue-600" />
-                      <Label className="text-sm font-medium text-blue-800 dark:text-blue-200">
-                        Enregistrement audio
-                      </Label>
+                      <Mic className="w-4 h-4 text-muted-foreground" />
+                      <span className="text-sm font-medium">{tx("Enregistrement audio", "Audio recording")}</span>
                     </div>
-                    
-                    <div className="flex items-center gap-3">
+
+                    <div className="flex flex-wrap items-center gap-3">
                       <input
-                        ref={(el) => (audioInputRefs.current[data.languages[activeLanguage].code] = el)}
+                        ref={(el) => (audioInputRefs.current[active.code] = el)}
                         type="file"
                         accept="audio/*"
-                        onChange={(e) => handleAudioUpload(data.languages[activeLanguage].code, e)}
+                        onChange={(e) => handleAudioUpload(active.code, e)}
                         className="hidden"
                       />
                       <Button
                         type="button"
                         variant="outline"
-                        onClick={() => triggerAudioUpload(data.languages[activeLanguage].code)}
-                        className="gap-2 bg-white dark:bg-gray-900"
+                        onClick={() => triggerAudioUpload(active.code)}
+                        className="gap-2 bg-background max-sm:h-11 max-sm:w-full"
                       >
                         <Upload className="w-4 h-4" />
-                        {data.languages[activeLanguage].audioUrl ? "Remplacer l'audio" : "Télécharger un audio"}
+                        {active.audioUrl ? tx("Remplacer l'audio", "Replace audio") : tx("Ajouter un audio", "Add audio")}
                       </Button>
-                      {data.languages[activeLanguage].audioUrl && (
-                        <div className="flex items-center gap-2 text-green-600 text-sm">
-                          <CheckCircle2 className="w-4 h-4" />
-                          Audio téléchargé
+                      {active.audioUrl && (
+                        <div className="flex items-center gap-2 text-sm text-muted-foreground">
+                          <CheckCircle2 className="w-4 h-4 text-primary" />
+                          {tx("Audio ajouté", "Audio added")}
                         </div>
                       )}
                     </div>
 
                     {/* Audio Transcription */}
                     <div className="space-y-2">
-                      <Label className="text-xs text-blue-700 dark:text-blue-300">
-                        Transcription de l'audio
+                      <Label htmlFor={`audio-transcript-${active.code}`} className="text-sm font-medium">
+                        {tx("Transcription de l'audio", "Audio transcript")}
                       </Label>
                       <Textarea
+                        id={`audio-transcript-${active.code}`}
                         placeholder="Bonjour, je m'appelle... Je maîtrise cette langue depuis..."
-                        value={data.languages[activeLanguage].audioTranscript || ""}
-                        onChange={(e) => updateLanguage(data.languages[activeLanguage].code, "audioTranscript", e.target.value)}
+                        value={active.audioTranscript || ""}
+                        onChange={(e) => updateLanguage(active.code, "audioTranscript", e.target.value)}
                         rows={2}
-                        className="bg-white dark:bg-gray-900 resize-none text-sm"
+                        className="bg-background resize-none"
                       />
                     </div>
                   </div>
-                </motion.div>
+                </div>
               )}
             </div>
           )}
 
           {data.languages.length === 0 && (
-            <div className="text-center py-8 text-muted-foreground bg-muted/30 rounded-lg">
-              <Globe className="w-12 h-12 mx-auto mb-3 opacity-50" />
-              <p>Aucune langue ajoutée</p>
-              <p className="text-sm mt-1">Ajoutez vos langues pour montrer votre profil international</p>
+            <div className="text-center py-8 text-muted-foreground rounded-lg border border-dashed mb-4">
+              <Globe className="w-5 h-5 mx-auto mb-2" />
+              <p className="text-sm font-medium text-foreground">{tx("Aucune langue ajoutée", "No language added")}</p>
+              <p className="text-sm mt-1">{tx("Choisissez vos langues ci-dessous", "Pick your languages below")}</p>
             </div>
           )}
 
           {/* Add Language */}
           <div className="space-y-2 pt-4 border-t">
-            <Label className="text-sm font-medium">Ajouter une langue</Label>
+            <p className="text-sm font-medium">{tx("Ajouter une langue", "Add a language")}</p>
             <div className="flex flex-wrap gap-2">
               {languageOptions
                 .filter(opt => !data.languages.find(l => l.code === opt.code))
                 .map((lang) => (
-                  <Badge
+                  <button
                     key={lang.code}
-                    variant="outline"
-                    className="cursor-pointer hover:bg-primary hover:text-primary-foreground gap-1.5 px-3 py-1.5 transition-all"
+                    type="button"
                     onClick={() => addLanguage(lang.code)}
+                    className="inline-flex h-9 items-center gap-1.5 rounded-md border border-input bg-background px-3 text-sm transition-colors hover:border-primary hover:bg-primary/5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                   >
-                    <Plus className="w-3 h-3" />
+                    <Plus className="w-3.5 h-3.5" aria-hidden />
                     <Flag code={[lang.flag, lang.code, lang.name]} />
                     {lang.name}
-                  </Badge>
+                  </button>
                 ))}
             </div>
           </div>

@@ -4,9 +4,13 @@ import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Slider } from "@/components/ui/slider";
-import { X, Plus, Laptop, Wrench, Filter, ListChecks, Briefcase, ShoppingCart, Truck, TrendingUp, Scale, Monitor, ChevronRight } from "lucide-react";
+import { X, Plus, Laptop, Wrench, ListChecks, Briefcase, ShoppingCart, Truck, TrendingUp, Scale, Monitor, ChevronRight } from "lucide-react";
 import { useState } from "react";
 import SkillDomainPopup from "../SkillDomainPopup";
+import { useTx } from "@/contexts/LanguageContext";
+
+const suggestionChip =
+  "inline-flex h-9 items-center gap-1.5 rounded-md border border-input bg-background px-3 text-sm transition-colors hover:border-primary hover:bg-primary/5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring";
 
 interface DigitalSkill {
   name: string;
@@ -73,6 +77,7 @@ const suggestedManagementTools = [
 ];
 
 const Step3SkillsManagement = ({ data, onChange }: Step3Props) => {
+  const tx = useTx();
   const [selectedDomain, setSelectedDomain] = useState<SkillDomain | null>(null);
   const [newSkillName, setNewSkillName] = useState("");
   const [newSkillDesc, setNewSkillDesc] = useState("");
@@ -162,163 +167,173 @@ const Step3SkillsManagement = ({ data, onChange }: Step3Props) => {
     onChange("professionalDomains", professionalDomains.filter(d => d.id !== domainId));
   };
 
-  const getSkillColor = (percentage: number) => {
-    if (percentage >= 80) return "from-green-500 to-emerald-500";
-    if (percentage >= 60) return "from-blue-500 to-cyan-500";
-    if (percentage >= 40) return "from-yellow-500 to-orange-500";
-    return "from-gray-400 to-gray-500";
-  };
-
   const getDomainScore = (domain: SkillDomain) => {
     if (domain.skills.length === 0) return 0;
     return Math.round(domain.skills.reduce((acc, s) => acc + s.percentage, 0) / domain.skills.length);
   };
 
+  const renderSkillCard = (
+    skill: DigitalSkill,
+    index: number,
+    onRemove: (i: number) => void,
+    onUpdate: (i: number, field: string, value: unknown) => void,
+  ) => (
+    <Card key={index} className="p-4 shadow-none">
+      <div className="flex items-start justify-between gap-3 mb-3">
+        <div className="min-w-0">
+          <p className="font-medium">{skill.name}</p>
+          <p className="text-xs text-muted-foreground">{skill.description}</p>
+        </div>
+        <Button
+          type="button"
+          variant="ghost"
+          size="icon"
+          onClick={() => onRemove(index)}
+          aria-label={tx(`Retirer ${skill.name}`, `Remove ${skill.name}`)}
+          className="shrink-0 text-muted-foreground hover:text-destructive"
+        >
+          <X className="w-4 h-4" />
+        </Button>
+      </div>
+      <div className="space-y-3">
+        <div className="flex justify-between text-xs text-muted-foreground">
+          <span>{tx("Niveau de maîtrise", "Proficiency")}</span>
+          <span className="font-medium text-foreground tabular-nums">{skill.percentage}%</span>
+        </div>
+        <Slider
+          value={[skill.percentage]}
+          onValueChange={([value]) => onUpdate(index, "percentage", value)}
+          max={100}
+          step={5}
+          aria-label={tx(`Niveau de ${skill.name}`, `${skill.name} level`)}
+          className="py-2"
+        />
+      </div>
+    </Card>
+  );
+
   return (
     <div className="space-y-8">
-      {/* Header with filter */}
-      <div className="flex items-center justify-between pb-4 border-b">
-        <div className="flex items-center gap-3">
-          <div className="w-10 h-10 rounded-xl bg-purple-100 dark:bg-purple-900/30 flex items-center justify-center">
-            <ListChecks className="w-5 h-5 text-purple-600" />
-          </div>
-          <div>
-            <h3 className="font-semibold">Compétences & Domaines</h3>
-            <p className="text-sm text-muted-foreground">
-              Gérez vos compétences avec preuves et témoignages
-            </p>
-          </div>
+      {/* Header */}
+      <div className="flex items-center gap-3 pb-4 border-b">
+        <div className="w-10 h-10 shrink-0 rounded-md bg-primary/10 flex items-center justify-center">
+          <ListChecks className="w-5 h-5 text-primary" />
+        </div>
+        <div className="min-w-0">
+          <h3 className="font-sans font-semibold">{tx("Compétences et domaines", "Skills and fields")}</h3>
+          <p className="text-sm text-muted-foreground">
+            {tx("Vos compétences, avec preuves et témoignages", "Your skills, with evidence and testimonials")}
+          </p>
         </div>
       </div>
 
-      {/* Professional Domains Grid */}
+      {/* Professional Domains */}
       <div className="space-y-4">
-        <div className="flex items-center justify-between">
-          <Label className="text-base font-semibold">Domaines Professionnels</Label>
-          <Button 
-            variant="outline" 
-            size="sm" 
+        <div className="flex items-center justify-between gap-2">
+          <h4 className="font-sans font-semibold">{tx("Domaines professionnels", "Professional fields")}</h4>
+          <Button
+            type="button"
+            variant="outline"
+            size="sm"
             onClick={() => setShowAddDomain(!showAddDomain)}
+            aria-expanded={showAddDomain}
             className="gap-1"
           >
             <Plus className="w-4 h-4" />
-            Ajouter un domaine
+            {tx("Ajouter un domaine", "Add a field")}
           </Button>
         </div>
 
         {showAddDomain && (
-          <Card className="p-4 bg-muted/30 border-dashed">
+          <Card className="p-4 shadow-none border-dashed">
             <div className="flex gap-2">
               <Input
-                placeholder="Nom du nouveau domaine..."
+                placeholder={tx("Nom du domaine", "Field name")}
+                aria-label={tx("Nom du domaine", "Field name")}
                 value={newDomainName}
                 onChange={(e) => setNewDomainName(e.target.value)}
                 onKeyDown={(e) => e.key === "Enter" && (e.preventDefault(), addCustomDomain())}
+                className="h-11 sm:h-10"
               />
-              <Button onClick={addCustomDomain}>
-                <Plus className="w-4 h-4" />
+              <Button type="button" onClick={addCustomDomain} className="shrink-0 max-sm:h-11">
+                {tx("Ajouter", "Add")}
               </Button>
             </div>
           </Card>
         )}
 
-        <div className="grid grid-cols-2 gap-3">
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
           {professionalDomains.map((domain) => (
-            <Card
+            <div
               key={domain.id}
-              className="p-4 cursor-pointer hover:shadow-lg transition-all hover:border-primary group relative"
-              onClick={() => setSelectedDomain(domain)}
+              className="flex items-center rounded-lg border bg-card transition-colors hover:border-primary"
             >
-              <div className="flex items-center gap-3">
-                <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-primary to-accent flex items-center justify-center text-white shadow-sm">
-                  {domain.icon}
-                </div>
-                <div className="flex-1 min-w-0">
-                  <p className="font-semibold text-sm truncate">{domain.name}</p>
-                  <p className="text-xs text-muted-foreground">
-                    {domain.skills.length} compétences
-                  </p>
-                </div>
-                <div className="text-right">
-                  <p className="text-lg font-bold text-primary">{getDomainScore(domain)}%</p>
-                  <ChevronRight className="w-4 h-4 text-muted-foreground ml-auto opacity-0 group-hover:opacity-100 transition-opacity" />
-                </div>
-              </div>
+              <button
+                type="button"
+                onClick={() => setSelectedDomain(domain)}
+                className="flex flex-1 min-w-0 min-h-14 items-center gap-3 p-3 text-left rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+              >
+                <span className="w-9 h-9 shrink-0 rounded-md bg-primary/10 text-primary flex items-center justify-center [&_svg]:w-[18px] [&_svg]:h-[18px]">
+                  {domain.icon ?? <Briefcase />}
+                </span>
+                <span className="flex-1 min-w-0">
+                  <span className="block font-medium text-sm truncate">{domain.name}</span>
+                  <span className="block text-xs text-muted-foreground tabular-nums">
+                    {domain.skills.length} {tx("compétences", "skills")}
+                    {domain.skills.length > 0 && ` · ${getDomainScore(domain)} %`}
+                  </span>
+                </span>
+                <ChevronRight className="w-4 h-4 shrink-0 text-muted-foreground" />
+              </button>
               {domain.id.startsWith("custom-") && (
                 <Button
+                  type="button"
                   variant="ghost"
                   size="icon"
-                  onClick={(e) => { e.stopPropagation(); removeDomain(domain.id); }}
-                  className="absolute top-2 right-2 h-6 w-6 text-muted-foreground hover:text-destructive opacity-0 group-hover:opacity-100"
+                  onClick={() => removeDomain(domain.id)}
+                  aria-label={tx(`Supprimer ${domain.name}`, `Delete ${domain.name}`)}
+                  className="mr-1 shrink-0 text-muted-foreground hover:text-destructive"
                 >
-                  <X className="w-3 h-3" />
+                  <X className="w-4 h-4" />
                 </Button>
               )}
-            </Card>
+            </div>
           ))}
         </div>
 
-        <p className="text-xs text-muted-foreground text-center">
-          Cliquez sur un domaine pour gérer ses compétences, preuves et témoignages
+        <p className="text-xs text-muted-foreground">
+          {tx("Ouvrez un domaine pour gérer ses compétences, preuves et témoignages", "Open a field to manage its skills, evidence and testimonials")}
         </p>
       </div>
 
       {/* Office Suite */}
       <div className="space-y-4">
         <div className="flex items-center gap-2">
-          <Laptop className="w-5 h-5 text-blue-600" />
-          <h3 className="font-semibold">Suite Office</h3>
-          <Badge variant="outline" className="ml-auto">
-            {data.digitalSkills.officeSuite.length} compétences
+          <Laptop className="w-5 h-5 text-muted-foreground" />
+          <h4 className="font-sans font-semibold">{tx("Suite Office", "Office suite")}</h4>
+          <Badge variant="outline" className="ml-auto tabular-nums">
+            {data.digitalSkills.officeSuite.length} {tx("compétences", "skills")}
           </Badge>
         </div>
 
         <div className="grid grid-cols-1 gap-3">
-          {data.digitalSkills.officeSuite.map((skill, index) => (
-            <Card key={index} className="p-4 hover:shadow-md transition-shadow">
-              <div className="flex items-start justify-between mb-3">
-                <div className="flex items-center gap-3">
-                  <div className={`w-10 h-10 rounded-lg bg-gradient-to-br ${getSkillColor(skill.percentage)} flex items-center justify-center text-white font-bold text-sm`}>
-                    {skill.percentage}%
-                  </div>
-                  <div>
-                    <p className="font-medium">{skill.name}</p>
-                    <p className="text-xs text-muted-foreground">{skill.description}</p>
-                  </div>
-                </div>
-                <Button variant="ghost" size="icon" onClick={() => removeOfficeSkill(index)} className="h-8 w-8">
-                  <X className="w-4 h-4" />
-                </Button>
-              </div>
-              <div className="space-y-2">
-                <div className="flex justify-between text-xs text-muted-foreground">
-                  <span>Niveau de maîtrise</span>
-                  <span className="font-medium text-foreground">{skill.percentage}%</span>
-                </div>
-                <Slider
-                  value={[skill.percentage]}
-                  onValueChange={([value]) => updateOfficeSkill(index, "percentage", value)}
-                  max={100}
-                  step={5}
-                  className="[&_[role=slider]]:bg-primary"
-                />
-              </div>
-            </Card>
-          ))}
+          {data.digitalSkills.officeSuite.map((skill, index) =>
+            renderSkillCard(skill, index, removeOfficeSkill, updateOfficeSkill)
+          )}
         </div>
 
         <div className="flex flex-wrap gap-2">
           {suggestedOfficeSkills
             .filter(s => !data.digitalSkills.officeSuite.find(os => os.name === s.name))
             .map((skill) => (
-              <Badge
+              <button
                 key={skill.name}
-                variant="outline"
-                className="cursor-pointer hover:bg-blue-100 hover:border-blue-300 dark:hover:bg-blue-900/30 transition-colors"
+                type="button"
+                className={suggestionChip}
                 onClick={() => addOfficeSkill(skill)}
               >
-                <Plus className="w-3 h-3 mr-1" /> {skill.name}
-              </Badge>
+                <Plus className="w-3.5 h-3.5" aria-hidden /> {skill.name}
+              </button>
             ))}
         </div>
       </div>
@@ -326,45 +341,17 @@ const Step3SkillsManagement = ({ data, onChange }: Step3Props) => {
       {/* Management Tools */}
       <div className="space-y-4">
         <div className="flex items-center gap-2">
-          <Wrench className="w-5 h-5 text-orange-600" />
-          <h3 className="font-semibold">Outils & Logiciels</h3>
-          <Badge variant="outline" className="ml-auto">
-            {data.digitalSkills.managementTools.length} outils
+          <Wrench className="w-5 h-5 text-muted-foreground" />
+          <h4 className="font-sans font-semibold">{tx("Outils et logiciels", "Tools and software")}</h4>
+          <Badge variant="outline" className="ml-auto tabular-nums">
+            {data.digitalSkills.managementTools.length} {tx("outils", "tools")}
           </Badge>
         </div>
 
         <div className="grid grid-cols-1 gap-3">
-          {data.digitalSkills.managementTools.map((tool, index) => (
-            <Card key={index} className="p-4 hover:shadow-md transition-shadow">
-              <div className="flex items-start justify-between mb-3">
-                <div className="flex items-center gap-3">
-                  <div className={`w-10 h-10 rounded-lg bg-gradient-to-br ${getSkillColor(tool.percentage)} flex items-center justify-center text-white font-bold text-sm`}>
-                    {tool.percentage}%
-                  </div>
-                  <div>
-                    <p className="font-medium">{tool.name}</p>
-                    <p className="text-xs text-muted-foreground">{tool.description}</p>
-                  </div>
-                </div>
-                <Button variant="ghost" size="icon" onClick={() => removeManagementTool(index)} className="h-8 w-8">
-                  <X className="w-4 h-4" />
-                </Button>
-              </div>
-              <div className="space-y-2">
-                <div className="flex justify-between text-xs text-muted-foreground">
-                  <span>Niveau de maîtrise</span>
-                  <span className="font-medium text-foreground">{tool.percentage}%</span>
-                </div>
-                <Slider
-                  value={[tool.percentage]}
-                  onValueChange={([value]) => updateManagementTool(index, "percentage", value)}
-                  max={100}
-                  step={5}
-                  className="[&_[role=slider]]:bg-orange-500"
-                />
-              </div>
-            </Card>
-          ))}
+          {data.digitalSkills.managementTools.map((tool, index) =>
+            renderSkillCard(tool, index, removeManagementTool, updateManagementTool)
+          )}
         </div>
 
         <div className="flex flex-wrap gap-2">
@@ -372,36 +359,38 @@ const Step3SkillsManagement = ({ data, onChange }: Step3Props) => {
             .filter(t => !data.digitalSkills.managementTools.find(mt => mt.name === t.name))
             .slice(0, 8)
             .map((tool) => (
-              <Badge
+              <button
                 key={tool.name}
-                variant="outline"
-                className="cursor-pointer hover:bg-orange-100 hover:border-orange-300 dark:hover:bg-orange-900/30 transition-colors"
+                type="button"
+                className={suggestionChip}
                 onClick={() => addManagementTool(tool)}
               >
-                <Plus className="w-3 h-3 mr-1" /> {tool.name}
-              </Badge>
+                <Plus className="w-3.5 h-3.5" aria-hidden /> {tool.name}
+              </button>
             ))}
         </div>
       </div>
 
       {/* Custom Skill */}
-      <Card className="p-4 bg-muted/30 border-dashed">
-        <Label className="text-sm font-medium mb-3 block">Ajouter une compétence personnalisée</Label>
+      <Card className="p-4 shadow-none border-dashed">
+        <p className="text-sm font-medium mb-3">{tx("Ajouter une autre compétence", "Add another skill")}</p>
         <div className="flex flex-col sm:flex-row gap-3">
           <Input
-            placeholder="Nom de la compétence"
+            placeholder={tx("Nom de la compétence", "Skill name")}
+            aria-label={tx("Nom de la compétence", "Skill name")}
             value={newSkillName}
             onChange={(e) => setNewSkillName(e.target.value)}
-            className="bg-background"
+            className="h-11 sm:h-10"
           />
           <Input
-            placeholder="Description (optionnel)"
+            placeholder={tx("Description (facultatif)", "Description (optional)")}
+            aria-label={tx("Description", "Description")}
             value={newSkillDesc}
             onChange={(e) => setNewSkillDesc(e.target.value)}
-            className="bg-background"
+            className="h-11 sm:h-10"
           />
-          <Button onClick={addCustomSkill} disabled={!newSkillName}>
-            <Plus className="w-4 h-4 mr-1" /> Ajouter
+          <Button type="button" onClick={addCustomSkill} disabled={!newSkillName} className="gap-1 max-sm:h-11">
+            <Plus className="w-4 h-4" /> {tx("Ajouter", "Add")}
           </Button>
         </div>
       </Card>

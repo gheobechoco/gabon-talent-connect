@@ -74,14 +74,14 @@ const CertificationPanel = ({ student, onClose, onCertified }: CertificationPane
       initial={{ opacity: 0 }}
       animate={{ opacity: 1 }}
       exit={{ opacity: 0 }}
-      className="fixed inset-0 z-50 bg-background/80 backdrop-blur-sm flex items-center justify-center p-4"
+      className="fixed inset-0 z-50 bg-background/80 flex items-center justify-center p-4"
       onClick={onClose}
     >
       <motion.div
         initial={{ scale: 0.95, opacity: 0 }}
         animate={{ scale: 1, opacity: 1 }}
         exit={{ scale: 0.95, opacity: 0 }}
-        className="bg-card rounded-xl shadow-lg max-w-2xl w-full max-h-[90vh] overflow-y-auto"
+        className="bg-card rounded-xl border shadow-sm max-w-2xl w-full max-h-[90vh] overflow-y-auto"
         onClick={(e) => e.stopPropagation()}
       >
         {/* Header */}
@@ -90,7 +90,7 @@ const CertificationPanel = ({ student, onClose, onCertified }: CertificationPane
             <div className="flex items-center gap-3">
               <Award className="w-8 h-8" />
               <div>
-                <h2 className="text-xl font-bold font-display">Certification académique</h2>
+                <h2 className="text-xl font-sans font-semibold">Certification académique</h2>
                 <p className="text-accent-foreground/80">
                   {student.prenom} {student.nom} – {student.matricule}
                 </p>

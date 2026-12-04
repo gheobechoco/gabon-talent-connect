@@ -1,4 +1,5 @@
 import { lazy, Suspense } from "react";
+import { MotionConfig } from "framer-motion";
 import { Toaster } from "@/components/ui/toaster";
 import { Toaster as Sonner } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
@@ -24,6 +25,7 @@ const ResetPassword = lazy(() => import("./pages/PasswordReset").then((m) => ({ 
 const Statut = lazy(() => import("./pages/Statut"));
 const Onboarding = lazy(() => import("./pages/Onboarding"));
 const Settings = lazy(() => import("./pages/Settings"));
+const Notifications = lazy(() => import("./pages/Notifications"));
 const Equipe = lazy(() => import("./pages/Equipe"));
 const Facturation = lazy(() => import("./pages/Facturation"));
 import MfaGate from "./components/auth/MfaGate";
@@ -112,6 +114,7 @@ const SchoolPage = ({ children }: { children: React.ReactNode }) => (
 );
 
 const App = () => (
+  <MotionConfig reducedMotion="user">
   <QueryClientProvider client={queryClient}>
     <ThemeProvider attribute="class" defaultTheme="system" enableSystem>
       <AuthProvider>
@@ -199,6 +202,7 @@ const App = () => (
             <Route path="/student/certifications" element={<RequireAuth><RequireRole allowedRoles={["student"]}><StudentCertifications /></RequireRole></RequireAuth>} />
             <Route path="/certifications/request" element={<RequireAuth><RequireRole allowedRoles={["student"]}><CertificationRequest /></RequireRole></RequireAuth>} />
             <Route path="/settings" element={<RequireAuth><Settings /></RequireAuth>} />
+            <Route path="/notifications" element={<RequireAuth><Notifications /></RequireAuth>} />
             <Route path="/parametres" element={<Navigate to="/settings" replace />} />
             <Route path="/bienvenue" element={<RequireAuth><Onboarding /></RequireAuth>} />
             <Route path="/equipe" element={<RequireAuth><Equipe /></RequireAuth>} />
@@ -232,6 +236,7 @@ const App = () => (
     </AuthProvider>
   </ThemeProvider>
   </QueryClientProvider>
+  </MotionConfig>
 );
 
 export default App;

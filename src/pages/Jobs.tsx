@@ -6,7 +6,8 @@
  */
 import { useEffect, useMemo, useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
-import { BadgeCheck, Building2, Clock, MapPin, MessageCircle, Search, Users, Wallet, BarChart3 } from "lucide-react";
+import { BadgeCheck, Building2, Clock, MapPin, MessageCircle, Search, Users, Wallet, BarChart3, X } from "lucide-react";
+import { useToast } from "@/hooks/use-toast";
 import Header from "@/components/layout/Header";
 import Footer from "@/components/layout/Footer";
 import JobAlertForm from "@/components/jobs/JobAlertForm";
@@ -31,6 +32,7 @@ interface Stats { job_id: string; applicants: number; last_activity_at: string |
 
 const Jobs = () => {
   const tx = useTx();
+  const { toast } = useToast();
   const { language } = useLanguage();
   const locale = language === "en" ? "en-GB" : "fr-FR";
   const [params, setParams] = useSearchParams();
@@ -55,10 +57,11 @@ const Jobs = () => {
       let rows = (data as JobRow[] | null);
       if (!rows) {
         // Base pas encore migrée : colonnes de base seulement
-        const { data: basic } = await db.from("job_postings")
+        const { data: basic, error: basicError } = await db.from("job_postings")
           .select("id, title, description, location, contract_type, salary_min, salary_max, skills_required, created_at, companies(name, logo_url)")
           .eq("status", "active").order("created_at", { ascending: false }).limit(200);
         rows = (basic as JobRow[] | null) ?? [];
+        if (basicError) toast({ title: tx("Erreur", "Error"), description: tx("Impossible de charger les offres. Réessayez dans un instant.", "Could not load jobs. Please try again shortly."), variant: "destructive" });
       }
       setJobs(rows);
       if (rows.length) {
@@ -68,6 +71,7 @@ const Jobs = () => {
         setStats(map);
       }
     })();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   const setFilter = (key: string, value: string) => {
@@ -127,8 +131,8 @@ const Jobs = () => {
               </button>
             ))}
             {sector && (
-              <button type="button" onClick={() => setFilter("sector", "")} className="rounded-full border border-primary/40 bg-primary/5 px-3 py-1 text-sm">
-                {tx("Secteur", "Sector")} : {sector} ✕
+              <button type="button" onClick={() => setFilter("sector", "")} aria-label={tx(`Retirer le filtre secteur : ${sector}`, `Remove sector filter: ${sector}`)} className="inline-flex items-center gap-1 rounded-full border border-primary/40 bg-primary/5 px-3 py-1 text-sm">
+                {tx("Secteur", "Sector")} : {sector} <X className="h-3.5 w-3.5" aria-hidden="true" />
               </button>
             )}
           </div>

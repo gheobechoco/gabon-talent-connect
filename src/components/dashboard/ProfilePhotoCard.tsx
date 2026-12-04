@@ -108,7 +108,7 @@ const ProfilePhotoCard = ({ onUpdated }: ProfilePhotoCardProps) => {
   };
 
   return (
-    <div className="flex items-center gap-3 p-3 rounded-2xl bg-card/80 backdrop-blur-sm border shadow-sm">
+    <div className="flex items-center gap-3 p-3 rounded-lg bg-card border">
       <div className="relative">
         <Avatar className="h-14 w-14 ring-2 ring-primary/20">
           <AvatarImage src={currentUrl} alt="Photo de profil" />

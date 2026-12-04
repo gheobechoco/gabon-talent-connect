@@ -1,11 +1,10 @@
 import { useNavigate } from "react-router-dom";
-import { motion } from "framer-motion";
 import Header from "@/components/layout/Header";
 import Footer from "@/components/layout/Footer";
 import { Button } from "@/components/ui/button";
-import { Badge } from "@/components/ui/badge";
+import { useTx } from "@/contexts/LanguageContext";
 import {
-  Layers, Palette, Film, LayoutTemplate, CheckCircle2, ArrowRight,
+  Layers, Palette, Film, CheckCircle2, ArrowRight,
   FileText, Globe, Briefcase, Award, Calendar, Users
 } from "lucide-react";
 import previewPremium from "@/assets/preview-premium.jpg";
@@ -32,109 +31,97 @@ const features = {
 
 const PorteCVSelect = () => {
   const navigate = useNavigate();
+  const tx = useTx();
 
   return (
     <div className="min-h-screen bg-background">
       <Header />
-      <main className="container mx-auto px-4 py-8 md:py-20">
-        <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} className="text-center mb-10 md:mb-16">
-          <Badge className="mb-4 bg-primary/10 text-primary border-primary/20 px-3 py-1 text-xs md:text-sm">
-            <LayoutTemplate className="w-3.5 h-3.5 mr-1.5" />
-            Choisissez votre style
-          </Badge>
-          <h1 className="text-2xl sm:text-3xl md:text-5xl font-bold text-foreground mb-3 md:mb-4 px-2">
-            Quel PorteCV souhaitez-vous créer ?
+      <main className="container mx-auto px-4 py-8 md:py-12">
+        <div className="mb-8 max-w-2xl md:mb-10">
+          <h1 className="mb-2 font-sans text-2xl font-semibold text-foreground md:text-3xl">
+            {tx("Quel PorteCV souhaitez-vous créer ?", "Which PorteCV do you want to create?")}
           </h1>
-          <p className="text-base md:text-lg text-muted-foreground max-w-2xl mx-auto px-2">
-            Deux designs professionnels adaptés à votre profil. Chaque PorteCV est entièrement personnalisable.
+          <p className="text-muted-foreground">
+            {tx(
+              "Deux mises en page, le même contenu. Vous pourrez tout modifier ensuite.",
+              "Two layouts, the same content. You can edit everything later."
+            )}
           </p>
-        </motion.div>
+        </div>
 
-        <div className="grid md:grid-cols-2 gap-6 md:gap-8 max-w-5xl mx-auto">
+        <div className="grid max-w-5xl gap-6 md:grid-cols-2">
           {/* Premium Card */}
-          <motion.div initial={{ opacity: 0, x: -30 }} animate={{ opacity: 1, x: 0 }} transition={{ delay: 0.1 }} className="relative group">
-            <div className="absolute -inset-0.5 bg-gradient-to-r from-amber-500 to-orange-500 rounded-2xl opacity-20 group-hover:opacity-40 transition-opacity blur-sm" />
-            <div className="relative bg-card border border-border rounded-2xl overflow-hidden">
-              <div className="relative h-64 overflow-hidden">
-                <img src={previewPremium} alt="Aperçu PorteCV Premium" className="w-full h-full object-cover" />
-                <div className="absolute inset-0 bg-gradient-to-t from-black/40 to-transparent" />
-                <Badge className="absolute top-4 right-4 bg-amber-500/90 text-white border-0">
-                  <Layers className="w-3.5 h-3.5 mr-1" /> Premium
-                </Badge>
-              </div>
-              <div className="p-6 space-y-6">
-                <div>
-                  <h3 className="text-2xl font-bold text-foreground flex items-center gap-2">
-                    <Layers className="w-5 h-5 text-amber-500" /> PorteCV Premium
-                  </h3>
-                  <p className="text-muted-foreground mt-1">Design haut de gamme avec animations, particules et effets visuels avancés</p>
-                </div>
-                <ul className="space-y-3">
-                  {features.premium.map((f, i) => (
-                    <li key={i} className="flex items-center gap-3 text-sm">
-                      <CheckCircle2 className="w-4 h-4 text-amber-500 flex-shrink-0" />
-                      <span className="text-foreground">{f.text}</span>
-                    </li>
-                  ))}
-                </ul>
-                <Button onClick={() => navigate("/student/portecv/create")} className="w-full gap-2" size="lg">
-                  Créer mon PorteCV Premium <ArrowRight className="w-4 h-4" />
-                </Button>
-              </div>
+          <div className="overflow-hidden rounded-lg border bg-card">
+            <div className="h-48 overflow-hidden border-b md:h-56">
+              <img src={previewPremium} alt={tx("Aperçu PorteCV Premium", "Premium PorteCV preview")} className="h-full w-full object-cover" />
             </div>
-          </motion.div>
+            <div className="space-y-5 p-5">
+              <div>
+                <h2 className="flex items-center gap-2 font-sans text-xl font-semibold text-foreground">
+                  <Layers className="h-5 w-5 text-primary" aria-hidden="true" /> PorteCV Premium
+                </h2>
+                <p className="mt-1 text-sm text-muted-foreground">
+                  {tx("Mise en page animée, plein écran, pour vous démarquer", "Animated full-screen layout to stand out")}
+                </p>
+              </div>
+              <ul className="space-y-2.5">
+                {features.premium.map((f, i) => (
+                  <li key={i} className="flex items-center gap-3 text-sm">
+                    <CheckCircle2 className="h-4 w-4 flex-shrink-0 text-primary" aria-hidden="true" />
+                    <span className="text-foreground">{f.text}</span>
+                  </li>
+                ))}
+              </ul>
+              <Button onClick={() => navigate("/student/portecv/create")} className="w-full gap-2" size="lg">
+                {tx("Créer en Premium", "Create Premium")} <ArrowRight className="h-4 w-4" />
+              </Button>
+            </div>
+          </div>
 
           {/* Medium Card */}
-          <motion.div initial={{ opacity: 0, x: 30 }} animate={{ opacity: 1, x: 0 }} transition={{ delay: 0.2 }} className="relative group">
-            <div className="absolute -inset-0.5 bg-gradient-to-r from-blue-500 to-cyan-500 rounded-2xl opacity-20 group-hover:opacity-40 transition-opacity blur-sm" />
-            <div className="relative bg-card border border-border rounded-2xl overflow-hidden">
-              <div className="relative h-64 overflow-hidden">
-                <img src={previewMedium} alt="Aperçu PorteCV Medium" className="w-full h-full object-cover" />
-                <div className="absolute inset-0 bg-gradient-to-t from-black/20 to-transparent" />
-                <Badge className="absolute top-4 right-4 bg-blue-500/90 text-white border-0">
-                  <FileText className="w-3.5 h-3.5 mr-1" /> Medium
-                </Badge>
-              </div>
-              <div className="p-6 space-y-6">
-                <div>
-                  <h3 className="text-2xl font-bold text-foreground flex items-center gap-2">
-                    <FileText className="w-5 h-5 text-blue-500" /> PorteCV Medium
-                  </h3>
-                  <p className="text-muted-foreground mt-1">Design épuré et professionnel avec focus sur la lisibilité et l'efficacité</p>
-                </div>
-                <ul className="space-y-3">
-                  {features.medium.map((f, i) => (
-                    <li key={i} className="flex items-center gap-3 text-sm">
-                      <CheckCircle2 className="w-4 h-4 text-blue-500 flex-shrink-0" />
-                      <span className="text-foreground">{f.text}</span>
-                    </li>
-                  ))}
-                </ul>
-                <Button onClick={() => navigate("/student/portecv/create-medium")} className="w-full gap-2" size="lg">
-                  Créer mon PorteCV Medium <ArrowRight className="w-4 h-4" />
-                </Button>
-              </div>
+          <div className="overflow-hidden rounded-lg border bg-card">
+            <div className="h-48 overflow-hidden border-b md:h-56">
+              <img src={previewMedium} alt={tx("Aperçu PorteCV Medium", "Medium PorteCV preview")} className="h-full w-full object-cover" />
             </div>
-          </motion.div>
+            <div className="space-y-5 p-5">
+              <div>
+                <h2 className="flex items-center gap-2 font-sans text-xl font-semibold text-foreground">
+                  <FileText className="h-5 w-5 text-primary" aria-hidden="true" /> PorteCV Medium
+                </h2>
+                <p className="mt-1 text-sm text-muted-foreground">
+                  {tx("Mise en page sobre, centrée sur la lecture", "Clean layout focused on readability")}
+                </p>
+              </div>
+              <ul className="space-y-2.5">
+                {features.medium.map((f, i) => (
+                  <li key={i} className="flex items-center gap-3 text-sm">
+                    <CheckCircle2 className="h-4 w-4 flex-shrink-0 text-primary" aria-hidden="true" />
+                    <span className="text-foreground">{f.text}</span>
+                  </li>
+                ))}
+              </ul>
+              <Button onClick={() => navigate("/student/portecv/create-medium")} variant="outline" className="w-full gap-2" size="lg">
+                {tx("Créer en Medium", "Create Medium")} <ArrowRight className="h-4 w-4" />
+              </Button>
+            </div>
+          </div>
         </div>
 
         {/* Comparison table */}
-        <motion.div initial={{ opacity: 0, y: 30 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.4 }} className="mt-12 md:mt-20 max-w-4xl mx-auto">
-          <h2 className="text-xl md:text-2xl font-bold text-center text-foreground mb-6 md:mb-8 px-2">Comparaison des fonctionnalités</h2>
-          <div className="bg-card border border-border rounded-2xl overflow-x-auto">
-            <table className="w-full min-w-[480px] text-sm md:text-base">
+        <div className="mt-12 max-w-4xl md:mt-16">
+          <h2 className="mb-4 font-sans text-xl font-semibold text-foreground">
+            {tx("Comparer les deux", "Compare both")}
+          </h2>
+          <div className="overflow-x-auto rounded-lg border bg-card">
+            <table className="w-full min-w-[480px] text-sm">
               <thead>
-                <tr className="border-b border-border">
-                  <th className="text-left p-4 text-muted-foreground font-medium">Fonctionnalité</th>
-                  <th className="p-4 text-center">
-                    <span className="flex items-center justify-center gap-1.5 font-bold text-amber-500"><Layers className="w-4 h-4" /> Premium</span>
-                  </th>
-                  <th className="p-4 text-center">
-                    <span className="flex items-center justify-center gap-1.5 font-bold text-blue-500"><FileText className="w-4 h-4" /> Medium</span>
-                  </th>
+                <tr className="border-b">
+                  <th className="p-4 text-left font-medium text-muted-foreground">{tx("Fonctionnalité", "Feature")}</th>
+                  <th className="p-4 text-center font-semibold">Premium</th>
+                  <th className="p-4 text-center font-semibold">Medium</th>
                 </tr>
               </thead>
-              <tbody className="text-sm">
+              <tbody>
                 {[
                   ["Section Héro animée", true, true],
                   ["Vidéo de présentation", true, true],
@@ -152,17 +139,17 @@ const PorteCVSelect = () => {
                   <tr key={i} className="border-b border-border/50 last:border-0">
                     <td className="p-4 text-foreground">{label as string}</td>
                     <td className="p-4 text-center">
-                      {premium ? <CheckCircle2 className="w-5 h-5 text-amber-500 mx-auto" /> : <span className="text-muted-foreground">—</span>}
+                      {premium ? <CheckCircle2 className="mx-auto h-4 w-4 text-primary" aria-label={tx("Oui", "Yes")} /> : <span className="text-muted-foreground" aria-label={tx("Non", "No")}>—</span>}
                     </td>
                     <td className="p-4 text-center">
-                      {medium ? <CheckCircle2 className="w-5 h-5 text-blue-500 mx-auto" /> : <span className="text-muted-foreground">—</span>}
+                      {medium ? <CheckCircle2 className="mx-auto h-4 w-4 text-primary" aria-label={tx("Oui", "Yes")} /> : <span className="text-muted-foreground" aria-label={tx("Non", "No")}>—</span>}
                     </td>
                   </tr>
                 ))}
               </tbody>
             </table>
           </div>
-        </motion.div>
+        </div>
       </main>
       <Footer />
     </div>

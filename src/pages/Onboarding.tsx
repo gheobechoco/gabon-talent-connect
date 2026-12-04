@@ -112,11 +112,11 @@ const Onboarding = () => {
   const dashboard = primaryRole === "recruiter" ? "/recruiter/dashboard" : primaryRole === "school" ? "/espace-ecole" : "/student/dashboard";
 
   return (
-    <PageShell noindex
+    <PageShell app noindex
       docTitle={tx("Bienvenue", "Welcome")}
       narrow
       eyebrow={<span className="inline-flex items-center gap-1">{tx("Bienvenue sur PorteCV", "Welcome to PorteCV")}</span>}
-      title={`${tx("Bonjour", "Hello")}${profile?.first_name ? ` ${profile.first_name}` : ""} 👋`}
+      title={`${tx("Bonjour", "Hello")}${profile?.first_name ? ` ${profile.first_name}` : ""}`}
       subtitle={tx("Quelques étapes pour bien démarrer. Chacune vous emmène directement au bon endroit.", "A few steps to get you started. Each one takes you straight to the right place.")}
     >
       <div className="rounded-2xl border bg-card p-6">

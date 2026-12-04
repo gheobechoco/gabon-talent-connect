@@ -1,12 +1,13 @@
 import { getSchoolLogo } from "@/lib/schoolLogos";
 import { useEffect, useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
-import { motion } from "framer-motion";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/contexts/AuthContext";
 import { useToast } from "@/hooks/use-toast";
+import { useTx } from "@/contexts/LanguageContext";
+import { SITE_URL } from "@/lib/seo";
 import { 
-  ArrowLeft, Edit, Share2, Download, Eye, 
+  ArrowLeft, Edit, Share2, Download, Send, Copy,
   Loader2, Lock, Globe, ExternalLink, Linkedin, Twitter
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -29,6 +30,7 @@ const PortecvPreview = () => {
   const { user } = useAuth();
   const navigate = useNavigate();
   const { toast } = useToast();
+  const tx = useTx();
 
   const [loading, setLoading] = useState(true);
   const [previewData, setPreviewData] = useState<PreviewData | null>(null);
@@ -84,7 +86,7 @@ const PortecvPreview = () => {
       setPortecvInfo(portecv);
 
       // 4. URL publique
-      const url = `${window.location.origin}/portecv/${student.id}`;
+      const url = `${SITE_URL}/portecv/${student.id}`;
       setPublicUrl(url);
 
       // 5. Récupérer langues, expériences, compétences
@@ -221,7 +223,7 @@ const PortecvPreview = () => {
   const handleShare = () => setShareDialogOpen(true);
   const handleCopyLink = () => {
     navigator.clipboard.writeText(publicUrl);
-    toast({ title: "✅ Lien copié !", description: "Le lien de votre PorteCV a été copié dans le presse-papier" });
+    toast({ title: tx("Lien copié", "Link copied"), description: tx("Le lien de votre PorteCV a été copié", "Your PorteCV link has been copied") });
   };
 
   // Génération PDF avec html2canvas + jspdf
@@ -231,7 +233,7 @@ const PortecvPreview = () => {
       toast({ title: "Erreur", description: "Contenu introuvable", variant: "destructive" });
       return;
     }
-    toast({ title: "📄 Génération du PDF…" });
+    toast({ title: tx("Génération du PDF…", "Generating PDF…") });
     try {
       const html2canvas = (await import("html2canvas")).default;
       const { jsPDF } = await import("jspdf");
@@ -265,7 +267,7 @@ const PortecvPreview = () => {
         .from("portecv")
         .update({ is_public: true, status: "published" })
         .eq("id", portecvInfo.id);
-      toast({ title: "🎉 PorteCV publié !", description: "Votre PorteCV est maintenant visible publiquement" });
+      toast({ title: tx("PorteCV publié", "PorteCV published"), description: tx("Votre PorteCV est maintenant visible publiquement", "Your PorteCV is now public") });
       fetchPorteCVData();
     } catch (error) {
       console.error("Error publishing:", error);
@@ -284,10 +286,10 @@ const PortecvPreview = () => {
 
   if (loading) {
     return (
-      <div className="min-h-screen bg-gradient-to-br from-slate-50 via-blue-50 to-indigo-50 flex items-center justify-center">
-        <div className="text-center space-y-4">
-          <Loader2 className="w-12 h-12 animate-spin text-primary mx-auto" />
-          <p className="text-muted-foreground">Chargement de votre PorteCV...</p>
+      <div className="min-h-screen bg-background flex items-center justify-center">
+        <div className="text-center space-y-3" role="status">
+          <Loader2 className="w-6 h-6 animate-spin text-muted-foreground mx-auto" aria-hidden="true" />
+          <p className="text-sm text-muted-foreground">{tx("Chargement de votre PorteCV…", "Loading your PorteCV…")}</p>
         </div>
       </div>
     );
@@ -295,108 +297,123 @@ const PortecvPreview = () => {
 
   if (!previewData) {
     return (
-      <div className="min-h-screen bg-gradient-to-br from-slate-50 via-blue-50 to-indigo-50 flex items-center justify-center">
-        <Card className="p-8 text-center max-w-md">
-          <p className="text-muted-foreground mb-4">PorteCV non trouvé</p>
-          <Button onClick={() => navigate("/student/dashboard")}>Retour au Dashboard</Button>
+      <div className="min-h-screen bg-background flex items-center justify-center px-4">
+        <Card className="p-6 text-center max-w-md">
+          <p className="text-muted-foreground mb-4">{tx("Ce PorteCV est introuvable.", "This PorteCV could not be found.")}</p>
+          <Button onClick={() => navigate("/student/dashboard")}>{tx("Retour au tableau de bord", "Back to dashboard")}</Button>
         </Card>
       </div>
     );
   }
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-slate-50 via-blue-50 to-indigo-50">
-      {/* Header fixe avec actions - Version améliorée */}
-      <motion.div
-        initial={{ y: -100, opacity: 0 }}
-        animate={{ y: 0, opacity: 1 }}
-        className="sticky top-0 z-50 bg-indigo-600 text-white shadow-md border-b border-indigo-400/20"
-      >
-        <div className="container mx-auto px-4 py-3 bg-primary/10 rounded-lg">
-          <div className="flex items-center justify-between gap-4">
+    <div className="min-h-screen bg-muted/30">
+      {/* Barre d'actions collante */}
+      <div className="sticky top-0 z-50 border-b bg-background">
+        <div className="container mx-auto px-4 py-2">
+          <div className="flex items-center justify-between gap-2">
             <Button
               variant="ghost"
+              size="sm"
               onClick={() => navigate("/student/dashboard")}
-              className="gap-2 text-primary-foreground hover:bg-white/20"
+              className="gap-2 min-h-11 min-w-11 sm:min-h-0 sm:min-w-0"
+              aria-label={tx("Retour", "Back")}
             >
-              <ArrowLeft className="w-4 h-4" /> Retour
+              <ArrowLeft className="w-4 h-4" /> <span className="hidden sm:inline">{tx("Retour", "Back")}</span>
             </Button>
 
-            <div className="flex items-center gap-2">
+            <div className="flex min-w-0 items-center gap-2">
               {portecvInfo?.is_public ? (
-                <Badge className="gap-1 bg-green-500 text-white">
-                  <Globe className="w-3 h-3" /> Publié
+                <Badge variant="secondary" className="gap-1">
+                  <Globe className="w-3 h-3" aria-hidden="true" /> {tx("Publié", "Published")}
                 </Badge>
               ) : (
-                <Badge variant="secondary" className="gap-1 bg-white/20 text-white">
-                  <Lock className="w-3 h-3" /> Brouillon
+                <Badge variant="outline" className="gap-1">
+                  <Lock className="w-3 h-3" aria-hidden="true" /> {tx("Brouillon", "Draft")}
                 </Badge>
               )}
-              <Badge variant="outline" className="font-mono border-white/30 text-white">
-                {profileScore}% Profil
+              <Badge variant="outline" className="hidden tabular-nums sm:inline-flex">
+                {tx(`Profil ${profileScore} %`, `Profile ${profileScore}%`)}
               </Badge>
             </div>
 
             <div className="flex items-center gap-2">
               {isOwner && (
                 <>
-                  {!portecvInfo?.is_public && (
-                    <Button onClick={handlePublish} className="gap-2 bg-white text-primary hover:bg-white/90">
-                      <Eye className="w-4 h-4" /> Publier
-                    </Button>
-                  )}
                   {portecvInfo?.is_public && (
-                    <Button onClick={handleShare} variant="outline" className="gap-2 border-white/30 text-white hover:bg-white/20">
-                      <Share2 className="w-4 h-4" /> Partager
+                    <Button
+                      onClick={handleShare}
+                      variant="outline"
+                      size="sm"
+                      className="gap-2 min-h-11 min-w-11 sm:min-h-0 sm:min-w-0"
+                      aria-label={tx("Partager", "Share")}
+                    >
+                      <Share2 className="w-4 h-4" /> <span className="hidden sm:inline">{tx("Partager", "Share")}</span>
                     </Button>
                   )}
-                  <Button onClick={() => navigate(`/portecv/edit/${id}`)} className="gap-2 bg-white text-primary hover:bg-white/90">
-                    <Edit className="w-4 h-4" /> Modifier
+                  <Button
+                    onClick={() => navigate(`/portecv/edit/${id}`)}
+                    variant={portecvInfo?.is_public ? "default" : "outline"}
+                    size="sm"
+                    className="gap-2 min-h-11 min-w-11 sm:min-h-0 sm:min-w-0"
+                    aria-label={tx("Modifier", "Edit")}
+                  >
+                    <Edit className="w-4 h-4" /> <span className="hidden sm:inline">{tx("Modifier", "Edit")}</span>
                   </Button>
+                  {!portecvInfo?.is_public && (
+                    <Button onClick={handlePublish} size="sm" className="gap-2 min-h-11 sm:min-h-0">
+                      <Send className="w-4 h-4" /> {tx("Publier", "Publish")}
+                    </Button>
+                  )}
                 </>
               )}
             </div>
           </div>
         </div>
-      </motion.div>
+      </div>
 
-      {/* Preview content */}
+      {/* Aperçu */}
       <div className="container mx-auto px-2 md:px-4 py-4 md:py-8">
-        <motion.div
+        <div
           id="portecv-preview-root"
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ delay: 0.2 }}
-          className="bg-white rounded-2xl shadow-2xl overflow-hidden border border-slate-200/50"
+          className="bg-white rounded-lg overflow-hidden border"
         >
           <LivePreviewPanel data={previewData} />
-        </motion.div>
+        </div>
       </div>
 
       {/* Share Dialog */}
       <Dialog open={shareDialogOpen} onOpenChange={setShareDialogOpen}>
         <DialogContent className="sm:max-w-md">
           <DialogHeader>
-            <DialogTitle className="flex items-center gap-2"><Share2 className="w-5 h-5" /> Partager votre PorteCV</DialogTitle>
-            <DialogDescription>Partagez votre PorteCV avec des recruteurs et des entreprises</DialogDescription>
+            <DialogTitle>{tx("Partager votre PorteCV", "Share your PorteCV")}</DialogTitle>
+            <DialogDescription>{tx("Envoyez ce lien aux recruteurs et aux entreprises", "Send this link to recruiters and companies")}</DialogDescription>
           </DialogHeader>
           <div className="space-y-4">
-            <div className="flex items-center gap-2 p-3 bg-slate-50 rounded-lg border">
-              <input type="text" value={publicUrl} readOnly className="flex-1 bg-transparent text-sm outline-none" />
-              <Button size="sm" onClick={handleCopyLink} className="shrink-0">Copier</Button>
+            <div className="flex items-center gap-2 rounded-md border bg-muted/50 p-2">
+              <input
+                type="text"
+                value={publicUrl}
+                readOnly
+                aria-label={tx("Lien public du PorteCV", "PorteCV public link")}
+                className="min-w-0 flex-1 bg-transparent px-1 text-sm outline-none"
+              />
+              <Button size="sm" onClick={handleCopyLink} className="shrink-0 gap-2">
+                <Copy className="w-4 h-4" /> {tx("Copier", "Copy")}
+              </Button>
             </div>
             <div className="grid grid-cols-2 gap-2">
               <Button variant="outline" onClick={shareOnLinkedIn} className="gap-2">
-                <Linkedin className="w-4 h-4 text-[#0077B5]" /> LinkedIn
+                <Linkedin className="w-4 h-4" /> LinkedIn
               </Button>
               <Button variant="outline" onClick={shareOnTwitter} className="gap-2">
-                <Twitter className="w-4 h-4 text-[#1DA1F2]" /> Twitter
+                <Twitter className="w-4 h-4" /> X
               </Button>
               <Button variant="outline" className="gap-2" onClick={() => window.open(publicUrl, "_blank")}>
-                <ExternalLink className="w-4 h-4" /> Ouvrir
+                <ExternalLink className="w-4 h-4" /> {tx("Ouvrir", "Open")}
               </Button>
               <Button variant="outline" className="gap-2" onClick={handleDownloadPDF}>
-                <Download className="w-4 h-4" /> PDF
+                <Download className="w-4 h-4" /> {tx("Télécharger le PDF", "Download PDF")}
               </Button>
             </div>
           </div>

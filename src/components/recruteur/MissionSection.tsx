@@ -61,11 +61,10 @@ const MissionSection = () => {
             {values.map((value, index) => (
               <div
                 key={index}
-                className="group animate-fade-in text-center"
-                style={{ animationDelay: `${index * 100}ms` }}
+                className="text-center"
               >
-                <div className="inline-flex items-center justify-center w-12 h-12 rounded-full bg-primary/10 mb-4 group-hover:bg-primary group-hover:scale-110 transition-all duration-300">
-                  <value.icon className="w-6 h-6 text-primary group-hover:text-primary-foreground" />
+                <div className="inline-flex items-center justify-center w-10 h-10 rounded-md bg-primary/10 mb-4">
+                  <value.icon className="w-5 h-5 text-primary" />
                 </div>
                 <h4 className="font-semibold text-foreground mb-2">{value.title}</h4>
                 <p className="text-sm text-muted-foreground leading-relaxed">

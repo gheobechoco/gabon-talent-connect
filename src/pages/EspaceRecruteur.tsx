@@ -186,8 +186,8 @@ const EspaceRecruteur = () => {
               <span className="text-accent">{tx("talents gabonais", "Gabonese talent")}</span>
             </h1>
             
-            <p className="text-xl lg:text-2xl text-primary-foreground/90 mb-8">
-              <span className="font-semibold">{tx("Notre ADN", "Our DNA")}</span> = {tx("Engagement + Conseil + Excellence", "Commitment + Advice + Excellence")}
+            <p className="mx-auto max-w-2xl text-lg text-primary-foreground/90 mb-8">
+              {tx("Des profils d'étudiants dont l'école a vérifié les compétences, à Libreville, Port-Gentil et partout au Gabon.", "Student profiles whose skills the school has checked, in Libreville, Port-Gentil and across Gabon.")}
             </p>
 
             <div className="flex flex-col sm:flex-row items-center justify-center gap-4 mb-12">

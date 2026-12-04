@@ -32,7 +32,7 @@ const PaymentMethods = ({ onPaymentSelect, isProcessing, totalAmount }: PaymentM
 
   return (
     <Card className="border-2 border-primary/20">
-      <CardHeader className="bg-gradient-to-r from-primary/5 to-accent/5">
+      <CardHeader className="border-b">
         <CardTitle className="flex items-center gap-2">
           <Smartphone className="w-5 h-5 text-primary" />
           Payer par mobile money

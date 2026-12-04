@@ -44,7 +44,7 @@ const CabinetSection = () => {
 
             <div className="flex flex-col sm:flex-row gap-4">
               <Button variant="default" size="lg" className="gap-2 bg-accent hover:bg-accent/90 text-accent-foreground">
-                <Phone className="w-5 h-5" />
+                <Phone className="w-4 h-4" />
                 Contacter notre équipe
               </Button>
               <Button 
@@ -52,17 +52,17 @@ const CabinetSection = () => {
                 size="lg" 
                 className="gap-2 border-secondary-foreground/30 text-secondary-foreground hover:bg-secondary-foreground/10"
               >
-                <Mail className="w-5 h-5" />
+                <Mail className="w-4 h-4" />
                 Demander un devis
               </Button>
             </div>
           </div>
 
           <div className="hidden lg:block">
-            <div className="bg-secondary-foreground/10 backdrop-blur-sm rounded-2xl p-8 border border-secondary-foreground/20">
+            <div className="bg-secondary-foreground/5 rounded-lg p-8 border border-secondary-foreground/20">
               <div className="flex items-center gap-4 mb-6">
-                <div className="w-16 h-16 rounded-xl bg-accent flex items-center justify-center">
-                  <Building2 className="w-8 h-8 text-accent-foreground" />
+                <div className="w-12 h-12 rounded-md bg-accent flex items-center justify-center">
+                  <Building2 className="w-5 h-5 text-accent-foreground" />
                 </div>
                 <div>
                   <h3 className="font-semibold text-secondary-foreground text-lg">

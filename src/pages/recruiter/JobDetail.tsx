@@ -1,6 +1,5 @@
 import { useNavigate, useParams } from "react-router-dom";
 import { useState, useEffect } from "react";
-import { motion } from "framer-motion";
 import Header from "@/components/layout/Header";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -20,8 +19,8 @@ import {
   ArrowLeft, 
   Share2, 
   MapPin, 
-  Briefcase, 
-  DollarSign, 
+  Briefcase,
+  Banknote,
   CheckCircle2,
   Edit,
   Trash2,
@@ -29,8 +28,6 @@ import {
   Heart,
   Users,
   Loader2,
-  Clock,
-  CircleDollarSign
 } from "lucide-react";
 
 // Type pour les offres de la base de données
@@ -44,6 +41,7 @@ interface DbJob {
   salary_max: number | null;
   experience_required: string;
   skills_required: string[];
+  status?: string | null;
   created_at: string;
   company_id: string;
   companies?: {
@@ -64,7 +62,6 @@ const JobDetail = () => {
   const [job, setJob] = useState<JobData | null>(null);
   const [loading, setLoading] = useState(true);
   const [isRecruiterOwner, setIsRecruiterOwner] = useState(false);
-  const [matchScore, setMatchScore] = useState<number | null>(null);
   const [pubStats, setPubStats] = useState<{ applicants: number; last_activity_at: string | null; company_verified: boolean } | null>(null);
   const tx = useTx();
 
@@ -78,7 +75,6 @@ const JobDetail = () => {
       const mockJob = mockJobs.find(j => j.id === jobId);
       if (mockJob) {
         setJob(mockJob);
-        setMatchScore(mockJob.score);
         setLoading(false);
         return;
       }
@@ -229,7 +225,7 @@ const JobDetail = () => {
 
   const handleShare = () => {
     navigator.clipboard.writeText(window.location.href);
-    toast({ title: "Lien copié !", description: "Le lien de l'offre a été copié dans le presse-papier" });
+    toast({ title: tx("Lien copié", "Link copied"), description: tx("Le lien de l'offre est dans le presse-papier.", "The job link is in your clipboard.") });
   };
 
   if (loading) {
@@ -237,7 +233,7 @@ const JobDetail = () => {
       <div className="min-h-screen bg-background flex flex-col">
         <Header />
         <main className="flex-1 flex items-center justify-center">
-          <Loader2 className="w-8 h-8 animate-spin text-primary" />
+          <Loader2 className="w-6 h-6 animate-spin text-muted-foreground" aria-label={tx("Chargement", "Loading")} />
         </main>
       </div>
     );
@@ -259,6 +255,7 @@ const JobDetail = () => {
   const missions = isMock ? (job as MockJob).missions : [];
   const profile = isMock ? (job as MockJob).profile : [];
   const benefits = isMock ? (job as MockJob).benefits : [];
+  const status = isMock ? "active" : (job as DbJob).status ?? "active";
 
 
   return (
@@ -267,47 +264,45 @@ const JobDetail = () => {
       <main className="flex-1 container mx-auto px-4 py-6 max-w-2xl">
         {/* Top bar */}
         <div className="flex items-center justify-between mb-6">
-          <button 
-            onClick={() => navigate(-1)} 
-            className="flex items-center gap-1 text-sm text-muted-foreground hover:text-foreground transition-colors"
+          <button
+            onClick={() => navigate(-1)}
+            className="-ml-2 flex min-h-11 items-center gap-1 rounded-md px-2 text-sm text-muted-foreground hover:text-foreground transition-colors"
           >
             <ArrowLeft className="w-4 h-4" />
-            Retour
+            {tx("Retour", "Back")}
           </button>
-          
-          <span className="text-xs font-bold uppercase tracking-wider text-accent">
-            Détails de l'offre
-          </span>
-          
-          <button 
+
+          <button
             onClick={handleShare}
-            className="p-2 hover:bg-muted rounded-full transition-colors"
-            title="Partager"
+            className="flex h-11 w-11 items-center justify-center rounded-md hover:bg-muted transition-colors"
+            aria-label={tx("Copier le lien de l'offre", "Copy job link")}
           >
             <Share2 className="w-5 h-5 text-muted-foreground" />
           </button>
         </div>
 
-        <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }}>
+        <div>
           {/* Company icon */}
           <div className="flex justify-center mb-4">
-            <div className="w-16 h-16 rounded-2xl bg-accent/10 flex items-center justify-center">
+            <div className="w-16 h-16 rounded-lg border bg-muted/40 flex items-center justify-center">
               {isMock && (job as MockJob).logo ? (
                 <img src={(job as MockJob).logo} alt={companyName} className="w-12 h-12 object-contain" />
               ) : (
-                <Briefcase className="w-8 h-8 text-accent" />
+                <Briefcase className="w-5 h-5 text-muted-foreground" />
               )}
             </div>
           </div>
 
           {/* Status */}
-          <div className="text-center mb-1">
-            <Badge className="bg-emerald-100 text-emerald-700 border-0 text-xs">
-              ACTIVE
-            </Badge>
-          </div>
+          {status === "active" && (
+            <div className="text-center mb-1">
+              <Badge className="bg-emerald-100 text-emerald-800 dark:bg-emerald-950/50 dark:text-emerald-300 border-0 text-xs font-medium">
+                {tx("Offre active", "Open")}
+              </Badge>
+            </div>
+          )}
 
-          <h1 className="text-2xl font-bold text-center text-foreground mb-1">
+          <h1 className="font-sans text-2xl font-semibold text-center text-foreground mb-1">
             {title}
           </h1>
 
@@ -320,15 +315,15 @@ const JobDetail = () => {
               <MapPin className="w-3 h-3" /> {location}
             </Badge>
             {salary && (
-              <Badge className="bg-accent/10 text-accent border-accent/30 gap-1 text-xs">
-                <DollarSign className="w-3 h-3" /> {salary}
+              <Badge variant="outline" className="gap-1 text-xs tabular-nums">
+                <Banknote className="w-3 h-3" /> {salary}
               </Badge>
             )}
           </div>
 
           {/* Stats bar */}
           {!isMock && pubStats && (
-            <Card className="mt-6 rounded-xl p-4">
+            <Card className="mt-6 p-4">
               <div className="grid grid-cols-3 divide-x text-center">
                 <div>
                   <p className="text-lg font-semibold tabular-nums">{pubStats.applicants}</p>
@@ -357,57 +352,10 @@ const JobDetail = () => {
             </div>
           )}
 
-          {/* Score (visible seulement pour les étudiants) */}
-          {isStudent && matchScore && (
-            <Card className="mt-4 p-4 rounded-xl border-2 border-primary/20 bg-gradient-to-br from-primary/5 to-primary/10">
-              <div className="flex items-center justify-between mb-3">
-                <span className="font-semibold text-foreground">Score de Compatibilité</span>
-                <Badge className="bg-emerald-100 text-emerald-700 border-0 text-xs">
-                  {matchScore}% • Excellent Match
-                </Badge>
-              </div>
-              <div className="flex items-start gap-4">
-                <div className="relative w-16 h-16 flex-shrink-0">
-                  <svg className="w-16 h-16 -rotate-90" viewBox="0 0 36 36">
-                    <path 
-                      d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831" 
-                      fill="none" 
-                      stroke="#e2e8f0" 
-                      strokeWidth="3" 
-                    />
-                    <path 
-                      d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831" 
-                      fill="none" 
-                      stroke="#f59e0b" 
-                      strokeWidth="3" 
-                      strokeDasharray={`${matchScore}, 100`} 
-                      strokeDashoffset="25"
-                      strokeLinecap="round" 
-                    />
-                  </svg>
-                  <span className="absolute inset-0 flex items-center justify-center text-sm font-bold text-amber-600">
-                    {matchScore}%
-                  </span>
-                </div>
-                <div className="flex-1">
-                  <p className="text-sm text-muted-foreground">
-                    Vos compétences correspondent presque parfaitement aux exigences de l'offre.
-                  </p>
-                  <div className="flex items-center gap-2 mt-2">
-                    <CheckCircle2 className="w-4 h-4 text-emerald-600" />
-                    <p className="text-xs font-medium text-emerald-600">
-                      PROFIL CERTIFIÉ PORTECV
-                    </p>
-                  </div>
-                </div>
-              </div>
-            </Card>
-          )}
-
           {/* Missions */}
           <div className="mt-6">
-            <h2 className="text-xs font-bold uppercase tracking-wider text-accent mb-3 flex items-center gap-1">
-              <span className="w-1 h-4 bg-accent rounded-full" /> Missions
+            <h2 className="text-base font-semibold text-foreground mb-3">
+              {tx("Missions", "Duties")}
             </h2>
             {missions.length > 0 ? (
               <ul className="space-y-2">
@@ -425,8 +373,8 @@ const JobDetail = () => {
 
           {/* Profil recherché */}
           <div className="mt-6">
-            <h2 className="text-xs font-bold uppercase tracking-wider text-accent mb-3 flex items-center gap-1">
-              <span className="w-1 h-4 bg-accent rounded-full" /> Profil recherché
+            <h2 className="text-base font-semibold text-foreground mb-3">
+              {tx("Profil recherché", "Profile wanted")}
             </h2>
             {profile.length > 0 ? (
               <ul className="space-y-2">
@@ -447,8 +395,8 @@ const JobDetail = () => {
           {/* Skills */}
           {skills.length > 0 && (
             <div className="mt-4">
-              <p className="text-[10px] uppercase tracking-wider text-muted-foreground font-semibold mb-2">
-                Compétences requises
+              <p className="text-sm font-medium text-foreground mb-2">
+                {tx("Compétences requises", "Required skills")}
               </p>
               <div className="flex flex-wrap gap-2">
                 {skills.map((s) => (
@@ -460,14 +408,12 @@ const JobDetail = () => {
 
           {/* Avantages */}
           {benefits.length > 0 && (
-            <Card className="mt-6 p-4 rounded-xl bg-muted/30">
-              <h3 className="font-semibold text-foreground mb-3">Avantages</h3>
+            <Card className="mt-6 p-4">
+              <h3 className="font-semibold text-foreground mb-3">{tx("Avantages", "Benefits")}</h3>
               <div className="grid grid-cols-1 gap-3">
                 {benefits.map((b, i) => (
                   <div key={i} className="flex items-center gap-2">
-                    <div className="w-8 h-8 rounded-lg bg-accent/10 flex items-center justify-center">
-                      <CheckCircle2 className="w-4 h-4 text-accent" />
-                    </div>
+                    <CheckCircle2 className="w-4 h-4 shrink-0 text-muted-foreground" />
                     <p className="text-sm text-foreground">{b}</p>
                   </div>
                 ))}
@@ -476,88 +422,65 @@ const JobDetail = () => {
           )}
 
           {/* Company */}
-          <Card className="mt-4 p-4 rounded-xl">
+          <Card className="mt-4 p-4">
             <div className="flex items-center gap-3">
-              <div className="w-10 h-10 rounded-full bg-primary/10 flex items-center justify-center">
-                <Briefcase className="w-5 h-5 text-primary" />
+              <div className="w-10 h-10 rounded-md bg-muted flex items-center justify-center">
+                <Briefcase className="w-5 h-5 text-muted-foreground" />
               </div>
               <div>
-                <p className="text-[10px] uppercase text-muted-foreground font-semibold">Entreprise</p>
+                <p className="text-xs text-muted-foreground">{tx("Entreprise", "Company")}</p>
                 <p className="font-semibold text-foreground">{companyName}</p>
               </div>
             </div>
           </Card>
-        </motion.div>
+        </div>
       </main>
 
-      {/* Sticky CTA - Version Recruteur */}
+      {/* Barre d'actions collante, au-dessus de la barre d'onglets mobile */}
       {isRecruiterOwner ? (
-        <div className="sticky bottom-0 bg-card border-t border-border p-4">
-          <div className="container mx-auto max-w-2xl flex gap-3">
-            <Button 
-              variant="outline" 
-              className="flex-1 gap-2"
-              onClick={handleEdit}
-            >
-              <Edit className="w-4 h-4" />
-              Modifier
+        <div className="sticky bottom-[var(--tabbar-h,0px)] z-30 bg-card border-t border-border p-3 sm:p-4">
+          <div className="container mx-auto max-w-2xl flex gap-2 sm:gap-3 px-0">
+            <Button variant="outline" className="flex-1 min-h-11 sm:min-h-0" onClick={handleEdit}>
+              <Edit className="mr-1.5 h-4 w-4" />
+              {tx("Modifier", "Edit")}
             </Button>
-            <Button 
-              variant="destructive" 
-              className="flex-1 gap-2"
+            <Button variant="outline" className="flex-1 min-h-11 sm:min-h-0" onClick={handleViewApplications}>
+              <Users className="mr-1.5 h-4 w-4" />
+              {tx("Candidatures", "Applications")}
+            </Button>
+            <Button
+              variant="outline"
+              size="icon"
+              className="h-11 w-11 shrink-0 text-destructive hover:text-destructive sm:h-9 sm:w-9"
               onClick={handleDelete}
+              aria-label={tx("Supprimer l'offre", "Delete job")}
             >
-              <Trash2 className="w-4 h-4" />
-              Supprimer
-            </Button>
-            <Button 
-              variant="outline" 
-              className="flex-1 gap-2"
-              onClick={handleViewApplications}
-            >
-              <Users className="w-4 h-4" />
-              Candidatures
+              <Trash2 className="h-4 w-4" />
             </Button>
           </div>
         </div>
       ) : (
-        /* Sticky CTA - Version Étudiant/Visiteur */
-        <div className="sticky bottom-0 bg-card border-t border-border p-4">
-          <div className="container mx-auto max-w-2xl flex gap-3">
-            <Button 
-              variant="outline" 
-              className="flex-1" 
-              onClick={() => navigate(-1)}
-            >
-              Retour
-            </Button>
-            
+        <div className="sticky bottom-[var(--tabbar-h,0px)] z-30 bg-card border-t border-border p-3 sm:p-4">
+          <div className="container mx-auto max-w-2xl flex gap-2 sm:gap-3 px-0">
             {isStudent ? (
-              <Button 
-                className="flex-[2] bg-accent hover:bg-accent/90 text-accent-foreground gap-2"
-                onClick={handleApply}
-                disabled={isApplying}
-              >
-                <Send className="w-4 h-4" />
-                {isApplying ? "Envoi en cours..." : "Postuler 🚀"}
+              <Button className="flex-1 min-h-11 sm:min-h-0" size="lg" onClick={handleApply} disabled={isApplying}>
+                {isApplying ? <Loader2 className="mr-1.5 h-4 w-4 animate-spin" /> : <Send className="mr-1.5 h-4 w-4" />}
+                {tx("Postuler", "Apply")}
               </Button>
             ) : (
-              <Button 
-                className="flex-[2] bg-accent hover:bg-accent/90 text-accent-foreground"
-                onClick={() => navigate(`/auth?redirect=/jobs/${jobId}/apply`)}
-              >
-                Se connecter pour postuler
+              <Button className="flex-1 min-h-11 sm:min-h-0" size="lg" onClick={() => navigate(`/auth?redirect=/jobs/${jobId}/apply`)}>
+                {tx("Se connecter pour postuler", "Sign in to apply")}
               </Button>
             )}
-            
-            <Button 
-              variant="outline" 
-              size="icon" 
-              className="shrink-0"
+            <Button
+              variant="outline"
+              size="icon"
+              className="h-11 w-11 shrink-0 sm:h-10 sm:w-10"
               onClick={handleSave}
-              title={isSaved(jobId!) ? "Retirer des favoris" : "Sauvegarder"}
+              aria-label={isSaved(jobId!) ? tx("Retirer des favoris", "Remove from saved") : tx("Sauvegarder l'offre", "Save job")}
+              aria-pressed={isSaved(jobId!)}
             >
-              <Heart className={`w-5 h-5 ${isSaved(jobId!) ? "fill-accent text-accent" : ""}`} />
+              <Heart className={`h-4 w-4 ${isSaved(jobId!) ? "fill-current text-primary" : ""}`} />
             </Button>
           </div>
         </div>

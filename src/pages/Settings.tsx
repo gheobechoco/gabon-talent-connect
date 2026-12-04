@@ -193,7 +193,7 @@ const NotificationsTab = () => {
         <CardDescription>{tx("Choisissez ce que vous recevez, par e-mail et dans l'application.", "Choose what you receive, by email and in the app.")}</CardDescription>
       </CardHeader>
       <CardContent>
-        <div className="mb-2 hidden grid-cols-[1fr_80px_80px] text-xs font-semibold uppercase text-muted-foreground sm:grid"><span /><span className="text-center">{tx("E-mail", "Email")}</span><span className="text-center">{tx("Appli", "App")}</span></div>
+        <div className="mb-2 hidden grid-cols-[1fr_80px_80px] text-xs font-medium text-muted-foreground sm:grid"><span /><span className="text-center">{tx("E-mail", "Email")}</span><span className="text-center">{tx("Appli", "App")}</span></div>
         <ul className="divide-y">
           {options.map((o) => (
             <li key={o.id} className="grid grid-cols-[1fr_auto_auto] items-center gap-4 py-4 sm:grid-cols-[1fr_80px_80px]">
@@ -435,7 +435,7 @@ const Settings = () => {
   const tx = useTx();
 
   return (
-    <PageShell noindex docTitle={tx("Paramètres", "Settings")} narrow eyebrow={tx("Mon compte", "My account")} title={tx("Paramètres", "Settings")}
+    <PageShell app noindex docTitle={tx("Paramètres", "Settings")} narrow eyebrow={tx("Mon compte", "My account")} title={tx("Paramètres", "Settings")}
       subtitle={<>{tx("Gérez votre profil, vos notifications et la sécurité de votre compte.", "Manage your profile, notifications and account security.")}{primaryRole && primaryRole !== "student" && <> {tx("Voir aussi", "See also")} <Link to="/equipe" className="text-primary hover:underline">{tx("Équipe", "Team")}</Link> {tx("et", "and")} <Link to="/facturation" className="text-primary hover:underline">{tx("Facturation", "Billing")}</Link>.</>}</>}
     >
       <Tabs value={tab} onValueChange={(v) => setParams({ onglet: v }, { replace: true })}>

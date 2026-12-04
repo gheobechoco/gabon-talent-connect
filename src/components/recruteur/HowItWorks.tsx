@@ -47,8 +47,7 @@ const HowItWorks = () => {
           {steps.map((item, index) => (
             <div 
               key={index} 
-              className="relative text-center group animate-fade-in"
-              style={{ animationDelay: `${index * 150}ms` }}
+              className="relative text-center"
             >
               {/* Connector line */}
               {index < steps.length - 1 && (
@@ -56,8 +55,8 @@ const HowItWorks = () => {
               )}
               
               <div className="relative inline-block mb-4">
-                <div className="w-16 h-16 rounded-2xl bg-card border border-border flex items-center justify-center group-hover:bg-primary group-hover:border-primary group-hover:scale-110 transition-all duration-300 shadow-sm">
-                  <item.icon className="w-8 h-8 text-primary group-hover:text-primary-foreground" />
+                <div className="w-14 h-14 rounded-lg bg-card border border-border flex items-center justify-center">
+                  <item.icon className="w-5 h-5 text-primary" />
                 </div>
                 <span className="absolute -top-2 -right-2 w-7 h-7 rounded-full bg-accent text-accent-foreground text-sm font-bold flex items-center justify-center">
                   {item.step}

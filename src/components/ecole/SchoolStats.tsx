@@ -1,49 +1,35 @@
 import { useState, useEffect } from "react";
-import { motion } from "framer-motion";
-import { BarChart3, TrendingUp, Eye, Award, Calendar, Users, FileCheck } from "lucide-react";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { Badge } from "@/components/ui/badge";
+import { Link } from "react-router-dom";
+import { BarChart3 } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { Skeleton } from "@/components/ui/skeleton";
 import { supabase } from "@/integrations/supabase/client";
 import { useSchool } from "@/contexts/SchoolContext";
+import { useTx } from "@/contexts/LanguageContext";
+import { useToast } from "@/hooks/use-toast";
 
+/**
+ * Chiffres de l'école, calculés uniquement à partir des données réelles
+ * (étudiants reliés avec consentement, PorteCV, certifications).
+ */
 const SchoolStats = () => {
-  const { schoolId } = useSchool();
+  const { schoolId, isLoading: schoolLoading } = useSchool();
+  const { toast } = useToast();
+  const tx = useTx();
   const [isLoading, setIsLoading] = useState(true);
   const [stats, setStats] = useState({
     totalStudents: 0,
     completedPortecv: 0,
     certifiedStudents: 0,
-    consultations: 1634,
-    insertionRate: 45,
+    pendingCerts: 0,
   });
-
-  const [certificationByFiliere, setCertificationByFiliere] = useState([
-    { filiere: "Marketing Digital", certifies: 85, total: 120, percentage: 71 },
-    { filiere: "Communication", certifies: 72, total: 95, percentage: 76 },
-    { filiere: "Gestion", certifies: 45, total: 80, percentage: 56 },
-    { filiere: "Informatique", certifies: 38, total: 55, percentage: 69 },
-  ]);
-
-  const [porteCVByLevel, setPorteCVByLevel] = useState([
-    { niveau: "L1", count: 312 },
-    { niveau: "L2", count: 287 },
-    { niveau: "L3", count: 274 },
-    { niveau: "M1", count: 212 },
-    { niveau: "M2", count: 162 },
-  ]);
-
-  const [monthlyStats] = useState([
-    { mois: "Jan", consultations: 234, certifications: 12 },
-    { mois: "Fév", consultations: 289, certifications: 18 },
-    { mois: "Mar", consultations: 312, certifications: 22 },
-    { mois: "Avr", consultations: 378, certifications: 28 },
-    { mois: "Mai", consultations: 421, certifications: 35 },
-  ]);
+  const [certificationByFiliere, setCertificationByFiliere] = useState<{ filiere: string; certifies: number; total: number; percentage: number }[]>([]);
+  const [studentsByLevel, setStudentsByLevel] = useState<{ niveau: string; count: number }[]>([]);
 
   useEffect(() => {
     const fetchStats = async () => {
       if (!schoolId) {
-        setIsLoading(false);
+        if (!schoolLoading) setIsLoading(false);
         return;
       }
 
@@ -52,11 +38,14 @@ const SchoolStats = () => {
           supabase.from("students").select("id, field_of_study, level").eq("school_id", schoolId).eq("consent_given", true),
           supabase.from("certifications").select("id, student_id, status").eq("school_id", schoolId),
         ]);
+        if (studentsRes.error) throw studentsRes.error;
+        if (certsRes.error) throw certsRes.error;
 
         const students = studentsRes.data || [];
         const certs = certsRes.data || [];
         const certifiedIds = new Set(certs.filter(c => c.status === "validated").map(c => c.student_id));
 
+        let completed = 0;
         if (students.length > 0) {
           const studentIds = students.map(s => s.id);
           const { count } = await supabase
@@ -64,261 +53,146 @@ const SchoolStats = () => {
             .select("id", { count: "exact", head: true })
             .in("student_id", studentIds)
             .gte("completion_percentage", 80);
-
-          setStats(prev => ({
-            ...prev,
-            totalStudents: students.length,
-            completedPortecv: count || 0,
-            certifiedStudents: certifiedIds.size,
-          }));
-
-          // Build level distribution from real data
-          const levelCounts: Record<string, number> = {};
-          students.forEach(s => {
-            const level = s.level || "Autre";
-            levelCounts[level] = (levelCounts[level] || 0) + 1;
-          });
-
-          if (Object.keys(levelCounts).length > 0) {
-            setPorteCVByLevel(
-              Object.entries(levelCounts)
-                .sort(([a], [b]) => a.localeCompare(b))
-                .map(([niveau, count]) => ({ niveau, count }))
-            );
-          }
-
-          // Build filiere distribution
-          const filiereCounts: Record<string, { total: number; certifies: number }> = {};
-          students.forEach(s => {
-            const field = s.field_of_study || "Général";
-            if (!filiereCounts[field]) filiereCounts[field] = { total: 0, certifies: 0 };
-            filiereCounts[field].total++;
-            if (certifiedIds.has(s.id)) filiereCounts[field].certifies++;
-          });
-
-          if (Object.keys(filiereCounts).length > 0) {
-            setCertificationByFiliere(
-              Object.entries(filiereCounts).map(([filiere, data]) => ({
-                filiere,
-                certifies: data.certifies,
-                total: data.total,
-                percentage: Math.round((data.certifies / data.total) * 100),
-              }))
-            );
-          }
+          completed = count || 0;
         }
+
+        setStats({
+          totalStudents: students.length,
+          completedPortecv: completed,
+          certifiedStudents: certifiedIds.size,
+          pendingCerts: certs.filter(c => c.status === "pending").length,
+        });
+
+        const levelCounts: Record<string, number> = {};
+        students.forEach(s => {
+          const level = s.level || tx("Non renseigné", "Not set");
+          levelCounts[level] = (levelCounts[level] || 0) + 1;
+        });
+        setStudentsByLevel(
+          Object.entries(levelCounts)
+            .sort(([a], [b]) => a.localeCompare(b))
+            .map(([niveau, count]) => ({ niveau, count }))
+        );
+
+        const filiereCounts: Record<string, { total: number; certifies: number }> = {};
+        students.forEach(s => {
+          const field = s.field_of_study || tx("Non renseignée", "Not set");
+          if (!filiereCounts[field]) filiereCounts[field] = { total: 0, certifies: 0 };
+          filiereCounts[field].total++;
+          if (certifiedIds.has(s.id)) filiereCounts[field].certifies++;
+        });
+        setCertificationByFiliere(
+          Object.entries(filiereCounts)
+            .map(([filiere, data]) => ({
+              filiere,
+              certifies: data.certifies,
+              total: data.total,
+              percentage: Math.round((data.certifies / data.total) * 100),
+            }))
+            .sort((a, b) => b.total - a.total)
+        );
       } catch (error) {
         console.error("Error fetching school stats:", error);
+        toast({ title: tx("Erreur", "Error"), description: tx("Impossible de charger les chiffres", "Could not load the statistics"), variant: "destructive" });
       } finally {
         setIsLoading(false);
       }
     };
 
     fetchStats();
-  }, [schoolId]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [schoolId, schoolLoading]);
 
-  const maxCount = Math.max(...porteCVByLevel.map((l) => l.count), 1);
-  const maxConsultations = Math.max(...monthlyStats.map((m) => m.consultations), 1);
+  if (isLoading) {
+    return (
+      <div className="space-y-6" role="status" aria-label={tx("Chargement", "Loading")}>
+        <Skeleton className="h-24 w-full rounded-lg" />
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+          <Skeleton className="h-56 rounded-lg" />
+          <Skeleton className="h-56 rounded-lg" />
+        </div>
+      </div>
+    );
+  }
+
+  if (stats.totalStudents === 0) {
+    return (
+      <div className="rounded-lg border bg-card p-5 text-center">
+        <BarChart3 className="w-5 h-5 text-muted-foreground mx-auto" aria-hidden />
+        <p className="text-sm text-muted-foreground mt-3">
+          {schoolId
+            ? tx("Pas encore de chiffres : aucun étudiant n'est relié à votre école.", "No statistics yet: no student is linked to your school.")
+            : tx("Aucune école n'est reliée à votre compte. Écrivez-nous pour la relier.", "No school is linked to your account. Contact us to link it.")}
+        </p>
+        <Button asChild size="sm" variant="outline" className="mt-4">
+          {schoolId
+            ? <Link to="/espace-ecole/etudiants/import">{tx("Importer des étudiants", "Import students")}</Link>
+            : <Link to="/contact">{tx("Nous contacter", "Contact us")}</Link>}
+        </Button>
+      </div>
+    );
+  }
+
+  const certRate = Math.round((stats.certifiedStudents / stats.totalStudents) * 100);
+  const maxCount = Math.max(...studentsByLevel.map((l) => l.count), 1);
+
+  const summary = [
+    { label: tx("Étudiants reliés", "Linked students"), value: stats.totalStudents },
+    { label: tx("PorteCV complets", "Complete PorteCVs"), value: stats.completedPortecv, sub: tx("rempli à 80 % ou plus", "80% or more filled in") },
+    { label: tx("Étudiants certifiés", "Certified students"), value: stats.certifiedStudents, sub: tx(`${certRate} % des étudiants`, `${certRate}% of students`) },
+    { label: tx("Demandes en attente", "Pending requests"), value: stats.pendingCerts },
+  ];
 
   return (
     <div className="space-y-6">
-      {/* Key Metrics */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-        {[
-          { icon: Eye, color: "blue", value: stats.consultations.toLocaleString(), label: "Consultations recruteurs", trend: "+12%" },
-          { icon: Award, color: "purple", value: stats.certifiedStudents || 654, label: "PorteCV certifiés", trend: "+8%" },
-          { icon: TrendingUp, color: "emerald", value: `${stats.insertionRate}%`, label: "Taux d'insertion estimé", trend: "+5%" },
-        ].map((metric, index) => (
-          <motion.div
-            key={metric.label}
-            initial={{ opacity: 0, y: 20 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true }}
-            transition={{ duration: 0.5, delay: index * 0.1 }}
-            className={`relative p-6 rounded-2xl overflow-hidden backdrop-blur-xl border border-white/20 group cursor-default bg-gradient-to-br from-${metric.color}-500/10 to-${metric.color}-600/5 shadow-2xl`}
-          >
-            <div className="relative z-10">
-              <div className="flex items-center gap-4 mb-4">
-                <div className={`w-12 h-12 rounded-xl backdrop-blur-md bg-gradient-to-br from-${metric.color}-400/30 to-${metric.color}-600/30 flex items-center justify-center border border-white/20 shadow-lg`}>
-                  <metric.icon className={`w-6 h-6 text-${metric.color}-500`} />
-                </div>
-                <div>
-                  <p className={`text-3xl font-bold text-${metric.color}-600`}>{metric.value}</p>
-                  <p className="text-sm text-muted-foreground font-medium">{metric.label}</p>
-                </div>
-              </div>
-              <div className="flex items-center gap-2 text-sm">
-                <TrendingUp className="w-4 h-4 text-emerald-500" />
-                <span className="text-emerald-600 font-semibold">{metric.trend}</span>
-                <span className="text-muted-foreground">vs mois dernier</span>
-              </div>
-            </div>
-          </motion.div>
+      {/* Résumé : un seul panneau */}
+      <div className="rounded-lg border overflow-hidden grid grid-cols-2 lg:grid-cols-4 gap-px bg-border">
+        {summary.map((item) => (
+          <div key={item.label} className="bg-card p-4">
+            <p className="text-xs text-muted-foreground">{item.label}</p>
+            <p className="text-2xl font-semibold text-foreground tabular-nums mt-1">{item.value}</p>
+            {item.sub && <p className="text-xs text-muted-foreground tabular-nums">{item.sub}</p>}
+          </div>
         ))}
       </div>
 
-      {/* Quick Summary Row */}
-      <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-        {[
-          { icon: Users, label: "Étudiants rattachés", value: stats.totalStudents || 247, color: "bg-primary" },
-          { icon: FileCheck, label: "PorteCV complets", value: stats.completedPortecv || 189, color: "bg-accent" },
-          { icon: Award, label: "Certifications actives", value: stats.certifiedStudents || 156, color: "bg-emerald-500" },
-          { icon: BarChart3, label: "Taux complétion moyen", value: "72%", color: "bg-amber-500" },
-        ].map((item, i) => (
-          <motion.div
-            key={item.label}
-            initial={{ opacity: 0, scale: 0.9 }}
-            whileInView={{ opacity: 1, scale: 1 }}
-            viewport={{ once: true }}
-            transition={{ delay: i * 0.05 }}
-          >
-            <Card className="p-4">
-              <div className="flex items-center gap-3">
-                <div className={`w-10 h-10 ${item.color} rounded-lg flex items-center justify-center`}>
-                  <item.icon className="w-5 h-5 text-white" />
-                </div>
-                <div>
-                  <p className="text-2xl font-bold text-foreground">{item.value}</p>
-                  <p className="text-xs text-muted-foreground">{item.label}</p>
-                </div>
-              </div>
-            </Card>
-          </motion.div>
-        ))}
-      </div>
-
-      {/* Charts Row */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-        {/* PorteCV by Level */}
-        <Card className="backdrop-blur-xl border-white/20 bg-gradient-to-br from-white/8 to-white/4 shadow-2xl">
-          <CardHeader>
-            <CardTitle className="flex items-center gap-2 text-lg">
-              <BarChart3 className="w-5 h-5 text-primary" />
-              PorteCV par niveau
-            </CardTitle>
-          </CardHeader>
-          <CardContent>
-            <div className="space-y-4">
-              {porteCVByLevel.map((item, index) => (
-                <motion.div
-                  key={item.niveau}
-                  initial={{ opacity: 0, x: -20 }}
-                  animate={{ opacity: 1, x: 0 }}
-                  transition={{ delay: index * 0.1 }}
-                  className="flex items-center gap-4"
-                >
-                  <span className="w-10 font-bold text-primary text-center">{item.niveau}</span>
-                  <div className="flex-1 bg-muted/40 rounded-lg h-8 overflow-hidden relative backdrop-blur-sm border border-white/10">
-                    <motion.div
-                      initial={{ width: 0 }}
-                      animate={{ width: `${(item.count / maxCount) * 100}%` }}
-                      transition={{ delay: 0.3 + index * 0.1, duration: 0.8 }}
-                      className="h-full bg-gradient-to-r from-primary via-primary to-accent rounded-lg flex items-center justify-end pr-3 shadow-lg"
-                    >
-                      <span className="text-primary-foreground text-sm font-semibold">
-                        {item.count}
-                      </span>
-                    </motion.div>
-                  </div>
-                </motion.div>
-              ))}
-            </div>
-          </CardContent>
-        </Card>
-
-        {/* Certification by Filière */}
-        <Card className="backdrop-blur-xl border-white/20 bg-gradient-to-br from-white/8 to-white/4 shadow-2xl">
-          <CardHeader>
-            <CardTitle className="flex items-center gap-2 text-lg">
-              <Award className="w-5 h-5 text-primary" />
-              Taux de certification par filière
-            </CardTitle>
-          </CardHeader>
-          <CardContent>
-            <div className="space-y-4">
-              {certificationByFiliere.map((item, index) => (
-                <motion.div
-                  key={item.filiere}
-                  initial={{ opacity: 0, y: 10 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  transition={{ delay: index * 0.1 }}
-                  className="space-y-2"
-                >
-                  <div className="flex items-center justify-between">
-                    <span className="font-medium text-sm">{item.filiere}</span>
-                    <div className="flex items-center gap-2">
-                      <Badge variant="secondary" className="text-xs font-semibold">
-                        {item.certifies}/{item.total}
-                      </Badge>
-                      <span className="font-bold text-accent">{item.percentage}%</span>
-                    </div>
-                  </div>
-                  <div className="h-2.5 bg-muted/40 rounded-full overflow-hidden backdrop-blur-sm border border-white/10">
-                    <motion.div
-                      initial={{ width: 0 }}
-                      animate={{ width: `${item.percentage}%` }}
-                      transition={{ delay: 0.5 + index * 0.1, duration: 0.8 }}
-                      className="h-full bg-gradient-to-r from-accent via-accent to-accent/70 rounded-full shadow-lg"
-                    />
-                  </div>
-                </motion.div>
-              ))}
-            </div>
-          </CardContent>
-        </Card>
-      </div>
-
-      {/* Monthly Evolution */}
-      <Card className="backdrop-blur-xl border-white/20 bg-gradient-to-br from-white/8 to-white/4 shadow-2xl">
-        <CardHeader>
-          <CardTitle className="flex items-center gap-2 text-lg">
-            <Calendar className="w-5 h-5 text-primary" />
-            Évolution mensuelle 2024
-          </CardTitle>
-        </CardHeader>
-        <CardContent>
-          <div className="flex items-end gap-2 sm:gap-4 h-48">
-            {monthlyStats.map((item, index) => (
-              <motion.div
-                key={item.mois}
-                initial={{ opacity: 0, y: 20 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ delay: index * 0.1 }}
-                className="flex-1 flex flex-col items-center gap-2"
-              >
-                <div className="w-full flex flex-col gap-1">
-                  <motion.div
-                    initial={{ height: 0 }}
-                    animate={{ height: `${(item.consultations / maxConsultations) * 120}px` }}
-                    transition={{ delay: 0.3 + index * 0.1, duration: 0.6 }}
-                    className="w-full bg-gradient-to-t from-primary via-primary to-primary/70 rounded-t-lg relative group cursor-pointer shadow-lg backdrop-blur-sm border border-white/20"
-                  >
-                    <div className="absolute -top-6 left-1/2 -translate-x-1/2 opacity-0 group-hover:opacity-100 transition-opacity bg-foreground/90 text-background text-xs px-2 py-1 rounded whitespace-nowrap font-semibold">
-                      {item.consultations}
-                    </div>
-                  </motion.div>
-                  <div className="text-center">
-                    <Badge variant="outline" className="text-xs font-semibold border-white/30">
-                      +{item.certifications}
-                    </Badge>
-                  </div>
+        {/* Étudiants par niveau */}
+        <section className="rounded-lg border bg-card p-4 md:p-5" aria-labelledby="stats-level">
+          <h2 id="stats-level" className="text-base font-semibold text-foreground mb-4">{tx("Étudiants par niveau", "Students by level")}</h2>
+          <ul className="space-y-3">
+            {studentsByLevel.map((item) => (
+              <li key={item.niveau} className="flex items-center gap-3">
+                <span className="w-24 shrink-0 text-sm text-foreground truncate">{item.niveau}</span>
+                <div className="flex-1 bg-muted rounded h-2 overflow-hidden" aria-hidden>
+                  <div className="h-full bg-primary rounded" style={{ width: `${(item.count / maxCount) * 100}%` }} />
                 </div>
-                <span className="text-xs sm:text-sm font-semibold text-muted-foreground">{item.mois}</span>
-              </motion.div>
+                <span className="w-10 text-right text-sm font-medium tabular-nums">{item.count}</span>
+              </li>
             ))}
-          </div>
-          <div className="flex flex-col sm:flex-row justify-center gap-4 sm:gap-8 mt-6 pt-4 border-t border-white/20">
-            <div className="flex items-center gap-2">
-              <div className="w-3 h-3 rounded-full bg-gradient-to-r from-primary to-primary/70" />
-              <span className="text-sm text-muted-foreground">Consultations recruteurs</span>
-            </div>
-            <div className="flex items-center gap-2">
-              <Badge variant="outline" className="text-xs border-white/30">+N</Badge>
-              <span className="text-sm text-muted-foreground">Nouvelles certifications</span>
-            </div>
-          </div>
-        </CardContent>
-      </Card>
+          </ul>
+        </section>
+
+        {/* Certification par filière */}
+        <section className="rounded-lg border bg-card p-4 md:p-5" aria-labelledby="stats-field">
+          <h2 id="stats-field" className="text-base font-semibold text-foreground mb-4">{tx("Certifiés par filière", "Certified by field")}</h2>
+          <ul className="space-y-4">
+            {certificationByFiliere.map((item) => (
+              <li key={item.filiere} className="space-y-1.5">
+                <div className="flex items-center justify-between gap-3 text-sm">
+                  <span className="text-foreground truncate">{item.filiere}</span>
+                  <span className="shrink-0 tabular-nums text-muted-foreground">
+                    {item.certifies}/{item.total} · <span className="font-medium text-foreground">{item.percentage} %</span>
+                  </span>
+                </div>
+                <div className="h-2 bg-muted rounded overflow-hidden" aria-hidden>
+                  <div className="h-full bg-primary rounded" style={{ width: `${item.percentage}%` }} />
+                </div>
+              </li>
+            ))}
+          </ul>
+        </section>
+      </div>
     </div>
   );
 };

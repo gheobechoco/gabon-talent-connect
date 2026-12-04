@@ -10,12 +10,15 @@ import { Badge } from "@/components/ui/badge";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { useToast } from "@/hooks/use-toast";
-import { Award, ArrowLeft, Send, CheckCircle2, Clock, AlertCircle } from "lucide-react";
+import { Award, ArrowLeft, Send, CheckCircle2, Clock, AlertCircle, Loader2, XCircle } from "lucide-react";
+import { Label } from "@/components/ui/label";
+import { useTx } from "@/contexts/LanguageContext";
 
 const CertificationRequest = () => {
   const { user, profile } = useAuth();
   const navigate = useNavigate();
   const { toast } = useToast();
+  const tx = useTx();
   const [loading, setLoading] = useState(true);
   const [submitting, setSubmitting] = useState(false);
   const [studentData, setStudentData] = useState<any>(null);
@@ -57,6 +60,7 @@ const CertificationRequest = () => {
       }
     } catch (err) {
       console.error(err);
+      toast({ title: tx("Erreur", "Error"), description: tx("Impossible de charger vos données", "Could not load your data"), variant: "destructive" });
     } finally {
       setLoading(false);
     }
@@ -65,10 +69,10 @@ const CertificationRequest = () => {
   const handleSubmit = async () => {
     if (!studentData?.school_id || !portecvData?.id) {
       toast({
-        title: "Impossible",
+        title: tx("Demande impossible", "Request not possible"),
         description: !studentData?.school_id
-          ? "Vous devez être rattaché à une école pour demander une certification."
-          : "Vous devez d'abord créer votre PorteCV.",
+          ? tx("Vous devez être rattaché à une école pour demander une certification.", "You must be linked to a school to request a certification.")
+          : tx("Vous devez d'abord créer votre PorteCV.", "You must create your PorteCV first."),
         variant: "destructive",
       });
       return;
@@ -88,11 +92,11 @@ const CertificationRequest = () => {
 
       if (error) throw error;
 
-      toast({ title: "✅ Demande envoyée", description: "Votre école recevra votre demande de certification." });
+      toast({ title: tx("Demande envoyée", "Request sent"), description: tx("Votre école recevra votre demande de certification.", "Your school will receive your certification request.") });
       fetchData();
       setForm({ title: "Certification PorteCV", description: "" });
     } catch (err: any) {
-      toast({ title: "Erreur", description: err.message, variant: "destructive" });
+      toast({ title: tx("Erreur", "Error"), description: err.message, variant: "destructive" });
     } finally {
       setSubmitting(false);
     }
@@ -101,9 +105,12 @@ const CertificationRequest = () => {
   const getStatusBadge = (status: string) => {
     switch (status) {
       case "certified":
-        return <Badge className="bg-green-100 text-green-800"><CheckCircle2 className="w-3 h-3 mr-1" />Certifié</Badge>;
+      case "validated":
+        return <Badge className="bg-green-100 text-green-800 hover:bg-green-100 dark:bg-green-950 dark:text-green-300"><CheckCircle2 className="w-3 h-3 mr-1" />{tx("Certifié", "Certified")}</Badge>;
       case "pending":
-        return <Badge className="bg-yellow-100 text-yellow-800"><Clock className="w-3 h-3 mr-1" />En attente</Badge>;
+        return <Badge variant="secondary"><Clock className="w-3 h-3 mr-1" />{tx("En attente", "Pending")}</Badge>;
+      case "rejected":
+        return <Badge variant="destructive"><XCircle className="w-3 h-3 mr-1" />{tx("Refusée", "Rejected")}</Badge>;
       default:
         return <Badge variant="secondary">{status}</Badge>;
     }
@@ -114,7 +121,7 @@ const CertificationRequest = () => {
       <div className="min-h-screen bg-background">
         <Header />
         <div className="flex items-center justify-center py-20">
-          <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-primary" />
+          <Loader2 className="h-6 w-6 animate-spin text-muted-foreground" aria-label={tx("Chargement", "Loading")} />
         </div>
       </div>
     );
@@ -124,15 +131,15 @@ const CertificationRequest = () => {
     <div className="min-h-screen bg-background flex flex-col">
       <Header />
       <main className="flex-1 container mx-auto px-4 py-8 max-w-3xl">
-        <Button variant="ghost" onClick={() => navigate(-1)} className="mb-4 gap-2">
-          <ArrowLeft className="w-4 h-4" /> Retour
+        <Button variant="ghost" size="sm" onClick={() => navigate(-1)} className="mb-4 gap-2 min-h-11 sm:min-h-0">
+          <ArrowLeft className="w-4 h-4" /> {tx("Retour", "Back")}
         </Button>
 
         <div className="flex items-center gap-3 mb-6">
-          <Award className="w-8 h-8 text-primary" />
+          <Award className="w-5 h-5 shrink-0 text-primary" aria-hidden="true" />
           <div>
-            <h1 className="text-2xl font-bold">Demander une certification</h1>
-            <p className="text-muted-foreground">Faites certifier votre PorteCV par votre école</p>
+            <h1 className="font-sans text-2xl font-semibold">{tx("Demander une certification", "Request a certification")}</h1>
+            <p className="text-muted-foreground">{tx("Faites certifier votre PorteCV par votre école", "Have your school certify your PorteCV")}</p>
           </div>
         </div>
 
@@ -140,15 +147,15 @@ const CertificationRequest = () => {
         {existingCerts.length > 0 && (
           <Card className="mb-6">
             <CardHeader>
-              <CardTitle className="text-lg">Mes certifications</CardTitle>
+              <CardTitle className="font-sans text-lg font-semibold">{tx("Mes certifications", "My certifications")}</CardTitle>
             </CardHeader>
             <CardContent className="space-y-3">
               {existingCerts.map((cert) => (
-                <div key={cert.id} className="flex items-center justify-between p-3 bg-muted/50 rounded-lg">
+                <div key={cert.id} className="flex items-center justify-between gap-3 rounded-md border p-3">
                   <div>
                     <p className="font-medium text-sm">{cert.title}</p>
                     <p className="text-xs text-muted-foreground">
-                      {(cert as any).schools?.name || "École"} • {new Date(cert.created_at).toLocaleDateString("fr-FR")}
+                      {(cert as any).schools?.name || tx("École", "School")} · {new Date(cert.created_at).toLocaleDateString(tx("fr-FR", "en-GB"))}
                     </p>
                   </div>
                   {getStatusBadge(cert.status)}
@@ -161,38 +168,42 @@ const CertificationRequest = () => {
         {/* New request form */}
         <Card>
           <CardHeader>
-            <CardTitle>Nouvelle demande</CardTitle>
+            <CardTitle className="font-sans text-lg font-semibold">{tx("Nouvelle demande", "New request")}</CardTitle>
             <CardDescription>
               {studentData?.school_id
-                ? `Votre demande sera envoyée à ${(studentData as any).schools?.name || "votre école"}`
-                : "Vous devez être rattaché à une école"}
+                ? tx(`Votre demande sera envoyée à ${(studentData as any).schools?.name || "votre école"}`, `Your request will be sent to ${(studentData as any).schools?.name || "your school"}`)
+                : tx("Vous devez être rattaché à une école", "You must be linked to a school")}
             </CardDescription>
           </CardHeader>
           <CardContent className="space-y-4">
             {!studentData?.school_id && (
-              <div className="flex items-start gap-3 p-4 bg-yellow-50 border border-yellow-200 rounded-lg">
-                <AlertCircle className="w-5 h-5 text-yellow-600 shrink-0 mt-0.5" />
-                <p className="text-sm text-yellow-800">
-                  Vous n'êtes rattaché à aucune école. Contactez votre établissement pour être ajouté.
+              <div className="flex items-start gap-3 rounded-md border p-4">
+                <AlertCircle className="w-5 h-5 text-muted-foreground shrink-0 mt-0.5" aria-hidden="true" />
+                <p className="text-sm text-muted-foreground">
+                  {tx("Vous n'êtes rattaché à aucune école. Contactez votre établissement pour être ajouté.", "You are not linked to any school. Contact your school to be added.")}
                 </p>
               </div>
             )}
 
             {!portecvData && (
-              <div className="flex items-start gap-3 p-4 bg-blue-50 border border-blue-200 rounded-lg">
-                <AlertCircle className="w-5 h-5 text-blue-600 shrink-0 mt-0.5" />
-                <p className="text-sm text-blue-800">
-                  Vous devez d'abord créer votre PorteCV avant de demander une certification.
-                  <Button variant="link" className="p-0 h-auto ml-1" onClick={() => navigate("/student/portecv/create")}>
-                    Créer mon PorteCV
-                  </Button>
-                </p>
+              <div className="flex flex-col gap-3 rounded-md border p-4 sm:flex-row sm:items-center sm:justify-between">
+                <div className="flex items-start gap-3">
+                  <AlertCircle className="w-5 h-5 text-muted-foreground shrink-0 mt-0.5" aria-hidden="true" />
+                  <p className="text-sm text-muted-foreground">
+                    {tx("Créez d'abord votre PorteCV avant de demander une certification.", "Create your PorteCV before requesting a certification.")}
+                  </p>
+                </div>
+                <Button size="sm" className="shrink-0" onClick={() => navigate("/student/portecv/select")}>
+                  {tx("Créer mon PorteCV", "Create my PorteCV")}
+                </Button>
               </div>
             )}
 
             <div>
-              <label className="text-sm font-medium">Type de certification</label>
+              <Label htmlFor="cert-title">{tx("Type de certification", "Certification type")}</Label>
               <Input
+                id="cert-title"
+                className="mt-2"
                 value={form.title}
                 onChange={(e) => setForm({ ...form, title: e.target.value })}
                 placeholder="Certification PorteCV"
@@ -200,11 +211,13 @@ const CertificationRequest = () => {
             </div>
 
             <div>
-              <label className="text-sm font-medium">Message (optionnel)</label>
+              <Label htmlFor="cert-message">{tx("Message (facultatif)", "Message (optional)")}</Label>
               <Textarea
+                id="cert-message"
+                className="mt-2"
                 value={form.description}
                 onChange={(e) => setForm({ ...form, description: e.target.value })}
-                placeholder="Ajoutez un message pour votre école..."
+                placeholder={tx("Un mot pour votre école…", "A note for your school…")}
                 rows={3}
               />
             </div>
@@ -212,10 +225,10 @@ const CertificationRequest = () => {
             <Button
               onClick={handleSubmit}
               disabled={submitting || !studentData?.school_id || !portecvData}
-              className="w-full gap-2"
+              className="w-full gap-2 min-h-11 sm:min-h-0"
             >
-              <Send className="w-4 h-4" />
-              {submitting ? "Envoi en cours..." : "Envoyer la demande"}
+              {submitting ? <Loader2 className="w-4 h-4 animate-spin" /> : <Send className="w-4 h-4" />}
+              {submitting ? tx("Envoi…", "Sending…") : tx("Envoyer la demande", "Send request")}
             </Button>
           </CardContent>
         </Card>

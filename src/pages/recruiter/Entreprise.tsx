@@ -4,6 +4,7 @@
  * L'équipe PorteCV valide depuis /admin/verifications. Modifier RCCM/NIF repasse en « en attente ».
  */
 import { useEffect, useState } from "react";
+import { Link } from "react-router-dom";
 import { BadgeCheck, Clock, FileUp, Loader2, ShieldAlert } from "lucide-react";
 import PageShell from "@/components/layout/PageShell";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
@@ -34,9 +35,11 @@ const Entreprise = () => {
 
   const load = async () => {
     if (!user) return;
-    const { data: rec } = await supabase.from("company_recruiters").select("company_id").eq("user_id", user.id).limit(1).maybeSingle();
+    const { data: rec, error: recError } = await supabase.from("company_recruiters").select("company_id").eq("user_id", user.id).limit(1).maybeSingle();
+    if (recError) toast({ title: tx("Chargement impossible", "Could not load"), description: recError.message, variant: "destructive" });
     if (!rec) return setCompany(null);
-    const { data } = await db.from("companies").select("*").eq("id", rec.company_id).maybeSingle();
+    const { data, error } = await db.from("companies").select("*").eq("id", rec.company_id).maybeSingle();
+    if (error) toast({ title: tx("Chargement impossible", "Could not load"), description: error.message, variant: "destructive" });
     setCompany(data ?? null);
     if (data) setForm({ name: data.name ?? "", description: data.description ?? "", website: data.website ?? "", location: data.city ?? "", rccm: data.rccm ?? "", nif: data.nif ?? "" });
   };
@@ -77,23 +80,26 @@ const Entreprise = () => {
 
   const status = company?.verification_status ?? "unverified";
   const statusBox = {
-    verified: { icon: BadgeCheck, cls: "border-emerald-200 bg-emerald-50 text-emerald-900", text: tx("Entreprise vérifiée : le badge apparaît sur vos offres.", "Verified company: the badge shows on your jobs.") },
-    pending: { icon: Clock, cls: "border-amber-200 bg-amber-50 text-amber-900", text: tx("Vérification en cours (48 h ouvrées).", "Verification in progress (2 business days).") },
-    rejected: { icon: ShieldAlert, cls: "border-red-200 bg-red-50 text-red-900", text: tx("Vérification refusée. Corrigez les informations et renvoyez la demande.", "Verification declined. Fix the details and resubmit.") },
+    verified: { icon: BadgeCheck, cls: "border-emerald-200 bg-emerald-50 text-emerald-900 dark:border-emerald-900 dark:bg-emerald-950/40 dark:text-emerald-200", text: tx("Entreprise vérifiée : le badge apparaît sur vos offres.", "Verified company: the badge shows on your jobs.") },
+    pending: { icon: Clock, cls: "border-amber-200 bg-amber-50 text-amber-900 dark:border-amber-900 dark:bg-amber-950/40 dark:text-amber-200", text: tx("Vérification en cours (48 h ouvrées).", "Verification in progress (2 business days).") },
+    rejected: { icon: ShieldAlert, cls: "border-red-200 bg-red-50 text-red-900 dark:border-red-900 dark:bg-red-950/40 dark:text-red-200", text: tx("Vérification refusée. Corrigez les informations et renvoyez la demande.", "Verification declined. Fix the details and resubmit.") },
     unverified: { icon: ShieldAlert, cls: "border-border bg-muted/40 text-foreground", text: tx("Pas encore vérifiée. Les offres d'entreprises vérifiées reçoivent plus de candidatures.", "Not verified yet. Jobs from verified companies get more applications.") },
   }[status] ?? null;
 
   return (
-    <PageShell noindex docTitle={tx("Mon entreprise", "My company")} title={tx("Mon entreprise", "My company")}
+    <PageShell app noindex docTitle={tx("Mon entreprise", "My company")} title={tx("Mon entreprise", "My company")}
       subtitle={tx("Fiche publique et badge « Entreprise vérifiée » (RCCM / NIF).", "Public profile and “Verified company” badge (RCCM / NIF).")}>
       {company === undefined ? (
         <div className="flex justify-center py-16"><Loader2 className="h-6 w-6 animate-spin text-muted-foreground" /></div>
       ) : company === null ? (
-        <Card><CardContent className="py-10 text-center text-sm text-muted-foreground">{tx("Publiez votre première offre : votre fiche entreprise sera créée automatiquement.", "Post your first job: your company profile will be created automatically.")}</CardContent></Card>
+        <Card><CardContent className="py-10 text-center">
+          <p className="text-sm text-muted-foreground">{tx("Publiez votre première offre : votre fiche entreprise sera créée automatiquement.", "Post your first job: your company profile will be created automatically.")}</p>
+          <Button asChild size="sm" className="mt-4"><Link to="/recruiter/post-job">{tx("Publier une offre", "Post a job")}</Link></Button>
+        </CardContent></Card>
       ) : (
         <div className="grid gap-6 lg:grid-cols-2">
           <Card>
-            <CardHeader><CardTitle className="text-lg">{tx("Fiche publique", "Public profile")}</CardTitle></CardHeader>
+            <CardHeader><CardTitle className="text-base font-semibold">{tx("Fiche publique", "Public profile")}</CardTitle></CardHeader>
             <CardContent className="space-y-4">
               <div className="space-y-1.5"><Label htmlFor="c-name">{tx("Nom de l'entreprise", "Company name")}</Label><Input id="c-name" value={form.name} onChange={set("name")} /></div>
               <div className="space-y-1.5"><Label htmlFor="c-loc">{tx("Ville", "City")}</Label><Input id="c-loc" value={form.location} onChange={set("location")} placeholder="Libreville" /></div>
@@ -105,7 +111,7 @@ const Entreprise = () => {
 
           <Card>
             <CardHeader>
-              <CardTitle className="text-lg">{tx("Badge « Entreprise vérifiée »", "“Verified company” badge")}</CardTitle>
+              <CardTitle className="text-base font-semibold">{tx("Badge « Entreprise vérifiée »", "“Verified company” badge")}</CardTitle>
               <CardDescription>{tx("Les candidats savent que l'offre vient d'une entreprise réelle, immatriculée au Gabon.", "Candidates know the job comes from a real company registered in Gabon.")}</CardDescription>
             </CardHeader>
             <CardContent className="space-y-4">

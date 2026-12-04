@@ -30,14 +30,14 @@ const PricingCard = ({
   return (
     <div
       className={cn(
-        "relative bg-card rounded-xl border overflow-hidden transition-all duration-300 hover:shadow-xl hover:-translate-y-1",
+        "relative bg-card rounded-lg border overflow-hidden transition-colors",
         popular
-          ? "border-accent shadow-lg scale-105 z-10 ring-2 ring-accent/20"
+          ? "border-accent ring-1 ring-accent"
           : "border-border hover:border-primary/30"
       )}
     >
       {popular && (
-        <div className="absolute top-0 left-0 right-0 bg-gradient-to-r from-accent to-accent/80 text-accent-foreground text-center py-2 text-sm font-semibold flex items-center justify-center gap-1">
+        <div className="absolute top-0 left-0 right-0 bg-accent text-accent-foreground text-center py-2 text-sm font-semibold flex items-center justify-center gap-1">
           Meilleur rapport qualité/prix
         </div>
       )}
@@ -57,11 +57,11 @@ const PricingCard = ({
             <div className="text-4xl font-bold text-success">Gratuit</div>
           ) : (
             <>
-              <div className="text-3xl font-bold text-primary">
+              <div className="text-3xl font-bold text-primary tabular-nums">
                 {priceFCFA?.toLocaleString("fr-FR")} FCFA
               </div>
-              <div className="text-lg text-muted-foreground mt-1">
-                <span className="text-xl font-semibold">{priceUSD}</span>
+              <div className="text-sm text-muted-foreground mt-1 tabular-nums">
+                <span className="font-semibold">{priceUSD}</span>
                 <span className="text-xs ml-1">USD</span>
               </div>
             </>
@@ -101,7 +101,7 @@ const PricingCard = ({
               </span>
               <button
                 onClick={() => onInfoClick?.(feature.text)}
-                className="opacity-0 group-hover:opacity-100 transition-opacity"
+                className="opacity-60 sm:opacity-0 sm:group-hover:opacity-100 focus-visible:opacity-100 transition-opacity"
                 aria-label="Plus d'informations"
               >
                 <Info className="w-4 h-4 text-muted-foreground hover:text-primary transition-colors" />

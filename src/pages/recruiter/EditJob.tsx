@@ -1,6 +1,9 @@
+/**
+ * /recruiter/edit-job/:jobId : modification d'une offre existante (table job_postings).
+ * L'accès est limité aux recruteurs de l'entreprise par la politique RLS de job_postings.
+ */
 import { useState, useEffect } from "react";
-import { useNavigate, useParams } from "react-router-dom";
-import { motion } from "framer-motion";
+import { Link, useNavigate, useParams } from "react-router-dom";
 import Header from "@/components/layout/Header";
 import Footer from "@/components/layout/Footer";
 import { Button } from "@/components/ui/button";
@@ -9,574 +12,328 @@ import { Textarea } from "@/components/ui/textarea";
 import { Label } from "@/components/ui/label";
 import { Card } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
+import { Skeleton } from "@/components/ui/skeleton";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { useToast } from "@/hooks/use-toast";
 import { useAuth } from "@/contexts/AuthContext";
-import { 
-  ArrowLeft, 
-  Save, 
-  X, 
-  Plus, 
-  Briefcase, 
-  MapPin, 
-  DollarSign,
-  CheckCircle2,
-  AlertCircle,
-  Building2,
-  Users,
-  Calendar,
-  Loader2
-} from "lucide-react";
+import { useTx } from "@/contexts/LanguageContext";
+import { supabase } from "@/integrations/supabase/client";
+import { ArrowLeft, Save, X, Plus, Loader2 } from "lucide-react";
 
-// Données mockées de l'offre
-const mockJob = {
-  id: "job-123",
-  title: "Développeur Fullstack Junior",
-  company: "Agence Digitale Leader au Gabon",
-  companyId: "company-456",
-  location: "Libreville, Gabon",
-  contractType: "CDI",
-  salaryMin: 400000,
-  salaryMax: 600000,
-  description: "Nous recherchons un développeur fullstack passionné...",
-  missions: [
-    "Conception et développement de nouvelles fonctionnalités",
-    "Optimisation des performances front-end et back-end",
-    "Collaboration avec l'équipe UI/UX Design",
-    "Maintenance corrective et évolutive des applications",
-  ],
-  profilRecherche: "Nous recherchons un passionné (H/F) avec une première expérience...",
-  skills: ["React.js", "Node.js", "PostgreSQL", "Tailwind CSS", "Git & GitHub"],
-  experienceLevel: "debutant",
-  educationLevel: "Bac+3",
-  status: "active",
-  expiresAt: "2026-04-15",
-};
-
-const contractTypes = ["CDI", "CDD", "Stage", "Alternance", "Freelance"];
+const contractTypes = ["CDI", "CDD", "Stage", "Alternance", "Freelance", "Job étudiant"];
 const experienceLevels = [
   { value: "debutant", label: "Débutant (0-1 an)" },
   { value: "intermediaire", label: "Intermédiaire (1-2 ans)" },
   { value: "confirme", label: "Confirmé (3-5 ans)" },
   { value: "senior", label: "Senior (5+ ans)" },
 ];
-const educationLevels = ["Sans diplôme", "Bac", "Bac+2", "Bac+3", "Bac+5", "Bac+8"];
+
+type JobForm = {
+  title: string;
+  contractType: string;
+  location: string;
+  salaryMin: number;
+  salaryMax: number;
+  description: string;
+  skills: string[];
+  experienceLevel: string;
+  status: string;
+  expiresAt: string;
+};
 
 const EditJob = () => {
   const navigate = useNavigate();
   const { jobId } = useParams();
   const { toast } = useToast();
+  const tx = useTx();
   const { user, primaryRole } = useAuth();
   const [isSaving, setIsSaving] = useState(false);
   const [loading, setLoading] = useState(true);
-  const [formData, setFormData] = useState({
+  const [notFound, setNotFound] = useState(false);
+  const [formData, setFormData] = useState<JobForm>({
     title: "",
     contractType: "",
     location: "",
     salaryMin: 0,
     salaryMax: 0,
     description: "",
-    missions: [] as string[],
-    profilRecherche: "",
-    skills: [] as string[],
+    skills: [],
     experienceLevel: "",
-    educationLevel: "",
     status: "",
     expiresAt: "",
   });
   const [newSkill, setNewSkill] = useState("");
-  const [newMission, setNewMission] = useState("");
 
   useEffect(() => {
     // Vérifier les permissions
     if (!user || primaryRole !== "recruiter") {
       toast({
-        title: "Accès non autorisé",
-        description: "Vous devez être recruteur pour modifier cette offre",
+        title: tx("Accès non autorisé", "Access denied"),
+        description: tx("Vous devez être recruteur pour modifier cette offre", "You must be a recruiter to edit this job"),
         variant: "destructive",
       });
       navigate("/espace-recruteur");
       return;
     }
+    if (!jobId) return;
 
-    // Charger les données de l'offre
     const loadJob = async () => {
       setLoading(true);
-      try {
-        // Simuler un appel API
-        await new Promise(resolve => setTimeout(resolve, 1000));
-        
-        // Vérifier que le recruteur est bien le propriétaire
-        // if (mockJob.companyId !== user.companyId) {
-        //   throw new Error("Non autorisé");
-        // }
-
-        setFormData({
-          title: mockJob.title,
-          contractType: mockJob.contractType,
-          location: mockJob.location,
-          salaryMin: mockJob.salaryMin,
-          salaryMax: mockJob.salaryMax,
-          description: mockJob.description,
-          missions: mockJob.missions,
-          profilRecherche: mockJob.profilRecherche,
-          skills: mockJob.skills,
-          experienceLevel: mockJob.experienceLevel,
-          educationLevel: mockJob.educationLevel,
-          status: mockJob.status,
-          expiresAt: mockJob.expiresAt,
-        });
-
-      } catch (error) {
-        console.error("Erreur de chargement:", error);
-        toast({
-          title: "Erreur",
-          description: "Impossible de charger l'offre",
-          variant: "destructive",
-        });
-        navigate("/espace-recruteur");
-      } finally {
-        setLoading(false);
+      const { data, error } = await supabase
+        .from("job_postings")
+        .select("id, title, contract_type, location, salary_min, salary_max, description, skills_required, experience_required, status, expires_at")
+        .eq("id", jobId)
+        .maybeSingle();
+      if (error) {
+        toast({ title: tx("Chargement impossible", "Could not load"), description: error.message, variant: "destructive" });
       }
+      if (!data) {
+        setNotFound(true);
+      } else {
+        setFormData({
+          title: data.title ?? "",
+          contractType: data.contract_type ?? "",
+          location: data.location ?? "",
+          salaryMin: data.salary_min ?? 0,
+          salaryMax: data.salary_max ?? 0,
+          description: data.description ?? "",
+          skills: data.skills_required ?? [],
+          experienceLevel: data.experience_required ?? "",
+          status: data.status ?? "active",
+          expiresAt: data.expires_at ? data.expires_at.slice(0, 10) : "",
+        });
+      }
+      setLoading(false);
     };
 
     loadJob();
-  }, [user, primaryRole, jobId, navigate, toast]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- un chargement par offre
+  }, [user, primaryRole, jobId]);
 
-  const handleInputChange = (field: string, value: any) => {
+  const handleInputChange = <K extends keyof JobForm>(field: K, value: JobForm[K]) => {
     setFormData(prev => ({ ...prev, [field]: value }));
   };
 
   const addSkill = () => {
     if (newSkill.trim() && !formData.skills.includes(newSkill.trim())) {
-      setFormData(prev => ({
-        ...prev,
-        skills: [...prev.skills, newSkill.trim()]
-      }));
+      setFormData(prev => ({ ...prev, skills: [...prev.skills, newSkill.trim()] }));
       setNewSkill("");
     }
   };
 
   const removeSkill = (skill: string) => {
-    setFormData(prev => ({
-      ...prev,
-      skills: prev.skills.filter(s => s !== skill)
-    }));
-  };
-
-  const addMission = () => {
-    if (newMission.trim()) {
-      setFormData(prev => ({
-        ...prev,
-        missions: [...prev.missions, newMission.trim()]
-      }));
-      setNewMission("");
-    }
-  };
-
-  const removeMission = (index: number) => {
-    setFormData(prev => ({
-      ...prev,
-      missions: prev.missions.filter((_, i) => i !== index)
-    }));
+    setFormData(prev => ({ ...prev, skills: prev.skills.filter(s => s !== skill) }));
   };
 
   const handleSave = async () => {
-    // Validation
+    if (!jobId) return;
     if (!formData.title || !formData.contractType || !formData.location) {
       toast({
-        title: "Champs obligatoires",
-        description: "Veuillez remplir tous les champs obligatoires",
+        title: tx("Champs obligatoires", "Required fields"),
+        description: tx("Indiquez le titre, le type de contrat et la localisation.", "Fill in the title, contract type and location."),
         variant: "destructive",
       });
       return;
     }
+    if (formData.salaryMax && formData.salaryMax < formData.salaryMin) {
+      toast({ title: tx("Rémunération incohérente", "Inconsistent pay"), description: tx("Le maximum doit être supérieur au minimum.", "The maximum must be higher than the minimum."), variant: "destructive" });
+      return;
+    }
 
     setIsSaving(true);
+    const { error } = await supabase
+      .from("job_postings")
+      .update({
+        title: formData.title.trim(),
+        contract_type: formData.contractType,
+        location: formData.location,
+        salary_min: formData.salaryMin || null,
+        salary_max: formData.salaryMax || null,
+        description: formData.description || null,
+        skills_required: formData.skills,
+        experience_required: formData.experienceLevel || null,
+        status: formData.status || "active",
+        expires_at: formData.expiresAt || null,
+      })
+      .eq("id", jobId);
+    setIsSaving(false);
 
-    try {
-      // Simuler la sauvegarde
-      await new Promise(resolve => setTimeout(resolve, 1500));
-
-      // Ici vous feriez un appel API pour sauvegarder
-      // await fetch(`/api/jobs/${jobId}`, {
-      //   method: 'PUT',
-      //   body: JSON.stringify(formData)
-      // });
-
-      toast({
-        title: "Modifications enregistrées !",
-        description: "Votre offre a été mise à jour avec succès",
-      });
-
-      // Rediriger vers la page de détail de l'offre
-      navigate(`/jobs/${jobId}`);
-
-    } catch (error) {
-      console.error("Erreur de sauvegarde:", error);
-      toast({
-        title: "Erreur",
-        description: "Impossible d'enregistrer les modifications",
-        variant: "destructive",
-      });
-    } finally {
-      setIsSaving(false);
+    if (error) {
+      toast({ title: tx("Enregistrement impossible", "Could not save"), description: error.message, variant: "destructive" });
+      return;
     }
+    toast({ title: tx("Modifications enregistrées", "Changes saved"), description: tx("Votre offre est à jour.", "Your job is up to date.") });
+    navigate(`/jobs/${jobId}`);
   };
 
-  if (loading) {
-    return (
-      <div className="min-h-screen bg-muted/30 flex flex-col">
-        <Header />
-        <div className="flex-1 flex items-center justify-center">
-          <div className="text-center">
-            <Loader2 className="w-12 h-12 animate-spin text-primary mx-auto mb-4" />
-            <p className="text-muted-foreground">Chargement de l'offre...</p>
-          </div>
-        </div>
-        <Footer />
-      </div>
-    );
-  }
-
   return (
-    <div className="min-h-screen bg-muted/30 flex flex-col">
+    <div className="min-h-screen bg-background flex flex-col">
       <Header />
 
-      {/* Hero Section */}
-      <section className="gradient-hero py-12">
-        <div className="container mx-auto px-4">
-          <button 
-            onClick={() => navigate(-1)} 
-            className="flex items-center gap-2 text-primary-foreground/80 hover:text-primary-foreground mb-6 transition-colors"
-          >
-            <ArrowLeft className="w-4 h-4" />
-            Retour à l'offre
-          </button>
+      <main className="flex-1 container mx-auto px-4 py-6 max-w-3xl">
+        <Button variant="ghost" size="sm" onClick={() => navigate(-1)} className="-ml-2 mb-4 min-h-11 sm:min-h-0">
+          <ArrowLeft className="mr-1.5 h-4 w-4" />
+          {tx("Retour", "Back")}
+        </Button>
 
-          <div className="text-center">
-            <Badge className="bg-accent/20 text-accent-foreground border-0 mb-4">
-              Mode Édition
-            </Badge>
-            <h1 className="font-display text-3xl md:text-4xl font-bold text-primary-foreground mb-2">
-              Modifier l'offre
-            </h1>
-            <p className="text-primary-foreground/90">{formData.title}</p>
-          </div>
+        <div className="mb-6">
+          <h1 className="font-sans text-2xl font-semibold text-foreground">{tx("Modifier l'offre", "Edit job")}</h1>
+          {formData.title && !loading && <p className="mt-1 text-sm text-muted-foreground">{formData.title}</p>}
         </div>
-      </section>
 
-      {/* Formulaire d'édition */}
-      <section className="py-12 flex-1">
-        <div className="container mx-auto px-4 max-w-3xl">
-          <form onSubmit={(e) => { e.preventDefault(); handleSave(); }}>
+        {loading ? (
+          <div className="space-y-4" aria-busy="true" aria-label={tx("Chargement de l'offre", "Loading job")}>
+            <Skeleton className="h-64 w-full rounded-lg" />
+            <Skeleton className="h-48 w-full rounded-lg" />
+          </div>
+        ) : notFound ? (
+          <Card className="p-8 text-center">
+            <p className="text-sm text-muted-foreground">{tx("Offre introuvable ou vous n'y avez pas accès.", "Job not found or you don't have access to it.")}</p>
+            <Button asChild size="sm" className="mt-4"><Link to="/recruiter/applications">{tx("Voir mes offres", "See my jobs")}</Link></Button>
+          </Card>
+        ) : (
+          <form onSubmit={(e) => { e.preventDefault(); handleSave(); }} className="space-y-6">
             {/* Informations générales */}
-            <Card className="mb-6 border-0 shadow-lg rounded-2xl overflow-hidden">
-              <div className="bg-gradient-to-r from-primary to-primary/90 text-primary-foreground px-6 py-4">
-                <div className="flex items-center gap-3">
-                  <Briefcase className="w-5 h-5" />
-                  <h2 className="font-display text-xl font-semibold">Informations générales</h2>
+            <Card className="p-5 space-y-4">
+              <h2 className="text-base font-semibold">{tx("Informations générales", "General information")}</h2>
+
+              <div className="space-y-1.5">
+                <Label htmlFor="ej-title" className="text-sm font-medium">
+                  {tx("Titre de l'offre", "Job title")} <span className="text-destructive">*</span>
+                </Label>
+                <Input id="ej-title" value={formData.title} onChange={(e) => handleInputChange("title", e.target.value)} required />
+              </div>
+
+              <div className="grid md:grid-cols-2 gap-4">
+                <div className="space-y-1.5">
+                  <Label className="text-sm font-medium">
+                    {tx("Type de contrat", "Contract type")} <span className="text-destructive">*</span>
+                  </Label>
+                  <Select value={formData.contractType} onValueChange={(v) => handleInputChange("contractType", v)}>
+                    <SelectTrigger aria-label={tx("Type de contrat", "Contract type")}><SelectValue /></SelectTrigger>
+                    <SelectContent>
+                      {(contractTypes.includes(formData.contractType) || !formData.contractType ? contractTypes : [formData.contractType, ...contractTypes]).map(type => (
+                        <SelectItem key={type} value={type}>{type}</SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                </div>
+
+                <div className="space-y-1.5">
+                  <Label htmlFor="ej-location" className="text-sm font-medium">
+                    {tx("Localisation", "Location")} <span className="text-destructive">*</span>
+                  </Label>
+                  <Input id="ej-location" value={formData.location} onChange={(e) => handleInputChange("location", e.target.value)} placeholder="Libreville" required />
                 </div>
               </div>
-              
-              <div className="p-6 space-y-4">
-                <div className="space-y-2">
-                  <Label className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
-                    Titre de l'offre <span className="text-destructive">*</span>
-                  </Label>
-                  <Input
-                    value={formData.title}
-                    onChange={(e) => handleInputChange("title", e.target.value)}
-                    className="h-12 rounded-xl"
-                    required
-                  />
+
+              <div className="grid md:grid-cols-2 gap-4">
+                <div className="space-y-1.5">
+                  <Label htmlFor="ej-min" className="text-sm font-medium">{tx("Salaire minimum (FCFA)", "Minimum salary (FCFA)")}</Label>
+                  <Input id="ej-min" type="number" inputMode="numeric" min={0} value={formData.salaryMin || ""} onChange={(e) => handleInputChange("salaryMin", parseInt(e.target.value) || 0)} />
                 </div>
-
-                <div className="grid md:grid-cols-2 gap-4">
-                  <div className="space-y-2">
-                    <Label className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
-                      Type de contrat <span className="text-destructive">*</span>
-                    </Label>
-                    <Select 
-                      value={formData.contractType}
-                      onValueChange={(v) => handleInputChange("contractType", v)}
-                    >
-                      <SelectTrigger className="h-12 rounded-xl">
-                        <SelectValue />
-                      </SelectTrigger>
-                      <SelectContent>
-                        {contractTypes.map(type => (
-                          <SelectItem key={type} value={type}>{type}</SelectItem>
-                        ))}
-                      </SelectContent>
-                    </Select>
-                  </div>
-
-                  <div className="space-y-2">
-                    <Label className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
-                      Localisation <span className="text-destructive">*</span>
-                    </Label>
-                    <Input
-                      value={formData.location}
-                      onChange={(e) => handleInputChange("location", e.target.value)}
-                      className="h-12 rounded-xl"
-                      required
-                    />
-                  </div>
+                <div className="space-y-1.5">
+                  <Label htmlFor="ej-max" className="text-sm font-medium">{tx("Salaire maximum (FCFA)", "Maximum salary (FCFA)")}</Label>
+                  <Input id="ej-max" type="number" inputMode="numeric" min={0} value={formData.salaryMax || ""} onChange={(e) => handleInputChange("salaryMax", parseInt(e.target.value) || 0)} />
                 </div>
+              </div>
 
-                <div className="grid md:grid-cols-2 gap-4">
-                  <div className="space-y-2">
-                    <Label className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
-                      Salaire minimum (FCFA)
-                    </Label>
-                    <Input
-                      type="number"
-                      value={formData.salaryMin || ""}
-                      onChange={(e) => handleInputChange("salaryMin", parseInt(e.target.value) || 0)}
-                      className="h-12 rounded-xl"
-                    />
-                  </div>
-                  <div className="space-y-2">
-                    <Label className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
-                      Salaire maximum (FCFA)
-                    </Label>
-                    <Input
-                      type="number"
-                      value={formData.salaryMax || ""}
-                      onChange={(e) => handleInputChange("salaryMax", parseInt(e.target.value) || 0)}
-                      className="h-12 rounded-xl"
-                    />
-                  </div>
-                </div>
-
-                <div className="grid md:grid-cols-2 gap-4">
-                  <div className="space-y-2">
-                    <Label className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
-                      Niveau d'expérience
-                    </Label>
-                    <Select 
-                      value={formData.experienceLevel}
-                      onValueChange={(v) => handleInputChange("experienceLevel", v)}
-                    >
-                      <SelectTrigger className="h-12 rounded-xl">
-                        <SelectValue />
-                      </SelectTrigger>
-                      <SelectContent>
-                        {experienceLevels.map(level => (
-                          <SelectItem key={level.value} value={level.value}>{level.label}</SelectItem>
-                        ))}
-                      </SelectContent>
-                    </Select>
-                  </div>
-
-                  <div className="space-y-2">
-                    <Label className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
-                      Niveau d'études requis
-                    </Label>
-                    <Select 
-                      value={formData.educationLevel}
-                      onValueChange={(v) => handleInputChange("educationLevel", v)}
-                    >
-                      <SelectTrigger className="h-12 rounded-xl">
-                        <SelectValue />
-                      </SelectTrigger>
-                      <SelectContent>
-                        {educationLevels.map(level => (
-                          <SelectItem key={level} value={level}>{level}</SelectItem>
-                        ))}
-                      </SelectContent>
-                    </Select>
-                  </div>
-                </div>
+              <div className="space-y-1.5">
+                <Label className="text-sm font-medium">{tx("Niveau d'expérience", "Experience level")}</Label>
+                <Select value={formData.experienceLevel} onValueChange={(v) => handleInputChange("experienceLevel", v)}>
+                  <SelectTrigger aria-label={tx("Niveau d'expérience", "Experience level")}><SelectValue /></SelectTrigger>
+                  <SelectContent>
+                    {experienceLevels.map(level => (
+                      <SelectItem key={level.value} value={level.value}>{level.label}</SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
               </div>
             </Card>
 
             {/* Description */}
-            <Card className="mb-6 border-0 shadow-lg rounded-2xl overflow-hidden">
-              <div className="bg-gradient-to-r from-primary to-primary/90 text-primary-foreground px-6 py-4">
-                <div className="flex items-center gap-3">
-                  <AlertCircle className="w-5 h-5" />
-                  <h2 className="font-display text-xl font-semibold">Description du poste</h2>
-                </div>
-              </div>
-              
-              <div className="p-6 space-y-4">
-                <div className="space-y-2">
-                  <Label className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
-                    Description générale
-                  </Label>
-                  <Textarea
-                    value={formData.description}
-                    onChange={(e) => handleInputChange("description", e.target.value)}
-                    className="min-h-[120px] rounded-xl"
-                  />
-                </div>
-
-                <div className="space-y-2">
-                  <Label className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
-                    Missions
-                  </Label>
-                  <div className="space-y-2">
-                    {formData.missions.map((mission, index) => (
-                      <div key={index} className="flex items-center gap-2 p-2 bg-muted/30 rounded-lg">
-                        <span className="flex-1 text-sm">{mission}</span>
-                        <button
-                          type="button"
-                          onClick={() => removeMission(index)}
-                          className="text-destructive hover:text-destructive/80"
-                        >
-                          <X className="w-4 h-4" />
-                        </button>
-                      </div>
-                    ))}
-                    <div className="flex gap-2">
-                      <Input
-                        value={newMission}
-                        onChange={(e) => setNewMission(e.target.value)}
-                        placeholder="Nouvelle mission..."
-                        className="flex-1 rounded-xl"
-                        onKeyDown={(e) => e.key === "Enter" && (e.preventDefault(), addMission())}
-                      />
-                      <Button type="button" onClick={addMission} className="shrink-0">
-                        <Plus className="w-4 h-4" />
-                      </Button>
-                    </div>
-                  </div>
-                </div>
-
-                <div className="space-y-2">
-                  <Label className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
-                    Profil recherché
-                  </Label>
-                  <Textarea
-                    value={formData.profilRecherche}
-                    onChange={(e) => handleInputChange("profilRecherche", e.target.value)}
-                    className="min-h-[100px] rounded-xl"
-                  />
-                </div>
+            <Card className="p-5 space-y-4">
+              <h2 className="text-base font-semibold">{tx("Description du poste", "Job description")}</h2>
+              <div className="space-y-1.5">
+                <Label htmlFor="ej-desc" className="text-sm font-medium">{tx("Missions et profil recherché", "Duties and profile")}</Label>
+                <Textarea id="ej-desc" value={formData.description} onChange={(e) => handleInputChange("description", e.target.value)} className="min-h-[160px]" />
               </div>
             </Card>
 
             {/* Compétences */}
-            <Card className="mb-6 border-0 shadow-lg rounded-2xl overflow-hidden">
-              <div className="bg-gradient-to-r from-primary to-primary/90 text-primary-foreground px-6 py-4">
-                <div className="flex items-center gap-3">
-                  <Users className="w-5 h-5" />
-                  <h2 className="font-display text-xl font-semibold">Compétences requises</h2>
-                </div>
-              </div>
-              
-              <div className="p-6">
-                <div className="flex flex-wrap gap-2 mb-4">
+            <Card className="p-5 space-y-4">
+              <h2 className="text-base font-semibold">{tx("Compétences requises", "Required skills")}</h2>
+              {formData.skills.length > 0 && (
+                <div className="flex flex-wrap gap-2">
                   {formData.skills.map((skill) => (
-                    <Badge key={skill} variant="secondary" className="gap-1 px-3 py-1.5">
+                    <Badge key={skill} variant="secondary" className="gap-1 px-2.5 py-1">
                       {skill}
                       <button
                         type="button"
                         onClick={() => removeSkill(skill)}
-                        className="ml-1 hover:text-destructive"
+                        className="ml-1 rounded-sm hover:text-destructive"
+                        aria-label={tx(`Retirer ${skill}`, `Remove ${skill}`)}
                       >
                         <X className="w-3 h-3" />
                       </button>
                     </Badge>
                   ))}
                 </div>
-
-                <div className="flex gap-2">
-                  <Input
-                    value={newSkill}
-                    onChange={(e) => setNewSkill(e.target.value)}
-                    placeholder="Ajouter une compétence..."
-                    className="flex-1 rounded-xl"
-                    onKeyDown={(e) => e.key === "Enter" && (e.preventDefault(), addSkill())}
-                  />
-                  <Button type="button" onClick={addSkill} className="shrink-0">
-                    <Plus className="w-4 h-4" />
-                  </Button>
-                </div>
+              )}
+              <div className="flex gap-2">
+                <Input
+                  value={newSkill}
+                  onChange={(e) => setNewSkill(e.target.value)}
+                  placeholder={tx("Ajouter une compétence", "Add a skill")}
+                  aria-label={tx("Nouvelle compétence", "New skill")}
+                  className="flex-1"
+                  onKeyDown={(e) => e.key === "Enter" && (e.preventDefault(), addSkill())}
+                />
+                <Button type="button" variant="outline" size="icon" onClick={addSkill} className="shrink-0" aria-label={tx("Ajouter la compétence", "Add skill")}>
+                  <Plus className="w-4 h-4" />
+                </Button>
               </div>
             </Card>
 
             {/* Publication */}
-            <Card className="mb-6 border-0 shadow-lg rounded-2xl overflow-hidden">
-              <div className="bg-gradient-to-r from-primary to-primary/90 text-primary-foreground px-6 py-4">
-                <div className="flex items-center gap-3">
-                  <Calendar className="w-5 h-5" />
-                  <h2 className="font-display text-xl font-semibold">Paramètres de publication</h2>
+            <Card className="p-5 space-y-4">
+              <h2 className="text-base font-semibold">{tx("Publication", "Publishing")}</h2>
+              <div className="grid md:grid-cols-2 gap-4">
+                <div className="space-y-1.5">
+                  <Label className="text-sm font-medium">{tx("Statut", "Status")}</Label>
+                  <Select value={formData.status} onValueChange={(v) => handleInputChange("status", v)}>
+                    <SelectTrigger aria-label={tx("Statut", "Status")}><SelectValue /></SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="active">{tx("Active", "Active")}</SelectItem>
+                      <SelectItem value="paused">{tx("En pause", "Paused")}</SelectItem>
+                      <SelectItem value="closed">{tx("Fermée", "Closed")}</SelectItem>
+                      {formData.status === "pending_payment" && (
+                        <SelectItem value="pending_payment" disabled>{tx("En attente de paiement", "Awaiting payment")}</SelectItem>
+                      )}
+                    </SelectContent>
+                  </Select>
                 </div>
-              </div>
-              
-              <div className="p-6">
-                <div className="grid md:grid-cols-2 gap-4">
-                  <div className="space-y-2">
-                    <Label className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
-                      Statut
-                    </Label>
-                    <Select 
-                      value={formData.status}
-                      onValueChange={(v) => handleInputChange("status", v)}
-                    >
-                      <SelectTrigger className="h-12 rounded-xl">
-                        <SelectValue />
-                      </SelectTrigger>
-                      <SelectContent>
-                        <SelectItem value="active">Active</SelectItem>
-                        <SelectItem value="paused">En pause</SelectItem>
-                        <SelectItem value="closed">Fermée</SelectItem>
-                      </SelectContent>
-                    </Select>
-                  </div>
 
-                  <div className="space-y-2">
-                    <Label className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
-                      Date d'expiration
-                    </Label>
-                    <Input
-                      type="date"
-                      value={formData.expiresAt}
-                      onChange={(e) => handleInputChange("expiresAt", e.target.value)}
-                      className="h-12 rounded-xl"
-                    />
-                  </div>
+                <div className="space-y-1.5">
+                  <Label htmlFor="ej-exp" className="text-sm font-medium">{tx("Date d'expiration", "Expiry date")}</Label>
+                  <Input id="ej-exp" type="date" value={formData.expiresAt} onChange={(e) => handleInputChange("expiresAt", e.target.value)} />
                 </div>
               </div>
             </Card>
 
             {/* Boutons d'action */}
-            <div className="flex gap-4">
-              <Button
-                type="button"
-                variant="outline"
-                size="lg"
-                className="flex-1"
-                onClick={() => navigate(-1)}
-                disabled={isSaving}
-              >
-                Annuler
+            <div className="flex flex-col-reverse gap-3 sm:flex-row sm:justify-end">
+              <Button type="button" variant="outline" className="min-h-11 sm:min-h-0" onClick={() => navigate(-1)} disabled={isSaving}>
+                {tx("Annuler", "Cancel")}
               </Button>
-              <Button
-                type="submit"
-                size="lg"
-                className="flex-[2] bg-success hover:bg-success/90 text-success-foreground gap-2"
-                disabled={isSaving}
-              >
-                {isSaving ? (
-                  <>
-                    <Loader2 className="w-5 h-5 animate-spin" />
-                    Enregistrement...
-                  </>
-                ) : (
-                  <>
-                    <Save className="w-5 h-5" />
-                    Enregistrer les modifications
-                  </>
-                )}
+              <Button type="submit" size="lg" className="min-h-11 sm:min-h-0" disabled={isSaving}>
+                {isSaving ? <Loader2 className="mr-1.5 h-4 w-4 animate-spin" /> : <Save className="mr-1.5 h-4 w-4" />}
+                {tx("Enregistrer", "Save")}
               </Button>
             </div>
           </form>
-        </div>
-      </section>
+        )}
+      </main>
 
       <Footer />
     </div>

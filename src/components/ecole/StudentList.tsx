@@ -203,12 +203,11 @@ const StudentList = ({ onViewStudent, onCertifyStudent }: StudentListProps) => {
               </TableRow>
             </TableHeader>
             <TableBody>
-              {filteredStudents.map((student, index) => (
+              {filteredStudents.map((student) => (
                 <motion.tr
                   key={student.id}
                   initial={{ opacity: 0, y: 10 }}
                   animate={{ opacity: 1, y: 0 }}
-                  transition={{ delay: index * 0.05 }}
                   className="border-b hover:bg-muted/30 transition-colors"
                 >
                   <TableCell className="font-medium">

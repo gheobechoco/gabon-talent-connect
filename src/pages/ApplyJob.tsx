@@ -1,6 +1,5 @@
 import { useState, useEffect } from "react";
 import { useNavigate, useParams, Link } from "react-router-dom";
-import { motion } from "framer-motion";
 import Header from "@/components/layout/Header";
 import Footer from "@/components/layout/Footer";
 import { Button } from "@/components/ui/button";
@@ -15,12 +14,13 @@ import { useToast } from "@/hooks/use-toast";
 import { useAuth } from "@/contexts/AuthContext";
 import { supabase } from "@/integrations/supabase/client";
 import { db } from "@/lib/db";
+import { useTx } from "@/contexts/LanguageContext";
 import {
   ArrowLeft, 
   Send, 
   Briefcase, 
   MapPin, 
-  DollarSign,
+  Wallet,
   CheckCircle2,
   AlertCircle,
   Upload,
@@ -44,24 +44,22 @@ const mockJob = {
   salary: "400-600k FCFA",
 };
 
-// Données mockées du profil étudiant
+// Profil vide par défaut : rempli avec les vraies données de l'étudiant au chargement (pas de faux profil affiché)
 const mockStudentProfile = {
-  id: "student-456",
-  name: "Geoff MOUELET",
-  email: "geoff.mouelet@estic.ga",
-  phone: "+241 077 65 76 35",
-  portecvId: "portecv-789",
-  portecvTitle: "Développeur Fullstack",
-  certifications: [
-    { name: "Licence Informatique", school: "ESTIC", year: "2024" },
-    { name: "Certification React", school: "OpenClassrooms", year: "2023" },
-  ],
+  id: "",
+  name: "",
+  email: "",
+  phone: "",
+  portecvId: "",
+  portecvTitle: "",
+  certifications: [] as Array<{ name: string; school: string; year: string }>,
 };
 
 const ApplyJob = () => {
   const navigate = useNavigate();
   const { jobId } = useParams();
   const { toast } = useToast();
+  const tx = useTx();
   const { user, primaryRole } = useAuth();
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [selectedPorteCV, setSelectedPorteCV] = useState<string>("current");
@@ -228,8 +226,8 @@ const ApplyJob = () => {
       }
 
       toast({
-        title: "Candidature envoyée ! 🎉",
-        description: "Votre candidature a été transmise avec succès",
+        title: tx("Candidature envoyée", "Application sent"),
+        description: tx("Le recruteur a reçu votre candidature. Suivez-la dans « Mes candidatures ».", "The recruiter has your application. Track it in “My applications”."),
       });
 
       // Sauvegarder dans l'historique des candidatures (localStorage)
@@ -262,10 +260,10 @@ const ApplyJob = () => {
     return (
       <div className="min-h-screen bg-muted/30 flex flex-col">
         <Header />
-        <div className="flex-1 flex items-center justify-center">
+        <div className="flex-1 flex items-center justify-center" role="status">
           <div className="text-center">
-            <Loader2 className="w-12 h-12 animate-spin text-primary mx-auto mb-4" />
-            <p className="text-muted-foreground">Chargement du formulaire...</p>
+            <Loader2 className="w-6 h-6 animate-spin text-muted-foreground mx-auto mb-3" aria-hidden="true" />
+            <p className="text-sm text-muted-foreground">{tx("Chargement du formulaire…", "Loading the form…")}</p>
           </div>
         </div>
         <Footer />
@@ -273,174 +271,140 @@ const ApplyJob = () => {
     );
   }
 
+  const hasPorteCV = isUuid(studentProfile.portecvId);
+
   return (
     <div className="min-h-screen bg-muted/30 flex flex-col">
       <Header />
 
-      {/* Hero Section */}
-      <section className="gradient-hero py-12">
-        <div className="container mx-auto px-4">
-          <button 
-            onClick={() => navigate(-1)} 
-            className="flex items-center gap-2 text-primary-foreground/80 hover:text-primary-foreground mb-6 transition-colors"
-          >
+      {/* En-tête de l'offre */}
+      <section className="border-b bg-background">
+        <div className="container mx-auto max-w-3xl px-4 py-6 md:py-8">
+          <Button variant="ghost" size="sm" onClick={() => navigate(-1)} className="-ml-2 mb-4 gap-2 min-h-11 sm:min-h-0">
             <ArrowLeft className="w-4 h-4" />
-            Retour à l'offre
-          </button>
+            {tx("Retour à l'offre", "Back to the job")}
+          </Button>
 
-          <div className="text-center">
-            <Badge className="bg-accent/20 text-accent-foreground border-0 mb-4">
-              Postuler
-            </Badge>
-            <h1 className="font-display text-3xl md:text-4xl font-bold text-primary-foreground mb-2">
-              {job.title}
-            </h1>
-            <p className="text-primary-foreground/90">{job.company}</p>
-            
-            <div className="flex items-center justify-center gap-3 mt-4 text-sm text-primary-foreground/80">
+          <p className="text-sm text-muted-foreground">{tx("Postuler", "Apply")}</p>
+          <h1 className="font-sans text-2xl font-semibold text-foreground md:text-3xl">{job.title}</h1>
+          {job.company && <p className="mt-1 text-muted-foreground">{job.company}</p>}
+
+          <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-1 text-sm text-muted-foreground">
+            {job.location && (
               <span className="flex items-center gap-1">
-                <MapPin className="w-4 h-4" /> {job.location}
+                <MapPin className="w-4 h-4" aria-hidden="true" /> {job.location}
               </span>
-              <span className="w-1 h-1 rounded-full bg-primary-foreground/40" />
+            )}
+            {job.contractType && (
               <span className="flex items-center gap-1">
-                <Briefcase className="w-4 h-4" /> {job.contractType}
+                <Briefcase className="w-4 h-4" aria-hidden="true" /> {job.contractType}
               </span>
-              <span className="w-1 h-1 rounded-full bg-primary-foreground/40" />
-              <span className="flex items-center gap-1">
-                <DollarSign className="w-4 h-4" /> {job.salary}
+            )}
+            {job.salary && (
+              <span className="flex items-center gap-1 tabular-nums">
+                <Wallet className="w-4 h-4" aria-hidden="true" /> {job.salary}
               </span>
-            </div>
+            )}
           </div>
         </div>
       </section>
 
       {/* Formulaire de candidature */}
-      <section className="py-12 flex-1">
+      <section className="py-8 flex-1">
         <div className="container mx-auto px-4 max-w-3xl">
-          <form onSubmit={handleSubmit}>
+          <form onSubmit={handleSubmit} className="space-y-4">
             {/* Profil étudiant */}
-            <Card className="mb-6 border-0 shadow-lg rounded-2xl overflow-hidden">
-              <div className="bg-gradient-to-r from-primary to-primary/90 text-primary-foreground px-6 py-4">
-                <div className="flex items-center gap-3">
-                  <User className="w-5 h-5" />
-                  <h2 className="font-display text-xl font-semibold">Votre profil</h2>
-                </div>
+            <Card className="p-4 md:p-6">
+              <h2 className="mb-4 flex items-center gap-2 font-sans text-lg font-semibold">
+                <User className="w-5 h-5 text-muted-foreground" aria-hidden="true" />
+                {tx("Votre profil", "Your profile")}
+              </h2>
+              <p className="font-medium text-foreground">{studentProfile.name || user?.email}</p>
+              <div className="mt-1 flex flex-col gap-1 text-sm text-muted-foreground sm:flex-row sm:gap-4">
+                {studentProfile.email && (
+                  <span className="flex min-w-0 items-center gap-2"><Mail className="w-4 h-4 shrink-0" aria-hidden="true" /> <span className="truncate">{studentProfile.email}</span></span>
+                )}
+                {studentProfile.phone && (
+                  <span className="flex items-center gap-2"><Phone className="w-4 h-4 shrink-0" aria-hidden="true" /> {studentProfile.phone}</span>
+                )}
               </div>
-              
-              <div className="p-6">
-                <div className="flex items-start gap-4">
-                  <div className="w-16 h-16 rounded-full bg-accent/10 flex items-center justify-center">
-                    <User className="w-8 h-8 text-accent" />
-                  </div>
-                  <div className="flex-1">
-                    <h3 className="font-semibold text-lg text-foreground">{studentProfile.name}</h3>
-                    <div className="grid grid-cols-2 gap-2 mt-2">
-                      <div className="flex items-center gap-2 text-sm text-muted-foreground">
-                        <Mail className="w-4 h-4" /> {studentProfile.email}
-                      </div>
-                      <div className="flex items-center gap-2 text-sm text-muted-foreground">
-                        <Phone className="w-4 h-4" /> {studentProfile.phone}
-                      </div>
-                    </div>
-                    
-                    <div className="mt-4 p-3 bg-accent/5 rounded-xl border border-accent/20">
-                      <p className="text-xs font-medium text-accent mb-2 flex items-center gap-1">
-                        <CheckCircle2 className="w-3 h-3" />
-                        PorteCV sélectionné
-                      </p>
-                      <RadioGroup 
-                        value={selectedPorteCV} 
-                        onValueChange={setSelectedPorteCV}
-                        className="space-y-2"
-                      >
-                        <div className="flex items-center space-x-2">
-                          <RadioGroupItem value="current" id="current" />
-                          <Label htmlFor="current" className="flex-1">
-                            <span className="font-medium">PorteCV actuel</span>
-                            <span className="text-sm text-muted-foreground ml-2">
-                              {studentProfile.portecvTitle}
-                            </span>
-                          </Label>
-                        </div>
-                        <div className="flex items-center space-x-2">
-                          <RadioGroupItem value="new" id="new" />
-                          <Label htmlFor="new" className="flex-1">
-                            <span className="font-medium">Créer un nouveau PorteCV</span>
-                          </Label>
-                          <Button 
-                            type="button" 
-                            variant="outline" 
-                            size="sm"
-                            onClick={() => navigate("/student/portecv/create")}
-                          >
-                            Créer
-                          </Button>
-                        </div>
-                      </RadioGroup>
-                    </div>
-                  </div>
-                </div>
+
+              <div className="mt-4 flex flex-col gap-3 rounded-md border p-3 sm:flex-row sm:items-center sm:justify-between">
+                {hasPorteCV ? (
+                  <p className="flex items-center gap-2 text-sm">
+                    <CheckCircle2 className="w-4 h-4 shrink-0 text-primary" aria-hidden="true" />
+                    <span>
+                      {tx("PorteCV envoyé avec la candidature :", "PorteCV sent with the application:")}{" "}
+                      <span className="font-medium">{studentProfile.portecvTitle || tx("Mon PorteCV", "My PorteCV")}</span>
+                    </span>
+                  </p>
+                ) : (
+                  <p className="flex items-center gap-2 text-sm text-muted-foreground">
+                    <AlertCircle className="w-4 h-4 shrink-0" aria-hidden="true" />
+                    {tx("Vous n'avez pas encore de PorteCV. Les recruteurs répondent plus souvent aux profils complets.", "You don't have a PorteCV yet. Recruiters reply more often to complete profiles.")}
+                  </p>
+                )}
+                <Button
+                  type="button"
+                  variant="outline"
+                  size="sm"
+                  className="shrink-0"
+                  onClick={() => navigate(hasPorteCV ? `/portecv/edit/${studentProfile.portecvId}` : "/student/portecv/select")}
+                >
+                  {hasPorteCV ? tx("Modifier", "Edit") : tx("Créer mon PorteCV", "Create my PorteCV")}
+                </Button>
               </div>
             </Card>
 
             {/* Lettre de motivation */}
-            <Card className="mb-6 border-0 shadow-lg rounded-2xl overflow-hidden">
-              <div className="bg-gradient-to-r from-primary to-primary/90 text-primary-foreground px-6 py-4">
-                <div className="flex items-center gap-3">
-                  <FileText className="w-5 h-5" />
-                  <h2 className="font-display text-xl font-semibold">Lettre de motivation</h2>
-                </div>
-              </div>
-              
-              <div className="p-6">
-                <Textarea
-                  placeholder="Expliquez pourquoi vous êtes le candidat idéal pour ce poste..."
-                  value={coverLetter}
-                  onChange={(e) => setCoverLetter(e.target.value)}
-                  className="min-h-[200px] rounded-xl"
-                  required
-                />
-                <p className="text-xs text-muted-foreground mt-2">
-                  {coverLetter.length}/2000 caractères minimum
-                </p>
-              </div>
+            <Card className="p-4 md:p-6">
+              <Label htmlFor="cover-letter" className="mb-3 flex items-center gap-2 font-sans text-lg font-semibold">
+                <FileText className="w-5 h-5 text-muted-foreground" aria-hidden="true" />
+                {tx("Lettre de motivation", "Cover letter")}
+              </Label>
+              <Textarea
+                id="cover-letter"
+                placeholder={tx("Expliquez en quelques lignes pourquoi ce poste vous correspond…", "Explain in a few lines why this job fits you…")}
+                value={coverLetter}
+                onChange={(e) => setCoverLetter(e.target.value)}
+                className="min-h-[200px]"
+                maxLength={2000}
+                required
+              />
+              <p className="mt-2 text-xs text-muted-foreground tabular-nums">
+                {tx(`${coverLetter.length} / 2000 caractères`, `${coverLetter.length} / 2000 characters`)}
+              </p>
             </Card>
 
             {/* Questions personnalisées */}
             {customQuestions.length > 0 && (
-              <Card className="mb-6 border-0 shadow-lg rounded-2xl overflow-hidden">
-                <div className="bg-gradient-to-r from-primary to-primary/90 text-primary-foreground px-6 py-4">
-                  <div className="flex items-center gap-3">
-                    <AlertCircle className="w-5 h-5" />
-                    <h2 className="font-display text-xl font-semibold">Questions du recruteur</h2>
-                  </div>
-                </div>
-                
-                <div className="p-6 space-y-6">
+              <Card className="p-4 md:p-6">
+                <h2 className="mb-4 font-sans text-lg font-semibold">{tx("Questions du recruteur", "Recruiter questions")}</h2>
+                <div className="space-y-6">
                   {customQuestions.map((q) => (
                     <div key={q.id} className="space-y-2">
-                      <Label className="text-sm font-medium">
+                      <Label htmlFor={q.type === "text" ? `q-${q.id}` : undefined} className="text-sm font-medium">
                         {q.question}
                         {q.required && <span className="text-destructive ml-1">*</span>}
                       </Label>
-                      
+
                       {q.type === "text" ? (
                         <Input
-                          placeholder="Votre réponse..."
+                          id={`q-${q.id}`}
+                          placeholder={tx("Votre réponse", "Your answer")}
                           value={answers[q.id] || ""}
                           onChange={(e) => handleAnswerChange(q.id, e.target.value)}
-                          className="rounded-xl"
                           required={q.required}
                         />
                       ) : q.type === "radio" && q.options ? (
-                        <RadioGroup 
-                          value={answers[q.id] || ""} 
+                        <RadioGroup
+                          value={answers[q.id] || ""}
                           onValueChange={(v) => handleAnswerChange(q.id, v)}
-                          className="flex gap-4"
+                          className="flex flex-wrap gap-4"
                           required={q.required}
                         >
                           {q.options.map((opt) => (
-                            <div key={opt} className="flex items-center space-x-2">
+                            <div key={opt} className="flex min-h-11 items-center space-x-2 sm:min-h-0">
                               <RadioGroupItem value={opt} id={`${q.id}-${opt}`} />
                               <Label htmlFor={`${q.id}-${opt}`}>{opt}</Label>
                             </div>
@@ -454,78 +418,75 @@ const ApplyJob = () => {
             )}
 
             {/* Documents joints */}
-            <Card className="mb-6 border-0 shadow-lg rounded-2xl overflow-hidden">
-              <div className="bg-gradient-to-r from-primary to-primary/90 text-primary-foreground px-6 py-4">
-                <div className="flex items-center gap-3">
-                  <Upload className="w-5 h-5" />
-                  <h2 className="font-display text-xl font-semibold">Documents joints</h2>
-                </div>
-              </div>
-              
-              <div className="p-6 space-y-4">
-                <div className="flex items-center space-x-2">
-                  <Checkbox 
-                    id="attachCV" 
+            <Card className="p-4 md:p-6">
+              <h2 className="mb-4 flex items-center gap-2 font-sans text-lg font-semibold">
+                <Upload className="w-5 h-5 text-muted-foreground" aria-hidden="true" />
+                {tx("Documents joints", "Attachments")}
+              </h2>
+              <div className="space-y-3">
+                <div className="flex min-h-11 items-center space-x-2 sm:min-h-0">
+                  <Checkbox
+                    id="attachCV"
                     checked={attachCV}
+                    disabled={!hasPorteCV}
                     onCheckedChange={(checked) => setAttachCV(checked as boolean)}
                   />
                   <Label htmlFor="attachCV" className="flex-1">
-                    Joindre mon CV (PorteCV)
+                    {tx("Joindre mon PorteCV", "Attach my PorteCV")}
                   </Label>
                 </div>
 
-                <div className="flex items-center space-x-2">
-                  <Checkbox 
-                    id="attachCertificates" 
-                    checked={attachCertificates}
-                    onCheckedChange={(checked) => setAttachCertificates(checked as boolean)}
-                  />
-                  <Label htmlFor="attachCertificates" className="flex-1">
-                    Joindre mes certifications
-                  </Label>
-                </div>
-
-                <div className="mt-4 p-3 bg-muted/30 rounded-xl">
-                  <p className="text-sm font-medium mb-2">Certifications disponibles :</p>
-                  <div className="space-y-1">
-                    {studentProfile.certifications.map((cert, idx) => (
-                      <div key={idx} className="flex items-center gap-2 text-sm text-muted-foreground">
-                        <CheckCircle2 className="w-3 h-3 text-success" />
-                        {cert.name} - {cert.school} ({cert.year})
-                      </div>
-                    ))}
-                  </div>
-                </div>
+                {studentProfile.certifications.length > 0 && (
+                  <>
+                    <div className="flex min-h-11 items-center space-x-2 sm:min-h-0">
+                      <Checkbox
+                        id="attachCertificates"
+                        checked={attachCertificates}
+                        onCheckedChange={(checked) => setAttachCertificates(checked as boolean)}
+                      />
+                      <Label htmlFor="attachCertificates" className="flex-1">
+                        {tx("Joindre mes certifications", "Attach my certifications")}
+                      </Label>
+                    </div>
+                    <ul className="space-y-1 rounded-md border p-3">
+                      {studentProfile.certifications.map((cert, idx) => (
+                        <li key={idx} className="flex items-center gap-2 text-sm text-muted-foreground">
+                          <CheckCircle2 className="w-3 h-3 text-success" aria-hidden="true" />
+                          {cert.name} - {cert.school} ({cert.year})
+                        </li>
+                      ))}
+                    </ul>
+                  </>
+                )}
               </div>
             </Card>
 
             {/* Boutons d'action */}
-            <div className="flex gap-4">
+            <div className="flex flex-col-reverse gap-3 pt-2 sm:flex-row sm:justify-end">
               <Button
                 type="button"
                 variant="outline"
-                size="lg"
-                className="flex-1"
+                className="min-h-11 sm:min-h-0"
                 onClick={() => navigate(-1)}
                 disabled={isSubmitting}
               >
-                Annuler
+                {tx("Annuler", "Cancel")}
               </Button>
               <Button
                 type="submit"
                 size="lg"
-                className="flex-[2] bg-accent hover:bg-accent/90 text-accent-foreground gap-2"
+                className="gap-2"
                 disabled={isSubmitting}
               >
                 {isSubmitting ? (
                   <>
-                    <Loader2 className="w-5 h-5 animate-spin" />
-                    Envoi en cours...
+                    <Loader2 className="w-4 h-4 animate-spin" />
+                    {tx("Envoi…", "Sending…")}
                   </>
                 ) : (
                   <>
-                    <Send className="w-5 h-5" />
-                    Envoyer ma candidature
+                    <Send className="w-4 h-4" />
+                    {tx("Envoyer ma candidature", "Send application")}
                   </>
                 )}
               </Button>

@@ -1,6 +1,21 @@
 import { useState, useEffect, useCallback } from "react";
 import { useAuth } from "@/contexts/AuthContext";
 import { useToast } from "./use-toast";
+import { db } from "@/lib/db";
+
+const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
+type JobRow = {
+  id: string; title: string; location: string | null; contract_type: string | null;
+  salary_min: number | null; salary_max: number | null; companies: { name: string } | null;
+};
+
+const formatSalary = (min: number | null, max: number | null) => {
+  const k = (n: number) => `${Math.round(n / 1000)}k`;
+  if (min && max) return `${k(min)}-${k(max)} FCFA`;
+  if (min || max) return `${k((min || max) as number)} FCFA`;
+  return "";
+};
 
 interface FavoriteJob {
   id: string;
@@ -42,18 +57,25 @@ export const useFavorites = () => {
 
       // Charger les détails des offres favorites
       if (favoriteIds.length > 0) {
-        // Simuler un appel API pour récupérer les détails
-        // À remplacer par un vrai appel API plus tard
-        const mockFavoriteJobs: FavoriteJob[] = favoriteIds.map((id: string, index: number) => ({
-          id,
-          title: `Développeur Fullstack Junior ${index + 1}`,
-          company: "Entreprise Partenaire",
-          location: "Libreville, Gabon",
-          contractType: "CDI",
-          salary: "400-600k FCFA",
-          savedAt: new Date().toISOString(),
-        }));
-        setFavoriteJobs(mockFavoriteJobs);
+        // Vraies offres enregistrées (les identifiants qui ne sont pas des offres sont ignorés)
+        const jobIds = (favoriteIds as string[]).filter((id) => UUID_RE.test(id));
+        if (jobIds.length === 0) {
+          setFavoriteJobs([]);
+        } else {
+          const { data, error } = await db.from("job_postings")
+            .select("id, title, location, contract_type, salary_min, salary_max, companies(name)")
+            .in("id", jobIds);
+          if (error) throw error;
+          setFavoriteJobs(((data as JobRow[] | null) ?? []).map((j) => ({
+            id: j.id,
+            title: j.title,
+            company: j.companies?.name ?? "",
+            location: j.location ?? "",
+            contractType: j.contract_type ?? "",
+            salary: formatSalary(j.salary_min, j.salary_max),
+            savedAt: "",
+          })));
+        }
       } else {
         setFavoriteJobs([]);
       }

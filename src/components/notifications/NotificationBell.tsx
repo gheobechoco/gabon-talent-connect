@@ -1,242 +1,78 @@
-import { useState, useEffect } from "react";
+import { useState } from "react";
+import { Link, useNavigate } from "react-router-dom";
 import { Bell } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuTrigger,
-  DropdownMenuSeparator,
+  DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
-import { Badge } from "@/components/ui/badge";
 import { useAuth } from "@/contexts/AuthContext";
-import { supabase } from "@/integrations/supabase/client";
-import { useNavigate } from "react-router-dom";
-import { formatDistanceToNow } from "date-fns";
-import { fr } from "date-fns/locale";
-import { useToast } from "@/hooks/use-toast";
+import { useTx } from "@/contexts/LanguageContext";
+import { useNotifications, type AppNotification } from "@/hooks/useNotifications";
+import { NotificationRowContent } from "@/components/notifications/NotificationRow";
 
-interface Notification {
-  id: string;
-  type: string;
-  content: string;
-  read: boolean;
-  link: string | null;
-  created_at: string;
-}
-
-export const NotificationBell = () => {
+/** Cloche de l'en-tête : 8 dernières notifications, lien vers la page complète */
+export const NotificationBell = ({ className }: { className?: string }) => {
   const { user } = useAuth();
+  const tx = useTx();
   const navigate = useNavigate();
-  const { toast } = useToast();
-  const [notifications, setNotifications] = useState<Notification[]>([]);
-  const [unreadCount, setUnreadCount] = useState(0);
-  const [isOpen, setIsOpen] = useState(false);
-
-  useEffect(() => {
-    if (!user) return;
-
-    fetchNotifications();
-
-    // Subscribe to real-time updates
-    const channel = supabase
-      .channel("notifications")
-      .on(
-        "postgres_changes",
-        {
-          event: "*",
-          schema: "public",
-          table: "notifications",
-          filter: `user_id=eq.${user.id}`,
-        },
-        () => {
-          fetchNotifications();
-        }
-      )
-      .subscribe();
-
-    return () => {
-      supabase.removeChannel(channel);
-    };
-  }, [user]);
-
-  const fetchNotifications = async () => {
-    if (!user) return;
-
-    try {
-      const { data, error } = await supabase
-        .from("notifications")
-        .select("*")
-        .eq("user_id", user.id)
-        .order("created_at", { ascending: false })
-        .limit(10);
-
-      if (error) throw error;
-
-      setNotifications(data || []);
-      setUnreadCount(data?.filter((n) => !n.read).length || 0);
-    } catch (error) {
-      console.error("Error fetching notifications:", error);
-    }
-  };
-
-  const markAsRead = async (notificationId: string) => {
-    try {
-      const { error } = await supabase
-        .from("notifications")
-        .update({ read: true })
-        .eq("id", notificationId);
-
-      if (error) throw error;
-
-      setNotifications((prev) =>
-        prev.map((n) => (n.id === notificationId ? { ...n, read: true } : n))
-      );
-      setUnreadCount((prev) => Math.max(0, prev - 1));
-    } catch (error) {
-      console.error("Error marking notification as read:", error);
-      toast({
-        title: "Erreur",
-        description: "Impossible de marquer la notification comme lue",
-        variant: "destructive",
-      });
-    }
-  };
-
-  const markAllAsRead = async () => {
-    if (!user) return;
-
-    try {
-      const { error } = await supabase
-        .from("notifications")
-        .update({ read: true })
-        .eq("user_id", user.id)
-        .eq("read", false);
-
-      if (error) throw error;
-
-      setNotifications((prev) => prev.map((n) => ({ ...n, read: true })));
-      setUnreadCount(0);
-
-      toast({
-        title: "✓ Notifications marquées",
-        description: "Toutes les notifications ont été marquées comme lues",
-      });
-    } catch (error) {
-      console.error("Error marking all as read:", error);
-      toast({
-        title: "Erreur",
-        description: "Impossible de marquer les notifications comme lues",
-        variant: "destructive",
-      });
-    }
-  };
-
-  const handleNotificationClick = (notification: Notification) => {
-    markAsRead(notification.id);
-    setIsOpen(false);
-
-    if (notification.link) {
-      navigate(notification.link);
-    }
-  };
-
-  const getNotificationIcon = (type: string) => {
-    switch (type) {
-      case "certification_approved":
-        return "✅";
-      case "certification_rejected":
-        return "❌";
-      case "testimony_received":
-        return "💬";
-      case "application_update":
-        return "📋";
-      default:
-        return "🔔";
-    }
-  };
+  const [open, setOpen] = useState(false);
+  const { items, unread, markRead, markAllRead } = useNotifications(8);
 
   if (!user) return null;
 
+  const openNotification = (n: AppNotification) => {
+    if (!n.read) markRead(n.id);
+    setOpen(false);
+    if (n.link) navigate(n.link);
+  };
+
+  const label = unread > 0
+    ? tx(`Notifications, ${unread} non lue${unread > 1 ? "s" : ""}`, `Notifications, ${unread} unread`)
+    : tx("Notifications", "Notifications");
+
   return (
-    <DropdownMenu open={isOpen} onOpenChange={setIsOpen}>
+    <DropdownMenu open={open} onOpenChange={setOpen}>
       <DropdownMenuTrigger asChild>
-        <Button
-          variant="ghost"
-          size="icon"
-          className="relative backdrop-blur-sm bg-white/5 hover:bg-white/10 border border-white/10"
-        >
+        <Button variant="ghost" size="icon" className={`relative ${className ?? ""}`} aria-label={label}>
           <Bell className="h-5 w-5" />
-          {unreadCount > 0 && (
-            <Badge
-              variant="destructive"
-              className="absolute -top-1 -right-1 h-5 w-5 flex items-center justify-center p-0 text-[10px]"
-            >
-              {unreadCount > 9 ? "9+" : unreadCount}
-            </Badge>
+          {unread > 0 && (
+            <span className="absolute right-1 top-1 flex h-4 min-w-4 items-center justify-center rounded-full bg-destructive px-1 text-[10px] font-semibold tabular-nums leading-none text-destructive-foreground">
+              {unread > 9 ? "9+" : unread}
+            </span>
           )}
         </Button>
       </DropdownMenuTrigger>
-      <DropdownMenuContent
-        align="end"
-        className="w-80 max-h-[400px] overflow-y-auto backdrop-blur-md bg-background/95 border-white/20"
-      >
+      <DropdownMenuContent align="end" className="w-[min(22rem,calc(100vw-1rem))] p-0">
         <div className="flex items-center justify-between px-3 py-2">
-          <h3 className="font-semibold text-sm">Notifications</h3>
-          {unreadCount > 0 && (
-            <Button
-              variant="ghost"
-              size="sm"
-              onClick={markAllAsRead}
-              className="h-7 text-xs"
-            >
-              Tout marquer lu
+          <p className="text-sm font-semibold">{tx("Notifications", "Notifications")}</p>
+          {unread > 0 && (
+            <Button variant="ghost" size="sm" className="h-7 px-2 text-xs" onClick={() => markAllRead()}>
+              {tx("Tout marquer lu", "Mark all read")}
             </Button>
           )}
         </div>
-        <DropdownMenuSeparator />
-
-        {notifications.length === 0 ? (
-          <div className="py-8 text-center text-muted-foreground text-sm">
-            <Bell className="w-10 h-10 mx-auto mb-2 opacity-50" />
-            <p>Aucune notification</p>
-          </div>
-        ) : (
-          notifications.map((notification) => (
-            <DropdownMenuItem
-              key={notification.id}
-              onClick={() => handleNotificationClick(notification)}
-              className={`cursor-pointer px-3 py-3 ${
-                !notification.read ? "bg-primary/5" : ""
-              }`}
-            >
-              <div className="flex gap-3 w-full">
-                <div className="text-2xl shrink-0">
-                  {getNotificationIcon(notification.type)}
-                </div>
-                <div className="flex-1 min-w-0">
-                  <p
-                    className={`text-sm ${
-                      !notification.read ? "font-semibold" : ""
-                    }`}
-                  >
-                    {notification.content}
-                  </p>
-                  <p className="text-xs text-muted-foreground mt-1">
-                    {formatDistanceToNow(new Date(notification.created_at), {
-                      addSuffix: true,
-                      locale: fr,
-                    })}
-                  </p>
-                </div>
-                {!notification.read && (
-                  <div className="w-2 h-2 bg-primary rounded-full shrink-0 mt-1.5" />
-                )}
-              </div>
-            </DropdownMenuItem>
-          ))
-        )}
+        <DropdownMenuSeparator className="my-0" />
+        <div className="max-h-[360px] overflow-y-auto">
+          {items.length === 0 ? (
+            <div className="px-4 py-8 text-center">
+              <Bell className="mx-auto mb-2 h-6 w-6 text-muted-foreground" aria-hidden />
+              <p className="text-sm text-muted-foreground">{tx("Aucune notification pour l'instant", "No notifications yet")}</p>
+            </div>
+          ) : (
+            items.map((n) => (
+              <DropdownMenuItem key={n.id} onSelect={() => openNotification(n)} className="cursor-pointer rounded-none px-3 py-3 focus:bg-muted">
+                <NotificationRowContent n={n} compact />
+              </DropdownMenuItem>
+            ))
+          )}
+        </div>
+        <DropdownMenuSeparator className="my-0" />
+        <Link to="/notifications" onClick={() => setOpen(false)} className="block px-3 py-2.5 text-center text-sm font-medium text-primary hover:bg-muted">
+          {tx("Voir toutes les notifications", "See all notifications")}
+        </Link>
       </DropdownMenuContent>
     </DropdownMenu>
   );
 };
+
+export default NotificationBell;

@@ -127,7 +127,7 @@ const Applications = () => {
       <Header />
 
       <main className="container mx-auto max-w-3xl flex-1 px-4 py-10">
-        <h1 className="font-display text-2xl font-semibold md:text-3xl">{tx("Mes candidatures", "My applications")}</h1>
+        <h1 className="font-sans text-2xl font-semibold md:text-3xl">{tx("Mes candidatures", "My applications")}</h1>
         <p className="mt-1 text-sm text-muted-foreground">{tx("Vous êtes prévenu(e) à chaque étape : vue, présélection, entretien, réponse.", "You are notified at every step: viewed, shortlisted, interview, answer.")}</p>
 
         <div className="mt-6 grid grid-cols-2 gap-3 md:grid-cols-4">
@@ -145,7 +145,7 @@ const Applications = () => {
         </div>
 
         {loading ? (
-          <div className="flex justify-center py-12"><Loader2 className="h-6 w-6 animate-spin text-muted-foreground" /></div>
+          <div className="flex justify-center py-12" role="status"><Loader2 className="h-6 w-6 animate-spin text-muted-foreground" aria-label={tx("Chargement", "Loading")} /></div>
         ) : (
           <Tabs defaultValue="all" className="mt-8">
             <TabsList>

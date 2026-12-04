@@ -2,7 +2,7 @@ import { useState, useEffect, useRef } from "react";
 import { useNavigate } from "react-router-dom";
 import { persistMedia, MediaUploadError } from "@/lib/portecvContent";
 import { db, isMissingSchema } from "@/lib/db";
-import { motion, AnimatePresence } from "framer-motion";
+import { motion, AnimatePresence, useReducedMotion } from "framer-motion";
 import { useAuth } from "@/contexts/AuthContext";
 import { supabase } from "@/integrations/supabase/client";
 import Header from "@/components/layout/Header";
@@ -10,6 +10,7 @@ import { Button } from "@/components/ui/button";
 import { useToast } from "@/hooks/use-toast";
 import { ChevronLeft, ChevronRight, Save, Send, AlertCircle, User, Video, Languages, Briefcase, FileText, Phone } from "lucide-react";
 import { useConfetti } from "@/hooks/useConfetti";
+import { useTx } from "@/contexts/LanguageContext";
 import WizardSidebar from "@/components/portecv/wizard/WizardSidebar";
 import WizardMobileProgress from "@/components/portecv/wizard/WizardMobileProgress";
 import MediumLivePreview from "@/components/portecv/wizard/MediumLivePreview";
@@ -58,6 +59,8 @@ const PorteCVCreateMedium = () => {
   const navigate = useNavigate();
   const { toast } = useToast();
   const { fireConfetti, fireSideConfetti } = useConfetti();
+  const tx = useTx();
+  const reduceMotion = useReducedMotion();
 
   const [currentStep, setCurrentStep] = useState(1);
   const [completedSteps, setCompletedSteps] = useState<number[]>([]);
@@ -232,7 +235,7 @@ const PorteCVCreateMedium = () => {
   const handleSave = async () => {
     try {
       await saveToDatabase(false);
-      toast({ title: "💾 Brouillon enregistré", description: "Votre PorteCV Medium a été sauvegardé" });
+      toast({ title: tx("Brouillon enregistré", "Draft saved"), description: tx("Votre PorteCV Medium a été sauvegardé", "Your Medium PorteCV has been saved") });
     } catch (error: any) {
       toast({ title: "Erreur", description: error.message, variant: "destructive" });
     }
@@ -248,7 +251,7 @@ const PorteCVCreateMedium = () => {
       const portecvId = await saveToDatabase(true);
       fireConfetti();
       setTimeout(() => fireSideConfetti(), 300);
-      toast({ title: "🎉 PorteCV publié !", description: "Votre profil Medium est maintenant visible" });
+      toast({ title: tx("PorteCV publié", "PorteCV published"), description: tx("Votre profil Medium est maintenant visible", "Your Medium profile is now visible") });
       navigate(`/student/portecv/success/${portecvId}`);
     } catch (error: any) {
       toast({ title: "Erreur", description: error.message, variant: "destructive" });
@@ -269,8 +272,8 @@ const PorteCVCreateMedium = () => {
 
   const isNextDisabled = currentStep < 6 && !isStepComplete(currentStep);
 
-  // Map steps for sidebar with lucide icons
-  const sidebarSteps = steps.map(s => ({ ...s, icon: s.icon === "user" ? "👤" : s.icon === "video" ? "🎬" : s.icon === "sparkles" ? "💡" : s.icon === "briefcase" ? "💼" : s.icon === "file" ? "📄" : "📞" }));
+  // Le composant de progression attend une chaîne : on affiche le numéro de l'étape
+  const sidebarSteps = steps.map(s => ({ ...s, icon: String(s.id) }));
 
   return (
     <div className="min-h-screen bg-background">
@@ -279,14 +282,14 @@ const PorteCVCreateMedium = () => {
         <div className="max-w-7xl mx-auto">
           <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 mb-4 sm:mb-6">
             <div>
-              <h1 className="text-xl sm:text-2xl font-bold flex items-center gap-2">
-                <span className="w-7 h-7 sm:w-8 sm:h-8 rounded-lg bg-blue-500 flex items-center justify-center text-white text-sm font-bold">M</span>
-                <span className="truncate">Créer mon PorteCV Medium</span>
+              <h1 className="font-sans text-xl font-semibold sm:text-2xl flex items-center gap-2">
+                <span aria-hidden="true" className="w-7 h-7 sm:w-8 sm:h-8 rounded-md bg-primary flex items-center justify-center text-primary-foreground text-sm font-semibold">M</span>
+                <span className="truncate">{tx("Créer mon PorteCV Medium", "Create my Medium PorteCV")}</span>
               </h1>
-              <p className="text-muted-foreground text-xs sm:text-sm">Design épuré et professionnel en 6 étapes</p>
+              <p className="text-muted-foreground text-xs sm:text-sm">{tx("6 étapes. Vous pouvez enregistrer à tout moment.", "6 steps. You can save at any time.")}</p>
             </div>
             <Button variant="outline" size="sm" onClick={handleSave} disabled={isSaving} className="self-start sm:self-auto">
-              <Save className="w-4 h-4 mr-2" /> Enregistrer
+              <Save className="w-4 h-4 mr-2" /> {tx("Enregistrer", "Save")}
             </Button>
           </div>
 
@@ -298,9 +301,9 @@ const PorteCVCreateMedium = () => {
             </div>
 
             <div className="lg:col-span-5">
-              <div className="bg-card rounded-2xl shadow-lg border p-4 sm:p-6">
+              <div className="bg-card rounded-lg border p-4 sm:p-6">
                 <AnimatePresence mode="wait">
-                  <motion.div key={currentStep} initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -10 }} transition={{ duration: 0.2 }}>
+                  <motion.div key={currentStep} initial={reduceMotion ? false : { opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} exit={reduceMotion ? undefined : { opacity: 0, y: -10 }} transition={{ duration: 0.2 }}>
                     {renderStep()}
                   </motion.div>
                 </AnimatePresence>
@@ -313,16 +316,16 @@ const PorteCVCreateMedium = () => {
                 )}
 
                 <div className="flex justify-between gap-2 mt-6 sm:mt-8 pt-4 sm:pt-6 border-t">
-                  <Button variant="outline" size="sm" onClick={handleBack} disabled={currentStep === 1}>
-                    <ChevronLeft className="w-4 h-4 sm:mr-1" /> <span className="hidden sm:inline">Retour</span>
+                  <Button variant="outline" size="sm" onClick={handleBack} disabled={currentStep === 1} aria-label={tx("Retour", "Back")} className="min-h-11 min-w-11 sm:min-h-0 sm:min-w-0">
+                    <ChevronLeft className="w-4 h-4 sm:mr-1" /> <span className="hidden sm:inline">{tx("Retour", "Back")}</span>
                   </Button>
                   {currentStep < 6 ? (
-                    <Button onClick={handleNext} disabled={isNextDisabled} size="sm" className="gap-1 bg-gradient-to-r from-blue-500 to-cyan-500 hover:from-blue-600 hover:to-cyan-600 text-white">
-                      Continuer <ChevronRight className="w-4 h-4" />
+                    <Button onClick={handleNext} disabled={isNextDisabled} size="sm" className="gap-1 min-h-11 sm:min-h-0">
+                      {tx("Continuer", "Continue")} <ChevronRight className="w-4 h-4" />
                     </Button>
                   ) : (
-                    <Button onClick={handlePublish} disabled={isSaving} size="sm" className="bg-gradient-to-r from-blue-500 to-cyan-500 gap-2 text-white">
-                      <Send className="w-4 h-4" /> <span className="hidden sm:inline">Publier mon PorteCV</span><span className="sm:hidden">Publier</span>
+                    <Button onClick={handlePublish} disabled={isSaving} size="sm" className="gap-2 min-h-11 sm:min-h-0">
+                      <Send className="w-4 h-4" /> <span className="hidden sm:inline">{tx("Publier mon PorteCV", "Publish my PorteCV")}</span><span className="sm:hidden">{tx("Publier", "Publish")}</span>
                     </Button>
                   )}
                 </div>

@@ -193,7 +193,9 @@ const Header = () => {
             )}
           </div>
 
-          {/* Bouton menu mobile */}
+          {/* Mobile : cloche des notifications + bouton menu */}
+          <div className="flex items-center gap-1 lg:hidden">
+          {user && <NotificationBell className="h-11 w-11" />}
           <button
             type="button"
             className="lg:hidden -mr-2 flex h-11 w-11 items-center justify-center rounded-md hover:bg-muted transition-colors"
@@ -203,6 +205,7 @@ const Header = () => {
           >
             {isMenuOpen ? <X className="w-6 h-6" /> : <Menu className="w-6 h-6" />}
           </button>
+          </div>
         </div>
 
         {/* Navigation mobile */}
