@@ -10,7 +10,10 @@ import PaymentMethods from "@/components/checkout/PaymentMethods";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
 import { Separator } from "@/components/ui/separator";
-import { createOrderFromCart, startPayment, waitForPayment } from "@/lib/payments";
+import { createOrderFromCart, startPayment, waitForPayment, PAYMENT_MODE } from "@/lib/payments";
+import { supabase } from "@/integrations/supabase/client";
+import { ManualPaymentPanel } from "@/components/payments/ManualPaymentPanel";
+import type { MobileMoneyId } from "@/components/payments/MobileMoney";
 import { isMissingSchema } from "@/lib/db";
 import { paymentMethodLabel } from "@/components/payments/MobileMoney";
 import { useToast } from "@/hooks/use-toast";
@@ -34,6 +37,9 @@ const Checkout = () => {
   const [isProcessing, setIsProcessing] = useState(false);
   const [orderSuccess, setOrderSuccess] = useState(false);
   const [waiting, setWaiting] = useState<{ phone: string; method: string } | null>(null);
+  // Paiement par transfert : commande créée, en attente de l'identifiant de transaction
+  const [manualOrder, setManualOrder] = useState<{ id: string; amount: number; method: MobileMoneyId } | null>(null);
+  const [proofSent, setProofSent] = useState(false);
 
   useEffect(() => {
     if (!user) navigate("/auth");
@@ -56,6 +62,13 @@ const Checkout = () => {
       const orderId = await createOrderFromCart(method, phoneNumber);
       localStorage.setItem("portecv_default_momo_phone", phoneNumber);
       await clearCart();
+
+      if (PAYMENT_MODE === "manual") {
+        // 2. Montant exact calculé par la base (TVA incluse), puis instructions de transfert
+        const { data: order } = await supabase.from("orders").select("total_amount").eq("id", orderId).single();
+        setManualOrder({ id: orderId, amount: order?.total_amount ?? Math.round(totalAmount * 1.18), method: method as MobileMoneyId });
+        return;
+      }
 
       // 2. Demande de paiement envoyée sur le téléphone
       const started = await startPayment(orderId);
@@ -102,6 +115,42 @@ const Checkout = () => {
     if (item.item_type === "cv_premium") return `${item.item_name} (Premium)`;
     return item.item_name;
   };
+
+  if (manualOrder) {
+    return (
+      <div className="min-h-screen bg-background flex flex-col">
+        <Header />
+        <main className="flex-1 container mx-auto max-w-xl px-4 py-10">
+          {proofSent ? (
+            <div className="text-center" role="status">
+              <div className="mx-auto mb-5 flex h-12 w-12 items-center justify-center rounded-full bg-emerald-600"><CheckCircle2 className="h-7 w-7 text-white" /></div>
+              <h1 className="text-2xl font-semibold">Paiement envoyé pour vérification</h1>
+              <p className="mt-2 text-muted-foreground">Nous vérifions votre transfert sous 24 h ouvrées. Vous recevrez une notification dès que votre commande est active.</p>
+              <div className="mt-6 flex justify-center gap-2">
+                <Button asChild><Link to="/facturation">Voir mes commandes</Link></Button>
+                <Button asChild variant="outline"><Link to="/espace-recruteur">Espace recruteur</Link></Button>
+              </div>
+            </div>
+          ) : (
+            <>
+              <h1 className="text-2xl font-semibold">Finaliser le paiement</h1>
+              <p className="mb-6 mt-1 text-sm text-muted-foreground">Commande créée. Il reste à envoyer le transfert puis à saisir sa référence.</p>
+              <Card><CardContent className="p-5">
+                <ManualPaymentPanel
+                  orderId={manualOrder.id}
+                  amount={manualOrder.amount}
+                  method={manualOrder.method}
+                  onSubmitted={() => setProofSent(true)}
+                  onLater={() => navigate("/facturation")}
+                />
+              </CardContent></Card>
+            </>
+          )}
+        </main>
+        <Footer />
+      </div>
+    );
+  }
 
   if (waiting) {
     return (
@@ -215,6 +264,7 @@ const Checkout = () => {
                     </Card>
                   ))}
                   <PaymentMethods onPaymentSelect={handlePayment} isProcessing={isProcessing} totalAmount={Math.round(totalAmount * 1.18)} />
+                  <p className="text-xs text-muted-foreground">En passant commande, vous acceptez les <Link to="/cgv" className="underline underline-offset-2 hover:text-foreground">conditions générales de vente</Link>.</p>
                 </>
               )}
             </div>

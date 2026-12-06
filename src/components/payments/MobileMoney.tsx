@@ -6,6 +6,7 @@
 import airtelMoneyLogo from "@/assets/payments/airtel-money.png";
 import moovMoneyLogo from "@/assets/payments/moov-money.png";
 import { cn } from "@/lib/utils";
+import { PAYMENT_RECEIVERS } from "@/data/company";
 
 export type MobileMoneyId = "airtel_money" | "mobicash";
 
@@ -36,6 +37,9 @@ export const MOBILE_MONEY: MobileMoneyMethod[] = [
     logo: moovMoneyLogo,
   },
 ];
+
+/** Moyens proposés au paiement : seulement ceux qui ont un numéro de réception */
+export const AVAILABLE_MOBILE_MONEY = MOBILE_MONEY.filter((m) => PAYMENT_RECEIVERS[m.id]);
 
 export const paymentMethodLabel = (id?: string | null) =>
   MOBILE_MONEY.find((m) => m.id === id)?.name ??

@@ -97,21 +97,21 @@ const companyCatalog: LiveCompany[] = [
 const QUICK_ACTIONS: Record<string, QuickAction[]> = {
   recruiter: [
     { icon: <Plus className="w-4 h-4" />, label: "Publier une offre", description: "Diffusez votre poste en 5 min", badge: "Rapide", badgeColor: "bg-primary/10 text-primary", href: "/recruiter/post-job" },
-    { icon: <Eye className="w-4 h-4" />, label: "Parcourir la CVthèque", description: "2 500+ profils certifiés", href: "/recruiter/cvtheque" },
+    { icon: <Eye className="w-4 h-4" />, label: "Parcourir la CVthèque", description: "Profils certifiés par les écoles", href: "/recruiter/cvtheque" },
     { icon: <ListOrdered className="w-4 h-4" />, label: "Top 25 Talents", description: "Les meilleurs profils du mois", badge: "Sélection", href: "/recruiter/top25" },
     { icon: <BarChart2 className="w-4 h-4" />, label: "Mon tableau de bord", description: "Suivre mes candidatures", href: "/recruiter/dashboard" },
     { icon: <Bell className="w-4 h-4" />, label: "Mes candidatures reçues", description: "Voir les nouvelles postulations", href: "/recruiter/dashboard" },
   ],
   student: [
     { icon: <FileText className="w-4 h-4" />, label: "Créer mon PorteCV", description: "Démarrez en 30 min guidé", badge: "Gratuit", badgeColor: "bg-primary/10 text-primary", href: "/student/portecv/select" },
-    { icon: <Briefcase className="w-4 h-4" />, label: "Postuler à une offre", description: "Offres disponibles maintenant", badge: "12 nouvelles", href: "/jobs" },
+    { icon: <Briefcase className="w-4 h-4" />, label: "Postuler à une offre", description: "Offres disponibles maintenant", href: "/jobs" },
     { icon: <Award className="w-4 h-4" />, label: "Demander une certification", description: "Faire valider mon profil", href: "/student/certifications" },
     { icon: <Eye className="w-4 h-4" />, label: "Voir mes candidatures", description: "Statut de mes postulations", href: "/dashboard/applications" },
     { icon: <PlayCircle className="w-4 h-4" />, label: "Ajouter une vidéo CV", description: "Démarquez-vous avec une vidéo", href: "/student/portecv/edit" },
   ],
   school: [
     { icon: <UserPlus className="w-4 h-4" />, label: "Ajouter un étudiant", description: "Importer ou créer manuellement", badge: "Action", badgeColor: "bg-primary/10 text-primary", href: "/school/students" },
-    { icon: <CheckCircle className="w-4 h-4" />, label: "Valider une certification", description: "Certifications en attente", badge: "3 en attente", href: "/school/certifications" },
+    { icon: <CheckCircle className="w-4 h-4" />, label: "Valider une certification", description: "Certifications en attente", href: "/school/certifications" },
     { icon: <BarChart2 className="w-4 h-4" />, label: "Statistiques d'insertion", description: "Taux de placement par filière", href: "/school/dashboard" },
     { icon: <BookOpen className="w-4 h-4" />, label: "Gérer mes étudiants", description: "Voir les profils de ma promo", href: "/school/students" },
   ],
@@ -165,7 +165,7 @@ const CONTEXTUAL_MAP: Array<{ keys: string[]; actions: QuickAction[] }> = [
     keys: ["cv", "portecv", "profil", "portfolio"],
     actions: [
       { icon: <FileText className="w-4 h-4" />, label: "Créer mon PorteCV", description: "Profil certifié en 30 min", badge: "Action", href: "/student/portecv/select" },
-      { icon: <Eye className="w-4 h-4" />, label: "Parcourir la CVthèque", description: "2 500+ profils vérifiés", badge: "Recherche", href: "/recruiter/cvtheque" },
+      { icon: <Eye className="w-4 h-4" />, label: "Parcourir la CVthèque", description: "Profils certifiés par les écoles", badge: "Recherche", href: "/recruiter/cvtheque" },
     ],
   },
   {
@@ -576,11 +576,11 @@ const SearchBar = ({ variant = "default" }: SearchBarProps) => {
                   </div>
                   <Divider />
                   <div>
-                    <SectionHeader icon={<TrendingUp className="w-3.5 h-3.5" />} label="Recherches populaires" />
+                    <SectionHeader icon={<TrendingUp className="w-3.5 h-3.5" />} label="Idées de recherche" />
                     {[
-                      { label: "Développeur Full-Stack", badge: "🔥 Tendance", href: "/recruiter/cvtheque" },
-                      { label: "Marketing Digital", badge: "+45% ce mois", href: "/recruiter/cvtheque" },
-                      { label: "Ingénieur Pétrole & Gaz", badge: "Top recruteurs", href: "/recruiter/cvtheque" },
+                      { label: "Développeur Full-Stack", badge: undefined, href: "/recruiter/cvtheque" },
+                      { label: "Marketing Digital", badge: undefined, href: "/recruiter/cvtheque" },
+                      { label: "Ingénieur Pétrole & Gaz", badge: undefined, href: "/recruiter/cvtheque" },
                       { label: "Finance & Comptabilité", badge: undefined, href: "/recruiter/cvtheque" },
                       { label: "Chef de projet IT", badge: undefined, href: "/jobs" },
                     ].map((p, i) => (

@@ -11,6 +11,7 @@ import { Badge } from "@/components/ui/badge";
 import { NotificationBell } from "@/components/notifications/NotificationBell";
 import { ThemeToggle } from "@/components/ui/ThemeToggle";
 import { LanguageToggle } from "@/components/ui/LanguageToggle";
+import { InstallAppButton } from "@/components/pwa/InstallAppButton";
 
 const Header = () => {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
@@ -171,6 +172,7 @@ const Header = () => {
                         <Link to={l.href} className="cursor-pointer"><l.icon className="mr-2 h-4 w-4" />{l.label}</Link>
                       </DropdownMenuItem>
                     ))}
+                    <InstallAppButton variant="dropdown" />
                     <DropdownMenuSeparator />
                     <DropdownMenuItem onClick={handleSignOut} className="cursor-pointer"><LogOut className="mr-2 h-4 w-4" />{t("header.signout")}</DropdownMenuItem>
                   </DropdownMenuContent>
@@ -238,6 +240,7 @@ const Header = () => {
                       </Button>
                     </Link>
                   ))}
+                  <InstallAppButton variant="mobile" onDone={() => setIsMenuOpen(false)} />
                   <Button variant="ghost" className="w-full justify-center gap-2" onClick={handleSignOut}>
                     <LogOut className="w-4 h-4" />
                     {t("header.signout")}
@@ -253,6 +256,7 @@ const Header = () => {
                       {t("header.signin")}
                     </Button>
                   </Link>
+                  <InstallAppButton variant="mobile" onDone={() => setIsMenuOpen(false)} />
                   <div className="mt-2 flex justify-center gap-4 text-xs text-muted-foreground">
                     <Link to="/fonctionnalites" onClick={() => setIsMenuOpen(false)} className="hover:text-primary">{tx("Fonctionnalités", "Features")}</Link>
                     <Link to="/aide" onClick={() => setIsMenuOpen(false)} className="hover:text-primary">{tx("Centre d'aide", "Help centre")}</Link>

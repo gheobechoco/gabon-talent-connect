@@ -74,7 +74,7 @@ const FAQ: Record<FaqGroup, Array<{ q: string; a: string }>> = {
     { q: "Comment trouver des candidats ?", a: "La CVthèque vous permet de filtrer les profils par domaine, niveau d'études et disponibilité. Une sélection des 25 meilleurs profils est aussi mise en avant." },
     { q: "Les profils sont-ils vérifiés ?", a: "Les profils certifiés ont été validés par l'établissement de l'étudiant à partir de preuves concrètes. Le badge de l'école apparaît directement sur le PorteCV." },
     { q: "Comment contacter un candidat ?", a: "Depuis son PorteCV : réservation d'un appel, message WhatsApp ou e-mail. Vous pouvez aussi publier une offre et recevoir les candidatures dans votre espace." },
-    { q: "Comment payer les offres et les packs de CV ?", a: "Les paiements se font par mobile money, avec Airtel Money ou Moov Money. Aucune carte bancaire n'est nécessaire." },
+    { q: "Comment payer les offres et les packs de CV ?", a: "Par Airtel Money (Moov Money bientôt). Aucune carte bancaire n'est nécessaire." },
   ],
   "Écoles": [
     { q: "Comment rejoindre PorteCV en tant qu'école ?", a: "Contactez-nous via la page Devenir partenaire. Un forfait annuel donne accès au tableau de bord école." },
@@ -110,7 +110,7 @@ const FAQ_EN: Record<FaqGroup, Array<{ q: string; a: string }>> = {
     { q: "How do I find candidates?", a: "The CV library lets you filter profiles by field, level of study and availability. A selection of the 25 best profiles is also highlighted." },
     { q: "Are the profiles verified?", a: "Certified profiles have been validated by the student's institution based on concrete proof. The school's badge appears directly on the PorteCV." },
     { q: "How do I contact a candidate?", a: "From their PorteCV: book a call, send a WhatsApp message or an email. You can also post a job offer and receive applications in your space." },
-    { q: "How do I pay for job offers and CV packs?", a: "Payments are made by mobile money, with Airtel Money or Moov Money. No bank card is needed." },
+    { q: "How do I pay for job offers and CV packs?", a: "By Airtel Money (Moov Money coming soon). No bank card is needed." },
   ],
   "Écoles": [
     { q: "How does a school join PorteCV?", a: "Contact us through the Become a partner page. An annual plan gives access to the school dashboard." },

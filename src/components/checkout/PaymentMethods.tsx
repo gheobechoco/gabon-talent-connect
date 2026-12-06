@@ -1,18 +1,19 @@
 import { useState } from "react";
-import { motion, AnimatePresence } from "framer-motion";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
-import { Smartphone, CheckCircle2, ArrowRight, Loader2, ShieldCheck } from "lucide-react";
+import { ArrowRight, CheckCircle2, Loader2, ShieldCheck, Smartphone } from "lucide-react";
+import { useTx } from "@/contexts/LanguageContext";
 import {
-  MOBILE_MONEY,
+  AVAILABLE_MOBILE_MONEY,
   MobileMoneyBadge,
   MobileMoneyId,
   isValidMobileMoneyNumber,
   normalizeGabonPhone,
 } from "@/components/payments/MobileMoney";
+import { PAYMENT_MODE } from "@/lib/payments";
+import { cn } from "@/lib/utils";
 
 interface PaymentMethodsProps {
   onPaymentSelect: (method: string, phoneNumber?: string) => void;
@@ -20,114 +21,106 @@ interface PaymentMethodsProps {
   totalAmount: number;
 }
 
-/** Paiement uniquement par mobile money local : Airtel Money ou Moov Money. */
+/**
+ * Choix du moyen de paiement (mobile money local uniquement) et du numéro qui paie.
+ * En mode « manual », l'étape suivante affiche les instructions de transfert (ManualPaymentPanel).
+ */
 const PaymentMethods = ({ onPaymentSelect, isProcessing, totalAmount }: PaymentMethodsProps) => {
-  const [selected, setSelected] = useState<MobileMoneyId | "">("");
-  const [phoneNumber, setPhoneNumber] = useState(() => localStorage.getItem("portecv_default_momo_phone") || "");
-  const [step, setStep] = useState<"select" | "details">("select");
+  const tx = useTx();
+  const methods = AVAILABLE_MOBILE_MONEY;
+  const [selected, setSelected] = useState<MobileMoneyId | "">(methods.length === 1 ? methods[0].id : "");
+  const [phoneNumber, setPhoneNumber] = useState(() => {
+    try { return localStorage.getItem("portecv_default_momo_phone") || ""; } catch { return ""; }
+  });
 
   const formatPrice = (price: number) => new Intl.NumberFormat("fr-FR").format(price) + " FCFA";
-  const method = MOBILE_MONEY.find((m) => m.id === selected);
+  const method = methods.find((m) => m.id === selected);
   const valid = selected ? isValidMobileMoneyNumber(selected, phoneNumber) : false;
+  const manual = PAYMENT_MODE === "manual";
 
   return (
-    <Card className="border-2 border-primary/20">
+    <Card>
       <CardHeader className="border-b">
-        <CardTitle className="flex items-center gap-2">
-          <Smartphone className="w-5 h-5 text-primary" />
-          Payer par mobile money
+        <CardTitle className="flex items-center gap-2 text-base">
+          <Smartphone className="h-4 w-4 text-primary" />
+          {tx("Payer par mobile money", "Pay with mobile money")}
         </CardTitle>
       </CardHeader>
-      <CardContent className="p-6">
-        <AnimatePresence mode="wait">
-          {step === "select" ? (
-            <motion.div key="select" initial={{ opacity: 0, x: -20 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: 20 }}>
-              <RadioGroup
-                value={selected}
-                onValueChange={(v) => {
-                  setSelected(v as MobileMoneyId);
-                  setStep("details");
-                }}
-              >
-                <div className="grid gap-3">
-                  {MOBILE_MONEY.map((m) => (
-                    <Label
-                      key={m.id}
-                      htmlFor={m.id}
-                      className={`flex cursor-pointer items-center gap-4 rounded-xl border-2 p-4 transition-all ${
-                        selected === m.id ? "border-primary bg-primary/5 shadow-md" : "border-border hover:border-primary/50 hover:bg-muted/50"
-                      }`}
-                    >
-                      <RadioGroupItem value={m.id} id={m.id} className="sr-only" />
-                      <MobileMoneyBadge id={m.id} className="h-10" />
-                      <div className="flex-1">
-                        <p className="font-semibold text-foreground">{m.name}</p>
-                        <p className="text-sm text-muted-foreground">{m.operator} · {m.hint}</p>
-                      </div>
-                      {selected === m.id && <CheckCircle2 className="w-5 h-5 text-primary" />}
-                    </Label>
-                  ))}
-                </div>
-              </RadioGroup>
-              <p className="mt-4 flex items-center gap-2 text-xs text-muted-foreground">
-                <ShieldCheck className="h-4 w-4" /> Aucune carte bancaire requise. Vous validez le paiement sur votre téléphone.
-              </p>
-            </motion.div>
-          ) : (
-            <motion.div key="details" initial={{ opacity: 0, x: 20 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: -20 }} className="space-y-6">
-              <div className="flex items-center gap-3 rounded-xl border bg-muted/40 p-4">
-                {method && <MobileMoneyBadge id={method.id} className="h-10" />}
-                <div>
-                  <p className="text-lg font-semibold">{method?.name}</p>
-                  <p className="text-sm text-muted-foreground">{method?.hint}</p>
-                </div>
-              </div>
-
-              <div className="space-y-2">
-                <Label htmlFor="momo-phone">Numéro de téléphone</Label>
-                <div className="flex gap-2">
-                  <Input value="+241" disabled className="w-20 bg-muted text-center font-medium" />
-                  <Input
-                    id="momo-phone"
-                    type="tel"
-                    inputMode="numeric"
-                    placeholder={method?.id === "mobicash" ? "06 XX XX XX" : "07 XX XX XX"}
-                    value={phoneNumber}
-                    onChange={(e) => setPhoneNumber(normalizeGabonPhone(e.target.value).slice(0, 9))}
-                    className="flex-1 text-lg tracking-wider"
-                    aria-invalid={phoneNumber.length > 0 && !valid}
-                  />
-                </div>
-                {phoneNumber.length >= 8 && !valid ? (
-                  <p className="text-xs text-destructive">Ce numéro ne correspond pas à {method?.name}. {method?.hint}.</p>
-                ) : (
-                  <p className="text-xs text-muted-foreground">Une demande de paiement sera envoyée sur ce numéro.</p>
-                )}
-              </div>
-
-              <div className="rounded-xl bg-muted/50 p-4">
-                <div className="flex items-center justify-between">
-                  <span className="text-muted-foreground">Montant à payer</span>
-                  <span className="text-2xl font-bold text-primary">{formatPrice(totalAmount)}</span>
-                </div>
-              </div>
-
-              <div className="flex gap-3">
-                <Button variant="outline" onClick={() => setStep("select")} className="flex-1">Retour</Button>
-                <Button
-                  className="flex-1 gap-2"
-                  onClick={() => onPaymentSelect(selected, normalizeGabonPhone(phoneNumber))}
-                  disabled={!valid || isProcessing}
-                >
-                  {isProcessing ? (<><Loader2 className="w-4 h-4 animate-spin" />Envoi…</>) : (<>Payer {formatPrice(totalAmount)}<ArrowRight className="w-4 h-4" /></>)}
-                </Button>
-              </div>
-              <p className="text-center text-xs text-muted-foreground">
-                Composez votre code secret {method?.name} sur votre téléphone pour valider.
-              </p>
-            </motion.div>
+      <CardContent className="space-y-5 p-5">
+        <div className="grid gap-2" role="radiogroup" aria-label={tx("Moyen de paiement", "Payment method")}>
+          {methods.map((m) => (
+            <button
+              key={m.id}
+              type="button"
+              role="radio"
+              aria-checked={selected === m.id}
+              onClick={() => setSelected(m.id)}
+              className={cn(
+                "flex min-h-14 items-center gap-3 rounded-lg border p-3 text-left transition-colors",
+                selected === m.id ? "border-primary bg-primary/5" : "hover:bg-muted/50",
+              )}
+            >
+              <MobileMoneyBadge id={m.id} className="h-9 w-9" />
+              <span className="flex-1">
+                <span className="block font-medium">{m.name}</span>
+                <span className="block text-sm text-muted-foreground">{m.operator}</span>
+              </span>
+              {selected === m.id && <CheckCircle2 className="h-5 w-5 text-primary" aria-hidden />}
+            </button>
+          ))}
+          {methods.length === 1 && (
+            <p className="text-xs text-muted-foreground">{tx("Moov Money sera bientôt disponible.", "Moov Money will be available soon.")}</p>
           )}
-        </AnimatePresence>
+        </div>
+
+        {method && (
+          <div className="space-y-2">
+            <Label htmlFor="momo-phone">{manual ? tx("Numéro qui envoie le paiement", "Number sending the payment") : tx("Numéro à débiter", "Number to charge")}</Label>
+            <div className="flex gap-2">
+              <span className="flex h-11 w-16 items-center justify-center rounded-md border bg-muted text-sm font-medium sm:h-10">+241</span>
+              <Input
+                id="momo-phone"
+                type="tel"
+                inputMode="numeric"
+                autoComplete="tel-national"
+                placeholder={method.id === "mobicash" ? "06 XX XX XX" : "07 XX XX XX"}
+                value={phoneNumber}
+                onChange={(e) => setPhoneNumber(normalizeGabonPhone(e.target.value).slice(0, 9))}
+                className="h-11 flex-1 tracking-wider tabular-nums sm:h-10"
+                aria-invalid={phoneNumber.length > 0 && !valid}
+                aria-describedby="momo-phone-hint"
+              />
+            </div>
+            <p id="momo-phone-hint" className={cn("text-xs", phoneNumber.length >= 8 && !valid ? "text-destructive" : "text-muted-foreground")}>
+              {phoneNumber.length >= 8 && !valid
+                ? tx(`Ce numéro ne correspond pas à ${method.name}. ${method.hint}.`, `This number doesn't match ${method.name}.`)
+                : manual
+                  ? tx("Il nous sert à retrouver votre transfert.", "We use it to find your transfer.")
+                  : tx("Une demande de paiement sera envoyée sur ce numéro.", "A payment request will be sent to this number.")}
+            </p>
+          </div>
+        )}
+
+        <div className="flex items-center justify-between rounded-lg bg-muted/50 px-4 py-3">
+          <span className="text-sm text-muted-foreground">{tx("Montant à payer (TTC)", "Amount to pay (incl. VAT)")}</span>
+          <span className="text-lg font-semibold tabular-nums">{formatPrice(totalAmount)}</span>
+        </div>
+
+        <Button
+          className="w-full max-sm:h-11"
+          onClick={() => onPaymentSelect(selected, normalizeGabonPhone(phoneNumber))}
+          disabled={!valid || isProcessing}
+        >
+          {isProcessing ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : null}
+          {manual ? tx("Continuer", "Continue") : tx(`Payer ${formatPrice(totalAmount)}`, `Pay ${formatPrice(totalAmount)}`)}
+          {!isProcessing && <ArrowRight className="ml-2 h-4 w-4" />}
+        </Button>
+        <p className="flex items-center gap-2 text-xs text-muted-foreground">
+          <ShieldCheck className="h-4 w-4 flex-none" aria-hidden />
+          {manual
+            ? tx("Aucune carte bancaire. Vous verrez le numéro de PorteCV à l'étape suivante.", "No bank card. You'll see PorteCV's number on the next step.")
+            : tx("Aucune carte bancaire. Vous validez le paiement sur votre téléphone.", "No bank card. You confirm the payment on your phone.")}
+        </p>
       </CardContent>
     </Card>
   );

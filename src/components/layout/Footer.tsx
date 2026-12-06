@@ -1,6 +1,7 @@
 import { Link } from "react-router-dom";
-import { Facebook, Linkedin, Twitter, Instagram, Mail, Phone, MapPin } from "lucide-react";
+import { Mail, Phone, MapPin } from "lucide-react";
 import { useLanguage, useTx } from "@/contexts/LanguageContext";
+import { COMPANY } from "@/data/company";
 import { openCookieSettings } from "@/components/legal/CookieBanner";
 
 const Footer = () => {
@@ -40,6 +41,7 @@ const Footer = () => {
 
   const legal = [
     { label: t("footer.legal.terms"), href: "/cgu" },
+    { label: tx("Conditions de vente", "Terms of sale"), href: "/cgv" },
     { label: t("footer.legal.privacy"), href: "/privacy" },
     { label: t("footer.legal.mentions"), href: "/mentions-legales" },
   ];
@@ -62,25 +64,11 @@ const Footer = () => {
             <p className="text-sm text-secondary-foreground/80 leading-relaxed max-w-xs">
               {t("footer.brand_desc")}
             </p>
-            <div className="flex gap-2">
-              <a href="https://facebook.com/portecv" target="_blank" rel="noopener noreferrer" className="w-9 h-9 rounded-full bg-secondary-foreground/10 flex items-center justify-center hover:bg-accent hover:text-accent-foreground transition-colors" aria-label="Facebook">
-                <Facebook className="w-4 h-4" />
-              </a>
-              <a href="https://linkedin.com/company/portecv" target="_blank" rel="noopener noreferrer" className="w-9 h-9 rounded-full bg-secondary-foreground/10 flex items-center justify-center hover:bg-accent hover:text-accent-foreground transition-colors" aria-label="LinkedIn">
-                <Linkedin className="w-4 h-4" />
-              </a>
-              <a href="https://twitter.com/portecv" target="_blank" rel="noopener noreferrer" className="w-9 h-9 rounded-full bg-secondary-foreground/10 flex items-center justify-center hover:bg-accent hover:text-accent-foreground transition-colors" aria-label="Twitter">
-                <Twitter className="w-4 h-4" />
-              </a>
-              <a href="https://instagram.com/portecv" target="_blank" rel="noopener noreferrer" className="w-9 h-9 rounded-full bg-secondary-foreground/10 flex items-center justify-center hover:bg-accent hover:text-accent-foreground transition-colors" aria-label="Instagram">
-                <Instagram className="w-4 h-4" />
-              </a>
-            </div>
           </div>
 
           {/* Emploi par métier */}
           <div>
-            <h3 className="font-display font-semibold text-base mb-4 text-primary-foreground uppercase tracking-wider">
+            <h3 className="font-display font-semibold text-base mb-4 text-primary-foreground">
               {t("footer.jobs_by_sector")}
             </h3>
             <ul className="space-y-2">
@@ -96,7 +84,7 @@ const Footer = () => {
 
           {/* Par niveau */}
           <div>
-            <h3 className="font-display font-semibold text-base mb-4 text-primary-foreground uppercase tracking-wider">
+            <h3 className="font-display font-semibold text-base mb-4 text-primary-foreground">
               {t("footer.jobs_by_level")}
             </h3>
             <ul className="space-y-2">
@@ -112,7 +100,7 @@ const Footer = () => {
 
           {/* Ressources */}
           <div>
-            <h3 className="font-display font-semibold text-base mb-4 text-primary-foreground uppercase tracking-wider">
+            <h3 className="font-display font-semibold text-base mb-4 text-primary-foreground">
               {t("footer.resources")}
             </h3>
             <ul className="space-y-2">
@@ -128,21 +116,21 @@ const Footer = () => {
 
           {/* Contact */}
           <div>
-            <h3 className="font-display font-semibold text-base mb-4 text-primary-foreground uppercase tracking-wider">
+            <h3 className="font-display font-semibold text-base mb-4 text-primary-foreground">
               {t("common.contact")}
             </h3>
             <ul className="space-y-3">
               <li className="flex items-start gap-3 text-sm text-secondary-foreground/80">
                 <MapPin className="w-4 h-4 mt-0.5 flex-shrink-0" />
-                <span>Port-Gentil, Gabon</span>
+                <span>{COMPANY.city}, {COMPANY.country}</span>
               </li>
               <li className="flex items-center gap-3 text-sm text-secondary-foreground/80">
                 <Phone className="w-4 h-4 flex-shrink-0" />
-                <a href="tel:+241077657635" className="hover:text-accent transition-colors">+241 077 65 76 35</a>
+                <a href={`tel:${COMPANY.phoneE164}`} className="hover:text-accent transition-colors tabular-nums">{COMPANY.phoneDisplay}</a>
               </li>
               <li className="flex items-center gap-3 text-sm text-secondary-foreground/80">
                 <Mail className="w-4 h-4 flex-shrink-0" />
-                <a href="mailto:contact@portecv.ga" className="hover:text-accent transition-colors">contact@portecv.ga</a>
+                <a href={`mailto:${COMPANY.email}`} className="hover:text-accent transition-colors">{COMPANY.email}</a>
               </li>
             </ul>
             <div className="mt-4 space-y-2">
@@ -163,6 +151,7 @@ const Footer = () => {
             <p>{t("footer.copyright").replace("{year}", new Date().getFullYear().toString())}</p>
             <div className="flex flex-wrap justify-center gap-x-4 gap-y-2">
               <Link to="/cgu" className="hover:text-accent transition-colors">{t("footer.terms")}</Link>
+              <Link to="/cgv" className="hover:text-accent transition-colors">{tx("Conditions de vente", "Terms of sale")}</Link>
               <Link to="/privacy" className="hover:text-accent transition-colors">{t("footer.privacy")}</Link>
               <Link to="/mentions-legales" className="hover:text-accent transition-colors">{t("footer.legal")}</Link>
               <Link to="/statut" className="hover:text-accent transition-colors">{tx("Statut des services", "Service status")}</Link>

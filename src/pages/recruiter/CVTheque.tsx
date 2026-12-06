@@ -52,7 +52,9 @@ interface ExtendedDemoProfile extends OriginalDemoProfile {
   portecvType: "premium" | "medium";
 }
 
-const allProfiles = demoProfiles as ExtendedDemoProfile[];
+// Tous les profils de cette page sont des exemples (src/data/demoProfiles.ts) :
+// ils portent le badge « Exemple » et ne sont jamais présentés comme certifiés.
+const allProfiles = (demoProfiles as ExtendedDemoProfile[]).map((p) => ({ ...p, certifie: false }));
 
 const niveauTabs = ["Tous", "Licence 1", "Licence 2", "Licence 3", "Master 1", "Master 2"];
 const filiereOptions = ["Toutes", "Informatique", "Commerce", "Gestion", "Marketing", "Droit", "Santé", "Finance", "RH", "Communication"];
@@ -83,7 +85,7 @@ const ComparisonModal = ({
     { label: "Niveau", icon: <BarChart3 className="w-4 h-4" />, get: (p: ExtendedDemoProfile) => p.level },
     { label: "Localisation", icon: <MapPin className="w-4 h-4" />, get: (p: ExtendedDemoProfile) => p.localisation },
     { label: "Disponibilité", icon: <Calendar className="w-4 h-4" />, get: (p: ExtendedDemoProfile) => p.disponibilite },
-    { label: "Certifié", icon: <CheckCircle2 className="w-4 h-4" />, get: (p: ExtendedDemoProfile) => (p.certifie ? tx("Oui", "Yes") : tx("Non", "No")) },
+    { label: "Certifié", icon: <CheckCircle2 className="w-4 h-4" />, get: () => tx("Non (profil d'exemple)", "No (sample profile)") },
     { label: "Langues", icon: <Globe className="w-4 h-4" />, get: (p: ExtendedDemoProfile) => p.languages.map((l) => `${l.name} (${l.level})`).join(", ") },
     { label: "Domaines", icon: <Briefcase className="w-4 h-4" />, get: (p: ExtendedDemoProfile) => p.domaines.join(", ") },
     { label: "Expériences", icon: <UserCheck className="w-4 h-4" />, get: (p: ExtendedDemoProfile) => `${p.experiences.length} expérience(s)` },
@@ -109,11 +111,9 @@ const ComparisonModal = ({
                   </div>
                   <p className="font-semibold text-sm text-foreground">{p.name}</p>
                   <p className="text-xs text-muted-foreground">{p.diplome}</p>
-                  {p.certifie && (
-                    <Badge variant="secondary" className="mt-1 text-[10px]">
-                      <CheckCircle2 className="w-3 h-3 mr-1" /> {tx("Certifié", "Certified")}
-                    </Badge>
-                  )}
+                  <Badge variant="outline" className="mt-1 text-[10px] text-muted-foreground">
+                    {tx("Exemple", "Sample")}
+                  </Badge>
                 </div>
               ))}
             </div>
@@ -606,11 +606,9 @@ const CVTheque = () => {
                               )}
                             </div>
                             <div className="flex flex-col items-end gap-1">
-                              {p.certifie && (
-                                <Badge variant="secondary" className="text-[10px] px-2 py-0.5 font-medium">
-                                  <CheckCircle2 className="w-3 h-3 mr-1" /> {tx("Certifié", "Certified")}
-                                </Badge>
-                              )}
+                              <Badge variant="outline" className="text-[10px] px-2 py-0.5 font-medium text-muted-foreground">
+                                {tx("Exemple", "Sample")}
+                              </Badge>
                               <Badge
                                 variant="outline"
                                 className="text-[10px] px-2 py-0.5 font-medium"

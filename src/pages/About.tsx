@@ -33,7 +33,7 @@ import sergentImage from "@/assets/SERGENT Lazare Pro.jpeg";
 const faqs = [
   {
     question: "Combien coûte la création d'un PorteCV ?",
-    answer: "La création d'un PorteCV est totalement gratuite pour les étudiants et diplômés. Il n'y a ni abonnement ni frais cachés : seuls les recruteurs paient (annonces Premium et accès CVthèque), par Airtel Money ou Moov Money. Voir la page Tarifs."
+    answer: "La création d'un PorteCV est totalement gratuite pour les étudiants et diplômés. Il n'y a ni abonnement ni frais cachés : seuls les recruteurs paient (annonces Premium et accès CVthèque), par Airtel Money (Moov Money bientôt). Voir la page Tarifs."
   },
   {
     question: "Comment fonctionne la certification par l'école ?",
@@ -60,7 +60,7 @@ const faqs = [
 const faqsEn = [
   {
     question: "How much does it cost to create a PorteCV?",
-    answer: "Creating a PorteCV is completely free for students and graduates. There is no subscription and there are no hidden fees: only recruiters pay (Premium listings and CV library access), by Airtel Money or Moov Money. See the Pricing page."
+    answer: "Creating a PorteCV is completely free for students and graduates. There is no subscription and there are no hidden fees: only recruiters pay (Premium listings and CV library access), by Airtel Money (Moov Money coming soon). See the Pricing page."
   },
   {
     question: "How does certification by the school work?",
@@ -132,12 +132,6 @@ const About = () => {
     }
   ];
 
-  const stats = [
-    { value: "2 500+", label: tx("PorteCV créés", "PorteCVs created"), gradient: "from-blue-500 to-cyan-500", icon: Users },
-    { value: "45", label: tx("Écoles partenaires", "Partner schools"), gradient: "from-amber-500 to-orange-500", icon: School },
-    { value: "150+", label: tx("Entreprises", "Companies"), gradient: "from-emerald-500 to-green-500", icon: Building2 },
-    { value: "89%", label: tx("Taux de placement", "Placement rate"), gradient: "from-purple-500 to-pink-500", icon: TrendingUp }
-  ];
 
   // Équipe réduite à deux membres avec photos
   const team = [
@@ -264,7 +258,7 @@ const About = () => {
       {/* Story Section */}
       <section className="py-16 lg:py-24">
         <div className="container mx-auto px-4">
-          <div className="grid lg:grid-cols-2 gap-12 items-center">
+          <div className="max-w-3xl">
             <div>
               <motion.span 
                 initial={{ opacity: 0, x: -20 }}
@@ -292,8 +286,8 @@ const About = () => {
                 </p>
                 <p>
                   {tx(
-                    "C'est ainsi qu'est né PorteCV : une plateforme qui permet aux écoles de certifier officiellement les compétences de leurs étudiants, et aux recruteurs d'accéder à des profils 100% vérifiés.",
-                    "That is how PorteCV was born: a platform that lets schools officially certify their students' skills, and lets recruiters access 100% verified profiles."
+                    "C'est ainsi qu'est né PorteCV : une plateforme qui permet aux écoles de certifier officiellement les compétences de leurs étudiants, et aux recruteurs de savoir ce que l'école a réellement vérifié.",
+                    "That is how PorteCV was born: a platform that lets schools officially certify their students' skills, and lets recruiters see what the school has actually verified."
                   )}
                 </p>
               </div>
@@ -308,11 +302,11 @@ const About = () => {
                     <Award className="w-7 h-7 text-white" />
                   </div>
                   <div>
-                    <p className="font-semibold mb-1 text-foreground">{tx("Notre impact en chiffres", "Our impact in numbers")}</p>
+                    <p className="font-semibold mb-1 text-foreground">{tx("Où en est PorteCV", "Where PorteCV stands")}</p>
                     <p className="text-sm text-muted-foreground">
                       {tx(
-                        "Depuis notre lancement, nous avons certifié plus de 2 500 profils et accompagné 150 entreprises dans leurs recrutements.",
-                        "Since our launch, we have certified more than 2,500 profiles and supported 150 companies in their hiring."
+                        "Lancement en 2026, depuis Port-Gentil. Les premières écoles pilotes sont en cours d'intégration. Nous publierons nos chiffres quand ils seront mesurés.",
+                        "Launched in 2026, from Port-Gentil. The first pilot schools are being onboarded. We will publish our figures once they are measured."
                       )}
                     </p>
                   </div>
@@ -320,29 +314,6 @@ const About = () => {
               </motion.div>
             </div>
 
-            <div className="grid grid-cols-2 gap-4">
-              {stats.map((stat, index) => (
-                <motion.div
-                  key={index}
-                  initial={{ opacity: 0, scale: 0.9, y: 20 }}
-                  whileInView={{ opacity: 1, scale: 1, y: 0 }}
-                  viewport={{ once: true }}
-                  transition={{ delay: index * 0.1 }}
-                  whileHover={{ y: -5, scale: 1.02 }}
-                >
-                  <Card className="relative p-6 text-center overflow-hidden border-0 shadow-xl bg-gradient-to-br from-card to-muted/50">
-                    {/* Gradient accent */}
-                    <div className={`absolute top-0 left-0 right-0 h-1 bg-gradient-to-r ${stat.gradient}`} />
-                    
-                    <div className={`inline-flex items-center justify-center w-12 h-12 rounded-xl bg-gradient-to-br ${stat.gradient} mb-4 shadow-lg`}>
-                      <stat.icon className="w-6 h-6 text-white" />
-                    </div>
-                    <p className="text-3xl lg:text-4xl font-bold text-foreground mb-1">{stat.value}</p>
-                    <p className="text-sm text-muted-foreground font-medium">{stat.label}</p>
-                  </Card>
-                </motion.div>
-              ))}
-            </div>
           </div>
         </div>
       </section>

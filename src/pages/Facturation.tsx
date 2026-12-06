@@ -1,6 +1,6 @@
 /**
  * /facturation : forfait actuel, historique des commandes, factures imprimables,
- * moyens de paiement (Airtel Money, Moov Money uniquement).
+ * moyens de paiement (mobile money uniquement : transfert vérifié par l'équipe, voir lib/payments).
  */
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { Link } from "react-router-dom";
@@ -14,21 +14,40 @@ import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, 
 import { useAuth } from "@/contexts/AuthContext";
 import { supabase } from "@/integrations/supabase/client";
 import { useToast } from "@/hooks/use-toast";
-import { MOBILE_MONEY, MobileMoneyBadge, paymentMethodLabel } from "@/components/payments/MobileMoney";
+import { AVAILABLE_MOBILE_MONEY, MobileMoneyBadge, paymentMethodLabel, type MobileMoneyId } from "@/components/payments/MobileMoney";
+import { ManualPaymentPanel } from "@/components/payments/ManualPaymentPanel";
+import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import { COMPANY, PAYMENT_RECEIVERS } from "@/data/company";
 import { formatFCFA } from "@/data/pricing";
 import { db, isMissingSchema } from "@/lib/db";
-import { checkPayment } from "@/lib/payments";
+import { checkPayment, PAYMENT_MODE } from "@/lib/payments";
 
 interface Credits { cv_total: number; cv_used: number; job_total: number; job_used: number; unlimited_jobs: boolean }
 
 interface OrderItem { item_name: string; item_type: string; quantity: number | null; unit_price: number }
-interface Order { id: string; created_at: string; total_amount: number; currency: string | null; status: string | null; payment_method: string | null; order_items: OrderItem[] }
+interface Order { id: string; created_at: string; total_amount: number; currency: string | null; status: string | null; payment_method: string | null; payment_proof?: string | null; review_note?: string | null; order_items: OrderItem[] }
 
 const STATUS: Record<string, { label: string; variant: "default" | "secondary" | "destructive" | "outline" }> = {
   paid: { label: "Payée", variant: "default" },
   pending: { label: "En attente", variant: "secondary" },
   cancelled: { label: "Annulée", variant: "outline" },
   failed: { label: "Échouée", variant: "destructive" },
+};
+
+/** Libellé du statut : une commande en attente avec référence saisie est « en vérification » */
+const statusOf = (o: Order) =>
+  o.status === "pending" && o.payment_proof ? { label: "En vérification", variant: "secondary" as const } : STATUS[o.status || "pending"] ?? { label: o.status ?? "—", variant: "secondary" as const };
+
+/** Bloc « émetteur » de la facture, sans aucune donnée inventée */
+const sellerBlock = () => {
+  const lines = [
+    COMPANY.legalName ? `${COMPANY.legalName}${COMPANY.legalForm ? ` (${COMPANY.legalForm})` : ""}` : COMPANY.brand,
+    `${COMPANY.city}, ${COMPANY.country}`,
+    COMPANY.rccm ? `RCCM : ${COMPANY.rccm}` : null,
+    COMPANY.nif ? `NIF : ${COMPANY.nif}` : null,
+    `${COMPANY.email} · ${COMPANY.phoneDisplay}`,
+  ].filter(Boolean) as string[];
+  return lines.map(escapeHtml).join("<br>");
 };
 
 const invoiceNumber = (o: Order) => `PCV-${new Date(o.created_at).getFullYear()}-${o.id.slice(0, 8).toUpperCase()}`;
@@ -46,13 +65,13 @@ const openInvoice = (o: Order, customer: { name: string; email: string; phone?: 
 table{width:100%;border-collapse:collapse;margin-top:24px}th,td{padding:10px;border-bottom:1px solid #e2e8f0;text-align:left;font-size:14px}.r{text-align:right}
 .tot td{border:none}.tot .b{font-weight:700;font-size:16px}.muted{color:#64748b;font-size:13px}.box{background:#f8fafc;border-radius:10px;padding:16px;margin-top:24px}
 @media print{button{display:none}}</style></head><body>
-<div class="top"><div><div class="logo">Porte<span>CV</span></div><p class="muted">PorteCV · Port-Gentil, Gabon<br>contact@portecv.ga · +241 077 65 76 35</p></div>
-<div style="text-align:right"><h1>Facture</h1><p class="muted">N° ${invoiceNumber(o)}<br>Date : ${new Date(o.created_at).toLocaleDateString("fr-FR")}<br>Statut : ${STATUS[o.status || "pending"]?.label ?? o.status}</p></div></div>
+<div class="top"><div><div class="logo">Porte<span>CV</span></div><p class="muted">${sellerBlock()}</p></div>
+<div style="text-align:right"><h1>Facture</h1><p class="muted">N° ${invoiceNumber(o)}<br>Date : ${new Date(o.created_at).toLocaleDateString("fr-FR")}<br>Statut : ${statusOf(o).label}</p></div></div>
 <p><strong>Facturé à</strong><br>${escapeHtml(customer.name)}<br>${escapeHtml(customer.email)}${customer.phone ? `<br>${escapeHtml(customer.phone)}` : ""}</p>
 <table><thead><tr><th>Désignation</th><th class="r">Qté</th><th class="r">Prix unitaire HT</th><th class="r">Total HT</th></tr></thead><tbody>${rows}</tbody>
 <tbody class="tot"><tr><td colspan="3" class="r">Total HT</td><td class="r">${formatFCFA(ht)}</td></tr><tr><td colspan="3" class="r">TVA 18 %</td><td class="r">${formatFCFA(tva)}</td></tr>
 <tr><td colspan="3" class="r b">Total TTC</td><td class="r b">${formatFCFA(o.total_amount)}</td></tr></tbody></table>
-<div class="box"><strong>Paiement :</strong> ${escapeHtml(paymentMethodLabel(o.payment_method))}<br><span class="muted">Montants en francs CFA (XAF).</span></div>
+<div class="box"><strong>Paiement :</strong> ${escapeHtml(paymentMethodLabel(o.payment_method))}${o.payment_proof ? ` · réf. ${escapeHtml(o.payment_proof)}` : ""}<br><span class="muted">Montants en francs CFA (XAF).</span></div>
 <p style="margin-top:32px"><button onclick="window.print()">Imprimer / Enregistrer en PDF</button></p></body></html>`;
   const w = window.open("", "_blank");
   if (!w) return false;
@@ -67,10 +86,11 @@ const Facturation = () => {
   const [orders, setOrders] = useState<Order[] | null>(null);
   const [credits, setCredits] = useState<Credits | null>(null);
   const [checking, setChecking] = useState<string | null>(null);
+  const [payOrder, setPayOrder] = useState<Order | null>(null);
 
   const load = useCallback(async () => {
     if (!user) return;
-    const { data, error } = await supabase.from("orders").select("id, created_at, total_amount, currency, status, payment_method, order_items(item_name, item_type, quantity, unit_price)").eq("user_id", user.id).order("created_at", { ascending: false });
+    const { data, error } = await supabase.from("orders").select("*, order_items(item_name, item_type, quantity, unit_price)").eq("user_id", user.id).order("created_at", { ascending: false });
     if (error) toast({ title: "Impossible de charger vos commandes", description: error.message, variant: "destructive" });
     setOrders((data as Order[]) || []);
     // Crédits calculés par la base (achats payés moins consommations)
@@ -157,10 +177,13 @@ const Facturation = () => {
                       <TableCell className="min-w-[180px] text-sm">{o.order_items.map((i) => `${i.item_name}${(i.quantity ?? 1) > 1 ? ` ×${i.quantity}` : ""}`).join(", ") || "—"}</TableCell>
                       <TableCell className="whitespace-nowrap text-sm">{paymentMethodLabel(o.payment_method)}</TableCell>
                       <TableCell className="whitespace-nowrap text-right font-medium">{formatFCFA(o.total_amount)}</TableCell>
-                      <TableCell><Badge variant={STATUS[o.status || "pending"]?.variant ?? "secondary"}>{STATUS[o.status || "pending"]?.label ?? o.status}</Badge></TableCell>
+                      <TableCell><Badge variant={statusOf(o).variant}>{statusOf(o).label}</Badge>{o.status === "pending" && !o.payment_proof && o.review_note && <p className="mt-1 max-w-[180px] text-xs text-destructive">{o.review_note}</p>}</TableCell>
                       <TableCell className="whitespace-nowrap text-right">
                         <Button variant="ghost" size="sm" onClick={() => { if (!openInvoice(o, customer)) toast({ title: "Fenêtre bloquée", description: "Autorisez les fenêtres pop-up pour afficher la facture.", variant: "destructive" }); }}><FileText className="mr-1 h-4 w-4" />Facture</Button>
-                        {o.status === "pending" && (
+                        {o.status === "pending" && PAYMENT_MODE === "manual" && !o.payment_proof && (
+                          <Button variant="outline" size="sm" onClick={() => setPayOrder(o)}><Smartphone className="mr-1 h-4 w-4" />Payer</Button>
+                        )}
+                        {o.status === "pending" && PAYMENT_MODE === "api" && (
                           <Button variant="ghost" size="sm" disabled={checking === o.id} onClick={() => verify(o.id)}>{checking === o.id ? <Loader2 className="mr-1 h-4 w-4 animate-spin" /> : <RefreshCw className="mr-1 h-4 w-4" />}Vérifier</Button>
                         )}
                         {o.status === "pending" && (
@@ -183,17 +206,35 @@ const Facturation = () => {
       </Card>
 
       <Card className="mt-6">
-        <CardHeader><CardTitle className="flex items-center gap-2"><Smartphone className="h-5 w-5" />Moyens de paiement</CardTitle><CardDescription>Paiement uniquement par mobile money, sans carte bancaire.</CardDescription></CardHeader>
+        <CardHeader><CardTitle className="flex items-center gap-2"><Smartphone className="h-5 w-5" />Moyens de paiement</CardTitle><CardDescription>Paiement par mobile money, sans carte bancaire. Moov Money sera bientôt disponible.</CardDescription></CardHeader>
         <CardContent className="grid gap-4 sm:grid-cols-2">
-          {MOBILE_MONEY.map((m) => (
-            <div key={m.id} className="flex items-center gap-4 rounded-xl border p-4">
-              <MobileMoneyBadge id={m.id} className="h-10" />
-              <div><p className="font-semibold">{m.name}</p><p className="text-sm text-muted-foreground">{m.operator} · {m.hint}</p></div>
+          {AVAILABLE_MOBILE_MONEY.map((m) => (
+            <div key={m.id} className="flex items-center gap-4 rounded-lg border p-4">
+              <MobileMoneyBadge id={m.id} className="h-10 w-10" />
+              <div><p className="font-semibold">{m.name}</p><p className="text-sm text-muted-foreground">Transfert au <span className="font-medium tabular-nums text-foreground">{PAYMENT_RECEIVERS[m.id]?.display}</span>, vérifié sous 24 h ouvrées</p></div>
             </div>
           ))}
-          <p className="text-sm text-muted-foreground sm:col-span-2">Vous pouvez enregistrer un numéro par défaut dans <Link to="/settings" className="text-primary hover:underline">Paramètres</Link>. Une question sur une facture ? <Link to="/contact" className="text-primary hover:underline">Contactez-nous</Link>.</p>
+          <p className="text-sm text-muted-foreground sm:col-span-2">Une question sur une facture ? <Link to="/contact" className="text-primary hover:underline">Contactez-nous</Link>. <Link to="/cgv" className="text-primary hover:underline">Conditions de vente</Link>.</p>
         </CardContent>
       </Card>
+
+      <Dialog open={!!payOrder} onOpenChange={(open) => { if (!open) setPayOrder(null); }}>
+        <DialogContent className="max-h-[90dvh] overflow-y-auto sm:max-w-lg">
+          <DialogHeader>
+            <DialogTitle>Payer la commande {payOrder ? invoiceNumber(payOrder) : ""}</DialogTitle>
+            <DialogDescription>Envoyez le transfert puis saisissez sa référence.</DialogDescription>
+          </DialogHeader>
+          {payOrder && (
+            <ManualPaymentPanel
+              orderId={payOrder.id}
+              amount={payOrder.total_amount}
+              method={(AVAILABLE_MOBILE_MONEY.some((m) => m.id === payOrder.payment_method) ? payOrder.payment_method : AVAILABLE_MOBILE_MONEY[0]?.id ?? "airtel_money") as MobileMoneyId}
+              rejectedNote={payOrder.review_note}
+              onSubmitted={() => { setPayOrder(null); toast({ title: "Paiement envoyé pour vérification", description: "Vous recevrez une notification dès la validation." }); load(); }}
+            />
+          )}
+        </DialogContent>
+      </Dialog>
     </PageShell>
   );
 };

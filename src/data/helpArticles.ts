@@ -1,5 +1,9 @@
 /** Articles du centre d'aide. Chaque article est un guide court, en étapes. */
 
+import { PAYMENT_RECEIVERS, PAYMENT_REVIEW_DELAY_EN, PAYMENT_REVIEW_DELAY_FR } from "@/data/company";
+
+const AIRTEL_NUMBER = PAYMENT_RECEIVERS.airtel_money?.display ?? "";
+
 export type HelpCategory = "demarrer" | "portecv" | "certification" | "recruteurs" | "ecoles" | "compte" | "paiement";
 
 export const HELP_CATEGORIES: Record<HelpCategory, { label: string; description: string }> = {
@@ -9,7 +13,7 @@ export const HELP_CATEGORIES: Record<HelpCategory, { label: string; description:
   recruteurs: { label: "Recruteurs", description: "CVthèque, offres et candidatures" },
   ecoles: { label: "Écoles", description: "Gérer ses étudiants et valider les compétences" },
   compte: { label: "Compte et sécurité", description: "Mot de passe, double authentification, données" },
-  paiement: { label: "Paiement et factures", description: "Airtel Money, Moov Money et factures" },
+  paiement: { label: "Paiement et factures", description: "Airtel Money (Moov Money bientôt) et factures" },
 };
 
 export interface HelpArticle {
@@ -195,16 +199,16 @@ export const HELP_ARTICLES: HelpArticle[] = [
   {
     slug: "payer-par-mobile-money",
     category: "paiement",
-    title: "Payer avec Airtel Money ou Moov Money",
-    summary: "Le paiement se fait uniquement par mobile money, sans carte bancaire.",
+    title: "Payer avec Airtel Money",
+    summary: "Le paiement se fait par transfert Airtel Money, sans carte bancaire. Moov Money arrive bientôt.",
     steps: [
-      "Ajoutez une annonce Premium ou un pack de CV à votre panier.",
-      "Ouvrez le panier et choisissez Airtel Money (numéro en 07) ou Moov Money (numéro en 06).",
-      "Saisissez votre numéro : une demande de paiement arrive sur votre téléphone.",
-      "Validez avec votre code secret. La commande passe en « payée » et la facture est disponible.",
+      "Ajoutez une annonce Premium ou un pack de CV à votre panier, puis validez la commande.",
+      `Envoyez le montant exact par Airtel Money au ${AIRTEL_NUMBER}.`,
+      "Saisissez l'identifiant de transaction reçu par SMS dans votre commande.",
+      `L'équipe PorteCV vérifie le paiement et valide la commande ${PAYMENT_REVIEW_DELAY_FR}. Vos crédits ou votre annonce sont alors activés et la facture est disponible dans Facturation.`,
     ],
-    tips: ["Gardez assez de solde, frais de l'opérateur compris."],
-    links: [{ label: "Voir les tarifs", to: "/tarifs" }],
+    tips: ["Gardez assez de solde, frais de l'opérateur compris.", "Tant qu'elle n'est pas validée, vous pouvez annuler la commande depuis Facturation."],
+    links: [{ label: "Voir les tarifs", to: "/tarifs" }, { label: "Conditions de vente", to: "/cgv" }],
   },
   {
     slug: "factures",
@@ -225,7 +229,7 @@ export const HELP_CATEGORIES_EN: Record<HelpCategory, { label: string; descripti
   recruteurs: { label: "Recruiters", description: "CV library, job offers and applications" },
   ecoles: { label: "Schools", description: "Manage your students and validate skills" },
   compte: { label: "Account and security", description: "Password, two-factor authentication, data" },
-  paiement: { label: "Payment and invoices", description: "Airtel Money, Moov Money and invoices" },
+  paiement: { label: "Payment and invoices", description: "Airtel Money (Moov Money coming soon) and invoices" },
 };
 
 type HelpArticleEn = Omit<HelpArticle, "slug" | "category" | "links"> & { links?: string[] };
@@ -373,16 +377,16 @@ const HELP_ARTICLES_EN: Record<string, HelpArticleEn> = {
     links: ["Privacy policy"],
   },
   "payer-par-mobile-money": {
-    title: "Pay with Airtel Money or Moov Money",
-    summary: "Payment is by mobile money only, no bank card needed.",
+    title: "Pay with Airtel Money",
+    summary: "Payment is by Airtel Money transfer, no bank card needed. Moov Money is coming soon.",
     steps: [
-      "Add a Premium listing or a CV pack to your cart.",
-      "Open the cart and choose Airtel Money (number starting with 07) or Moov Money (number starting with 06).",
-      "Enter your number: a payment request arrives on your phone.",
-      "Confirm with your PIN. The order switches to \"paid\" and the invoice is available.",
+      "Add a Premium listing or a CV pack to your cart, then place the order.",
+      `Send the exact amount by Airtel Money to ${AIRTEL_NUMBER}.`,
+      "Enter the transaction ID you received by SMS in your order.",
+      `The PorteCV team checks the payment and validates the order ${PAYMENT_REVIEW_DELAY_EN}. Your credits or listing are then activated and the invoice is available under Billing.`,
     ],
-    tips: ["Keep enough balance to cover the operator's fees."],
-    links: ["See pricing"],
+    tips: ["Keep enough balance to cover the operator's fees.", "Until it is validated, you can cancel the order from Billing."],
+    links: ["See pricing", "Terms of sale"],
   },
   factures: {
     title: "Find and print my invoices",

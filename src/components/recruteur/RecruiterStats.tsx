@@ -14,7 +14,7 @@ const RecruiterStats = () => {
   const facts = [
     {
       icon: Banknote,
-      title: tx("1 annonce gratuite par mois", "1 free job post per month"),
+      title: tx("Annonce Basic gratuite, 60 jours en ligne", "Free Basic job post, online for 60 days"),
       text: tx(
         `Annonce Premium à ${premiumPrice.toLocaleString("fr-FR")} FCFA pour remonter en tête.`,
         `Premium post at ${premiumPrice.toLocaleString("fr-FR")} FCFA to stay at the top.`,
@@ -32,8 +32,8 @@ const RecruiterStats = () => {
     },
     {
       icon: Smartphone,
-      title: tx("Paiement Mobile Money", "Mobile Money payment"),
-      text: tx("Réglez vos annonces et packs CV depuis votre téléphone.", "Pay for job posts and CV packs from your phone."),
+      title: tx("Paiement Airtel Money", "Airtel Money payment"),
+      text: tx("Réglez vos annonces et packs CV depuis votre téléphone. Moov Money bientôt.", "Pay for job posts and CV packs from your phone. Moov Money coming soon."),
     },
   ];
 

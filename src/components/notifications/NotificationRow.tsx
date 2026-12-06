@@ -1,7 +1,7 @@
 import { formatDistanceToNow } from "date-fns";
 import { enGB, fr } from "date-fns/locale";
 import {
-  BadgeCheck, Bell, Briefcase, CircleX, ClipboardList, Eye, Inbox, MessageSquare, type LucideIcon,
+  BadgeCheck, Bell, Briefcase, CircleX, ClipboardList, Eye, Inbox, MessageSquare, Wallet, type LucideIcon,
 } from "lucide-react";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { cn } from "@/lib/utils";
@@ -17,6 +17,9 @@ const ICONS: Record<string, { icon: LucideIcon; tone: string }> = {
   application_received: { icon: Inbox, tone: "text-primary" },
   recruiter_view: { icon: Eye, tone: "text-primary" },
   testimony_received: { icon: MessageSquare, tone: "text-primary" },
+  payment_proof: { icon: Wallet, tone: "text-primary" },
+  payment_approved: { icon: BadgeCheck, tone: "text-emerald-600 dark:text-emerald-400" },
+  payment_rejected: { icon: CircleX, tone: "text-destructive" },
 };
 
 export const NotificationIcon = ({ type, className }: { type: string; className?: string }) => {

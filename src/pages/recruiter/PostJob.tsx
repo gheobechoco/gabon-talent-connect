@@ -1,6 +1,6 @@
 // PostJob.tsx
 import { useRef, useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import { motion, AnimatePresence, MotionConfig } from "framer-motion";
 import { useAuth } from "@/contexts/AuthContext";
 import { useTx } from "@/contexts/LanguageContext";
@@ -39,7 +39,9 @@ import {
 import PaymentMethods from "@/components/checkout/PaymentMethods";
 import { PLANS } from "@/data/pricing";
 import { db, isMissingSchema } from "@/lib/db";
-import { createOrder, startPayment, waitForPayment, type CatalogCode } from "@/lib/payments";
+import { createOrder, startPayment, waitForPayment, PAYMENT_MODE, type CatalogCode } from "@/lib/payments";
+import { ManualPaymentPanel } from "@/components/payments/ManualPaymentPanel";
+import type { MobileMoneyId } from "@/components/payments/MobileMoney";
 
 const steps = [
   { id: 1, fr: "Informations", en: "Details", icon: Info },
@@ -65,9 +67,9 @@ const softSkillSuggestions = ["Travail d'équipe", "Communication", "Créativit�
 // Forfaits (prix communs à la page Tarifs, voir src/data/pricing.ts)
 const planPrice = (id: string) => PLANS.find((p) => p.id === id)?.priceFCFA ?? 0;
 const visibilityPlans = [
-  { id: "basic", label: "Basic", desc: "1 annonce gratuite par mois, sans remontée", price: 0, icon: Eye, popular: false, code: null },
-  { id: "premium", label: "Premium", desc: "Visibilité maximale – remontée en tête, alertes", price: planPrice("annonce-premium"), icon: TrendingUp, popular: true, code: "annonce_premium" as CatalogCode },
-  { id: "illimite", label: "Illimité", desc: "Annonces illimitées + statistiques + priorité CV Premium", price: planPrice("annonces-illimitees"), icon: InfinityIcon, popular: false, code: "annonces_illimitees" as CatalogCode },
+  { id: "basic", label: "Basic", desc: "Gratuite, en ligne 60 jours, sans remontée", price: 0, icon: Eye, popular: false, code: null },
+  { id: "premium", label: "Premium", desc: "En ligne 60 jours, remontée en tête de liste", price: planPrice("annonce-premium"), icon: TrendingUp, popular: true, code: "annonce_premium" as CatalogCode },
+  { id: "illimite", label: "Illimité", desc: "Annonces Premium illimitées pendant 12 mois", price: planPrice("annonces-illimitees"), icon: InfinityIcon, popular: false, code: "annonces_illimitees" as CatalogCode },
 ];
 
 const PostJob = () => {
@@ -81,6 +83,7 @@ const PostJob = () => {
   const [selectedPlanId, setSelectedPlanId] = useState<string>("basic");
   const [publishSuccess, setPublishSuccess] = useState(false);
   const [waitingPhone, setWaitingPhone] = useState<string | null>(null);
+  const [manualOrder, setManualOrder] = useState<{ id: string; amount: number; method: MobileMoneyId } | null>(null);
   const jobSaved = useRef(false);
 
   const [formData, setFormData] = useState({
@@ -193,6 +196,11 @@ const PostJob = () => {
       if (!jobSaved.current) await saveJob();
       const orderId = await createOrder([selectedPlan.code], method, phone);
       localStorage.setItem("portecv_default_momo_phone", phone);
+      if (PAYMENT_MODE === "manual") {
+        const { data: order } = await supabase.from("orders").select("total_amount").eq("id", orderId).single();
+        setManualOrder({ id: orderId, amount: order?.total_amount ?? Math.round(selectedPlan.price * 1.18), method: method as MobileMoneyId });
+        return;
+      }
       const started = await startPayment(orderId);
       if (started.status === "paid") return celebrate(tx("Annonce publiée", "Job posted"), tx("Paiement confirmé, votre offre est en ligne.", "Payment confirmed, your job is live."));
 
@@ -407,7 +415,20 @@ const PostJob = () => {
                   </div>
                 </Card>
 
-                {waitingPhone ? (
+                {manualOrder ? (
+                  <Card className="p-5">
+                    <ManualPaymentPanel
+                      orderId={manualOrder.id}
+                      amount={manualOrder.amount}
+                      method={manualOrder.method}
+                      onSubmitted={() => {
+                        toast({ title: tx("Paiement envoyé pour vérification", "Payment sent for review"), description: tx("Votre annonce est enregistrée. Elle sera publiée dès la validation du transfert (notification).", "Your job is saved. It goes live once the transfer is validated (you'll be notified).") });
+                        navigate("/facturation");
+                      }}
+                      onLater={() => navigate("/facturation")}
+                    />
+                  </Card>
+                ) : waitingPhone ? (
                   <Card className="p-6 text-center" role="status" aria-live="polite">
                     <Loader2 className="w-6 h-6 mx-auto mb-4 animate-spin text-muted-foreground" />
                     <p className="font-semibold mb-1">Validez le paiement sur votre téléphone</p>
@@ -422,7 +443,7 @@ const PostJob = () => {
                     totalAmount={Math.round(selectedPlan.price * 1.18)}
                   />
                 )}
-                <p className="text-xs text-muted-foreground text-center">Montant TTC (TVA 18 % incluse). L'annonce est publiée dès la confirmation de l'opérateur.</p>
+                <p className="text-xs text-muted-foreground text-center">{tx("Montant TTC (TVA 18 % incluse). L'annonce est publiée dès la validation du paiement.", "Amount incl. 18% VAT. The job goes live once the payment is validated.")} <Link to="/cgv" className="underline underline-offset-2">{tx("Conditions de vente", "Terms of sale")}</Link></p>
               </div>
             )}
           </motion.div>

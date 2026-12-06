@@ -144,7 +144,7 @@ const translations: Record<Language, Record<string, string>> = {
     "footer.legal": "Mentions légales",
     "footer.contact": "Nous contacter",
     "footer.rights": "Tous droits réservés",
-    "footer.brand_desc": "La première plateforme gabonaise de CV académiques certifiés. Connectez talents, écoles et recruteurs.",
+    "footer.brand_desc": "Le CV académique certifié par l'école, pour les étudiants et jeunes diplômés du Gabon. Les recruteurs y publient leurs offres et consultent les profils.",
     "footer.jobs_by_sector": "Offres par métier",
     "footer.jobs_by_level": "Par niveau",
     "footer.resources": "Ressources",
@@ -196,7 +196,7 @@ const translations: Record<Language, Record<string, string>> = {
 
     // Companies section
     "companies.title": "Les entreprises qui recrutent",
-    "companies.subtitle": "Rejoignez les entreprises leaders qui font confiance à PorteCV pour trouver leurs futurs talents",
+    "companies.subtitle": "Des entreprises du Gabon qui recrutent des jeunes diplômés",
     "companies.cta": "Voir toutes les entreprises",
 
     // Value propositions
@@ -251,7 +251,7 @@ const translations: Record<Language, Record<string, string>> = {
     "cta.recruiter.title": "Prêt à trouver vos futurs talents ?",
     "cta.student.title": "Prêt à lancer votre carrière ?",
     "cta.recruiter.desc": "Publiez vos annonces et accédez à notre base de talents certifiés pour recruter les meilleurs profils gabonais.",
-    "cta.student.desc": "Rejoignez les milliers d'étudiants gabonais qui ont déjà créé leur PorteCV et accédé à de nouvelles opportunités professionnelles.",
+    "cta.student.desc": "Créez votre PorteCV gratuitement, faites-le certifier par votre école et postulez aux offres publiées au Gabon.",
     "cta.recruiter.button": "Publier une annonce",
     "cta.student.button": "Créer mon PorteCV gratuitement",
     "cta.learnmore": "En savoir plus",
@@ -392,7 +392,7 @@ const translations: Record<Language, Record<string, string>> = {
     "footer.legal": "Legal",
     "footer.contact": "Contact us",
     "footer.rights": "All rights reserved",
-    "footer.brand_desc": "The first Gabonese platform for certified academic CVs. Connect talent, schools and recruiters.",
+    "footer.brand_desc": "The school-certified academic CV for students and young graduates in Gabon. Recruiters post jobs and browse profiles.",
     "footer.jobs_by_sector": "Jobs by sector",
     "footer.jobs_by_level": "By level",
     "footer.resources": "Resources",
@@ -444,7 +444,7 @@ const translations: Record<Language, Record<string, string>> = {
 
     // Companies section
     "companies.title": "Companies that are hiring",
-    "companies.subtitle": "Join the leading companies that trust PorteCV to find their future talent",
+    "companies.subtitle": "Companies in Gabon that hire young graduates",
     "companies.cta": "See all companies",
 
     // Value propositions
@@ -499,7 +499,7 @@ const translations: Record<Language, Record<string, string>> = {
     "cta.recruiter.title": "Ready to find your future talent?",
     "cta.student.title": "Ready to launch your career?",
     "cta.recruiter.desc": "Post your job listings and access our certified talent pool to recruit the best Gabonese profiles.",
-    "cta.student.desc": "Join the thousands of Gabonese students who have already created their PorteCV and accessed new professional opportunities.",
+    "cta.student.desc": "Create your PorteCV for free, have it certified by your school and apply to jobs posted in Gabon.",
     "cta.recruiter.button": "Post a job listing",
     "cta.student.button": "Create my PorteCV for free",
     "cta.learnmore": "Learn more",

@@ -54,28 +54,26 @@ export const PLANS: Plan[] = [
     unit: "par annonce",
     cta: { label: "Publier gratuitement", to: "/recruiter/post-job" },
     features: [
-      "Logo sur votre annonce",
+      "En ligne 60 jours",
+      "Logo de votre entreprise sur l'annonce",
       "Alerte e-mail à chaque candidature",
-      "Candidatures de profils non inscrits",
+      "Envoi aux candidats qui ont créé une alerte emploi",
     ],
   },
   {
     id: "annonce-premium",
     audience: "recruteurs",
     name: "Annonce Premium",
-    tagline: "Deux fois plus de candidatures",
+    tagline: "Pour une annonce mise en avant",
     priceFCFA: 50000,
     unit: "par annonce",
     highlight: true,
     cta: { label: "Ajouter au panier", to: "/espace-recruteur" },
     cart: { type: "job_posting", name: "1 annonce Premium" },
     features: [
+      "En ligne 60 jours",
       "Tout Basic, plus :",
-      "Accompagnement pendant la diffusion",
-      "Multidiffusion de l'annonce",
-      "Envoi aux candidats en veille",
       "Remontée en tête de liste",
-      "Filtres de gestion des candidatures",
     ],
   },
   {
@@ -87,7 +85,7 @@ export const PLANS: Plan[] = [
     unit: "forfait",
     cta: { label: "Ajouter au panier", to: "/espace-recruteur" },
     cart: { type: "job_posting", name: "Annonces illimitées" },
-    features: ["Toutes les options Premium", "Nombre d'annonces illimité", "Support prioritaire"],
+    features: ["Valables 12 mois", "Toutes les options Premium", "Nombre d'annonces illimité", "Réponse WhatsApp prioritaire"],
   },
   // Écoles
   {
@@ -106,6 +104,7 @@ export const PLANS: Plan[] = [
       "Statistiques de suivi",
       "Comptes pour votre équipe pédagogique",
       "Mise en avant sur la page Écoles partenaires",
+      "Pilote gratuit pour votre première promotion",
     ],
   },
 ];
@@ -117,23 +116,24 @@ export interface CvPack {
   benefits: string[];
 }
 
+/** Règles réelles des crédits CV (my_credits, cv_unlocks) */
+const CV_PACK_TERMS = ["Crédits sans date d'expiration", "Un profil déjà ouvert n'est jamais recompté"];
+const CV_PACK_TERMS_EN = ["Credits never expire", "A profile you already opened is never counted again"];
+
 export const CV_PACKS: CvPack[] = [
-  { name: "20 CV", count: 20, priceFCFA: 70000, benefits: ["Accès à 20 PorteCV complets", "Contact direct"] },
-  { name: "50 CV", count: 50, priceFCFA: 140000, benefits: ["Matching personnalisé", "Support prioritaire"] },
-  { name: "100 CV", count: 100, priceFCFA: 210000, benefits: ["Statistiques avancées", "Export des données"] },
+  { name: "20 CV", count: 20, priceFCFA: 70000, benefits: ["20 PorteCV complets avec coordonnées", ...CV_PACK_TERMS] },
+  { name: "50 CV", count: 50, priceFCFA: 140000, benefits: ["50 PorteCV complets avec coordonnées", ...CV_PACK_TERMS] },
+  { name: "100 CV", count: 100, priceFCFA: 210000, benefits: ["100 PorteCV complets avec coordonnées", ...CV_PACK_TERMS] },
 ];
 
 /** Tableau comparatif recruteurs */
 export const RECRUITER_COMPARISON: Array<{ feature: string; values: [boolean | string, boolean | string, boolean | string] }> = [
   { feature: "Logo sur l'annonce", values: [true, true, true] },
   { feature: "Alerte e-mail des candidatures", values: [true, true, true] },
-  { feature: "Candidatures de profils non inscrits", values: [true, true, true] },
-  { feature: "Accompagnement pendant la diffusion", values: [false, true, true] },
-  { feature: "Multidiffusion", values: [false, true, true] },
-  { feature: "Envoi aux candidats en veille", values: [false, true, true] },
+  { feature: "Envoi aux candidats en alerte emploi", values: [true, true, true] },
   { feature: "Remontée en tête de liste", values: [false, true, true] },
-  { feature: "Filtres de gestion des candidatures", values: [false, true, true] },
   { feature: "Nombre d'annonces", values: ["1", "1", "Illimité"] },
+  { feature: "Durée", values: ["60 jours", "60 jours", "12 mois"] },
 ];
 
 export const formatFCFA = (n: number) => `${new Intl.NumberFormat("fr-FR").format(n)} FCFA`;
@@ -169,28 +169,26 @@ export const PLANS_EN: Plan[] = [
     unit: "per listing",
     cta: { label: "Post for free", to: "/recruiter/post-job" },
     features: [
-      "Logo on your listing",
+      "Online for 60 days",
+      "Your company logo on the listing",
       "Email alert for every application",
-      "Applications from unregistered profiles",
+      "Sent to candidates who set up a job alert",
     ],
   },
   {
     id: "annonce-premium",
     audience: "recruteurs",
     name: "Premium Listing",
-    tagline: "Twice as many applications",
+    tagline: "For a featured listing",
     priceFCFA: 50000,
     unit: "per listing",
     highlight: true,
     cta: { label: "Add to cart", to: "/espace-recruteur" },
     cart: { type: "job_posting", name: "1 annonce Premium" },
     features: [
+      "Online for 60 days",
       "Everything in Basic, plus:",
-      "Support while your listing runs",
-      "Multi-channel distribution",
-      "Sent to candidates on standby",
       "Bumped to the top of the list",
-      "Application management filters",
     ],
   },
   {
@@ -202,7 +200,7 @@ export const PLANS_EN: Plan[] = [
     unit: "package",
     cta: { label: "Add to cart", to: "/espace-recruteur" },
     cart: { type: "job_posting", name: "Annonces illimitées" },
-    features: ["All Premium options", "Unlimited number of listings", "Priority support"],
+    features: ["Valid for 12 months", "All Premium options", "Unlimited number of listings", "Priority WhatsApp replies"],
   },
   {
     id: "ecole-partenaire",
@@ -220,26 +218,24 @@ export const PLANS_EN: Plan[] = [
       "Tracking statistics",
       "Accounts for your teaching team",
       "Featured on the Partner Schools page",
+      "Free pilot for your first graduating class",
     ],
   },
 ];
 
 export const CV_PACKS_EN: CvPack[] = [
-  { name: "20 CV", count: 20, priceFCFA: 70000, benefits: ["Access to 20 full PorteCVs", "Direct contact"] },
-  { name: "50 CV", count: 50, priceFCFA: 140000, benefits: ["Personalized matching", "Priority support"] },
-  { name: "100 CV", count: 100, priceFCFA: 210000, benefits: ["Advanced statistics", "Data export"] },
+  { name: "20 CV", count: 20, priceFCFA: 70000, benefits: ["20 full PorteCVs with contact details", ...CV_PACK_TERMS_EN] },
+  { name: "50 CV", count: 50, priceFCFA: 140000, benefits: ["50 full PorteCVs with contact details", ...CV_PACK_TERMS_EN] },
+  { name: "100 CV", count: 100, priceFCFA: 210000, benefits: ["100 full PorteCVs with contact details", ...CV_PACK_TERMS_EN] },
 ];
 
 export const RECRUITER_COMPARISON_EN: typeof RECRUITER_COMPARISON = [
   { feature: "Logo on the listing", values: [true, true, true] },
   { feature: "Email alert for applications", values: [true, true, true] },
-  { feature: "Applications from unregistered profiles", values: [true, true, true] },
-  { feature: "Support while the listing runs", values: [false, true, true] },
-  { feature: "Multi-channel distribution", values: [false, true, true] },
-  { feature: "Sent to candidates on standby", values: [false, true, true] },
+  { feature: "Sent to candidates with a job alert", values: [true, true, true] },
   { feature: "Bumped to the top of the list", values: [false, true, true] },
-  { feature: "Application management filters", values: [false, true, true] },
   { feature: "Number of listings", values: ["1", "1", "Unlimited"] },
+  { feature: "Duration", values: ["60 days", "60 days", "12 months"] },
 ];
 
 export const getPlans = (lang: Language) => (lang === "en" ? PLANS_EN : PLANS);

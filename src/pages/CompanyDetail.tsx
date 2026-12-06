@@ -164,23 +164,8 @@ const CompanyDetail = () => {
       const mockCompany = mockCompanies.find(c => c.id === companyId);
       if (mockCompany) {
         setCompany(mockCompany);
-        // Pour les offres mockées, on peut afficher des offres fictives ou rien
-        // Ici on affiche simplement les offres fictives correspondant au nombre
-        const mockJobs: Job[] = [];
-        for (let i = 0; i < mockCompany.jobs; i++) {
-          mockJobs.push({
-            id: `mock-${mockCompany.id}-${i}`,
-            title: `Offre ${i+1} chez ${mockCompany.name}`,
-            description: `Description de l'offre ${i+1} pour ${mockCompany.name}`,
-            location: mockCompany.city,
-            contract_type: i % 2 === 0 ? "CDI" : "Stage",
-            salary_min: 200000 + i * 50000,
-            salary_max: 400000 + i * 50000,
-            created_at: new Date().toISOString(),
-            skills_required: ["Compétence 1", "Compétence 2"],
-          });
-        }
-        setJobs(mockJobs);
+        // Entreprise de présentation (pas de compte PorteCV) : aucune offre inventée
+        setJobs([]);
         setLoading(false);
         return;
       }

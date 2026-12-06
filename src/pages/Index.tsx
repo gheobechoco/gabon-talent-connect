@@ -9,7 +9,6 @@ import SearchBar from "@/components/SearchBar";
 import TalentCarousel from "@/components/landing/TalentCarousel";
 import CompanyCarousel from "@/components/CompanyCarousel";
 import ValueCard from "@/components/ValueCard";
-import StatCard from "@/components/StatCard";
 import { Button } from "@/components/ui/button";
 import heroBg from "@/assets/hero-bg.jpg";
 import { useGsapScroll } from "@/hooks/useGsapScroll";
@@ -43,84 +42,7 @@ const Index = () => {
 
   const qrCodeColor = theme === 'dark' ? '#ffffff' : '#1e293b';
 
-  const stats = [
-    {
-      value: "2,547",
-      label: t("stats.portecv"),
-      sublabel: t("stats.portecv_sub"),
-      preview: {
-        thisMonth: "+127",
-        lastMonth: "+98",
-        trend: "up" as const,
-        trendLabel: t("stats.trend.portecv"),
-        sparkData: [
-          { label: "Sep", value: 68 },
-          { label: "Oct", value: 84 },
-          { label: "Nov", value: 79 },
-          { label: "Déc", value: 91 },
-          { label: "Jan", value: 98 },
-          { label: "Fév", value: 127 },
-        ],
-      },
-    },
-    {
-      value: "152",
-      label: t("stats.companies"),
-      sublabel: t("stats.companies_sub"),
-      preview: {
-        thisMonth: "+8",
-        lastMonth: "+5",
-        trend: "up" as const,
-        trendLabel: t("stats.trend.companies"),
-        sparkData: [
-          { label: "Sep", value: 3 },
-          { label: "Oct", value: 4 },
-          { label: "Nov", value: 6 },
-          { label: "Déc", value: 5 },
-          { label: "Jan", value: 5 },
-          { label: "Fév", value: 8 },
-        ],
-      },
-    },
-    {
-      value: "45",
-      label: t("stats.schools"),
-      sublabel: t("stats.schools_sub"),
-      preview: {
-        thisMonth: "+2",
-        lastMonth: "+1",
-        trend: "up" as const,
-        trendLabel: t("stats.trend.schools"),
-        sparkData: [
-          { label: "Sep", value: 1 },
-          { label: "Oct", value: 0 },
-          { label: "Nov", value: 2 },
-          { label: "Déc", value: 1 },
-          { label: "Jan", value: 1 },
-          { label: "Fév", value: 2 },
-        ],
-      },
-    },
-    {
-      value: "89%",
-      label: t("stats.placement"),
-      sublabel: t("stats.placement_sub"),
-      preview: {
-        thisMonth: "91%",
-        lastMonth: "87%",
-        trend: "up" as const,
-        trendLabel: t("stats.trend.placement"),
-        sparkData: [
-          { label: "Sep", value: 82 },
-          { label: "Oct", value: 84 },
-          { label: "Nov", value: 85 },
-          { label: "Déc", value: 86 },
-          { label: "Jan", value: 87 },
-          { label: "Fév", value: 91 },
-        ],
-      },
-    },
-  ];
+  // Pas de bloc de chiffres : aucune statistique réelle n'existe encore (règle « pas de fausses données »).
 
   const howItWorksSteps = [
     {
@@ -254,19 +176,6 @@ const Index = () => {
           >
             <SearchBar variant="hero" />
           </motion.div>
-        </div>
-      </section>
-
-      {/* Stats Section */}
-      <section className="py-12 lg:py-16 bg-muted gsap-stats-section">
-        <div className="container mx-auto px-4">
-          <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 lg:gap-6">
-            {stats.map((stat, index) => (
-              <div key={index} className="gsap-stat-card">
-                <StatCard {...stat} index={index} />
-              </div>
-            ))}
-          </div>
         </div>
       </section>
 

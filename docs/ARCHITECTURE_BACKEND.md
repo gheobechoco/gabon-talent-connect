@@ -153,7 +153,8 @@ Créées uniquement côté serveur par `push_notification` (non appelable depuis
    3. `20261203140000_content_payments_credits_mfa.sql` ;
    4. `20261204090000_trust_tracking_matching.sql` ;
    5. `20261204100000_oauth_signup.sql` ;
-   6. `20261205090000_notifications.sql` (à appliquer **avant** de déployer le front correspondant : le navigateur ne crée plus lui-même les notifications de certification).
+   6. `20261205090000_notifications.sql` (à appliquer **avant** de déployer le front correspondant : le navigateur ne crée plus lui-même les notifications de certification) ;
+   7. `20261206090000_manual_payments.sql` (paiement par transfert vérifié : `submit_payment_proof`, `pending_manual_payments`, `review_manual_payment` ; annonces illimitées valables 12 mois). Puis ajoutez au moins un administrateur : `INSERT INTO platform_admins (user_id) SELECT id FROM auth.users WHERE email = '…';`. Les paiements à vérifier sont sur `/admin/paiements`.
 2. **Régénérer les types TypeScript :**
    `npx supabase gen types typescript --project-id jcqcfclbrqcgsspphiov > src/integrations/supabase/types.ts`
    (ensuite, `db` dans `src/lib/db.ts` pourra être remplacé progressivement par le client typé).

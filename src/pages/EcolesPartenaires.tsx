@@ -13,8 +13,6 @@ import { useTx } from "@/contexts/LanguageContext";
 import {
   GraduationCap,
   MapPin,
-  Users,
-  Award,
   Search,
   Filter,
   ChevronRight,
@@ -42,290 +40,7 @@ import {
   HelpCircle
 } from "lucide-react";
 
-// Importer les images selon la structure avec les bons chemins
-import uobBg from "/src/assets/Ecole-img/UOB-BG-webp.webp";
-import uobLogo from "/src/assets/Ecole-img/UOB-Logo.webp";
-import esgisBg from "/src/assets/Ecole-img/ESGIS-BG.png";
-import bbsBg from "/src/assets/Ecole-img/BBS-Gabon-BG.webp";
-import bbsLogo from "/src/assets/Ecole-img/BBS-Logo.jpg";
-import upsBg from "/src/assets/Ecole-img/UPS-BG.jpg";
-import upsLogo from "/src/assets/Ecole-img/UPS-Logo.jpg";
-import supManagementBg from "/src/assets/Ecole-img/Sup-Management-BG.jpeg";
-import supManagementLogo from "/src/assets/Ecole-img/SupManagement.png";
-import esComBg from "/src/assets/Ecole-img/ES-COM-Pog-BG.jpg";
-import esComLogo from "/src/assets/Ecole-img/ES-COM-Logo.jpg";
-import esgiBg from "/src/assets/Ecole-img/ESGI-Logo.png";
-import istaBg from "/src/assets/Ecole-img/ISTA-Pog-BG.jpg";
-import istaLogo from "/src/assets/Ecole-img/ISTA-Logo.jpg";
-import emGabonBg from "/src/assets/Ecole-img/EM-Gabon-BG.jpg";
-import emGabonLogo from "/src/assets/Ecole-img/EM-Gabon-Logo.jpg";
-import supDeComBg from "/src/assets/Ecole-img/Sup-Com-BG.jpg";
-import supDeComLogo from "/src/assets/Ecole-img/Sup-Com-Logo.jpg";
-import uamBg from "/src/assets/Ecole-img/AUM-Gabon-BG.jpg";
-import uamLogo from "/src/assets/Ecole-img/AUM-Logo.jpg";
-
-// Données complètes des écoles partenaires du Gabon
-const partnerSchools = [
-  {
-    id: 1,
-    name: "Université Omar Bongo (UOB)",
-    shortName: "UOB",
-    logo: uobLogo,
-    city: "Libreville",
-    country: "Gabon",
-    students: 8500,
-    certified: 3200,
-    completion: 68,
-    description: "Première université du Gabon",
-    programs: ["Lettres", "Droit", "Sciences Humaines", "Économie", "Gestion"],
-    website: "https://uob.ga",
-    email: "contact@uob.ga",
-    phone: "+241 01 73 20 54",
-    verified: true,
-    featured: true,
-    bgImage: uobBg
-  },
-  {
-    id: 2,
-    name: "ESGIS Gabon",
-    shortName: "ESGIS",
-    logo: esgisBg,
-    city: "Libreville",
-    country: "Gabon",
-    students: 2100,
-    certified: 980,
-    completion: 72,
-    description: "École Supérieure de Gestion et d'Informatique",
-    programs: ["Informatique", "Gestion", "Marketing", "Communication", "Finance"],
-    website: "https://esgis.ga",
-    email: "info@esgis.ga",
-    phone: "+241 01 74 25 36",
-    verified: true,
-    featured: true,
-    bgImage: esgisBg
-  },
-  {
-    id: 3,
-    name: "Université Adventiste (UAM)",
-    shortName: "UAM",
-    logo: uamLogo,
-    city: "Oyem",
-    country: "Gabon",
-    students: 1200,
-    certified: 520,
-    completion: 58,
-    description: "Université privée - Sciences de la santé",
-    programs: ["Sciences Infirmières", "Gestion", "Éducation", "Théologie"],
-    website: "https://uam-gabon.com",
-    email: "contact@uam-gabon.com",
-    phone: "+241 07 52 14 78",
-    verified: true,
-    featured: false,
-    bgImage: uamBg
-  },
-  {
-    id: 4,
-    name: "BBS - British Business School",
-    shortName: "BBS",
-    logo: bbsLogo,
-    city: "Libreville",
-    country: "Gabon",
-    students: 850,
-    certified: 410,
-    completion: 65,
-    description: "École de commerce internationale",
-    programs: ["Management", "Marketing", "Finance", "RH", "Commerce International"],
-    website: "https://bbs-gabon.com",
-    email: "info@bbs-gabon.com",
-    phone: "+241 01 76 98 23",
-    verified: true,
-    featured: true,
-    bgImage: bbsBg
-  },
-  {
-    id: 5,
-    name: "Université Polytechnique (UPS)",
-    shortName: "UPS",
-    logo: upsLogo,
-    city: "Franceville",
-    country: "Gabon",
-    students: 1800,
-    certified: 720,
-    completion: 61,
-    description: "Université polytechnique - Sciences et technologies",
-    programs: ["Génie Civil", "Génie Électrique", "Informatique", "Télécoms", "Énergie"],
-    website: "https://ups.ga",
-    email: "contact@ups.ga",
-    phone: "+241 07 89 45 12",
-    verified: true,
-    featured: false,
-    bgImage: upsBg
-  },
-  {
-    id: 6,
-    name: "Sup Management",
-    shortName: "SUP MANAGEMENT",
-    logo: supManagementLogo,
-    city: "Libreville",
-    country: "Gabon",
-    students: 950,
-    certified: 480,
-    completion: 70,
-    description: "École supérieure de management",
-    programs: ["Management", "Marketing Digital", "Finance", "Logistique", "RH"],
-    website: "https://supmanagement.ga",
-    email: "info@supmanagement.ga",
-    phone: "+241 01 72 34 56",
-    verified: true,
-    featured: true,
-    bgImage: supManagementBg
-  },
-  {
-    id: 7,
-    name: "ES COM",
-    shortName: "ES COM",
-    logo: esComLogo,
-    city: "Libreville",
-    country: "Gabon",
-    students: 620,
-    certified: 310,
-    completion: 67,
-    description: "École Supérieure de Communication",
-    programs: ["Communication", "Marketing", "Journalisme", "Publicité", "RP"],
-    website: "https://escom.ga",
-    email: "contact@escom.ga",
-    phone: "+241 07 23 45 67",
-    verified: true,
-    featured: false,
-    bgImage: esComBg
-  },
-  {
-    id: 8,
-    name: "ESGI",
-    shortName: "ESGI",
-    logo: esgiBg,
-    city: "Libreville",
-    country: "Gabon",
-    students: 580,
-    certified: 290,
-    completion: 73,
-    description: "École Supérieure de Génie Informatique",
-    programs: ["Développement Web", "Cybersécurité", "Data Science", "Réseaux", "IA"],
-    website: "https://esgi-gabon.com",
-    email: "info@esgi-gabon.com",
-    phone: "+241 07 88 99 00",
-    verified: true,
-    featured: false,
-    bgImage: esgiBg
-  },
-  {
-    id: 9,
-    name: "ISTA",
-    shortName: "ISTA",
-    logo: istaLogo,
-    city: "Port-Gentil",
-    country: "Gabon",
-    students: 750,
-    certified: 340,
-    completion: 59,
-    description: "Institut Supérieur des Technologies Avancées",
-    programs: ["Génie Pétrolier", "Maintenance", "Électrotechnique", "Mécanique", "Automatisme"],
-    website: "https://ista.ga",
-    email: "contact@ista.ga",
-    phone: "+241 01 55 66 77",
-    verified: true,
-    featured: true,
-    bgImage: istaBg
-  },
-  {
-    id: 10,
-    name: "SUP DE COM",
-    shortName: "SUP DE COM",
-    logo: supDeComLogo,
-    city: "Port-Gentil",
-    country: "Gabon",
-    students: 680,
-    certified: 320,
-    completion: 64,
-    description: "École de commerce et communication",
-    programs: ["Commerce", "Marketing", "Communication", "Vente", "Digital"],
-    website: "https://supdecom.ga",
-    email: "contact@supdecom.ga",
-    phone: "+241 07 44 55 66",
-    verified: true,
-    featured: false,
-    bgImage: supDeComBg
-  },
-  {
-    id: 11,
-    name: "EM Gabon",
-    shortName: "EM GABON",
-    logo: emGabonLogo,
-    city: "Libreville",
-    country: "Gabon",
-    students: 520,
-    certified: 250,
-    completion: 62,
-    description: "École de management et leadership",
-    programs: ["Management", "Entrepreneuriat", "Finance", "RH", "Marketing"],
-    website: "https://emgabon.com",
-    email: "info@emgabon.com",
-    phone: "+241 07 33 44 55",
-    verified: true,
-    featured: false,
-    bgImage: emGabonBg
-  }
-];
-
-// Traductions anglaises (affichage uniquement ; les valeurs de filtre restent en français)
-const schoolDescriptionEn: Record<number, string> = {
-  1: "Gabon's first university",
-  2: "School of Management and Computer Science",
-  3: "Private university - Health sciences",
-  4: "International business school",
-  5: "Polytechnic university - Science and technology",
-  6: "Higher school of management",
-  7: "Higher School of Communication",
-  8: "Higher School of Computer Engineering",
-  9: "Higher Institute of Advanced Technologies",
-  10: "Business and communication school",
-  11: "School of management and leadership",
-};
-
-const programEn: Record<string, string> = {
-  "Lettres": "Literature",
-  "Droit": "Law",
-  "Sciences Humaines": "Humanities",
-  "Économie": "Economics",
-  "Gestion": "Management",
-  "Informatique": "Computer Science",
-  "Communication": "Communications",
-  "Sciences Infirmières": "Nursing",
-  "Éducation": "Education",
-  "Théologie": "Theology",
-  "RH": "HR",
-  "Commerce International": "International Trade",
-  "Génie Civil": "Civil Engineering",
-  "Génie Électrique": "Electrical Engineering",
-  "Télécoms": "Telecoms",
-  "Énergie": "Energy",
-  "Marketing Digital": "Digital Marketing",
-  "Logistique": "Logistics",
-  "Journalisme": "Journalism",
-  "Publicité": "Advertising",
-  "RP": "PR",
-  "Développement Web": "Web Development",
-  "Cybersécurité": "Cybersecurity",
-  "Réseaux": "Networking",
-  "IA": "AI",
-  "Génie Pétrolier": "Petroleum Engineering",
-  "Électrotechnique": "Electrical Technology",
-  "Mécanique": "Mechanics",
-  "Automatisme": "Automation",
-  "Commerce": "Business",
-  "Vente": "Sales",
-  "Entrepreneuriat": "Entrepreneurship",
-};
+import { partnerSchools, programEn, schoolDescriptionEn } from "@/data/partnerSchools";
 
 // Extraire tous les programmes uniques pour les filtres
 const allPrograms = Array.from(new Set(partnerSchools.flatMap(s => s.programs))).sort();
@@ -337,7 +52,7 @@ const EcolesPartenaires = () => {
   const [searchQuery, setSearchQuery] = useState("");
   const [filterCity, setFilterCity] = useState("Toutes");
   const [selectedPrograms, setSelectedPrograms] = useState<string[]>([]);
-  const [sortBy, setSortBy] = useState<"relevance" | "students" | "certified" | "completion">("relevance");
+  const [sortBy, setSortBy] = useState<"relevance" | "name">("relevance");
   const [sortOrder, setSortOrder] = useState<"asc" | "desc">("desc");
   const [showFilters, setShowFilters] = useState(false);
   const [showScrollTop, setShowScrollTop] = useState(false);
@@ -369,22 +84,16 @@ const EcolesPartenaires = () => {
       return matchesSearch && matchesCity && matchesPrograms;
     })
     .sort((a, b) => {
-      if (sortBy === "students") {
-        return sortOrder === "desc" ? b.students - a.students : a.students - b.students;
-      } else if (sortBy === "certified") {
-        return sortOrder === "desc" ? b.certified - a.certified : a.certified - b.certified;
-      } else if (sortBy === "completion") {
-        return sortOrder === "desc" ? b.completion - a.completion : a.completion - b.completion;
+      if (sortBy === "name") {
+        return sortOrder === "desc" ? b.shortName.localeCompare(a.shortName) : a.shortName.localeCompare(b.shortName);
       }
       return 0;
     });
 
   const activeFiltersCount = (filterCity !== "Toutes" ? 1 : 0) + selectedPrograms.length;
 
-  // Calcul des statistiques totales
+  // Seul chiffre affiché : la longueur de la liste ci-dessus (aucun effectif inventé)
   const totalSchools = partnerSchools.length;
-  const totalStudents = partnerSchools.reduce((acc, s) => acc + s.students, 0);
-  const totalCertified = partnerSchools.reduce((acc, s) => acc + s.certified, 0);
 
   // Configuration du carousel
   const itemsPerView = {
@@ -541,16 +250,8 @@ const EcolesPartenaires = () => {
               transition={{ delay: 0.5 }}
             >
               <div className="bg-white/10 backdrop-blur-sm border border-white/20 rounded-lg px-6 py-3 shadow-xl">
-                <div className="text-2xl font-bold text-amber-400">{totalSchools}</div>
+                <div className="text-2xl font-bold text-amber-400 tabular-nums">{totalSchools}</div>
                 <div className="text-xs text-white/80">{tx("Écoles", "Schools")}</div>
-              </div>
-              <div className="bg-white/10 backdrop-blur-sm border border-white/20 rounded-lg px-6 py-3 shadow-xl">
-                <div className="text-2xl font-bold text-amber-400">{totalStudents.toLocaleString()}+</div>
-                <div className="text-xs text-white/80">{tx("Étudiants", "Students")}</div>
-              </div>
-              <div className="bg-white/10 backdrop-blur-sm border border-white/20 rounded-lg px-6 py-3 shadow-xl">
-                <div className="text-2xl font-bold text-amber-400">{totalCertified.toLocaleString()}+</div>
-                <div className="text-xs text-white/80">{tx("Certifiés", "Certified")}</div>
               </div>
             </motion.div>
           </motion.div>
@@ -655,13 +356,11 @@ const EcolesPartenaires = () => {
                     <div className="flex flex-wrap gap-2">
                       <select
                         value={sortBy}
-                        onChange={(e) => setSortBy(e.target.value as any)}
+                        onChange={(e) => setSortBy(e.target.value as "relevance" | "name")}
                         className="h-8 px-2 text-sm rounded-lg border border-input bg-background flex-1"
                       >
                         <option value="relevance">{tx("Pertinence", "Relevance")}</option>
-                        <option value="students">{tx("Nombre d'étudiants", "Number of students")}</option>
-                        <option value="certified">{tx("Nombre de certifiés", "Number of certified students")}</option>
-                        <option value="completion">{tx("Taux de certification", "Certification rate")}</option>
+                        <option value="name">{tx("Nom", "Name")}</option>
                       </select>
                       <button
                         onClick={() => setSortOrder(prev => prev === "asc" ? "desc" : "asc")}
@@ -824,21 +523,6 @@ const EcolesPartenaires = () => {
                               {descLabel(school)}
                             </p>
 
-                            <div className="grid grid-cols-3 gap-1 mb-2">
-                              <div className="text-center p-1 bg-gradient-to-br from-primary/10 to-primary/5 rounded">
-                                <Users className="w-3 h-3 mx-auto mb-0.5 text-primary" />
-                                <p className="text-[9px] font-medium">{school.students.toLocaleString()}</p>
-                              </div>
-                              <div className="text-center p-1 bg-gradient-to-br from-accent/10 to-accent/5 rounded">
-                                <Award className="w-3 h-3 mx-auto mb-0.5 text-accent" />
-                                <p className="text-[9px] font-medium">{school.certified.toLocaleString()}</p>
-                              </div>
-                              <div className="text-center p-1 bg-gradient-to-br from-green-500/10 to-green-500/5 rounded">
-                                <BookOpen className="w-3 h-3 mx-auto mb-0.5 text-green-600" />
-                                <p className="text-[9px] font-medium">{school.completion}%</p>
-                              </div>
-                            </div>
-
                             <div className="flex flex-wrap gap-1 mb-2">
                               {school.programs.slice(0, 2).map((program, i) => (
                                 <Badge key={i} variant="secondary" className="text-[7px] px-1 py-0 bg-primary/10 text-primary">
@@ -939,7 +623,7 @@ const EcolesPartenaires = () => {
                 {[
                   tx("Certification officielle des PorteCV", "Official PorteCV certification"),
                   tx("Dashboard de suivi par promotion", "Tracking dashboard by class"),
-                  tx("Statistiques d'insertion détaillées", "Detailed graduate placement statistics"),
+                  tx("Suivi des profils créés et certifiés", "Tracking of created and certified profiles"),
                   tx("Connexion directe avec les recruteurs", "Direct connection with recruiters")
                 ].map((item, index) => (
                   <motion.li 

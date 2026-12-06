@@ -25,53 +25,44 @@ const EspaceRecruteur = () => {
   const pricingPlans = [
     {
       name: "1 annonce Basic",
-      description: "Publiez gratuitement jusqu'à 3 annonces Basic par mois !",
+      description: "Publiez une annonce gratuitement, en ligne 60 jours.",
       isFree: true,
       ctaLabel: "Publier une annonce Basic",
       features: [
+        { text: "En ligne 60 jours", included: true },
         { text: "Logo gratuit sur votre annonce", included: true },
         { text: "Alerte par email des candidatures reçues", included: true },
-        { text: "Réception de candidatures de profils non-inscrits", included: true },
-        { text: "Accompagnement pendant la diffusion de votre annonce", included: false },
-        { text: "Multidiffusion de votre annonce", included: false },
-        { text: "Envoi de votre offre aux candidats en veille", included: false },
+        { text: "Envoi de votre offre aux candidats en alerte emploi", included: true },
         { text: "Remontée de votre annonce en tête de liste", included: false },
-        { text: "Filtres de gestion des candidatures reçues", included: false },
       ],
     },
     {
       name: "1 annonce Premium",
-      description: "Multiplier par 2 le nombre de candidatures vs. annonce Basic gratuite",
+      description: "Une annonce mise en avant en tête de liste.",
       priceFCFA: 50000,
       priceUSD: 89.25,
       ctaLabel: "Ajouter au panier",
       popular: true,
       features: [
+        { text: "En ligne 60 jours", included: true },
         { text: "Logo gratuit sur votre annonce", included: true },
         { text: "Alerte par email des candidatures reçues", included: true },
-        { text: "Réception de candidatures de profils non-inscrits", included: true },
-        { text: "Accompagnement pendant la diffusion de votre annonce", included: true },
-        { text: "Multidiffusion de votre annonce", included: true },
-        { text: "Envoi de votre offre aux candidats en veille", included: true },
+        { text: "Envoi de votre offre aux candidats en alerte emploi", included: true },
         { text: "Remontée de votre annonce en tête de liste", included: true },
-        { text: "Filtres de gestion des candidatures reçues", included: true },
       ],
     },
     {
       name: "Annonces illimitées",
-      description: "Publiez toutes vos annonces Premium en illimité",
+      description: "Toutes vos annonces Premium pendant 12 mois.",
       priceFCFA: 95000,
       priceUSD: 169.58,
       ctaLabel: "Ajouter au panier",
       features: [
+        { text: "Valables 12 mois", included: true },
         { text: "Logo gratuit sur votre annonce", included: true },
         { text: "Alerte par email des candidatures reçues", included: true },
-        { text: "Réception de candidatures de profils non-inscrits", included: true },
-        { text: "Accompagnement pendant la diffusion de votre annonce", included: true },
-        { text: "Multidiffusion de votre annonce", included: true },
-        { text: "Envoi de votre offre aux candidats en veille", included: true },
+        { text: "Envoi de votre offre aux candidats en alerte emploi", included: true },
         { text: "Remontée de votre annonce en tête de liste", included: true },
-        { text: "Filtres de gestion des candidatures reçues", included: true },
       ],
     },
   ];
@@ -82,37 +73,35 @@ const EspaceRecruteur = () => {
       name: "20 CV",
       priceFCFA: 70000,
       priceUSD: 124.95,
-      benefits: ["Accès 20 CV", "Contact direct"],
+      benefits: ["20 PorteCV complets avec coordonnées", "Crédits sans date d'expiration"],
     },
     {
       name: "50 CV",
       priceFCFA: 140000,
       priceUSD: 249.90,
-      benefits: ["Matching personnalisé", "Support prioritaire"],
+      benefits: ["50 PorteCV complets avec coordonnées", "Crédits sans date d'expiration"],
     },
     {
       name: "100 CV",
       priceFCFA: 210000,
       priceUSD: 374.85,
-      benefits: ["Statistiques avancées", "Export données"],
+      benefits: ["100 PorteCV complets avec coordonnées", "Crédits sans date d'expiration"],
     },
   ];
 
   // Textes affichés (les noms envoyés au panier restent en français)
   const planEn: Record<string, { name: string; description: string; cta: string }> = {
-    "1 annonce Basic": { name: "1 Basic listing", description: "Publish up to 3 Basic listings per month for free!", cta: "Post a Basic listing" },
-    "1 annonce Premium": { name: "1 Premium listing", description: "Get twice as many applications as with a free Basic listing", cta: "Add to cart" },
-    "Annonces illimitées": { name: "Unlimited listings", description: "Publish all your Premium listings with no limit", cta: "Add to cart" },
+    "1 annonce Basic": { name: "1 Basic listing", description: "Post a listing for free, online for 60 days.", cta: "Post a Basic listing" },
+    "1 annonce Premium": { name: "1 Premium listing", description: "A listing featured at the top of the list.", cta: "Add to cart" },
+    "Annonces illimitées": { name: "Unlimited listings", description: "All your Premium listings for 12 months.", cta: "Add to cart" },
   };
   const featureEn: Record<string, string> = {
     "Logo gratuit sur votre annonce": "Free logo on your listing",
     "Alerte par email des candidatures reçues": "Email alert for applications received",
-    "Réception de candidatures de profils non-inscrits": "Applications from non-registered profiles",
-    "Accompagnement pendant la diffusion de votre annonce": "Support while your listing is live",
-    "Multidiffusion de votre annonce": "Multiposting of your listing",
-    "Envoi de votre offre aux candidats en veille": "Your offer sent to candidates on standby",
+    "En ligne 60 jours": "Online for 60 days",
+    "Valables 12 mois": "Valid for 12 months",
+    "Envoi de votre offre aux candidats en alerte emploi": "Your offer sent to candidates with a job alert",
     "Remontée de votre annonce en tête de liste": "Your listing pushed to the top of the list",
-    "Filtres de gestion des candidatures reçues": "Filters to manage applications received",
   };
   const displayPlans = pricingPlans.map((plan) => {
     const en = planEn[plan.name];
@@ -269,7 +258,7 @@ const EspaceRecruteur = () => {
               {tx("Les entreprises qui recrutent", "Companies that are hiring")}
             </h2>
             <p className="text-muted-foreground">
-              {tx("Rejoignez les entreprises leaders qui font confiance à PorteCV pour trouver leurs futurs talents", "Join the leading companies that trust PorteCV to find their future talent")}
+              {tx("Des entreprises du Gabon qui recrutent des jeunes diplômés", "Companies in Gabon that hire young graduates")}
             </p>
           </div>
 
@@ -301,8 +290,8 @@ const EspaceRecruteur = () => {
           </h2>
           <p className="text-lg text-primary-foreground/90 mb-8 max-w-2xl mx-auto">
             {tx(
-              "Rejoignez les centaines d'entreprises gabonaises qui utilisent PorteCV pour trouver des profils qualifiés et certifiés.",
-              "Join the hundreds of Gabonese companies using PorteCV to find qualified, certified profiles."
+              "Publiez votre première annonce gratuitement et consultez des profils dont l'école a certifié le parcours.",
+              "Post your first job for free and browse profiles whose school has certified their record."
             )}
           </p>
           <div className="flex flex-col sm:flex-row items-center justify-center gap-4">

@@ -25,7 +25,7 @@ import { cn } from "@/lib/utils";
 interface JobRow {
   id: string; title: string; description: string | null; location: string | null; contract_type: string | null;
   salary_min: number | null; salary_max: number | null; salary_period?: string | null; benefits?: string[] | null;
-  sector?: string | null; skills_required: string[] | null; created_at: string | null;
+  sector?: string | null; skills_required: string[] | null; created_at: string | null; plan?: string | null;
   companies: { name: string; logo_url: string | null } | null;
 }
 interface Stats { job_id: string; applicants: number; last_activity_at: string | null; company_verified: boolean }
@@ -52,7 +52,7 @@ const Jobs = () => {
   useEffect(() => {
     (async () => {
       const { data } = await db.from("job_postings")
-        .select("id, title, description, location, contract_type, salary_min, salary_max, salary_period, benefits, sector, skills_required, created_at, companies(name, logo_url)")
+        .select("id, title, description, location, contract_type, salary_min, salary_max, salary_period, benefits, sector, skills_required, created_at, plan, companies(name, logo_url)")
         .eq("status", "active").order("created_at", { ascending: false }).limit(200);
       let rows = (data as JobRow[] | null);
       if (!rows) {
@@ -63,7 +63,9 @@ const Jobs = () => {
         rows = (basic as JobRow[] | null) ?? [];
         if (basicError) toast({ title: tx("Erreur", "Error"), description: tx("Impossible de charger les offres. Réessayez dans un instant.", "Could not load jobs. Please try again shortly."), variant: "destructive" });
       }
-      setJobs(rows);
+      // Annonces payantes (Premium, Illimité) remontées en tête ; ordre chronologique conservé à l'intérieur
+      const paid = (j: JobRow) => (j.plan && j.plan !== "basic" ? 1 : 0);
+      setJobs([...rows].sort((a, b) => paid(b) - paid(a)));
       if (rows.length) {
         const { data: s } = await db.rpc("job_public_stats", { _job_ids: rows.map((r) => r.id) });
         const map: Record<string, Stats> = {};

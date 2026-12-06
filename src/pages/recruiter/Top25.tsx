@@ -67,7 +67,8 @@ const demoProfiles: ProfileData[] = sharedDemoProfiles.map((profile) => ({
   filiere: profile.filiere,
   stats: { competences: `${profile.skills?.length || 0}+`, projets: `${profile.experiences.length}+` },
   score: profile.score,
-  certifie: profile.certifie,
+  // Profil d'exemple : jamais présenté comme certifié
+  certifie: false,
   photo: profile.photo,
   video: Boolean(profile.videoUrl),
   langues: profile.languages.map((language) => ({ code: language.code, langue: language.name, niveau: language.level })),
@@ -260,15 +261,19 @@ const Top25 = () => {
                   </div>
                 )}
               </div>
-              {p.certifie ? (
+              {!p.isReal ? (
+                <Badge variant="outline" className="text-[10px] px-1.5 py-0.5 shrink-0 font-medium text-muted-foreground">
+                  {tx("Exemple", "Sample")}
+                </Badge>
+              ) : p.certifie ? (
                 <Badge variant="secondary" className="text-[10px] gap-1 px-1.5 py-0.5 shrink-0 font-medium">
                   <CheckCircle2 className="w-3 h-3" /> {tx("Certifié", "Certified")}
                 </Badge>
-              ) : p.isReal ? (
+              ) : (
                 <Badge variant="outline" className="text-[10px] px-1.5 py-0.5 shrink-0 font-medium">
                   {tx("Publié", "Published")}
                 </Badge>
-              ) : null}
+              )}
             </div>
             <div className="flex gap-2 mt-2 text-xs text-muted-foreground tabular-nums">
               <span>{p.stats.competences} {tx("compétences", "skills")}</span>

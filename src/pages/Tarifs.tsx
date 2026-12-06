@@ -6,7 +6,8 @@ import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
-import { MOBILE_MONEY, MobileMoneyBadge } from "@/components/payments/MobileMoney";
+import { AVAILABLE_MOBILE_MONEY, MobileMoneyBadge } from "@/components/payments/MobileMoney";
+import { PAYMENT_RECEIVERS, PAYMENT_REVIEW_DELAY_EN, PAYMENT_REVIEW_DELAY_FR } from "@/data/company";
 import { useAuth } from "@/contexts/AuthContext";
 import { useCart } from "@/hooks/useCart";
 import { useToast } from "@/hooks/use-toast";
@@ -20,22 +21,32 @@ const AUDIENCES: Array<{ id: Audience; label: string; labelEn: string }> = [
   { id: "ecoles", label: "Écoles", labelEn: "Schools" },
 ];
 
-const PRICING_FAQ_FR = [
+const AIRTEL_NUMBER = PAYMENT_RECEIVERS.airtel_money?.display ?? "";
+
+type FaqItem = { q: string; a: string; link?: { to: string; label: string } };
+
+const PRICING_FAQ_FR: FaqItem[] = [
   { q: "Le PorteCV est-il vraiment gratuit pour les étudiants ?", a: "Oui. La création, la publication, le partage et la demande de certification sont gratuits pour les étudiants et jeunes diplômés." },
-  { q: "Quels moyens de paiement acceptez-vous ?", a: "Uniquement le mobile money local : Airtel Money et Moov Money. Aucune carte bancaire n'est nécessaire. Vous validez le paiement avec votre code secret sur votre téléphone." },
-  { q: "Est-ce un abonnement ?", a: "Non. Les annonces et les packs de CV sont des achats ponctuels, sans engagement ni renouvellement automatique. Le forfait école est annuel, sur devis." },
+  { q: "Quels moyens de paiement acceptez-vous ?", a: "Airtel Money pour le moment (Moov Money bientôt). Aucune carte bancaire n'est nécessaire." },
+  { q: "Comment se passe le paiement ?", a: `Vous envoyez le montant par Airtel Money au ${AIRTEL_NUMBER}, saisissez l'identifiant de transaction reçu par SMS, et votre commande est validée ${PAYMENT_REVIEW_DELAY_FR}. Elle n'est activée qu'après cette vérification.` },
+  { q: "Combien de temps une annonce reste-t-elle en ligne ?", a: "Une annonce Basic ou Premium reste en ligne 60 jours. Le forfait Annonces illimitées est valable 12 mois à compter de la validation du paiement." },
+  { q: "Les crédits CV expirent-ils ?", a: "Non. Les crédits d'un pack CV n'ont pas de date d'expiration, et un profil que vous avez déjà ouvert n'est jamais recompté." },
+  { q: "Est-ce un abonnement ?", a: "Non. Les annonces et les packs de CV sont des achats ponctuels, sans engagement ni renouvellement automatique. Le forfait école est annuel, sur devis, avec un pilote gratuit pour votre première promotion." },
   { q: "Les prix sont-ils TTC ?", a: "Les prix affichés sont hors taxes. La TVA de 18 % est ajoutée au moment du paiement et apparaît sur votre facture." },
-  { q: "Où retrouver mes factures ?", a: "Dans votre espace, rubrique Facturation. Chaque paiement génère une facture que vous pouvez télécharger ou imprimer." },
-  { q: "Puis-je être remboursé ?", a: "Une commande non encore utilisée peut être annulée tant qu'elle est en attente de paiement. Pour toute autre demande, écrivez-nous depuis la page Contact." },
+  { q: "Où retrouver mes factures ?", a: "Dans votre espace, rubrique Facturation. Chaque paiement validé génère une facture que vous pouvez télécharger ou imprimer." },
+  { q: "Puis-je être remboursé ?", a: "Une commande pas encore validée s'annule depuis Facturation. Un paiement validé dont les crédits ou l'annonce n'ont pas été utilisés est remboursable sur demande dans les 14 jours. ", link: { to: "/cgv", label: "Conditions générales de vente" } },
 ];
 
-const PRICING_FAQ_EN = [
+const PRICING_FAQ_EN: FaqItem[] = [
   { q: "Is PorteCV really free for students?", a: "Yes. Creating, publishing, sharing and requesting certification are free for students and recent graduates." },
-  { q: "Which payment methods do you accept?", a: "Local mobile money only: Airtel Money and Moov Money. No bank card is needed. You confirm the payment with your secret code on your phone." },
-  { q: "Is it a subscription?", a: "No. Job listings and CV packs are one-off purchases, with no commitment or automatic renewal. The school package is annual, on quote." },
+  { q: "Which payment methods do you accept?", a: "Airtel Money for now (Moov Money coming soon). No bank card is needed." },
+  { q: "How does payment work?", a: `You send the amount by Airtel Money to ${AIRTEL_NUMBER}, enter the transaction ID you receive by SMS, and your order is validated ${PAYMENT_REVIEW_DELAY_EN}. It is only activated after this check.` },
+  { q: "How long does a job listing stay online?", a: "A Basic or Premium listing stays online for 60 days. The Unlimited Listings package is valid for 12 months from payment validation." },
+  { q: "Do CV credits expire?", a: "No. CV pack credits never expire, and a profile you have already opened is never counted again." },
+  { q: "Is it a subscription?", a: "No. Job listings and CV packs are one-off purchases, with no commitment or automatic renewal. The school package is annual, on quote, with a free pilot for your first graduating class." },
   { q: "Are prices tax-inclusive?", a: "Prices shown exclude tax. 18% VAT is added at checkout and appears on your invoice." },
-  { q: "Where can I find my invoices?", a: "In your space, under Billing. Every payment generates an invoice that you can download or print." },
-  { q: "Can I get a refund?", a: "An unused order can be cancelled while it is awaiting payment. For any other request, write to us from the Contact page." },
+  { q: "Where can I find my invoices?", a: "In your space, under Billing. Every validated payment generates an invoice that you can download or print." },
+  { q: "Can I get a refund?", a: "An order not yet validated can be cancelled from Billing. A validated payment whose credits or listing have not been used can be refunded on request within 14 days. ", link: { to: "/cgv", label: "Terms of sale" } },
 ];
 
 const Price = ({ plan }: { plan: Plan }) => {
@@ -204,15 +215,16 @@ const Tarifs = () => {
         <div className="md:col-span-1">
           <h2 className="flex items-center gap-2 text-xl font-bold"><Smartphone className="h-5 w-5 text-primary" />{tx("Paiement local", "Local payment")}</h2>
           <p className="mt-2 text-sm text-muted-foreground">{tx("Payez depuis votre téléphone, en FCFA.", "Pay from your phone, in FCFA.")}</p>
-          <div className="mt-4 flex gap-3">{MOBILE_MONEY.map((m) => <MobileMoneyBadge key={m.id} id={m.id} />)}</div>
+          <div className="mt-4 flex gap-3">{AVAILABLE_MOBILE_MONEY.map((m) => <MobileMoneyBadge key={m.id} id={m.id} />)}</div>
+          <p className="mt-2 text-xs text-muted-foreground">{tx("Moov Money bientôt.", "Moov Money coming soon.")}</p>
         </div>
         <div className="flex gap-3">
           <ShieldCheck className="h-6 w-6 flex-none text-primary" />
-          <div><p className="font-semibold">{tx("Sans carte bancaire", "No bank card")}</p><p className="text-sm text-muted-foreground">{tx("Vous validez chaque paiement avec votre code secret mobile money.", "You confirm each payment with your mobile money secret code.")}</p></div>
+          <div><p className="font-semibold">{tx("Sans carte bancaire", "No bank card")}</p><p className="text-sm text-muted-foreground">{tx(`Vous envoyez le montant par Airtel Money au ${AIRTEL_NUMBER}, puis saisissez l'identifiant de transaction. Validation ${PAYMENT_REVIEW_DELAY_FR}.`, `You send the amount by Airtel Money to ${AIRTEL_NUMBER}, then enter the transaction ID. Validated ${PAYMENT_REVIEW_DELAY_EN}.`)}</p></div>
         </div>
         <div className="flex gap-3">
           <Receipt className="h-6 w-6 flex-none text-primary" />
-          <div><p className="font-semibold">{tx("Facture automatique", "Automatic invoice")}</p><p className="text-sm text-muted-foreground">{tx("Retrouvez et imprimez vos factures dans la rubrique Facturation.", "Find and print your invoices under Billing.")}</p></div>
+          <div><p className="font-semibold">{tx("Facture", "Invoice")}</p><p className="text-sm text-muted-foreground">{tx("Après validation, retrouvez et imprimez votre facture dans la rubrique Facturation.", "Once validated, find and print your invoice under Billing.")}</p></div>
         </div>
       </section>
 
@@ -223,7 +235,10 @@ const Tarifs = () => {
           {faq.map((f, i) => (
             <AccordionItem key={f.q} value={`q${i}`}>
               <AccordionTrigger className="text-left">{f.q}</AccordionTrigger>
-              <AccordionContent className="text-muted-foreground">{f.a}</AccordionContent>
+              <AccordionContent className="text-muted-foreground">
+                {f.a}
+                {f.link && <> <Link to={f.link.to} className="font-medium text-primary underline-offset-4 hover:underline">{f.link.label}</Link></>}
+              </AccordionContent>
             </AccordionItem>
           ))}
         </Accordion>

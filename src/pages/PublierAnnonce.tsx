@@ -49,11 +49,11 @@ const plans = [
     priceFCFA: 0,
     popular: false,
     features: [
-      "1 annonce gratuite par mois",
+      "En ligne 60 jours",
       "Logo gratuit",
+      "Alertes email candidatures",
+      "Envoi aux candidats en alerte emploi",
       "Pas de remontée en tête",
-      "Pas de multidiffusion",
-      "Pas d'envoi aux candidats en veille",
     ]
   },
   {
@@ -63,12 +63,10 @@ const plans = [
     priceFCFA: PLANS.find((p) => p.id === "annonce-premium")?.priceFCFA ?? 0,
     popular: true,
     features: [
-      "1 annonce achetée",
+      "1 annonce, en ligne 60 jours",
       "Remontée en tête de liste",
-      "Multidiffusion (jusqu'à 3 écoles)",
-      "Envoi aux candidats en veille",
+      "Envoi aux candidats en alerte emploi",
       "Alertes email candidatures",
-      "Filtres avancés",
     ]
   },
   {
@@ -78,12 +76,10 @@ const plans = [
     priceFCFA: PLANS.find((p) => p.id === "annonces-illimitees")?.priceFCFA ?? 0,
     popular: false,
     features: [
-      "Annonces illimitées",
+      "Annonces illimitées pendant 12 mois",
       "Remontée en tête de liste",
-      "Multidiffusion illimitée",
-      "Statistiques détaillées",
-      "Accès prioritaire aux CV Premium",
-      "Badge Partenaire Premium",
+      "Envoi aux candidats en alerte emploi",
+      "Alertes email candidatures",
     ]
   }
 ];
@@ -153,7 +149,7 @@ const PublierAnnonce = () => {
     sessionStorage.setItem("portecv_recruiter_signup", JSON.stringify({ ...formData, logo: undefined, password: undefined, confirmEmail: undefined, plan: selectedPlanId }));
     toast({
       title: "Dernière étape : créez votre accès",
-      description: `Forfait ${selectedPlan?.name}${selectedPlan?.priceFCFA ? ` (${selectedPlan.priceFCFA.toLocaleString("fr-FR")} FCFA HT, payé par Airtel Money ou Moov Money à la publication)` : ""}.`,
+      description: `Forfait ${selectedPlan?.name}${selectedPlan?.priceFCFA ? ` (${selectedPlan.priceFCFA.toLocaleString("fr-FR")} FCFA HT, payé par Airtel Money à la publication)` : ""}.`,
     });
     navigate(`/auth?mode=signup&role=recruiter&redirect=${encodeURIComponent("/recruiter/post-job")}`);
   };

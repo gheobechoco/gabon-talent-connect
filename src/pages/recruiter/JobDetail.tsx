@@ -1,4 +1,4 @@
-import { useNavigate, useParams } from "react-router-dom";
+import { Link, useNavigate, useParams } from "react-router-dom";
 import { useState, useEffect } from "react";
 import Header from "@/components/layout/Header";
 import { Button } from "@/components/ui/button";
@@ -8,7 +8,6 @@ import { useToast } from "@/hooks/use-toast";
 import { useAuth } from "@/contexts/AuthContext";
 import { useFavorites } from "@/hooks/useFavorites";
 import { supabase } from "@/integrations/supabase/client";
-import { mockJobs, type MockJob } from "@/data/mockJobs";
 import { db } from "@/lib/db";
 import { useTx } from "@/contexts/LanguageContext";
 import { formatSalary, timeAgo, whatsappShareUrl } from "@/lib/jobs";
@@ -21,7 +20,6 @@ import {
   MapPin, 
   Briefcase,
   Banknote,
-  CheckCircle2,
   Edit,
   Trash2,
   Send,
@@ -50,7 +48,7 @@ interface DbJob {
   };
 }
 
-type JobData = MockJob | DbJob;
+type JobData = DbJob;
 
 const JobDetail = () => {
   const navigate = useNavigate();
@@ -71,15 +69,7 @@ const JobDetail = () => {
 
     const loadJob = async () => {
       setLoading(true);
-      // 1. Chercher dans les mockJobs
-      const mockJob = mockJobs.find(j => j.id === jobId);
-      if (mockJob) {
-        setJob(mockJob);
-        setLoading(false);
-        return;
-      }
-
-      // 2. Chercher dans Supabase
+      // Seules les offres réelles de la base sont affichées (pas d'offre de démonstration)
       try {
         const { data, error } = await supabase
           .from("job_postings")
@@ -88,28 +78,25 @@ const JobDetail = () => {
             companies (name, logo_url)
           `)
           .eq("id", jobId)
-          .single();
+          .maybeSingle();
 
         if (error) throw error;
-        setJob(data);
-        // Statistiques publiques réelles (pas de score inventé)
-        const { data: st } = await db.rpc("job_public_stats", { _job_ids: [jobId] });
-        setPubStats((st as { applicants: number; last_activity_at: string | null; company_verified: boolean }[] | null)?.[0] ?? null);
+        setJob((data as DbJob | null) ?? null);
+        if (data) {
+          // Statistiques publiques réelles (pas de score inventé)
+          const { data: st } = await db.rpc("job_public_stats", { _job_ids: [jobId] });
+          setPubStats((st as { applicants: number; last_activity_at: string | null; company_verified: boolean }[] | null)?.[0] ?? null);
+        }
       } catch (error) {
         console.error("Erreur chargement offre:", error);
-        toast({
-          title: "Offre introuvable",
-          description: "Cette annonce n'existe pas ou a été supprimée",
-          variant: "destructive",
-        });
-        navigate("/jobs");
+        setJob(null);
       } finally {
         setLoading(false);
       }
     };
 
     loadJob();
-  }, [jobId, navigate, toast]);
+  }, [jobId]);
 
   // Vérifier si l'utilisateur est le propriétaire de l'offre
   useEffect(() => {
@@ -211,14 +198,11 @@ const JobDetail = () => {
       return;
     }
 
-    const jobTitle = job ? (job as MockJob).title || (job as DbJob).title : "";
-    const companyName = job ? (job as MockJob).company || (job as DbJob).companies?.name || "" : "";
-    const location = job ? (job as MockJob).location || (job as DbJob).location || "" : "";
-    const contractType = job ? (job as MockJob).contract_type || (job as DbJob).contract_type || "" : "";
-    const salary = job ? (job as MockJob).salary || 
-      ((job as DbJob).salary_min && (job as DbJob).salary_max 
-        ? `${(job as DbJob).salary_min} - ${(job as DbJob).salary_max} FCFA` 
-        : "") : "";
+    const jobTitle = job?.title ?? "";
+    const companyName = job?.companies?.name ?? "";
+    const location = job?.location ?? "";
+    const contractType = job?.contract_type ?? "";
+    const salary = job?.salary_min && job?.salary_max ? `${job.salary_min} - ${job.salary_max} FCFA` : "";
 
     toggleSave(jobId!, { title: jobTitle, company: companyName, location, contractType, salary });
   };
@@ -239,23 +223,32 @@ const JobDetail = () => {
     );
   }
 
-  if (!job) return null;
+  if (!job) {
+    return (
+      <div className="min-h-screen bg-background flex flex-col">
+        <Header />
+        <main className="flex-1 container mx-auto px-4 py-16 max-w-2xl text-center">
+          <Briefcase className="mx-auto mb-3 h-5 w-5 text-muted-foreground" />
+          <h1 className="font-sans text-2xl font-semibold text-foreground">{tx("Offre introuvable", "Job not found")}</h1>
+          <p className="mt-2 text-sm text-muted-foreground">
+            {tx("Cette annonce n'existe pas, a expiré ou a été supprimée.", "This listing does not exist, has expired or was removed.")}
+          </p>
+          <Button asChild size="sm" className="mt-6">
+            <Link to="/jobs">{tx("Voir les offres", "See all jobs")}</Link>
+          </Button>
+        </main>
+      </div>
+    );
+  }
 
-  // Helper pour extraire les infos communes
-  const isMock = "company" in job;
-  const title = isMock ? job.title : (job as DbJob).title;
-  const companyName = isMock ? (job as MockJob).company : (job as DbJob).companies?.name || "Entreprise";
-  const location = isMock ? (job as MockJob).location : (job as DbJob).location || "Non spécifiée";
-  const contractType = isMock ? (job as MockJob).contract_type : (job as DbJob).contract_type || "Non spécifié";
-  const salary = isMock 
-    ? (job as MockJob).salary 
-    : formatSalary((job as DbJob).salary_min, (job as DbJob).salary_max, (job as DbJob & { salary_period?: string }).salary_period, tx) ?? tx("Salaire non communiqué", "Salary not disclosed");
-  const skills = isMock ? (job as MockJob).skills : (job as DbJob).skills_required || [];
-  const description = isMock ? (job as MockJob).description : (job as DbJob).description || "";
-  const missions = isMock ? (job as MockJob).missions : [];
-  const profile = isMock ? (job as MockJob).profile : [];
-  const benefits = isMock ? (job as MockJob).benefits : [];
-  const status = isMock ? "active" : (job as DbJob).status ?? "active";
+  const title = job.title;
+  const companyName = job.companies?.name || tx("Entreprise", "Company");
+  const location = job.location || tx("Non spécifiée", "Not specified");
+  const contractType = job.contract_type || tx("Non spécifié", "Not specified");
+  const salary = formatSalary(job.salary_min, job.salary_max, (job as DbJob & { salary_period?: string }).salary_period, tx) ?? tx("Salaire non communiqué", "Salary not disclosed");
+  const skills = job.skills_required || [];
+  const description = job.description || "";
+  const status = job.status ?? "active";
 
 
   return (
@@ -285,8 +278,8 @@ const JobDetail = () => {
           {/* Company icon */}
           <div className="flex justify-center mb-4">
             <div className="w-16 h-16 rounded-lg border bg-muted/40 flex items-center justify-center">
-              {isMock && (job as MockJob).logo ? (
-                <img src={(job as MockJob).logo} alt={companyName} className="w-12 h-12 object-contain" />
+              {job.companies?.logo_url ? (
+                <img src={job.companies.logo_url} alt={companyName} className="w-12 h-12 object-contain" />
               ) : (
                 <Briefcase className="w-5 h-5 text-muted-foreground" />
               )}
@@ -322,7 +315,7 @@ const JobDetail = () => {
           </div>
 
           {/* Stats bar */}
-          {!isMock && pubStats && (
+          {pubStats && (
             <Card className="mt-6 p-4">
               <div className="grid grid-cols-3 divide-x text-center">
                 <div>
@@ -342,7 +335,6 @@ const JobDetail = () => {
               </div>
             </Card>
           )}
-          {!isMock && (
             <div className="mt-3 flex justify-center">
               <Button asChild size="sm" variant="outline">
                 <a href={whatsappShareUrl(`${title} — ${companyName}`, `${SITE_URL}/jobs/${jobId}`)} target="_blank" rel="noopener noreferrer">
@@ -350,25 +342,13 @@ const JobDetail = () => {
                 </a>
               </Button>
             </div>
-          )}
 
           {/* Missions */}
           <div className="mt-6">
             <h2 className="text-base font-semibold text-foreground mb-3">
               {tx("Missions", "Duties")}
             </h2>
-            {missions.length > 0 ? (
-              <ul className="space-y-2">
-                {missions.map((m, i) => (
-                  <li key={i} className="flex items-start gap-2 text-sm text-foreground">
-                    <span className="w-1.5 h-1.5 rounded-full bg-foreground mt-1.5 shrink-0" />
-                    {m}
-                  </li>
-                ))}
-              </ul>
-            ) : (
-              <p className="text-sm text-muted-foreground">{description}</p>
-            )}
+            <p className="text-sm text-muted-foreground whitespace-pre-line">{description}</p>
           </div>
 
           {/* Profil recherché */}
@@ -376,20 +356,9 @@ const JobDetail = () => {
             <h2 className="text-base font-semibold text-foreground mb-3">
               {tx("Profil recherché", "Profile wanted")}
             </h2>
-            {profile.length > 0 ? (
-              <ul className="space-y-2">
-                {profile.map((p, i) => (
-                  <li key={i} className="flex items-start gap-2 text-sm text-foreground">
-                    <span className="w-1.5 h-1.5 rounded-full bg-foreground mt-1.5 shrink-0" />
-                    {p}
-                  </li>
-                ))}
-              </ul>
-            ) : (
-              <p className="text-sm text-muted-foreground">
-                {(job as DbJob).experience_required || "Non spécifié"}
-              </p>
-            )}
+            <p className="text-sm text-muted-foreground">
+              {job.experience_required || tx("Non spécifié", "Not specified")}
+            </p>
           </div>
 
           {/* Skills */}
@@ -404,21 +373,6 @@ const JobDetail = () => {
                 ))}
               </div>
             </div>
-          )}
-
-          {/* Avantages */}
-          {benefits.length > 0 && (
-            <Card className="mt-6 p-4">
-              <h3 className="font-semibold text-foreground mb-3">{tx("Avantages", "Benefits")}</h3>
-              <div className="grid grid-cols-1 gap-3">
-                {benefits.map((b, i) => (
-                  <div key={i} className="flex items-center gap-2">
-                    <CheckCircle2 className="w-4 h-4 shrink-0 text-muted-foreground" />
-                    <p className="text-sm text-foreground">{b}</p>
-                  </div>
-                ))}
-              </div>
-            </Card>
           )}
 
           {/* Company */}

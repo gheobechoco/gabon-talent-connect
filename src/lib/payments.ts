@@ -9,6 +9,20 @@ import { db } from "@/lib/db";
 
 export type PaymentStatus = "pending" | "paid" | "failed" | "cancelled";
 
+/**
+ * « manual » : transfert vers le numéro de PorteCV + identifiant de transaction, vérifié par l'équipe
+ * (voir supabase/migrations/20261206090000_manual_payments.sql).
+ * « api » : demande de paiement envoyée par l'opérateur (fonction serveur mobile-money), une fois
+ * le contrat marchand signé et les secrets configurés.
+ */
+export const PAYMENT_MODE: "manual" | "api" = "manual";
+
+/** Le client déclare l'identifiant de transaction reçu par SMS après son transfert */
+export async function submitPaymentProof(orderId: string, transactionId: string): Promise<void> {
+  const { error } = await db.rpc("submit_payment_proof", { _order_id: orderId, _transaction_id: transactionId });
+  if (error) throw new Error(error.message);
+}
+
 /** Code du catalogue serveur (table price_catalog) */
 export type CatalogCode =
   | "annonce_premium" | "annonces_illimitees"

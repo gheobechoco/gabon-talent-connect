@@ -63,6 +63,8 @@ const JobDetail = lazy(() => import("./pages/recruiter/JobDetail"));
 const Candidatures = lazy(() => import("./pages/recruiter/Candidatures"));
 const Entreprise = lazy(() => import("./pages/recruiter/Entreprise"));
 const AdminVerifications = lazy(() => import("./pages/admin/Verifications"));
+const AdminPayments = lazy(() => import("./pages/admin/Payments"));
+const CGV = lazy(() => import("./pages/CGV"));
 const Barometre = lazy(() => import("./pages/Barometre"));
 const CVGame = lazy(() => import("./pages/student/CVGame"));
 const Applications = lazy(() => import("./pages/dashboard/Applications"));
@@ -214,6 +216,8 @@ const App = () => (
             <Route path="/recruiter/applications" element={<RequireAuth><RequireRole allowedRoles={["recruiter"]}><Candidatures /></RequireRole></RequireAuth>} />
             <Route path="/recruiter/entreprise" element={<RequireAuth><RequireRole allowedRoles={["recruiter"]}><Entreprise /></RequireRole></RequireAuth>} />
             <Route path="/admin/verifications" element={<RequireAuth><AdminVerifications /></RequireAuth>} />
+            <Route path="/admin/paiements" element={<RequireAuth><AdminPayments /></RequireAuth>} />
+            <Route path="/cgv" element={<CGV />} />
             <Route path="/recruiter/edit-job/:jobId" element={<RequireAuth><RequireRole allowedRoles={["recruiter"]}><EditJob /></RequireRole></RequireAuth>} />
             <Route path="/recruiter/top25" element={<Top25 />} />
             <Route path="/recruiter/actualites" element={<News />} />
