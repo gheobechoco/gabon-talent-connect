@@ -44,7 +44,7 @@ const isCodeProblem = (e: { code?: string; message?: string } | null) =>
 export const useCart = () => {
   const [items, setItems] = useState<CartItem[]>([]);
   const [isLoading, setIsLoading] = useState(false);
-  const { user, primaryRole } = useAuth();
+  const { user, roles } = useAuth();
   const { toast } = useToast();
   const tx = useTx();
   const navigate = useNavigate();
@@ -106,7 +106,8 @@ export const useCart = () => {
       navigate(`/auth?role=recruiter&redirect=${back}`);
       return false;
     }
-    if (primaryRole && primaryRole !== "recruiter") {
+    // Rôles chargés et aucun n'est « recruteur » (un compte peut en avoir plusieurs)
+    if (roles.length > 0 && !roles.includes("recruiter")) {
       toast({
         title: tx("Réservé aux recruteurs", "Recruiters only"),
         description: tx("Les achats d'annonces et de profils se font avec un compte recruteur. Les étudiants n'ont rien à payer, et les écoles passent par un devis.", "Job posts and profiles are bought with a recruiter account. Students never pay, and schools get a quote."),

@@ -6,7 +6,7 @@ import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
-import { AVAILABLE_MOBILE_MONEY, MobileMoneyBadge } from "@/components/payments/MobileMoney";
+import { PaymentLogos } from "@/components/payments/MobileMoney";
 import { PAYMENT_RECEIVERS, PAYMENT_REVIEW_DELAY_EN, PAYMENT_REVIEW_DELAY_FR } from "@/data/company";
 import { useCart } from "@/hooks/useCart";
 import { Audience, CV_PACKS, Plan, formatFCFA, getCvPacks, getPlans, getRecruiterComparison, getSchoolTiers } from "@/data/pricing";
@@ -25,8 +25,7 @@ type FaqItem = { q: string; a: string; link?: { to: string; label: string } };
 
 const PRICING_FAQ_FR: FaqItem[] = [
   { q: "Le PorteCV est-il vraiment gratuit pour les étudiants ?", a: "Oui. La création, la publication, le partage et la demande de certification sont gratuits pour les étudiants et jeunes diplômés." },
-  { q: "Quels moyens de paiement acceptez-vous ?", a: "Airtel Money pour le moment (Moov Money bientôt). Les entreprises peuvent aussi payer sur facture ou bon de commande, par virement. Aucune carte bancaire n'est nécessaire." },
-  { q: "Comment payer sur facture ou bon de commande ?", a: `Choisissez « Facture ou bon de commande » au moment de payer. Nous vous envoyons la facture pro forma et nos coordonnées de paiement par e-mail ${PAYMENT_REVIEW_DELAY_FR}. Une fois le virement effectué, saisissez sa référence dans Facturation : la commande est activée après vérification.` },
+  { q: "Quels moyens de paiement acceptez-vous ?", a: "Uniquement le mobile money : Airtel Money aujourd'hui, Moov Money bientôt. Pas de carte bancaire, de virement ni d'espèces." },
   { q: "Comment se passe le paiement ?", a: `Vous envoyez le montant par Airtel Money au ${AIRTEL_NUMBER}, saisissez l'identifiant de transaction reçu par SMS, et votre commande est validée ${PAYMENT_REVIEW_DELAY_FR}. Elle n'est activée qu'après cette vérification.` },
   { q: "Combien de temps une annonce reste-t-elle en ligne ?", a: "Une annonce Basic ou Premium reste en ligne 60 jours. Le forfait Annonces illimitées est valable 12 mois à compter de la validation du paiement, et inclut la convention de stage numérique et le registre des stagiaires et apprentis." },
   { q: "Les crédits des packs de profils expirent-ils ?", a: "Non. Les crédits d'un pack de profils certifiés n'ont pas de date d'expiration, et un profil que vous avez déjà ouvert n'est jamais recompté. Les crédits des anciens packs CV restent valables." },
@@ -38,8 +37,7 @@ const PRICING_FAQ_FR: FaqItem[] = [
 
 const PRICING_FAQ_EN: FaqItem[] = [
   { q: "Is PorteCV really free for students?", a: "Yes. Creating, publishing, sharing and requesting certification are free for students and recent graduates." },
-  { q: "Which payment methods do you accept?", a: "Airtel Money for now (Moov Money coming soon). Companies can also pay by invoice or purchase order, by bank transfer. No bank card is needed." },
-  { q: "How do I pay by invoice or purchase order?", a: `Choose “Invoice or purchase order” at checkout. We email you the pro forma invoice and our payment details ${PAYMENT_REVIEW_DELAY_EN}. Once the transfer is made, enter its reference under Billing: the order is activated after we check it.` },
+  { q: "Which payment methods do you accept?", a: "Mobile money only: Airtel Money today, Moov Money coming soon. No bank card, bank transfer or cash." },
   { q: "How does payment work?", a: `You send the amount by Airtel Money to ${AIRTEL_NUMBER}, enter the transaction ID you receive by SMS, and your order is validated ${PAYMENT_REVIEW_DELAY_EN}. It is only activated after this check.` },
   { q: "How long does a job listing stay online?", a: "A Basic or Premium listing stays online for 60 days. The Unlimited Listings package is valid for 12 months from payment validation, and includes the digital internship agreement and the register of interns and apprentices." },
   { q: "Do profile pack credits expire?", a: "No. Certified profile pack credits never expire, and a profile you have already opened is never counted again. Credits from former CV packs remain valid." },
@@ -219,8 +217,7 @@ const Tarifs = () => {
         <div className="md:col-span-1">
           <h2 className="flex items-center gap-2 text-xl font-bold"><Smartphone className="h-5 w-5 text-primary" />{tx("Paiement local", "Local payment")}</h2>
           <p className="mt-2 text-sm text-muted-foreground">{tx("Payez depuis votre téléphone, en FCFA.", "Pay from your phone, in FCFA.")}</p>
-          <div className="mt-4 flex gap-3">{AVAILABLE_MOBILE_MONEY.map((m) => <MobileMoneyBadge key={m.id} id={m.id} />)}</div>
-          <p className="mt-2 text-xs text-muted-foreground">{tx("Moov Money bientôt.", "Moov Money coming soon.")}</p>
+          <PaymentLogos className="mt-4" />
         </div>
         <div className="flex gap-3">
           <ShieldCheck className="h-6 w-6 flex-none text-primary" />
@@ -228,7 +225,7 @@ const Tarifs = () => {
         </div>
         <div className="flex gap-3">
           <Receipt className="h-6 w-6 flex-none text-primary" />
-          <div><p className="font-semibold">{tx("Facture ou bon de commande", "Invoice or purchase order")}</p><p className="text-sm text-muted-foreground">{tx("Les entreprises peuvent payer par virement sur facture pro forma ou bon de commande. Chaque paiement validé donne une facture dans la rubrique Facturation.", "Companies can pay by bank transfer against a pro forma invoice or purchase order. Every validated payment gives an invoice under Billing.")}</p></div>
+          <div><p className="font-semibold">{tx("Facture après paiement", "Invoice after payment")}</p><p className="text-sm text-muted-foreground">{tx("Chaque paiement validé donne une facture avec la TVA, à télécharger dans la rubrique Facturation.", "Every validated payment gives an invoice with VAT, to download under Billing.")}</p></div>
         </div>
       </section>
 

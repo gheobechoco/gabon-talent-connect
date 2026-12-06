@@ -125,12 +125,7 @@ const CGV = () => {
             )}
           </p>
           <p>{tx("Moov Money n'est pas encore disponible.", "Moov Money is not available yet.")}</p>
-          <p>
-            {tx(
-              `Les entreprises peuvent aussi payer sur facture ou bon de commande. Nous envoyons la facture pro forma et nos coordonnées de paiement par e-mail ${PAYMENT_REVIEW_DELAY_FR}. Le paiement se fait par virement ; vous saisissez ensuite la référence du virement ou du bon de commande dans la rubrique Facturation. La commande est activée à réception du paiement.`,
-              `Companies can also pay by invoice or purchase order. We email the pro forma invoice and our payment details ${PAYMENT_REVIEW_DELAY_EN}. Payment is made by bank transfer; you then enter the transfer or purchase order reference in the Billing section. The order is activated once the payment is received.`,
-            )}
-          </p>
+          <p>{tx("Aucun autre moyen de paiement n'est accepté : ni carte bancaire, ni virement, ni espèces.", "No other payment method is accepted: no bank card, bank transfer or cash.")}</p>
         </Section>
 
         <Section title={tx("Annulation et remboursement", "Cancellation and refund")}>

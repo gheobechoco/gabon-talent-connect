@@ -1,11 +1,13 @@
 /**
- * Moyens de paiement acceptés par PorteCV : uniquement le mobile money local.
+ * Moyens de paiement acceptés par PorteCV : Airtel Money et Moov Money, rien d'autre
+ * (ni carte bancaire, ni virement, ni espèces). Moov Money s'ouvre dès qu'il a un numéro de réception.
  * Airtel Money (numéros 07…) et Moov Money, ex-Mobicash (numéros 06…).
  * L'identifiant stocké reste « mobicash » pour ne pas casser les paiements existants.
  */
 import airtelMoneyLogo from "@/assets/payments/airtel-money.png";
 import moovMoneyLogo from "@/assets/payments/moov-money.png";
 import { cn } from "@/lib/utils";
+import { useTx } from "@/contexts/LanguageContext";
 import { PAYMENT_RECEIVERS } from "@/data/company";
 
 export type MobileMoneyId = "airtel_money" | "mobicash";
@@ -41,6 +43,9 @@ export const MOBILE_MONEY: MobileMoneyMethod[] = [
 /** Moyens proposés au paiement : seulement ceux qui ont un numéro de réception */
 export const AVAILABLE_MOBILE_MONEY = MOBILE_MONEY.filter((m) => PAYMENT_RECEIVERS[m.id]);
 
+/** Moyen ouvert au paiement (numéro de réception renseigné dans src/data/company.ts) */
+export const isMobileMoneyAvailable = (id: MobileMoneyId) => !!PAYMENT_RECEIVERS[id];
+
 /** Libellé d'un moyen de paiement stocké (« invoice » = facture ou bon de commande, payé par virement) */
 export const paymentMethodLabel = (id?: string | null) =>
   MOBILE_MONEY.find((m) => m.id === id)?.name ??
@@ -62,4 +67,25 @@ export const isValidMobileMoneyNumber = (id: MobileMoneyId, raw: string) => {
 export const MobileMoneyBadge = ({ id, className }: { id: MobileMoneyId; className?: string }) => {
   const m = MOBILE_MONEY.find((x) => x.id === id)!;
   return <img src={m.logo} alt={m.name} width={32} height={32} className={cn("h-8 w-8 rounded-md object-cover", className)} />;
+};
+
+/** Les deux moyens de paiement acceptés, avec leur logo. Un moyen pas encore ouvert est grisé, « Bientôt disponible ». */
+export const PaymentLogos = ({ className }: { className?: string }) => {
+  const tx = useTx();
+  return (
+    <ul className={cn("flex flex-wrap gap-x-6 gap-y-3", className)} aria-label={tx("Moyens de paiement acceptés", "Accepted payment methods")}>
+      {MOBILE_MONEY.map((m) => {
+        const on = isMobileMoneyAvailable(m.id);
+        return (
+          <li key={m.id} className="flex items-center gap-2.5">
+            <MobileMoneyBadge id={m.id} className={cn("h-10 w-10", !on && "opacity-50 grayscale")} />
+            <span className="text-sm leading-tight">
+              <span className={cn("block font-medium", !on && "text-muted-foreground")}>{m.name}</span>
+              <span className="block text-xs text-muted-foreground">{on ? tx("Disponible", "Available") : tx("Bientôt disponible", "Coming soon")}</span>
+            </span>
+          </li>
+        );
+      })}
+    </ul>
+  );
 };

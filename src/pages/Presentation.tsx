@@ -75,7 +75,7 @@ const FAQ: Record<FaqGroup, Array<{ q: string; a: string }>> = {
     { q: "Comment trouver des candidats ?", a: "La CVthèque vous permet de filtrer les profils par domaine, niveau d'études et disponibilité. Vous pouvez aussi publier une annonce de stage gratuite." },
     { q: "Les profils sont-ils vérifiés ?", a: "Les profils certifiés ont été validés par l'établissement de l'étudiant à partir de preuves concrètes. Le badge de l'école apparaît sur le PorteCV, et son QR code permet de vérifier ce qui a été certifié." },
     { q: "Comment contacter un candidat ?", a: "Depuis son PorteCV : réservation d'un appel, message WhatsApp ou e-mail. Vous pouvez aussi publier une offre et recevoir les candidatures dans votre espace." },
-    { q: "Comment payer les annonces et les packs de profils ?", a: "Par Airtel Money (Moov Money bientôt), ou sur facture ou bon de commande pour les entreprises. Aucune carte bancaire n'est nécessaire." },
+    { q: "Comment payer les annonces et les packs de profils ?", a: "Uniquement par mobile money : Airtel Money aujourd'hui, Moov Money bientôt. Pas de carte bancaire ni de virement." },
   ],
   "Écoles": [
     { q: "Comment rejoindre PorteCV en tant qu'école ?", a: "Contactez-nous via la page Devenir partenaire. Le pilote est gratuit pour une promotion, puis un forfait annuel selon l'effectif, à partir de 150 000 FCFA HT par an." },
@@ -111,7 +111,7 @@ const FAQ_EN: Record<FaqGroup, Array<{ q: string; a: string }>> = {
     { q: "How do I find candidates?", a: "The CV library lets you filter profiles by field, level of study and availability. You can also post a free internship listing." },
     { q: "Are the profiles verified?", a: "Certified profiles have been validated by the student's institution based on concrete proof. The school's badge appears on the PorteCV, and its QR code lets you check what was certified." },
     { q: "How do I contact a candidate?", a: "From their PorteCV: book a call, send a WhatsApp message or an email. You can also post a job offer and receive applications in your space." },
-    { q: "How do I pay for listings and profile packs?", a: "By Airtel Money (Moov Money coming soon), or by invoice or purchase order for companies. No bank card is needed." },
+    { q: "How do I pay for listings and profile packs?", a: "Mobile money only: Airtel Money today, Moov Money coming soon. No bank card or bank transfer." },
   ],
   "Écoles": [
     { q: "How does a school join PorteCV?", a: "Contact us through the Become a partner page. The pilot is free for one graduating class, then an annual package based on enrolment, from 150,000 FCFA excl. tax per year." },

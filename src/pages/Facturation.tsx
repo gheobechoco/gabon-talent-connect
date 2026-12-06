@@ -14,7 +14,7 @@ import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, 
 import { useAuth } from "@/contexts/AuthContext";
 import { supabase } from "@/integrations/supabase/client";
 import { useToast } from "@/hooks/use-toast";
-import { AVAILABLE_MOBILE_MONEY, MobileMoneyBadge, paymentMethodLabel, type MobileMoneyId } from "@/components/payments/MobileMoney";
+import { AVAILABLE_MOBILE_MONEY, MOBILE_MONEY, MobileMoneyBadge, isMobileMoneyAvailable, paymentMethodLabel, type MobileMoneyId } from "@/components/payments/MobileMoney";
 import { ManualPaymentPanel } from "@/components/payments/ManualPaymentPanel";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { COMPANY, PAYMENT_RECEIVERS } from "@/data/company";
@@ -208,18 +208,24 @@ const Facturation = () => {
       </Card>
 
       <Card className="mt-6">
-        <CardHeader><CardTitle className="flex items-center gap-2"><Smartphone className="h-5 w-5" />Moyens de paiement</CardTitle><CardDescription>{tx("Paiement par mobile money, sans carte bancaire, ou sur facture pour les entreprises. Moov Money sera bientôt disponible.", "Payment by mobile money, no bank card, or by invoice for companies. Moov Money coming soon.")}</CardDescription></CardHeader>
+        <CardHeader><CardTitle className="flex items-center gap-2"><Smartphone className="h-5 w-5" />Moyens de paiement</CardTitle><CardDescription>{tx("Uniquement par mobile money : Airtel Money aujourd'hui, Moov Money bientôt.", "Mobile money only: Airtel Money today, Moov Money coming soon.")}</CardDescription></CardHeader>
         <CardContent className="grid gap-4 sm:grid-cols-2">
-          {AVAILABLE_MOBILE_MONEY.map((m) => (
-            <div key={m.id} className="flex items-center gap-4 rounded-lg border p-4">
-              <MobileMoneyBadge id={m.id} className="h-10 w-10" />
-              <div><p className="font-semibold">{m.name}</p><p className="text-sm text-muted-foreground">Transfert au <span className="font-medium tabular-nums text-foreground">{PAYMENT_RECEIVERS[m.id]?.display}</span>, vérifié sous 24 h ouvrées</p></div>
-            </div>
-          ))}
-          <div className="flex items-center gap-4 rounded-lg border p-4">
-            <span className="flex h-10 w-10 flex-none items-center justify-center rounded-md border bg-muted"><FileText className="h-5 w-5 text-muted-foreground" aria-hidden /></span>
-            <div><p className="font-semibold">{tx("Facture ou bon de commande", "Invoice or purchase order")}</p><p className="text-sm text-muted-foreground">{tx("Facture pro forma envoyée par e-mail, paiement par virement. À choisir au moment de payer le panier.", "Pro forma invoice sent by email, payment by bank transfer. Choose it when paying your cart.")}</p></div>
-          </div>
+          {MOBILE_MONEY.map((m) => {
+            const on = isMobileMoneyAvailable(m.id);
+            return (
+              <div key={m.id} className={`flex items-center gap-4 rounded-lg border p-4${on ? "" : " bg-muted/40"}`}>
+                <MobileMoneyBadge id={m.id} className={on ? "h-10 w-10" : "h-10 w-10 opacity-50 grayscale"} />
+                <div>
+                  <p className={on ? "font-semibold" : "font-semibold text-muted-foreground"}>{m.name}</p>
+                  <p className="text-sm text-muted-foreground">
+                    {on
+                      ? <>{tx("Transfert au", "Transfer to")} <span className="font-medium tabular-nums text-foreground">{PAYMENT_RECEIVERS[m.id]?.display}</span>, {tx("vérifié sous 24 h ouvrées", "checked within 1 business day")}</>
+                      : tx("Bientôt disponible", "Coming soon")}
+                  </p>
+                </div>
+              </div>
+            );
+          })}
           <p className="text-sm text-muted-foreground sm:col-span-2">Une question sur une facture ? <Link to="/contact" className="text-primary hover:underline">Contactez-nous</Link>. <Link to="/cgv" className="text-primary hover:underline">Conditions de vente</Link>.</p>
         </CardContent>
       </Card>

@@ -281,7 +281,7 @@ const Checkout = () => {
                       </CardContent>
                     </Card>
                   ))}
-                  <PaymentMethods onPaymentSelect={handlePayment} isProcessing={isProcessing} totalAmount={Math.round(totalAmount * 1.18)} allowInvoice />
+                  <PaymentMethods onPaymentSelect={handlePayment} isProcessing={isProcessing} totalAmount={Math.round(totalAmount * 1.18)} />
                   <p className="text-xs text-muted-foreground">En passant commande, vous acceptez les <Link to="/cgv" className="underline underline-offset-2 hover:text-foreground">conditions générales de vente</Link>.</p>
                 </>
               )}
