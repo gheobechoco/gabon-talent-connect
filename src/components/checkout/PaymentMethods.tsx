@@ -3,7 +3,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { ArrowRight, CheckCircle2, Loader2, ShieldCheck, Smartphone } from "lucide-react";
+import { ArrowRight, CheckCircle2, FileText, Loader2, ShieldCheck, Smartphone } from "lucide-react";
 import { useTx } from "@/contexts/LanguageContext";
 import {
   AVAILABLE_MOBILE_MONEY,
@@ -19,23 +19,27 @@ interface PaymentMethodsProps {
   onPaymentSelect: (method: string, phoneNumber?: string) => void;
   isProcessing: boolean;
   totalAmount: number;
+  /** Propose aussi « Facture ou bon de commande » (entreprises, paiement par virement, sans téléphone) */
+  allowInvoice?: boolean;
 }
 
 /**
- * Choix du moyen de paiement (mobile money local uniquement) et du numéro qui paie.
- * En mode « manual », l'étape suivante affiche les instructions de transfert (ManualPaymentPanel).
+ * Choix du moyen de paiement (mobile money local, ou facture / bon de commande pour les entreprises)
+ * et du numéro qui paie. En mode « manual », l'étape suivante affiche les instructions
+ * (ManualPaymentPanel, y compris sa variante « invoice »).
  */
-const PaymentMethods = ({ onPaymentSelect, isProcessing, totalAmount }: PaymentMethodsProps) => {
+const PaymentMethods = ({ onPaymentSelect, isProcessing, totalAmount, allowInvoice = false }: PaymentMethodsProps) => {
   const tx = useTx();
   const methods = AVAILABLE_MOBILE_MONEY;
-  const [selected, setSelected] = useState<MobileMoneyId | "">(methods.length === 1 ? methods[0].id : "");
+  const [selected, setSelected] = useState<MobileMoneyId | "invoice" | "">(methods.length === 1 && !allowInvoice ? methods[0].id : "");
   const [phoneNumber, setPhoneNumber] = useState(() => {
     try { return localStorage.getItem("portecv_default_momo_phone") || ""; } catch { return ""; }
   });
 
   const formatPrice = (price: number) => new Intl.NumberFormat("fr-FR").format(price) + " FCFA";
   const method = methods.find((m) => m.id === selected);
-  const valid = selected ? isValidMobileMoneyNumber(selected, phoneNumber) : false;
+  const isInvoice = selected === "invoice";
+  const valid = isInvoice ? true : selected ? isValidMobileMoneyNumber(selected, phoneNumber) : false;
   const manual = PAYMENT_MODE === "manual";
 
   return (
@@ -43,7 +47,7 @@ const PaymentMethods = ({ onPaymentSelect, isProcessing, totalAmount }: PaymentM
       <CardHeader className="border-b">
         <CardTitle className="flex items-center gap-2 text-base">
           <Smartphone className="h-4 w-4 text-primary" />
-          {tx("Payer par mobile money", "Pay with mobile money")}
+          {allowInvoice ? tx("Moyen de paiement", "Payment method") : tx("Payer par mobile money", "Pay with mobile money")}
         </CardTitle>
       </CardHeader>
       <CardContent className="space-y-5 p-5">
@@ -68,6 +72,25 @@ const PaymentMethods = ({ onPaymentSelect, isProcessing, totalAmount }: PaymentM
               {selected === m.id && <CheckCircle2 className="h-5 w-5 text-primary" aria-hidden />}
             </button>
           ))}
+          {allowInvoice && (
+            <button
+              type="button"
+              role="radio"
+              aria-checked={isInvoice}
+              onClick={() => setSelected("invoice")}
+              className={cn(
+                "flex min-h-14 items-center gap-3 rounded-lg border p-3 text-left transition-colors",
+                isInvoice ? "border-primary bg-primary/5" : "hover:bg-muted/50",
+              )}
+            >
+              <span className="flex h-9 w-9 items-center justify-center rounded-md border bg-muted"><FileText className="h-4 w-4 text-muted-foreground" aria-hidden /></span>
+              <span className="flex-1">
+                <span className="block font-medium">{tx("Facture ou bon de commande (entreprises)", "Invoice or purchase order (companies)")}</span>
+                <span className="block text-sm text-muted-foreground">{tx("Paiement par virement", "Payment by bank transfer")}</span>
+              </span>
+              {isInvoice && <CheckCircle2 className="h-5 w-5 text-primary" aria-hidden />}
+            </button>
+          )}
           {methods.length === 1 && (
             <p className="text-xs text-muted-foreground">{tx("Moov Money sera bientôt disponible.", "Moov Money will be available soon.")}</p>
           )}
@@ -108,16 +131,18 @@ const PaymentMethods = ({ onPaymentSelect, isProcessing, totalAmount }: PaymentM
 
         <Button
           className="w-full max-sm:h-11"
-          onClick={() => onPaymentSelect(selected, normalizeGabonPhone(phoneNumber))}
+          onClick={() => onPaymentSelect(selected, isInvoice ? "" : normalizeGabonPhone(phoneNumber))}
           disabled={!valid || isProcessing}
         >
           {isProcessing ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : null}
-          {manual ? tx("Continuer", "Continue") : tx(`Payer ${formatPrice(totalAmount)}`, `Pay ${formatPrice(totalAmount)}`)}
+          {isInvoice ? tx("Commander", "Place order") : manual ? tx("Continuer", "Continue") : tx(`Payer ${formatPrice(totalAmount)}`, `Pay ${formatPrice(totalAmount)}`)}
           {!isProcessing && <ArrowRight className="ml-2 h-4 w-4" />}
         </Button>
         <p className="flex items-center gap-2 text-xs text-muted-foreground">
           <ShieldCheck className="h-4 w-4 flex-none" aria-hidden />
-          {manual
+          {isInvoice
+            ? tx("Facture pro forma et coordonnées de paiement envoyées par e-mail. Commande activée à réception du virement.", "Pro forma invoice and payment details sent by email. Order activated once the transfer is received.")
+            : manual
             ? tx("Aucune carte bancaire. Vous verrez le numéro de PorteCV à l'étape suivante.", "No bank card. You'll see PorteCV's number on the next step.")
             : tx("Aucune carte bancaire. Vous validez le paiement sur votre téléphone.", "No bank card. You confirm the payment on your phone.")}
         </p>

@@ -1,6 +1,7 @@
 import { useParams, useNavigate } from "react-router-dom";
 import { useConfetti } from "@/hooks/useConfetti";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
+import { QRCodeCanvas } from "qrcode.react";
 import Header from "@/components/layout/Header";
 import Footer from "@/components/layout/Footer";
 import { Button } from "@/components/ui/button";
@@ -11,7 +12,8 @@ import {
   Copy,
   Linkedin,
   Twitter,
-  ArrowLeft
+  ArrowLeft,
+  Download
 } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import { useTx } from "@/contexts/LanguageContext";
@@ -27,6 +29,9 @@ const PorteCVSuccess = () => {
   const [copied, setCopied] = useState(false);
   // La page publique est indexée par l'ID étudiant ; la route de succès reçoit l'ID du PorteCV.
   const [publicId, setPublicId] = useState<string | undefined>(id);
+  // Le QR code n'est affiché qu'une fois l'ID étudiant connu (sinon il pointerait vers un ID de PorteCV)
+  const [studentResolved, setStudentResolved] = useState(false);
+  const qrRef = useRef<HTMLCanvasElement>(null);
 
   useEffect(() => {
     if (!id) return;
@@ -36,12 +41,23 @@ const PorteCVSuccess = () => {
       .eq("id", id)
       .maybeSingle()
       .then(({ data }) => {
-        if (data?.student_id) setPublicId(data.student_id);
+        if (data?.student_id) { setPublicId(data.student_id); setStudentResolved(true); }
       });
   }, [id]);
 
   const portfolioPath = `/portecv/${publicId}`;
   const portfolioUrl = `${SITE_URL}${portfolioPath}`;
+  // Le QR code ouvre la page de vérification (ce que l'école a certifié), qui renvoie vers le PorteCV complet
+  const verifyUrl = `${SITE_URL}/verifier/${publicId}`;
+
+  const downloadQr = () => {
+    const canvas = qrRef.current;
+    if (!canvas) return;
+    const a = document.createElement("a");
+    a.href = canvas.toDataURL("image/png");
+    a.download = "portecv-qr-code.png";
+    a.click();
+  };
 
   useEffect(() => {
     // Célébration courte, sauf si l'utilisateur a demandé moins d'animations
@@ -139,6 +155,37 @@ const PorteCVSuccess = () => {
               </Button>
             </div>
           </section>
+
+          {/* QR code -> page de vérification */}
+          {studentResolved && (
+            <section className="mb-6 flex flex-col gap-4 rounded-lg border bg-card p-4 sm:flex-row sm:items-center md:p-5">
+              <div className="shrink-0 self-center rounded-md border bg-white p-2">
+                <QRCodeCanvas
+                  ref={qrRef}
+                  value={verifyUrl}
+                  size={256}
+                  level="M"
+                  marginSize={2}
+                  style={{ width: 128, height: 128 }}
+                  aria-label={tx("QR code de vérification du PorteCV", "PorteCV verification QR code")}
+                  role="img"
+                />
+              </div>
+              <div className="space-y-2">
+                <p className="text-sm font-medium text-foreground">{tx("Scannez pour vérifier ce profil", "Scan to verify this profile")}</p>
+                <p className="text-sm text-muted-foreground">
+                  {tx(
+                    "Ajoutez ce QR code à votre CV papier. Il ouvre une page légère qui montre ce que votre école a certifié, puis votre PorteCV complet.",
+                    "Add this QR code to your paper CV. It opens a light page showing what your school certified, then your full PorteCV."
+                  )}
+                </p>
+                <Button variant="outline" size="sm" onClick={downloadQr} className="gap-2">
+                  <Download className="h-4 w-4" />
+                  {tx("Télécharger le QR code", "Download QR code")}
+                </Button>
+              </div>
+            </section>
+          )}
 
           {/* Suite */}
           <div className="mb-8 grid gap-3 sm:grid-cols-2">

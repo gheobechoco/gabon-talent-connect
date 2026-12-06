@@ -65,6 +65,13 @@ const Entreprise = lazy(() => import("./pages/recruiter/Entreprise"));
 const AdminVerifications = lazy(() => import("./pages/admin/Verifications"));
 const AdminPayments = lazy(() => import("./pages/admin/Payments"));
 const CGV = lazy(() => import("./pages/CGV"));
+const Payment = lazy(() => import("./pages/Payment"));
+const Verify = lazy(() => import("./pages/Verify"));
+const AgreementsList = lazy(() => import("./pages/conventions/AgreementsList"));
+const AgreementNew = lazy(() => import("./pages/conventions/AgreementNew"));
+const AgreementDetail = lazy(() => import("./pages/conventions/AgreementDetail"));
+const Registry = lazy(() => import("./pages/recruiter/Registry"));
+const EcoleInsertion = lazy(() => import("./pages/espace-ecole/Insertion"));
 const Barometre = lazy(() => import("./pages/Barometre"));
 const CVGame = lazy(() => import("./pages/student/CVGame"));
 const Applications = lazy(() => import("./pages/dashboard/Applications"));
@@ -218,6 +225,14 @@ const App = () => (
             <Route path="/admin/verifications" element={<RequireAuth><AdminVerifications /></RequireAuth>} />
             <Route path="/admin/paiements" element={<RequireAuth><AdminPayments /></RequireAuth>} />
             <Route path="/cgv" element={<CGV />} />
+            <Route path="/paiement/:orderId" element={<RequireAuth><Payment /></RequireAuth>} />
+            <Route path="/paiement" element={<Navigate to="/checkout" replace />} />
+            <Route path="/verifier/:studentId" element={<Verify />} />
+            <Route path="/conventions" element={<RequireAuth><AgreementsList /></RequireAuth>} />
+            <Route path="/conventions/nouvelle" element={<RequireAuth><AgreementNew /></RequireAuth>} />
+            <Route path="/conventions/:id" element={<RequireAuth><AgreementDetail /></RequireAuth>} />
+            <Route path="/recruiter/registre" element={<RequireAuth><RequireRole allowedRoles={["recruiter"]}><Registry /></RequireRole></RequireAuth>} />
+            <Route path="/espace-ecole/insertion" element={<SchoolPage><EcoleInsertion /></SchoolPage>} />
             <Route path="/recruiter/edit-job/:jobId" element={<RequireAuth><RequireRole allowedRoles={["recruiter"]}><EditJob /></RequireRole></RequireAuth>} />
             <Route path="/recruiter/top25" element={<Top25 />} />
             <Route path="/recruiter/actualites" element={<News />} />

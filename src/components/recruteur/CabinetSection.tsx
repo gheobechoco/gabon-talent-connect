@@ -4,13 +4,13 @@ import { Check, MessageCircle, Mail } from "lucide-react";
 import { useTx } from "@/contexts/LanguageContext";
 import { COMPANY } from "@/data/company";
 
-/** Encart pour les cabinets de recrutement : uniquement des offres qui existent (annonces illimitées, packs CV). */
+/** Encart pour les cabinets de recrutement : uniquement des offres qui existent (annonces illimitées, packs de profils certifiés). */
 const CabinetSection = () => {
   const tx = useTx();
   const advantages = [
-    tx("Annonces illimitées pendant 12 mois", "Unlimited listings for 12 months"),
-    tx("Packs de CV sans date d'expiration", "CV packs that never expire"),
-    tx("Paiement par Airtel Money, facture dans votre espace", "Payment by Airtel Money, invoice in your account"),
+    tx("Annonces illimitées pendant 12 mois, convention de stage et registre des stagiaires inclus", "Unlimited listings for 12 months, internship agreement and intern register included"),
+    tx("Packs de profils certifiés sans date d'expiration", "Certified profile packs that never expire"),
+    tx("Paiement par Airtel Money, ou sur facture ou bon de commande", "Payment by Airtel Money, or by invoice or purchase order"),
     tx("Réponse WhatsApp prioritaire", "Priority WhatsApp replies"),
   ];
   const waText = tx(

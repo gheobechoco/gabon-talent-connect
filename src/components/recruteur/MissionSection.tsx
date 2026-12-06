@@ -1,6 +1,8 @@
 import { Clock, Headphones, Heart, Shield, Users } from "lucide-react";
+import { useTx } from "@/contexts/LanguageContext";
 
 const MissionSection = () => {
+  const tx = useTx();
   const values = [
     {
       icon: Heart,
@@ -12,7 +14,7 @@ const MissionSection = () => {
       icon: Shield,
       title: "Fiabilité",
       description:
-        "Tous les profils sont certifiés par leurs établissements. Nous garantissons l'authenticité des informations.",
+        tx("Une certification indique l'école qui l'a donnée et sa date. Le QR code du CV permet de la vérifier.", "A certification shows which school issued it and when. The QR code on the CV lets you check it."),
     },
     {
       icon: Users,
@@ -43,7 +45,7 @@ const MissionSection = () => {
             Notre mission
           </h2>
           <p className="text-xl lg:text-2xl text-foreground max-w-3xl mx-auto">
-            Booster la valeur de votre capital humain en vous connectant aux meilleurs talents gabonais
+            {tx("Le CV signé par l'école : des stagiaires et jeunes diplômés dont le diplôme et les compétences sont confirmés par leur établissement", "The CV signed by the school: interns and recent graduates whose degree and skills are confirmed by their institution")}
           </p>
         </div>
 

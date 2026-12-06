@@ -202,7 +202,7 @@ export const HELP_ARTICLES: HelpArticle[] = [
     title: "Payer avec Airtel Money",
     summary: "Le paiement se fait par transfert Airtel Money, sans carte bancaire. Moov Money arrive bientôt.",
     steps: [
-      "Ajoutez une annonce Premium ou un pack de CV à votre panier, puis validez la commande.",
+      "Ajoutez une annonce Premium ou un pack de profils certifiés à votre panier, puis validez la commande.",
       `Envoyez le montant exact par Airtel Money au ${AIRTEL_NUMBER}.`,
       "Saisissez l'identifiant de transaction reçu par SMS dans votre commande.",
       `L'équipe PorteCV vérifie le paiement et valide la commande ${PAYMENT_REVIEW_DELAY_FR}. Vos crédits ou votre annonce sont alors activés et la facture est disponible dans Facturation.`,

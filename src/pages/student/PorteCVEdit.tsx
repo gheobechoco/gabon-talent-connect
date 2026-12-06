@@ -277,7 +277,8 @@ const PorteCVEdit = () => {
     if (formData.hero.tagline) score += 10;
     if (formData.hero.description) score += 10;
     if (formData.hero.photoUrl) score += 5;
-    if (formData.video.url) score += 10;
+    // Vidéo facultative : elle ne compte pas dans le taux de complétion (les coordonnées la remplacent)
+    if (formData.footer?.email || formData.footer?.phone) score += 10;
     if (formData.languages.length > 0) score += 10;
     if (formData.digitalSkills.officeSuite.length > 0) score += 10;
     if (formData.digitalSkills.managementTools.length > 0) score += 10;
@@ -513,7 +514,7 @@ const PorteCVEdit = () => {
     if (!formData.hero.title) m.push({ label: "Titre professionnel", step: 1 });
     if (!formData.hero.tagline) m.push({ label: "Accroche", step: 1 });
     if (!formData.hero.photoUrl) m.push({ label: "Photo de profil", step: 1 });
-    if (!formData.video?.url) m.push({ label: "Vidéo de présentation", step: 2 });
+    // La vidéo est facultative (coût de la data) : elle n'apparaît pas dans les éléments manquants
     if (!formData.languages?.length) m.push({ label: "Au moins une langue", step: 2 });
     if (!formData.digitalSkills?.officeSuite?.length && !formData.digitalSkills?.managementTools?.length)
       m.push({ label: "Au moins une compétence", step: 3 });

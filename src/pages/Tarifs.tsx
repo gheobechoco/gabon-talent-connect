@@ -8,10 +8,8 @@ import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { AVAILABLE_MOBILE_MONEY, MobileMoneyBadge } from "@/components/payments/MobileMoney";
 import { PAYMENT_RECEIVERS, PAYMENT_REVIEW_DELAY_EN, PAYMENT_REVIEW_DELAY_FR } from "@/data/company";
-import { useAuth } from "@/contexts/AuthContext";
 import { useCart } from "@/hooks/useCart";
-import { useToast } from "@/hooks/use-toast";
-import { Audience, Plan, formatFCFA, getCvPacks, getPlans, getRecruiterComparison } from "@/data/pricing";
+import { Audience, CV_PACKS, Plan, formatFCFA, getCvPacks, getPlans, getRecruiterComparison, getSchoolTiers } from "@/data/pricing";
 import { useLanguage, pickLang, useTx } from "@/contexts/LanguageContext";
 import { cn } from "@/lib/utils";
 
@@ -27,11 +25,12 @@ type FaqItem = { q: string; a: string; link?: { to: string; label: string } };
 
 const PRICING_FAQ_FR: FaqItem[] = [
   { q: "Le PorteCV est-il vraiment gratuit pour les étudiants ?", a: "Oui. La création, la publication, le partage et la demande de certification sont gratuits pour les étudiants et jeunes diplômés." },
-  { q: "Quels moyens de paiement acceptez-vous ?", a: "Airtel Money pour le moment (Moov Money bientôt). Aucune carte bancaire n'est nécessaire." },
+  { q: "Quels moyens de paiement acceptez-vous ?", a: "Airtel Money pour le moment (Moov Money bientôt). Les entreprises peuvent aussi payer sur facture ou bon de commande, par virement. Aucune carte bancaire n'est nécessaire." },
+  { q: "Comment payer sur facture ou bon de commande ?", a: `Choisissez « Facture ou bon de commande » au moment de payer. Nous vous envoyons la facture pro forma et nos coordonnées de paiement par e-mail ${PAYMENT_REVIEW_DELAY_FR}. Une fois le virement effectué, saisissez sa référence dans Facturation : la commande est activée après vérification.` },
   { q: "Comment se passe le paiement ?", a: `Vous envoyez le montant par Airtel Money au ${AIRTEL_NUMBER}, saisissez l'identifiant de transaction reçu par SMS, et votre commande est validée ${PAYMENT_REVIEW_DELAY_FR}. Elle n'est activée qu'après cette vérification.` },
-  { q: "Combien de temps une annonce reste-t-elle en ligne ?", a: "Une annonce Basic ou Premium reste en ligne 60 jours. Le forfait Annonces illimitées est valable 12 mois à compter de la validation du paiement." },
-  { q: "Les crédits CV expirent-ils ?", a: "Non. Les crédits d'un pack CV n'ont pas de date d'expiration, et un profil que vous avez déjà ouvert n'est jamais recompté." },
-  { q: "Est-ce un abonnement ?", a: "Non. Les annonces et les packs de CV sont des achats ponctuels, sans engagement ni renouvellement automatique. Le forfait école est annuel, sur devis, avec un pilote gratuit pour votre première promotion." },
+  { q: "Combien de temps une annonce reste-t-elle en ligne ?", a: "Une annonce Basic ou Premium reste en ligne 60 jours. Le forfait Annonces illimitées est valable 12 mois à compter de la validation du paiement, et inclut la convention de stage numérique et le registre des stagiaires et apprentis." },
+  { q: "Les crédits des packs de profils expirent-ils ?", a: "Non. Les crédits d'un pack de profils certifiés n'ont pas de date d'expiration, et un profil que vous avez déjà ouvert n'est jamais recompté. Les crédits des anciens packs CV restent valables." },
+  { q: "Est-ce un abonnement ?", a: "Non. Les annonces et les packs de profils sont des achats ponctuels, sans engagement ni renouvellement automatique. Pour les écoles : pilote gratuit pour une promotion, puis forfait annuel selon l'effectif, à partir de 150 000 FCFA HT par an." },
   { q: "Les prix sont-ils TTC ?", a: "Les prix affichés sont hors taxes. La TVA de 18 % est ajoutée au moment du paiement et apparaît sur votre facture." },
   { q: "Où retrouver mes factures ?", a: "Dans votre espace, rubrique Facturation. Chaque paiement validé génère une facture que vous pouvez télécharger ou imprimer." },
   { q: "Puis-je être remboursé ?", a: "Une commande pas encore validée s'annule depuis Facturation. Un paiement validé dont les crédits ou l'annonce n'ont pas été utilisés est remboursable sur demande dans les 14 jours. ", link: { to: "/cgv", label: "Conditions générales de vente" } },
@@ -39,11 +38,12 @@ const PRICING_FAQ_FR: FaqItem[] = [
 
 const PRICING_FAQ_EN: FaqItem[] = [
   { q: "Is PorteCV really free for students?", a: "Yes. Creating, publishing, sharing and requesting certification are free for students and recent graduates." },
-  { q: "Which payment methods do you accept?", a: "Airtel Money for now (Moov Money coming soon). No bank card is needed." },
+  { q: "Which payment methods do you accept?", a: "Airtel Money for now (Moov Money coming soon). Companies can also pay by invoice or purchase order, by bank transfer. No bank card is needed." },
+  { q: "How do I pay by invoice or purchase order?", a: `Choose “Invoice or purchase order” at checkout. We email you the pro forma invoice and our payment details ${PAYMENT_REVIEW_DELAY_EN}. Once the transfer is made, enter its reference under Billing: the order is activated after we check it.` },
   { q: "How does payment work?", a: `You send the amount by Airtel Money to ${AIRTEL_NUMBER}, enter the transaction ID you receive by SMS, and your order is validated ${PAYMENT_REVIEW_DELAY_EN}. It is only activated after this check.` },
-  { q: "How long does a job listing stay online?", a: "A Basic or Premium listing stays online for 60 days. The Unlimited Listings package is valid for 12 months from payment validation." },
-  { q: "Do CV credits expire?", a: "No. CV pack credits never expire, and a profile you have already opened is never counted again." },
-  { q: "Is it a subscription?", a: "No. Job listings and CV packs are one-off purchases, with no commitment or automatic renewal. The school package is annual, on quote, with a free pilot for your first graduating class." },
+  { q: "How long does a job listing stay online?", a: "A Basic or Premium listing stays online for 60 days. The Unlimited Listings package is valid for 12 months from payment validation, and includes the digital internship agreement and the register of interns and apprentices." },
+  { q: "Do profile pack credits expire?", a: "No. Certified profile pack credits never expire, and a profile you have already opened is never counted again. Credits from former CV packs remain valid." },
+  { q: "Is it a subscription?", a: "No. Job listings and profile packs are one-off purchases, with no commitment or automatic renewal. For schools: a free pilot for one graduating class, then an annual package based on enrolment, from 150,000 FCFA excl. tax per year." },
   { q: "Are prices tax-inclusive?", a: "Prices shown exclude tax. 18% VAT is added at checkout and appears on your invoice." },
   { q: "Where can I find my invoices?", a: "In your space, under Billing. Every validated payment generates an invoice that you can download or print." },
   { q: "Can I get a refund?", a: "An order not yet validated can be cancelled from Billing. A validated payment whose credits or listing have not been used can be refunded on request within 14 days. ", link: { to: "/cgv", label: "Terms of sale" } },
@@ -54,11 +54,11 @@ const Price = ({ plan }: { plan: Plan }) => {
   return (
   <div className="mt-6">
     {plan.priceFCFA === null ? (
-      <p className="font-display text-3xl font-bold">{tx("Sur devis", "On quote")}</p>
+      <p className="font-display text-3xl font-bold">{plan.priceLabel ?? tx("Sur devis", "On quote")}</p>
     ) : plan.priceFCFA === 0 ? (
       <p className="font-display text-4xl font-bold">{tx("Gratuit", "Free")}</p>
     ) : (
-      <p className="font-display text-4xl font-bold">{formatFCFA(plan.priceFCFA)}</p>
+      <p className="font-display text-4xl font-bold tabular-nums">{formatFCFA(plan.priceFCFA)}</p>
     )}
     <p className="mt-1 text-sm text-muted-foreground">{plan.unit}{plan.priceFCFA ? tx(" · HT", " · excl. tax") : ""}</p>
   </div>
@@ -69,9 +69,7 @@ const Tarifs = () => {
   const [params, setParams] = useSearchParams();
   const initial = (params.get("pour") as Audience) || "etudiants";
   const [audience, setAudience] = useState<Audience>(AUDIENCES.some((a) => a.id === initial) ? initial : "etudiants");
-  const { user, primaryRole } = useAuth();
   const { addToCart } = useCart();
-  const { toast } = useToast();
   const tx = useTx();
   const { language } = useLanguage();
   const navigate = useNavigate();
@@ -83,28 +81,18 @@ const Tarifs = () => {
 
   const handlePlan = async (plan: Plan) => {
     if (!plan.cart || !plan.priceFCFA) return navigate(plan.cta.to);
-    if (!user) return navigate("/auth?redirect=/tarifs?pour=recruteurs");
-    if (primaryRole !== "recruiter") {
-      toast({ title: tx("Réservé aux recruteurs", "Recruiters only"), description: tx("Connectez-vous avec un compte recruteur pour acheter.", "Sign in with a recruiter account to purchase."), variant: "destructive" });
-      return;
-    }
-    await addToCart(plan.cart.type, plan.cart.name, plan.priceFCFA);
-    const shown = getPlans(language).find((p) => p.id === plan.id) ?? plan;
-    toast({ title: tx("Ajouté au panier", "Added to cart"), description: shown.name });
+    // Connexion, rôle recruteur, limites et message : gérés par useCart
+    await addToCart(plan.cart.type, plan.cart.name, plan.priceFCFA, 1, undefined, plan.cart.code);
   };
 
-  const handlePack = async (name: string, price: number) => {
-    if (!user) return navigate("/auth?redirect=/tarifs?pour=recruteurs");
-    if (primaryRole !== "recruiter") {
-      toast({ title: tx("Réservé aux recruteurs", "Recruiters only"), description: tx("Connectez-vous avec un compte recruteur pour acheter.", "Sign in with a recruiter account to purchase."), variant: "destructive" });
-      return;
-    }
-    await addToCart("cv_pack", `Pack ${name}`, price);
-    toast({ title: tx("Ajouté au panier", "Added to cart"), description: `Pack ${name}` });
+  const handlePack = async (index: number) => {
+    const pack = CV_PACKS[index];
+    await addToCart("cv_pack", pack.cartName, pack.priceFCFA, 1, undefined, pack.code);
   };
 
   const cvPacks = getCvPacks(language);
   const comparison = getRecruiterComparison(language);
+  const schoolTiers = getSchoolTiers(language);
   const faq = pickLang(language, PRICING_FAQ_FR, PRICING_FAQ_EN);
   const plans = getPlans(language).filter((p) => p.audience === audience);
 
@@ -112,8 +100,8 @@ const Tarifs = () => {
     <PageShell
       docTitle={tx("Tarifs", "Pricing")}
       eyebrow={tx("Tarifs", "Pricing")}
-      title={tx(<>Des prix simples, <span className="text-primary">payables par mobile money.</span></>, <>Simple prices, <span className="text-primary">payable by mobile money.</span></>)}
-      subtitle={tx("Gratuit pour les étudiants. Paiement à l'acte pour les recruteurs. Forfait annuel pour les écoles. Sans carte bancaire, sans engagement.", "Free for students. Pay as you go for recruiters. Annual package for schools. No bank card, no commitment.")}
+      title={tx(<>Le CV signé par l'école, <span className="text-primary">à des prix simples</span></>, <>The CV signed by the school, <span className="text-primary">at simple prices</span></>)}
+      subtitle={tx("Recrutez un stagiaire ou un jeune diplômé dont le diplôme et les compétences sont confirmés par son école, avec la convention de stage prête à signer. Gratuit pour les étudiants, prix hors taxes, paiement par Airtel Money ou sur facture.", "Hire an intern or a recent graduate whose degree and skills are confirmed by their school, with the internship agreement ready to sign. Free for students, prices excl. tax, payment by Airtel Money or by invoice.")}
     >
       {/* Sélecteur d'audience */}
       <div role="tablist" aria-label={tx("Tarifs par profil", "Pricing by profile")} className="mx-auto mb-10 flex w-fit rounded-full border bg-muted p-1">
@@ -137,7 +125,7 @@ const Tarifs = () => {
       {/* Forfaits */}
       <div className={cn("mx-auto grid gap-6", plans.length === 1 ? "max-w-md" : plans.length === 2 ? "max-w-3xl md:grid-cols-2" : "md:grid-cols-3")}>
         {plans.map((plan) => (
-          <div key={plan.id} className={cn("relative flex flex-col rounded-2xl border bg-card p-7 shadow-sm", plan.highlight && "border-2 border-primary shadow-lg")}>
+          <div key={plan.id} className={cn("relative flex flex-col rounded-2xl border bg-card p-7", plan.highlight && "border-2 border-primary")}>
             {plan.highlight && plans.length > 1 && <Badge className="absolute -top-3 left-7">{tx("Le plus choisi", "Most popular")}</Badge>}
             <h2 className="text-xl font-bold">{plan.name}</h2>
             <p className="mt-1 text-sm text-muted-foreground">{plan.tagline}</p>
@@ -157,24 +145,40 @@ const Tarifs = () => {
         ))}
       </div>
 
+      {/* Forfait annuel école selon l'effectif */}
+      {audience === "ecoles" && (
+        <section className="mx-auto mt-16 max-w-3xl">
+          <h2 className="font-display text-2xl font-bold">{tx("Après le pilote : forfait annuel selon l'effectif", "After the pilot: annual package based on enrolment")}</h2>
+          <p className="mt-2 text-muted-foreground">{tx("Tarifs indicatifs, fixés avec les écoles pilotes. Prix hors taxes, TVA 18 % en sus.", "Indicative prices, set with our pilot schools. Prices excl. tax, plus 18% VAT.")}</p>
+          <ul className="mt-6 divide-y rounded-2xl border bg-card">
+            {schoolTiers.map((t) => (
+              <li key={t.label} className="flex items-center justify-between gap-4 px-5 py-4">
+                <span>{t.label}</span>
+                <span className="font-semibold tabular-nums">{formatFCFA(t.priceFCFA)} {tx("HT / an", "excl. tax / year")}</span>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
+
       {/* Compléments recruteurs */}
       {audience === "recruteurs" && (
         <>
           <section className="mt-16">
-            <h2 className="font-display text-2xl font-bold">{tx("Packs d'accès à la CVthèque", "CV library access packs")}</h2>
-            <p className="mt-2 text-muted-foreground">{tx("Consultez les PorteCV complets et contactez directement les candidats.", "View full PorteCVs and contact candidates directly.")}</p>
-            <div className="mt-6 grid gap-4 md:grid-cols-3">
-              {cvPacks.map((p) => (
-                <div key={p.name} className="rounded-2xl border bg-card p-6">
+            <h2 className="font-display text-2xl font-bold">{tx("Packs de profils certifiés", "Certified profile packs")}</h2>
+            <p className="mt-2 text-muted-foreground">{tx("Ouvrez le PorteCV complet d'un candidat, vérifiez ce que son école a certifié et contactez-le directement.", "Open a candidate's full PorteCV, check what their school has certified and contact them directly.")}</p>
+            <div className="mt-6 grid max-w-3xl gap-4 md:grid-cols-2">
+              {cvPacks.map((p, index) => (
+                <div key={p.code} className="rounded-2xl border bg-card p-6">
                   <p className="text-lg font-bold">Pack {p.name}</p>
-                  <p className="mt-2 font-display text-3xl font-bold">{formatFCFA(p.priceFCFA)}</p>
-                  <p className="text-sm text-muted-foreground">{tx("soit", "or")} {formatFCFA(Math.round(p.priceFCFA / p.count))} {tx("par CV · HT", "per CV · excl. tax")}</p>
+                  <p className="mt-2 font-display text-3xl font-bold tabular-nums">{formatFCFA(p.priceFCFA)}</p>
+                  <p className="text-sm text-muted-foreground tabular-nums">{tx("soit", "or")} {formatFCFA(Math.round(p.priceFCFA / p.count))} {tx("par profil · HT", "per profile · excl. tax")}</p>
                   <ul className="mt-4 space-y-2 text-sm">
                     {p.benefits.map((b) => (
                       <li key={b} className="flex items-center gap-2"><Check className="h-4 w-4 text-primary" />{b}</li>
                     ))}
                   </ul>
-                  <Button variant="outline" className="mt-5 w-full" onClick={() => handlePack(p.name, p.priceFCFA)}>{tx("Ajouter au panier", "Add to cart")}</Button>
+                  <Button variant="outline" className="mt-5 w-full" onClick={() => handlePack(index)}>{tx("Ajouter au panier", "Add to cart")}</Button>
                 </div>
               ))}
             </div>
@@ -224,7 +228,7 @@ const Tarifs = () => {
         </div>
         <div className="flex gap-3">
           <Receipt className="h-6 w-6 flex-none text-primary" />
-          <div><p className="font-semibold">{tx("Facture", "Invoice")}</p><p className="text-sm text-muted-foreground">{tx("Après validation, retrouvez et imprimez votre facture dans la rubrique Facturation.", "Once validated, find and print your invoice under Billing.")}</p></div>
+          <div><p className="font-semibold">{tx("Facture ou bon de commande", "Invoice or purchase order")}</p><p className="text-sm text-muted-foreground">{tx("Les entreprises peuvent payer par virement sur facture pro forma ou bon de commande. Chaque paiement validé donne une facture dans la rubrique Facturation.", "Companies can pay by bank transfer against a pro forma invoice or purchase order. Every validated payment gives an invoice under Billing.")}</p></div>
         </div>
       </section>
 

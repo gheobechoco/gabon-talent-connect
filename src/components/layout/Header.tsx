@@ -1,7 +1,7 @@
 import { useState, useEffect } from "react";
 import { LogoMark, Wordmark } from "@/components/brand/LogoMark";
 import { Button } from "@/components/ui/button";
-import { Building2, ChevronDown, GraduationCap, LayoutDashboard, LifeBuoy, ListChecks, LogOut, Menu, Receipt, SettingsIcon, ShoppingCart, User, Users, X } from "lucide-react";
+import { Building2, ChevronDown, ClipboardList, FileSignature, GraduationCap, LayoutDashboard, LifeBuoy, ListChecks, LogOut, Menu, Receipt, SettingsIcon, ShoppingCart, User, Users, X } from "lucide-react";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel, DropdownMenuSeparator, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import { MobileTabBar } from "@/components/layout/MobileTabBar";
@@ -52,7 +52,7 @@ const Header = () => {
         { label: t("nav.jobs"), href: "/jobs" },
         { label: t("nav.myportecv"), href: "/student/portecv" },
         { label: t("nav.applications"), href: "/dashboard/applications" },
-        { label: tx("Jeu", "Game"), href: "/student/jeu" },
+        { label: tx("Conventions", "Agreements"), href: "/conventions" },
       ];
     }
 
@@ -72,6 +72,7 @@ const Header = () => {
         { label: t("nav.students"), href: "/espace-ecole/etudiants" },
         { label: t("nav.certifications"), href: "/espace-ecole/certifications" },
         { label: t("nav.statistics"), href: "/espace-ecole/statistiques" },
+        { label: tx("Conventions", "Agreements"), href: "/conventions" },
       ];
     }
 
@@ -87,7 +88,11 @@ const Header = () => {
     { label: tx("Paramètres", "Settings"), href: "/settings", icon: SettingsIcon },
     ...(primaryRole && primaryRole !== "student"
       ? [
-          ...(primaryRole === "recruiter" ? [{ label: tx("Mon entreprise", "My company"), href: "/recruiter/entreprise", icon: Building2 }] : []),
+          ...(primaryRole === "recruiter" ? [
+            { label: tx("Mon entreprise", "My company"), href: "/recruiter/entreprise", icon: Building2 },
+            { label: tx("Conventions", "Agreements"), href: "/conventions", icon: FileSignature },
+            { label: tx("Registre stagiaires", "Intern register"), href: "/recruiter/registre", icon: ClipboardList },
+          ] : []),
           { label: tx("Équipe", "Team"), href: "/equipe", icon: Users },
           { label: tx("Facturation", "Billing"), href: "/facturation", icon: Receipt },
         ]

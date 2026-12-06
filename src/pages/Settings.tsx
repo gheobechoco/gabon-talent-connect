@@ -24,6 +24,8 @@ import { MOBILE_MONEY, MobileMoneyBadge, isValidMobileMoneyNumber, normalizeGabo
 
 const TABS = ["profil", "notifications", "securite", "compte"] as const;
 type TabId = (typeof TABS)[number];
+/** Même format que la contrainte students_pnpe_number_format */
+const PNPE_PATTERN = /^[A-Za-z0-9/\- ]{4,30}$/;
 
 /* ───────────── Profil ───────────── */
 const ProfileTab = () => {
@@ -35,6 +37,9 @@ const ProfileTab = () => {
   const [schools, setSchools] = useState<Array<{ id: string; name: string }>>([]);
   const [schoolId, setSchoolId] = useState<string>("");
   const [momo, setMomo] = useState(() => localStorage.getItem("portecv_default_momo_phone") || "");
+  // Numéro PNPE (colonne students.pnpe_number, migration 20261207090000) : null tant que la base n'est pas migrée
+  const [pnpe, setPnpe] = useState("");
+  const [pnpeAvailable, setPnpeAvailable] = useState(false);
 
   useEffect(() => {
     if (profile) setForm({ first_name: profile.first_name || "", last_name: profile.last_name || "", phone: profile.phone || "" });
@@ -44,6 +49,11 @@ const ProfileTab = () => {
     if (primaryRole !== "student" || !user) return;
     supabase.from("schools").select("id, name").order("name").then(({ data }) => setSchools(data || []));
     supabase.from("students").select("school_id").eq("user_id", user.id).maybeSingle().then(({ data }) => setSchoolId(data?.school_id || ""));
+    db.from("students").select("pnpe_number").eq("user_id", user.id).maybeSingle().then(({ data, error }: { data: { pnpe_number: string | null } | null; error: { code?: string; message?: string } | null }) => {
+      if (error) { setPnpeAvailable(false); return; }
+      setPnpeAvailable(true);
+      setPnpe(data?.pnpe_number || "");
+    });
   }, [primaryRole, user]);
 
   const save = async () => {
@@ -55,6 +65,13 @@ const ProfileTab = () => {
       if (primaryRole === "student") {
         const { error: e2 } = await supabase.from("students").update({ school_id: schoolId || null }).eq("user_id", user.id);
         if (e2) throw e2;
+        if (pnpeAvailable) {
+          const { error: e3 } = await db.from("students").update({ pnpe_number: pnpe.trim() || null }).eq("user_id", user.id);
+          if (e3 && isMissingSchema(e3)) {
+            setPnpeAvailable(false);
+            toast({ title: tx("Numéro PNPE non enregistré", "PNPE number not saved"), description: tx("Ce champ sera disponible après la mise à jour de la base.", "This field will be available after the database update.") });
+          } else if (e3) throw e3;
+        }
       }
       if (momo) localStorage.setItem("portecv_default_momo_phone", normalizeGabonPhone(momo));
       else localStorage.removeItem("portecv_default_momo_phone");
@@ -67,6 +84,7 @@ const ProfileTab = () => {
   };
 
   const momoValid = !momo || MOBILE_MONEY.some((m) => isValidMobileMoneyNumber(m.id, momo));
+  const pnpeValid = !pnpe.trim() || PNPE_PATTERN.test(pnpe.trim());
 
   return (
     <Card>
@@ -94,6 +112,14 @@ const ProfileTab = () => {
             <p className="text-xs text-muted-foreground">{tx("Nécessaire pour demander la certification de vos compétences.", "Required to request certification of your skills.")}</p>
           </div>
         )}
+        {primaryRole === "student" && pnpeAvailable && (
+          <div className="space-y-2">
+            <Label htmlFor="pnpe">{tx("Numéro PNPE (facultatif)", "PNPE number (optional)")}</Label>
+            <Input id="pnpe" value={pnpe} maxLength={30} autoComplete="off" onChange={(e) => setPnpe(e.target.value)} aria-invalid={!pnpeValid} aria-describedby="pnpe-help" />
+            {!pnpeValid && <p className="text-xs text-destructive">{tx("4 à 30 caractères : lettres, chiffres, espaces, « / » ou « - ».", "4 to 30 characters: letters, digits, spaces, \"/\" or \"-\".")}</p>}
+            <p id="pnpe-help" className="text-xs text-muted-foreground">{tx("Les recruteurs qui proposent des stages avec le PNPE demandent souvent ce numéro. Il n'est jamais affiché publiquement : votre PorteCV indique seulement « Inscrit au PNPE ».", "Recruiters offering internships with the PNPE often ask for this number. It is never shown publicly: your PorteCV only says \"Registered with the PNPE\".")}</p>
+          </div>
+        )}
         {primaryRole === "recruiter" && (
           <div className="space-y-2">
             <Label htmlFor="momo">{tx("Numéro mobile money par défaut", "Default mobile money number")}</Label>
@@ -103,7 +129,7 @@ const ProfileTab = () => {
             <p className="text-xs text-muted-foreground">{tx("Pré-rempli au moment du paiement, sur cet appareil.", "Pre-filled at checkout, on this device.")}</p>
           </div>
         )}
-        <Button onClick={save} disabled={saving || !momoValid}>{saving ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <Save className="mr-2 h-4 w-4" />}{tx("Enregistrer", "Save")}</Button>
+        <Button onClick={save} disabled={saving || !momoValid || !pnpeValid}>{saving ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <Save className="mr-2 h-4 w-4" />}{tx("Enregistrer", "Save")}</Button>
       </CardContent>
     </Card>
   );

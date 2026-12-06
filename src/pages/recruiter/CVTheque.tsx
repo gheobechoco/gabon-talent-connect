@@ -11,7 +11,6 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/u
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { useAuth } from "@/contexts/AuthContext";
 import { useFavorites } from "@/hooks/useFavorites";
-import { useCart } from "@/hooks/useCart";
 import { useToast } from "@/hooks/use-toast";
 import { useCvAccess } from "@/hooks/useCvAccess";
 import { useTx } from "@/contexts/LanguageContext";
@@ -36,14 +35,9 @@ import {
   UserCheck,
   Eye,
   School,
-  ShoppingCart,
   Loader2,
 } from "lucide-react";
 import { demoProfiles, DemoProfile as OriginalDemoProfile } from "@/data/demoProfiles";
-
-// Prix unitaires selon le type de PorteCV
-const INDIVIDUAL_CV_PRICE_MEDIUM = 5000;
-const INDIVIDUAL_CV_PRICE_PREMIUM = 9000;
 
 // Étendre le type DemoProfile pour inclure les propriétés supplémentaires
 interface ExtendedDemoProfile extends OriginalDemoProfile {
@@ -157,7 +151,6 @@ const CVTheque = () => {
   const { toast } = useToast();
   const tx = useTx();
   const { isSaved, toggleSave, getFavoriteCount } = useFavorites();
-  const { addToCart } = useCart();
 
   const [searchQuery, setSearchQuery] = useState("");
   const [showFilters, setShowFilters] = useState(false);
@@ -173,10 +166,6 @@ const CVTheque = () => {
   const [selectedIds, setSelectedIds] = useState<Set<string>>(new Set());
   const [showComparison, setShowComparison] = useState(false);
 
-  // Individual CV selection for cart
-  const [selectedCvIds, setSelectedCvIds] = useState<Set<string>>(new Set());
-  const [selectedCvTypes, setSelectedCvTypes] = useState<Record<string, "medium" | "premium">>({});
-
   // Audio playback state
   const [playingLanguage, setPlayingLanguage] = useState<{ profileId: string; langCode: string } | null>(null);
   const utteranceRef = useRef<SpeechSynthesisUtterance | null>(null);
@@ -190,7 +179,7 @@ const CVTheque = () => {
   // Contenu réservé (effet Spoiler) : visiteurs et comptes non recruteurs, ou recruteur sans crédit CV.
   // null = base non migrée : on ne bloque pas un recruteur.
   const locked = !isRecruiter || cvCreditsLeft === 0;
-  const lockedLabel = !user ? "Créez un compte recruteur pour voir ce profil" : isRecruiter ? "Achetez un pack CV pour voir ce profil" : "Réservé aux recruteurs";
+  const lockedLabel = !user ? tx("Créez un compte recruteur pour voir ce profil", "Create a recruiter account to view this profile") : isRecruiter ? tx("Achetez un pack de profils certifiés pour voir ce profil", "Buy a certified profile pack to view this profile") : tx("Réservé aux recruteurs", "Recruiters only");
   const onLockedClick = () => {
     if (!user) navigate(`/auth?mode=signup&role=recruiter&redirect=${encodeURIComponent("/cvtheque")}`);
     else if (isRecruiter) navigate("/tarifs?pour=recruteurs");
@@ -259,51 +248,6 @@ const CVTheque = () => {
       }
       return next;
     });
-  };
-
-  const toggleSelectForCart = (id: string, type: "medium" | "premium") => {
-    if (!isRecruiter) {
-      toast({ title: "Action réservée", description: "Seuls les recruteurs peuvent sélectionner des profils", variant: "destructive" });
-      return;
-    }
-    setSelectedCvIds((prev) => {
-      const next = new Set(prev);
-      if (next.has(id)) next.delete(id);
-      else next.add(id);
-      return next;
-    });
-    setSelectedCvTypes((prev) => ({ ...prev, [id]: type }));
-  };
-
-  const handleAddSelectedToCart = () => {
-    if (!user) {
-      toast({ title: "Connexion requise", description: "Connectez-vous pour ajouter au panier", variant: "destructive" });
-      navigate("/auth");
-      return;
-    }
-    if (!isRecruiter) {
-      toast({ title: "Action réservée", description: "Seuls les recruteurs peuvent acheter des CV", variant: "destructive" });
-      return;
-    }
-    if (selectedCvIds.size === 0) return;
-
-    let totalPrice = 0;
-    selectedCvIds.forEach((id) => {
-      const profile = allProfiles.find((p) => p.id === id);
-      if (profile) {
-        const type = selectedCvTypes[id] || profile.portecvType;
-        const price = type === "premium" ? INDIVIDUAL_CV_PRICE_PREMIUM : INDIVIDUAL_CV_PRICE_MEDIUM;
-        addToCart("cv", profile.name, price, 1, type);
-        totalPrice += price;
-      }
-    });
-
-    toast({
-      title: "Ajouté au panier",
-      description: `${selectedCvIds.size} CV ont été ajoutés à votre panier. Total : ${totalPrice.toLocaleString("fr-FR")} FCFA`,
-    });
-    setSelectedCvIds(new Set());
-    setSelectedCvTypes({});
   };
 
   const selectedProfiles = allProfiles.filter((p) => selectedIds.has(p.id));
@@ -460,8 +404,8 @@ const CVTheque = () => {
                 <span className="text-sm font-medium">Mes favoris</span>
                 {cvCreditsLeft !== null && (
                   <Link to="/tarifs?pour=recruteurs" className="ml-1 text-xs text-muted-foreground hover:text-foreground tabular-nums">
-                    · <strong className={cvCreditsLeft === 0 ? "text-destructive" : "text-foreground"}>{cvCreditsLeft}</strong> profil{cvCreditsLeft > 1 ? "s" : ""} consultable{cvCreditsLeft > 1 ? "s" : ""}
-                    {cvCreditsLeft === 0 && " — acheter un pack"}
+                    · <strong className={cvCreditsLeft === 0 ? "text-destructive" : "text-foreground"}>{cvCreditsLeft}</strong> {cvCreditsLeft > 1 ? tx("profils consultables", "profiles available") : tx("profil consultable", "profile available")}
+                    {cvCreditsLeft === 0 && tx(" — acheter un pack de profils certifiés", " — buy a certified profile pack")}
                   </Link>
                 )}
               </div>
@@ -508,8 +452,6 @@ const CVTheque = () => {
               <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                 {displayedProfiles.map((p) => {
                   const isSelected = selectedIds.has(p.id);
-                  const isSelectedForCart = selectedCvIds.has(p.id);
-                  const profileType = p.portecvType;
                   return (
                     <div key={p.id} className="relative group">
                       {/* Checkbox de sélection pour la comparaison */}
@@ -526,25 +468,6 @@ const CVTheque = () => {
                       >
                         <CheckCircle2 className="w-4 h-4" />
                       </button>
-
-                      {/* Case à cocher pour l'achat individuel (visible uniquement pour les recruteurs) */}
-                      {isRecruiter && (
-                        <div className="absolute top-2 right-12 z-20">
-                          <button
-                            onClick={() => toggleSelectForCart(p.id, profileType)}
-                            aria-pressed={isSelectedForCart}
-                            aria-label={isSelectedForCart ? tx("Retirer de la sélection panier", "Remove from cart selection") : tx("Sélectionner pour le panier", "Select for cart")}
-                            className={`w-9 h-9 rounded-md flex items-center justify-center transition-colors border ${
-                              isSelectedForCart
-                                ? "bg-primary border-primary text-primary-foreground"
-                                : "bg-card border-border text-muted-foreground hover:text-foreground"
-                            }`}
-                            title={tx("Ajouter au panier", "Add to cart")}
-                          >
-                            <ShoppingCart className="w-4 h-4" />
-                          </button>
-                        </div>
-                      )}
 
                       {/* Bouton favoris */}
                       {isRecruiter && (
@@ -613,7 +536,7 @@ const CVTheque = () => {
                                 variant="outline"
                                 className="text-[10px] px-2 py-0.5 font-medium"
                               >
-                                {profileType === "premium" ? "Premium" : "Medium"}
+                                {p.portecvType === "premium" ? "Premium" : "Medium"}
                               </Badge>
                             </div>
                           </div>
@@ -706,28 +629,6 @@ const CVTheque = () => {
                 </motion.div>
                 )}
               </AnimatePresence>
-
-              {/* Bouton flottant pour ajouter les sélectionnés au panier */}
-              {isRecruiter && selectedCvIds.size > 0 && (
-                <AnimatePresence>
-                  <motion.div
-                    className="fixed bottom-[calc(5rem+var(--tabbar-h,0px))] left-1/2 -translate-x-1/2 z-50"
-                    initial={{ y: 20, opacity: 0 }}
-                    animate={{ y: 0, opacity: 1 }}
-                    exit={{ y: 20, opacity: 0 }}
-                    transition={{ type: "spring", stiffness: 300, damping: 25 }}
-                  >
-                    <Button
-                      onClick={handleAddSelectedToCart}
-                      size="sm"
-                      className="shadow-sm gap-1.5"
-                    >
-                      <ShoppingCart className="w-4 h-4" />
-                      Ajouter {selectedCvIds.size} CV au panier
-                    </Button>
-                  </motion.div>
-                </AnimatePresence>
-              )}
 
               {/* Bouton Charger plus */}
               {hasMore && (

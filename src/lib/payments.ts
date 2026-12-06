@@ -17,20 +17,39 @@ export type PaymentStatus = "pending" | "paid" | "failed" | "cancelled";
  */
 export const PAYMENT_MODE: "manual" | "api" = "manual";
 
-/** Le client déclare l'identifiant de transaction reçu par SMS après son transfert */
+/**
+ * Le client déclare l'identifiant de transaction reçu par SMS après son transfert
+ * (ou, pour un paiement sur facture, la référence du virement ou du bon de commande).
+ */
 export async function submitPaymentProof(orderId: string, transactionId: string): Promise<void> {
   const { error } = await db.rpc("submit_payment_proof", { _order_id: orderId, _transaction_id: transactionId });
   if (error) throw new Error(error.message);
 }
 
-/** Code du catalogue serveur (table price_catalog) */
+/**
+ * Codes du catalogue serveur encore en vente (table price_catalog, migration 20261207090000_market_fit.sql).
+ * Les anciens codes pack_cv_20/50/100 et cv_unitaire_* sont désactivés : create_order les refuse.
+ */
 export type CatalogCode =
   | "annonce_premium" | "annonces_illimitees"
-  | "pack_cv_20" | "pack_cv_50" | "pack_cv_100"
-  | "cv_unitaire_medium" | "cv_unitaire_premium";
+  | "pack_certifie_5" | "pack_certifie_20";
 
-export const cvPackCode = (cvCount: number): CatalogCode =>
-  cvCount >= 100 ? "pack_cv_100" : cvCount >= 50 ? "pack_cv_50" : "pack_cv_20";
+/** Pack de profils certifiés correspondant à un nombre de profils (5 ou 20) */
+export const cvPackCode = (profileCount: number): CatalogCode =>
+  profileCount >= 20 ? "pack_certifie_20" : "pack_certifie_5";
+
+/**
+ * Article de panier qui n'est plus vendu (ancien pack CV ou CV à l'unité) : la commande serait refusée.
+ * Le serveur déduit le code depuis le type et le nom quand `code` est vide (catalog_code_for).
+ */
+export const isRetiredCartItem = (item: { item_type: string; item_name: string; code?: string | null }) => {
+  if (item.code) return !["annonce_premium", "annonces_illimitees", "pack_certifie_5", "pack_certifie_20"].includes(item.code);
+  if (item.item_type === "cv" || item.item_type.startsWith("cv_medium") || item.item_type.startsWith("cv_premium")) return true;
+  return item.item_type.startsWith("cv_pack") && !/certifi/i.test(item.item_name);
+};
+
+/** Moyen de paiement : mobile money (transfert vérifié) ou facture / bon de commande (virement, entreprises) */
+export type PaymentMethodId = "airtel_money" | "mobicash" | "invoice";
 
 export async function createOrder(codes: CatalogCode[], method: string, phone: string): Promise<string> {
   const { data, error } = await db.rpc("create_order", {

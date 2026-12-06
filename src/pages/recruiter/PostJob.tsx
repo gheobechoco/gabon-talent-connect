@@ -67,9 +67,9 @@ const softSkillSuggestions = ["Travail d'équipe", "Communication", "Créativit�
 // Forfaits (prix communs à la page Tarifs, voir src/data/pricing.ts)
 const planPrice = (id: string) => PLANS.find((p) => p.id === id)?.priceFCFA ?? 0;
 const visibilityPlans = [
-  { id: "basic", label: "Basic", desc: "Gratuite, en ligne 60 jours, sans remontée", price: 0, icon: Eye, popular: false, code: null },
+  { id: "basic", label: "Basic", desc: "Annonce de stage gratuite, en ligne 60 jours, sans remontée", price: 0, icon: Eye, popular: false, code: null },
   { id: "premium", label: "Premium", desc: "En ligne 60 jours, remontée en tête de liste", price: planPrice("annonce-premium"), icon: TrendingUp, popular: true, code: "annonce_premium" as CatalogCode },
-  { id: "illimite", label: "Illimité", desc: "Annonces Premium illimitées pendant 12 mois", price: planPrice("annonces-illimitees"), icon: InfinityIcon, popular: false, code: "annonces_illimitees" as CatalogCode },
+  { id: "illimite", label: "Illimité", desc: "Annonces Premium illimitées pendant 12 mois, convention de stage et registre des stagiaires inclus", price: planPrice("annonces-illimitees"), icon: InfinityIcon, popular: false, code: "annonces_illimitees" as CatalogCode },
 ];
 
 const PostJob = () => {
@@ -395,7 +395,7 @@ const PostJob = () => {
                           <p className="text-xs text-muted-foreground">{plan.desc}</p>
                         </div>
                         <span className="font-semibold text-sm tabular-nums text-foreground">
-                          {plan.price === 0 ? tx("Gratuit", "Free") : `${plan.price.toLocaleString("fr-FR")} FCFA`}
+                          {plan.price === 0 ? tx("Gratuit", "Free") : `${plan.price.toLocaleString("fr-FR")} FCFA ${tx("HT", "excl. tax")}`}
                         </span>
                       </button>
                     ))}
@@ -411,7 +411,7 @@ const PostJob = () => {
                   <div className="flex items-center gap-3">
                     <div className="w-10 h-10 rounded-md bg-muted flex items-center justify-center"><Receipt className="w-5 h-5 text-muted-foreground" /></div>
                     <div className="flex-1"><p className="font-semibold">{tx("Annonce", "Job")} {selectedPlan.label}</p><p className="text-sm text-muted-foreground">{formData.title}</p></div>
-                    <span className="text-base font-semibold tabular-nums">{selectedPlan.price.toLocaleString("fr-FR")} FCFA</span>
+                    <span className="text-base font-semibold tabular-nums">{selectedPlan.price.toLocaleString("fr-FR")} FCFA {tx("HT", "excl. tax")}</span>
                   </div>
                 </Card>
 

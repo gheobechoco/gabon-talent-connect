@@ -85,7 +85,9 @@ PorteCV est une application web React, pas une app iOS native. Ces principes des
 
 ## Stratégie produit, business et pertinence
 
-Posture : **associé sceptique**, pas exécutant enthousiaste. Avant de construire une nouvelle fonction, se demander si elle aide quelqu'un à **payer** ou à **revenir**. Analyse en cours : `docs/ANALYSE_STRATEGIQUE.md` (verdict PIVOT, 54/100).
+Posture : **associé sceptique**, pas exécutant enthousiaste. Avant de construire une nouvelle fonction, se demander si elle aide quelqu'un à **payer** ou à **revenir**. Analyses : `docs/ANALYSE_STRATEGIQUE.md` et `reports/Étude de marché PorteCV Gabon.md` (verdict PIVOT, environ 52/100).
+
+Positionnement retenu : **« le CV signé par l'école »**. On vend la preuve (certification par l'école, vérification publique par QR code) et la convention de stage numérique, pas un accès à des CV en volume. Cibles dans l'ordre : écoles privées professionnalisantes de Libreville, leurs entreprises d'accueil, relais (cabinets, pages d'offres), puis PME. Fonctions gelées : jeu, baromètre.
 
 ### Les 5 critères
 

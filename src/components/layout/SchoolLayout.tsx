@@ -29,6 +29,8 @@ import {
   GraduationCap,
   LogOut,
   ArrowLeft,
+  FileBarChart,
+  FileSignature,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 
@@ -43,6 +45,8 @@ function SchoolSidebar() {
     { title: tx("Étudiants", "Students"), url: "/espace-ecole/etudiants", icon: Users },
     { title: tx("Validations", "Approvals"), url: "/espace-ecole/certifications", icon: BadgeCheck },
     { title: tx("Chiffres", "Statistics"), url: "/espace-ecole/statistiques", icon: BarChart3 },
+    { title: tx("Rapport d'insertion", "Placement report"), url: "/espace-ecole/insertion", icon: FileBarChart },
+    { title: tx("Conventions", "Agreements"), url: "/conventions", icon: FileSignature },
     { title: tx("Paramètres", "Settings"), url: "/espace-ecole/parametres", icon: Settings },
   ];
 

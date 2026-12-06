@@ -9,7 +9,7 @@ import { Badge } from "@/components/ui/badge";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useToast } from "@/hooks/use-toast";
 import {
-  Users, Upload, BarChart3, GraduationCap, ShieldCheck, ChevronRight, Clock, Check, X, Award,
+  Users, Upload, BarChart3, GraduationCap, ShieldCheck, ChevronRight, Clock, Check, X, Award, FileSignature, FileBarChart,
 } from "lucide-react";
 
 interface RecentCert {
@@ -159,6 +159,8 @@ const EcoleDashboard = () => {
     { icon: Users, label: tx("Gérer les étudiants", "Manage students"), link: "/espace-ecole/etudiants" },
     { icon: ShieldCheck, label: tx("Valider les certifications", "Review certifications"), link: "/espace-ecole/certifications", badge: stats.pendingCerts },
     { icon: BarChart3, label: tx("Voir les chiffres", "View statistics"), link: "/espace-ecole/statistiques" },
+    { icon: FileSignature, label: tx("Conventions", "Agreements"), link: "/conventions" },
+    { icon: FileBarChart, label: tx("Rapport d'insertion", "Placement report"), link: "/espace-ecole/insertion" },
   ];
 
   return (

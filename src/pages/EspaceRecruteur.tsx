@@ -13,7 +13,12 @@ import RecruiterStats from "@/components/recruteur/RecruiterStats";
 import CompanyCarousel from "@/components/CompanyCarousel";
 import { Button } from "@/components/ui/button";
 import { useTx } from "@/contexts/LanguageContext";
+import { PLANS } from "@/data/pricing";
+import type { CatalogCode } from "@/lib/payments";
 import { ArrowRight, Search, FileText, Briefcase } from "lucide-react";
+
+/** Prix HT issus de src/data/pricing.ts (identiques au catalogue serveur price_catalog) */
+const planPrice = (id: string) => PLANS.find((p) => p.id === id)?.priceFCFA ?? 0;
 
 const EspaceRecruteur = () => {
   const navigate = useNavigate();
@@ -21,11 +26,14 @@ const EspaceRecruteur = () => {
   const { toast } = useToast();
   const tx = useTx();
 
-  // Pricing plans data
-  const pricingPlans = [
+  // Forfaits d'annonces (les noms envoyés au panier restent en français ; le code fixe le prix facturé)
+  const pricingPlans: Array<{
+    name: string; description: string; isFree?: boolean; priceFCFA?: number; ctaLabel: string; popular?: boolean;
+    code?: CatalogCode; features: { text: string; included: boolean }[];
+  }> = [
     {
       name: "1 annonce Basic",
-      description: "Publiez une annonce gratuitement, en ligne 60 jours.",
+      description: "Annonce de stage gratuite, en ligne 60 jours.",
       isFree: true,
       ctaLabel: "Publier une annonce Basic",
       features: [
@@ -39,10 +47,10 @@ const EspaceRecruteur = () => {
     {
       name: "1 annonce Premium",
       description: "Une annonce mise en avant en tête de liste.",
-      priceFCFA: 50000,
-      priceUSD: 89.25,
+      priceFCFA: planPrice("annonce-premium"),
       ctaLabel: "Ajouter au panier",
       popular: true,
+      code: "annonce_premium",
       features: [
         { text: "En ligne 60 jours", included: true },
         { text: "Logo gratuit sur votre annonce", included: true },
@@ -53,47 +61,25 @@ const EspaceRecruteur = () => {
     },
     {
       name: "Annonces illimitées",
-      description: "Toutes vos annonces Premium pendant 12 mois.",
-      priceFCFA: 95000,
-      priceUSD: 169.58,
+      description: "12 mois pour 95 000 FCFA HT.",
+      priceFCFA: planPrice("annonces-illimitees"),
       ctaLabel: "Ajouter au panier",
+      code: "annonces_illimitees",
       features: [
-        { text: "Valables 12 mois", included: true },
-        { text: "Logo gratuit sur votre annonce", included: true },
-        { text: "Alerte par email des candidatures reçues", included: true },
-        { text: "Envoi de votre offre aux candidats en alerte emploi", included: true },
+        { text: "Annonces Premium illimitées pendant 12 mois", included: true },
         { text: "Remontée de votre annonce en tête de liste", included: true },
+        { text: "Convention de stage numérique incluse", included: true },
+        { text: "Registre des stagiaires et apprentis (quota de 5 %)", included: true },
+        { text: "Alerte par email des candidatures reçues", included: true },
       ],
-    },
-  ];
-
-  // CV Packs data
-  const cvPacks = [
-    {
-      name: "20 CV",
-      priceFCFA: 70000,
-      priceUSD: 124.95,
-      benefits: ["20 PorteCV complets avec coordonnées", "Crédits sans date d'expiration"],
-    },
-    {
-      name: "50 CV",
-      priceFCFA: 140000,
-      priceUSD: 249.90,
-      benefits: ["50 PorteCV complets avec coordonnées", "Crédits sans date d'expiration"],
-    },
-    {
-      name: "100 CV",
-      priceFCFA: 210000,
-      priceUSD: 374.85,
-      benefits: ["100 PorteCV complets avec coordonnées", "Crédits sans date d'expiration"],
     },
   ];
 
   // Textes affichés (les noms envoyés au panier restent en français)
   const planEn: Record<string, { name: string; description: string; cta: string }> = {
-    "1 annonce Basic": { name: "1 Basic listing", description: "Post a listing for free, online for 60 days.", cta: "Post a Basic listing" },
+    "1 annonce Basic": { name: "1 Basic listing", description: "Free internship listing, online for 60 days.", cta: "Post a Basic listing" },
     "1 annonce Premium": { name: "1 Premium listing", description: "A listing featured at the top of the list.", cta: "Add to cart" },
-    "Annonces illimitées": { name: "Unlimited listings", description: "All your Premium listings for 12 months.", cta: "Add to cart" },
+    "Annonces illimitées": { name: "Unlimited listings", description: "12 months for 95,000 FCFA excl. tax.", cta: "Add to cart" },
   };
   const featureEn: Record<string, string> = {
     "Logo gratuit sur votre annonce": "Free logo on your listing",
@@ -102,6 +88,9 @@ const EspaceRecruteur = () => {
     "Valables 12 mois": "Valid for 12 months",
     "Envoi de votre offre aux candidats en alerte emploi": "Your offer sent to candidates with a job alert",
     "Remontée de votre annonce en tête de liste": "Your listing pushed to the top of the list",
+    "Annonces Premium illimitées pendant 12 mois": "Unlimited Premium listings for 12 months",
+    "Convention de stage numérique incluse": "Digital internship agreement included",
+    "Registre des stagiaires et apprentis (quota de 5 %)": "Register of interns and apprentices (5% quota)",
   };
   const displayPlans = pricingPlans.map((plan) => {
     const en = planEn[plan.name];
@@ -125,23 +114,8 @@ const EspaceRecruteur = () => {
       });
     } else {
       // Plans payants → ajout au panier
-      addToCart("job_posting", plan.name, plan.priceFCFA ?? 0);
-      toast({
-        title: tx("Ajouté au panier", "Added to cart"),
-        description: tx(`${plan.name} a été ajouté à votre panier.`, `${planEn[plan.name]?.name ?? plan.name} has been added to your cart.`),
-      });
-    }
-  };
-
-  // Gestionnaire pour les packs CV
-  const handlePackAdd = (packName: string) => {
-    const pack = cvPacks.find(p => p.name === packName);
-    if (pack) {
-      addToCart("cv_pack", packName, pack.priceFCFA);
-      toast({
-        title: tx("Ajouté au panier", "Added to cart"),
-        description: tx(`${packName} a été ajouté à votre panier.`, `${packName} has been added to your cart.`),
-      });
+      // Connexion, rôle recruteur et message de confirmation : gérés par useCart
+      addToCart("job_posting", plan.name, plan.priceFCFA ?? 0, 1, undefined, plan.code);
     }
   };
 
@@ -171,12 +145,12 @@ const EspaceRecruteur = () => {
             </div>
 
             <h1 className="font-display text-4xl md:text-5xl lg:text-6xl font-bold text-primary-foreground mb-4 leading-tight">
-              {tx("Recrutez vos futurs", "Hire your future")}{" "}
-              <span className="text-accent">{tx("talents gabonais", "Gabonese talent")}</span>
+              {tx("Le CV signé", "The CV signed")}{" "}
+              <span className="text-accent">{tx("par l'école", "by the school")}</span>
             </h1>
             
             <p className="mx-auto max-w-2xl text-lg text-primary-foreground/90 mb-8">
-              {tx("Des profils d'étudiants dont l'école a vérifié les compétences, à Libreville, Port-Gentil et partout au Gabon.", "Student profiles whose skills the school has checked, in Libreville, Port-Gentil and across Gabon.")}
+              {tx("Recrutez un stagiaire ou un jeune diplômé dont le diplôme et les compétences sont confirmés par son école, avec la convention de stage prête à signer.", "Hire an intern or a recent graduate whose degree and skills are confirmed by their school, with the internship agreement ready to sign.")}
             </p>
 
             <div className="flex flex-col sm:flex-row items-center justify-center gap-4 mb-12">
@@ -207,10 +181,10 @@ const EspaceRecruteur = () => {
           <div className="text-center mb-12">
             <div className="inline-block w-16 h-1 bg-primary rounded-full mb-6" />
             <h2 className="font-display text-3xl lg:text-4xl font-bold text-primary mb-4">
-              {tx("Publiez vos annonces d'emploi et recrutez !", "Post your job listings and hire!")}
+              {tx("Publiez vos annonces de stage et d'emploi", "Post your internship and job listings")}
             </h2>
             <p className="text-muted-foreground max-w-2xl mx-auto">
-              {tx("Choisissez le forfait adapté à vos besoins de recrutement", "Choose the plan that fits your hiring needs")}
+              {tx("Prix hors taxes, TVA 18 % ajoutée au paiement. Airtel Money ou facture pour les entreprises.", "Prices excl. tax, 18% VAT added at checkout. Airtel Money or invoice for companies.")}
             </p>
           </div>
 
@@ -237,10 +211,10 @@ const EspaceRecruteur = () => {
           <div className="text-center mb-12">
             <div className="inline-block w-16 h-1 bg-primary rounded-full mb-6" />
             <h2 className="font-display text-3xl lg:text-4xl font-bold text-primary mb-4">
-              {tx("Recherchez sur la CVthèque les profils qui vous intéressent !", "Search the CV library for the profiles you need!")}
+              {tx("Packs de profils certifiés", "Certified profile packs")}
             </h2>
             <p className="text-muted-foreground max-w-2xl mx-auto">
-              {tx("Achetez un accès direct à des profils qualifiés et certifiés", "Buy direct access to qualified, certified profiles")}
+              {tx("Ouvrez le PorteCV complet d'un candidat et vérifiez ce que son école a certifié. Crédits sans expiration.", "Open a candidate's full PorteCV and check what their school has certified. Credits never expire.")}
             </p>
           </div>
 

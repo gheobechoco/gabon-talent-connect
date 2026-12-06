@@ -46,6 +46,9 @@ export default function VideoAndLanguage({ languages: input, videoUrl, studentNa
   }));
   const [selectedLanguage, setSelectedLanguage] = useState(() => languages[0]);
   const [isPlaying, setIsPlaying] = useState(false);
+  // Vidéo chargée seulement au clic (économise les données mobiles)
+  const [videoOn, setVideoOn] = useState(false);
+  const embed = toEmbed(videoUrl);
   const [highlightIndex, setHighlightIndex] = useState(-1);
   const utteranceRef = useRef<SpeechSynthesisUtterance | null>(null);
   const wordsRef = useRef<string[]>([]);
@@ -103,9 +106,9 @@ export default function VideoAndLanguage({ languages: input, videoUrl, studentNa
     <section className="py-20 bg-background relative overflow-hidden">
       <FloatingDots />
       <div className="container mx-auto px-4 relative z-10">
-        <div className="grid lg:grid-cols-2 gap-12">
-          {/* Video Presentation */}
-          <div className="space-y-6">
+        <div className={`grid gap-12 ${embed ? "lg:grid-cols-2" : "max-w-3xl mx-auto"}`}>
+          {/* Vidéo de présentation : affichée seulement si l'étudiant en a ajouté une */}
+          {embed && <div className="space-y-6">
             <div className="text-center lg:text-left">
               <h2 className="text-4xl font-bold text-foreground mb-3">
                 Ma Présentation en Vidéo
@@ -115,24 +118,26 @@ export default function VideoAndLanguage({ languages: input, videoUrl, studentNa
               </p>
             </div>
 
-            <div className="relative aspect-video bg-muted rounded-2xl overflow-hidden shadow-xl group">
-              <div className="absolute inset-0 bg-gradient-to-br from-primary/20 to-accent/20 flex items-center justify-center">
-                <div className="text-center space-y-4">
-                  <div className="w-20 h-20 bg-white rounded-full flex items-center justify-center mx-auto group-hover:scale-110 transition-transform cursor-pointer">
-                    <Play className="h-10 w-10 text-primary ml-1" />
-                  </div>
-                  <p className="text-white font-medium">Cliquez pour regarder la vidéo</p>
-                </div>
-              </div>
-              <iframe
-                className="absolute inset-0 w-full h-full opacity-0 group-hover:opacity-100 transition-opacity"
-                src={toEmbed(videoUrl) || "https://www.youtube.com/embed/dQw4w9WgXcQ"}
-                title="Présentation vidéo"
-                allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
-                allowFullScreen
-              />
+            <div className="relative aspect-video bg-muted rounded-2xl overflow-hidden border">
+              {videoOn ? (
+                <iframe
+                  className="absolute inset-0 w-full h-full"
+                  src={`${embed}${embed.includes("?") ? "&" : "?"}autoplay=1`}
+                  title="Présentation vidéo"
+                  allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                  allowFullScreen
+                />
+              ) : (
+                <button type="button" onClick={() => setVideoOn(true)} className="absolute inset-0 flex flex-col items-center justify-center gap-3 text-center" aria-label="Lire la vidéo de présentation">
+                  <span className="w-16 h-16 bg-primary rounded-full flex items-center justify-center">
+                    <Play className="h-8 w-8 text-primary-foreground ml-1" />
+                  </span>
+                  <span className="font-medium text-foreground">Lire la vidéo</span>
+                  <span className="text-xs text-muted-foreground">Utilise des données mobiles</span>
+                </button>
+              )}
             </div>
-          </div>
+          </div>}
 
           {/* Language Skills */}
           <div className="space-y-6">

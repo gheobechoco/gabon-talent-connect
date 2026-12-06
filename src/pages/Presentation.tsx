@@ -11,7 +11,7 @@ import { Link } from "react-router-dom";
 import { AnimatePresence, MotionConfig, motion, useReducedMotion } from "framer-motion";
 import {
   ArrowRight, BadgeCheck, Bell, Briefcase, Building2, CalendarCheck, Check, ChevronDown, Eye,
-  FileText, GraduationCap, Languages, ListChecks, Menu, MessageCircle, Mic, MonitorSmartphone, PenLine, Play,
+  FileText, GraduationCap, Languages, ListChecks, Menu, MessageCircle, MonitorSmartphone, PenLine, Play,
   PlayCircle, QrCode, Search, Share2, ShieldCheck, Upload, Users, Video, X,
 } from "lucide-react";
 import Footer from "@/components/layout/Footer";
@@ -54,16 +54,16 @@ const SCHOOLS = [
 ];
 
 const STEPS = [
-  { n: "1", title: "Créez", icon: PenLine, text: "Un assistant en 6 étapes vous guide : identité, vidéo et langues, compétences, expériences, documents, contact. L'aperçu se met à jour en direct." },
-  { n: "2", title: "Faites certifier", icon: BadgeCheck, text: "Ajoutez vos preuves (attestations, projets, diplômes). Votre école les vérifie et appose son badge sur votre PorteCV." },
-  { n: "3", title: "Partagez", icon: Share2, text: "Un lien unique et un QR code à glisser dans votre CV papier, votre signature mail, LinkedIn ou WhatsApp." },
-  { n: "4", title: "Décrochez", icon: CalendarCheck, text: "Les recruteurs vous trouvent dans la CVthèque, regardent votre vidéo et réservent un appel en un clic." },
+  { n: "1", title: "Créez", icon: PenLine, text: "Un assistant en 6 étapes vous guide : identité, compétences, expériences, documents, contact. La vidéo de présentation est facultative. L'aperçu se met à jour en direct." },
+  { n: "2", title: "Faites certifier", icon: BadgeCheck, text: "Ajoutez vos preuves (attestations, projets, diplômes). Votre école confirme votre diplôme et vos compétences, et signe votre PorteCV de son badge." },
+  { n: "3", title: "Partagez", icon: Share2, text: "Un lien unique et un QR code de vérification à glisser dans votre CV papier, votre signature mail, LinkedIn ou WhatsApp." },
+  { n: "4", title: "Décrochez", icon: CalendarCheck, text: "Le recruteur scanne le QR code, voit ce que votre école a certifié et réserve un appel en un clic." },
 ];
 
 type FaqGroup = "Étudiants" | "Recruteurs" | "Écoles";
 const FAQ: Record<FaqGroup, Array<{ q: string; a: string }>> = {
   "Étudiants": [
-    { q: "C'est quoi, un PorteCV ?", a: "C'est votre CV transformé en page web : votre photo, une vidéo de présentation, vos langues à l'oral, vos compétences avec leurs preuves, vos expériences, vos documents à télécharger et un bouton pour réserver un entretien. Un seul lien suffit pour tout montrer." },
+    { q: "C'est quoi, un PorteCV ?", a: "C'est le CV signé par votre école : une page web où votre établissement confirme votre diplôme et vos compétences. Un QR code permet à tout recruteur de le vérifier. On y trouve aussi vos preuves, vos expériences, vos langues, vos documents et un bouton pour réserver un entretien. La vidéo de présentation est facultative." },
     { q: "Est-ce vraiment gratuit ?", a: "Oui. Créer, publier et partager votre PorteCV est entièrement gratuit pour les étudiants et les jeunes diplômés." },
     { q: "Medium ou Premium : lequel choisir ?", a: "Les deux contiennent les mêmes informations. Medium a un style épuré et professionnel, avec une frise d'expériences et un mode clair/sombre. Premium ajoute des animations, de grands compteurs et un effet verre plus spectaculaire. Vous choisissez au moment de la création." },
     { q: "Combien de temps faut-il pour le créer ?", a: "L'assistant tient en 6 étapes et vous montre le résultat en direct. Vous pouvez enregistrer un brouillon à tout moment et reprendre plus tard." },
@@ -72,13 +72,13 @@ const FAQ: Record<FaqGroup, Array<{ q: string; a: string }>> = {
     { q: "Puis-je le modifier après publication ?", a: "Oui, à tout moment depuis votre tableau de bord, avec le bouton Modifier. Les changements sont visibles immédiatement." },
   ],
   "Recruteurs": [
-    { q: "Comment trouver des candidats ?", a: "La CVthèque vous permet de filtrer les profils par domaine, niveau d'études et disponibilité. Une sélection des 25 meilleurs profils est aussi mise en avant." },
-    { q: "Les profils sont-ils vérifiés ?", a: "Les profils certifiés ont été validés par l'établissement de l'étudiant à partir de preuves concrètes. Le badge de l'école apparaît directement sur le PorteCV." },
+    { q: "Comment trouver des candidats ?", a: "La CVthèque vous permet de filtrer les profils par domaine, niveau d'études et disponibilité. Vous pouvez aussi publier une annonce de stage gratuite." },
+    { q: "Les profils sont-ils vérifiés ?", a: "Les profils certifiés ont été validés par l'établissement de l'étudiant à partir de preuves concrètes. Le badge de l'école apparaît sur le PorteCV, et son QR code permet de vérifier ce qui a été certifié." },
     { q: "Comment contacter un candidat ?", a: "Depuis son PorteCV : réservation d'un appel, message WhatsApp ou e-mail. Vous pouvez aussi publier une offre et recevoir les candidatures dans votre espace." },
-    { q: "Comment payer les offres et les packs de CV ?", a: "Par Airtel Money (Moov Money bientôt). Aucune carte bancaire n'est nécessaire." },
+    { q: "Comment payer les annonces et les packs de profils ?", a: "Par Airtel Money (Moov Money bientôt), ou sur facture ou bon de commande pour les entreprises. Aucune carte bancaire n'est nécessaire." },
   ],
   "Écoles": [
-    { q: "Comment rejoindre PorteCV en tant qu'école ?", a: "Contactez-nous via la page Devenir partenaire. Un forfait annuel donne accès au tableau de bord école." },
+    { q: "Comment rejoindre PorteCV en tant qu'école ?", a: "Contactez-nous via la page Devenir partenaire. Le pilote est gratuit pour une promotion, puis un forfait annuel selon l'effectif, à partir de 150 000 FCFA HT par an." },
     { q: "Puis-je importer mes étudiants ?", a: "Oui, par import d'un fichier CSV depuis la rubrique Étudiants de votre espace école." },
     { q: "Que gagne mon école ?", a: "Votre logo apparaît sur chaque PorteCV certifié, vous suivez les statistiques de vos étudiants et vous renforcez le lien avec les entreprises qui recrutent." },
     { q: "Mes données et celles de mes étudiants sont-elles protégées ?", a: "Chaque utilisateur ne voit que les données auxquelles il a droit. Un PorteCV n'est visible publiquement que si l'étudiant le publie." },
@@ -89,17 +89,17 @@ const ROTATING_EN = ["convinces", "reassures", "speaks for you", "lands the inte
 
 
 const STEPS_EN = [
-  { n: "1", title: "Create", icon: PenLine, text: "A 6-step assistant guides you: identity, video and languages, skills, experience, documents, contact. The preview updates live." },
-  { n: "2", title: "Get certified", icon: BadgeCheck, text: "Add your proof (certificates, projects, diplomas). Your school verifies it and puts its badge on your PorteCV." },
-  { n: "3", title: "Share", icon: Share2, text: "A unique link and a QR code to drop into your paper CV, email signature, LinkedIn or WhatsApp." },
-  { n: "4", title: "Land the job", icon: CalendarCheck, text: "Recruiters find you in the CV library, watch your video and book a call in one click." },
+  { n: "1", title: "Create", icon: PenLine, text: "A 6-step assistant guides you: identity, skills, experience, documents, contact. The intro video is optional. The preview updates live." },
+  { n: "2", title: "Get certified", icon: BadgeCheck, text: "Add your proof (certificates, projects, diplomas). Your school confirms your degree and skills, and signs your PorteCV with its badge." },
+  { n: "3", title: "Share", icon: Share2, text: "A unique link and a verification QR code to drop into your paper CV, email signature, LinkedIn or WhatsApp." },
+  { n: "4", title: "Land the job", icon: CalendarCheck, text: "The recruiter scans the QR code, sees what your school has certified and books a call in one click." },
 ];
 
 const FAQ_GROUP_EN: Record<FaqGroup, string> = { "Étudiants": "Students", "Recruteurs": "Recruiters", "Écoles": "Schools" };
 
 const FAQ_EN: Record<FaqGroup, Array<{ q: string; a: string }>> = {
   "Étudiants": [
-    { q: "What is a PorteCV?", a: "It's your CV turned into a web page: your photo, an introduction video, your spoken languages, your skills with their proof, your experience, documents to download and a button to book an interview. One link is all it takes to show everything." },
+    { q: "What is a PorteCV?", a: "It's the CV signed by your school: a web page where your institution confirms your degree and skills. A QR code lets any recruiter check it. It also holds your proof, experience, languages, documents and a button to book an interview. The intro video is optional." },
     { q: "Is it really free?", a: "Yes. Creating, publishing and sharing your PorteCV is completely free for students and recent graduates." },
     { q: "Medium or Premium: which one should I choose?", a: "Both contain the same information. Medium has a clean, professional style, with an experience timeline and a light/dark mode. Premium adds animations, large counters and a more spectacular glass effect. You choose when you create it." },
     { q: "How long does it take to create?", a: "The assistant has 6 steps and shows you the result live. You can save a draft at any time and come back later." },
@@ -108,13 +108,13 @@ const FAQ_EN: Record<FaqGroup, Array<{ q: string; a: string }>> = {
     { q: "Can I edit it after publishing?", a: "Yes, at any time from your dashboard, using the Edit button. Changes are visible immediately." },
   ],
   "Recruteurs": [
-    { q: "How do I find candidates?", a: "The CV library lets you filter profiles by field, level of study and availability. A selection of the 25 best profiles is also highlighted." },
-    { q: "Are the profiles verified?", a: "Certified profiles have been validated by the student's institution based on concrete proof. The school's badge appears directly on the PorteCV." },
+    { q: "How do I find candidates?", a: "The CV library lets you filter profiles by field, level of study and availability. You can also post a free internship listing." },
+    { q: "Are the profiles verified?", a: "Certified profiles have been validated by the student's institution based on concrete proof. The school's badge appears on the PorteCV, and its QR code lets you check what was certified." },
     { q: "How do I contact a candidate?", a: "From their PorteCV: book a call, send a WhatsApp message or an email. You can also post a job offer and receive applications in your space." },
-    { q: "How do I pay for job offers and CV packs?", a: "By Airtel Money (Moov Money coming soon). No bank card is needed." },
+    { q: "How do I pay for listings and profile packs?", a: "By Airtel Money (Moov Money coming soon), or by invoice or purchase order for companies. No bank card is needed." },
   ],
   "Écoles": [
-    { q: "How does a school join PorteCV?", a: "Contact us through the Become a partner page. An annual plan gives access to the school dashboard." },
+    { q: "How does a school join PorteCV?", a: "Contact us through the Become a partner page. The pilot is free for one graduating class, then an annual package based on enrolment, from 150,000 FCFA excl. tax per year." },
     { q: "Can I import my students?", a: "Yes, by importing a CSV file from the Students section of your school space." },
     { q: "What does my school gain?", a: "Your logo appears on every certified PorteCV, you track your students' statistics and you strengthen ties with the companies that are hiring." },
     { q: "Are my data and my students' data protected?", a: "Each user only sees the data they are entitled to. A PorteCV is only publicly visible if the student publishes it." },
@@ -221,13 +221,13 @@ const Presentation = () => {
   useSeo({
     path: "/",
     description: tx(
-      "PorteCV transforme le CV des étudiants et jeunes diplômés gabonais en page web vivante : vidéo, langues, compétences prouvées, certification par l'école et prise de rendez-vous. Gratuit pour les étudiants.",
-      "PorteCV turns the CV of Gabonese students and recent graduates into a living web page: video, languages, proven skills, school certification and appointment booking. Free for students.",
+      "PorteCV, le CV signé par l'école. Recrutez un stagiaire ou un jeune diplômé du Gabon dont le diplôme et les compétences sont confirmés par son école, avec la convention de stage prête à signer. Gratuit pour les étudiants.",
+      "PorteCV, the CV signed by the school. Hire an intern or a recent graduate in Gabon whose degree and skills are confirmed by their school, with the internship agreement ready to sign. Free for students.",
     ),
     jsonLd,
   });
   useEffect(() => {
-    document.title = tx("PorteCV — Le CV vivant et certifié des talents gabonais", "PorteCV — The living, certified CV for Gabonese talent");
+    document.title = tx("PorteCV — Le CV signé par l'école", "PorteCV — The CV signed by the school");
   }, [tx]);
 
   const nav = [
@@ -305,8 +305,8 @@ const Presentation = () => {
               <Reveal delay={0.12}>
                 <p className="l-muted mt-7 max-w-xl text-lg leading-relaxed">
                   {tx(
-                    "PorteCV transforme votre parcours en une page web vivante : votre vidéo, vos langues à l'oral, vos compétences prouvées, vos documents et un bouton pour réserver un entretien. Votre école le certifie, les recruteurs vous trouvent.",
-                    "PorteCV turns your background into a living web page: your video, your spoken languages, your proven skills, your documents and a button to book an interview. Your school certifies it, recruiters find you.",
+                    "Votre école confirme votre diplôme et vos compétences sur votre PorteCV. Un QR code permet à tout recruteur de le vérifier en quelques secondes. Ajoutez vos preuves, vos expériences et, si vous le souhaitez, une vidéo de présentation.",
+                    "Your school confirms your degree and skills on your PorteCV. A QR code lets any recruiter check it in seconds. Add your proof, your experience and, if you like, an intro video.",
                   )}
                 </p>
               </Reveal>
@@ -350,7 +350,7 @@ const Presentation = () => {
           <div className="grid lg:grid-cols-2">
             {[
               { to: "/student/portecv/select", img: studentLaptop, top: tx("Je suis", "I'm a"), word: tx("étudiant", "student"), text: tx("Créez votre PorteCV gratuit et faites-le certifier par votre école.", "Create your free PorteCV and get it certified by your school."), cta: tx("Créer mon PorteCV", "Create my PorteCV") },
-              { to: "/espace-recruteur", img: recruiterLaptop, top: tx("Je suis", "I'm a"), word: tx("recruteur", "recruiter"), text: tx("Trouvez des profils dont l'école a vérifié les compétences.", "Find profiles whose skills the school has checked."), cta: tx("Voir la CVthèque", "Browse profiles") },
+              { to: "/espace-recruteur", img: recruiterLaptop, top: tx("Je suis", "I'm a"), word: tx("recruteur", "recruiter"), text: tx("Recrutez un stagiaire ou un jeune diplômé dont le diplôme et les compétences sont confirmés par son école, avec la convention de stage prête à signer.", "Hire an intern or a recent graduate whose degree and skills are confirmed by their school, with the internship agreement ready to sign."), cta: tx("Voir la CVthèque", "Browse profiles") },
             ].map((d, i) => (
               <Link key={d.to} to={d.to} className={`group relative isolate overflow-hidden px-6 py-14 sm:px-10 lg:px-14 lg:py-24 ${i === 0 ? "border-b border-white/10 lg:border-b-0 lg:border-r" : ""}`}>
                 <img src={d.img} alt="" loading="lazy" className="absolute inset-0 -z-10 h-full w-full object-cover opacity-0 transition-opacity duration-500 group-hover:opacity-20 group-focus-visible:opacity-20 motion-reduce:transition-none" />
@@ -455,10 +455,10 @@ const Presentation = () => {
               <p className="l-muted mt-6 text-lg leading-relaxed">{tx("Un CV papier ne dit pas comment vous parlez, ce que vous avez réellement accompli ni si votre école vous recommande. Votre PorteCV, si.", "A paper CV doesn't tell how you speak, what you have really achieved, or whether your school recommends you. Your PorteCV does.")}</p>
               <ul className="mt-8 grid gap-4 sm:grid-cols-2">
                 {[
-                  { i: Video, t: tx("Vidéo de présentation", "Introduction video"), d: tx("Faites bonne impression avant même l'entretien.", "Make a good impression before the interview even starts.") },
-                  { i: Mic, t: tx("Langues à l'oral", "Spoken languages"), d: tx("Un extrait audio et sa transcription par langue.", "An audio clip and its transcript for each language.") },
+                  { i: BadgeCheck, t: tx("Certifié par votre école", "Certified by your school"), d: tx("Votre établissement confirme votre diplôme et vos compétences.", "Your institution confirms your degree and skills.") },
+                  { i: QrCode, t: tx("QR code de vérification", "Verification QR code"), d: tx("Le recruteur vérifie en un scan ce que votre école a certifié.", "The recruiter checks in one scan what your school has certified.") },
                   { i: ShieldCheck, t: tx("Compétences prouvées", "Proven skills"), d: tx("Chaque compétence a un score et ses preuves.", "Every skill has a score and its proof.") },
-                  { i: QrCode, t: tx("Lien + QR code", "Link + QR code"), d: tx("À mettre partout où vous postulez.", "Add it everywhere you apply.") },
+                  { i: Video, t: tx("Vidéo facultative", "Optional video"), d: tx("Une courte présentation, si vous le souhaitez.", "A short introduction, if you wish.") },
                 ].map(({ i: I, t, d }) => (
                   <li key={t} className="l-card p-5"><I className="h-5 w-5 text-[hsl(var(--l-blue))]" /><p className="mt-3 font-semibold">{t}</p><p className="l-muted mt-1 text-sm">{d}</p></li>
                 ))}
@@ -473,13 +473,14 @@ const Presentation = () => {
           <div className="container mx-auto grid grid-cols-1 items-center gap-16 px-4 lg:grid-cols-2">
             <Reveal>
               <Eyebrow><Building2 className="mr-2 inline h-4 w-4" />{tx("Pour les recruteurs", "For recruiters")}</Eyebrow>
-              <h2 className="font-display text-4xl font-bold leading-tight sm:text-5xl">{tx("Des profils vérifiés, ", "Verified profiles, ")}<span className="l-serif text-[hsl(var(--l-yellow))]">{tx("prêts à rencontrer", "ready to meet")}</span></h2>
-              <p className="l-muted mt-6 text-lg leading-relaxed">{tx("Fini les piles de CV identiques. Écoutez un candidat, voyez ses preuves et réservez un appel, sans quitter sa page.", "No more piles of identical CVs. Listen to a candidate, see their proof and book a call, without leaving their page.")}</p>
+              <h2 className="font-display text-4xl font-bold leading-tight sm:text-5xl">{tx("Le CV signé ", "The CV signed ")}<span className="l-serif text-[hsl(var(--l-yellow))]">{tx("par l'école", "by the school")}</span></h2>
+              <p className="l-muted mt-6 text-lg leading-relaxed">{tx("Recrutez un stagiaire ou un jeune diplômé dont le diplôme et les compétences sont confirmés par son école, avec la convention de stage prête à signer.", "Hire an intern or a recent graduate whose degree and skills are confirmed by their school, with the internship agreement ready to sign.")}</p>
               <ul className="mt-8 space-y-4">
                 {[
-                  { i: Search, t: tx("CVthèque filtrable", "Filterable CV library"), d: tx("Par domaine, niveau d'études et disponibilité, plus une sélection des 25 meilleurs profils.", "By field, level of study and availability, plus a selection of the 25 best profiles.") },
-                  { i: BadgeCheck, t: tx("Badge de certification école", "School certification badge"), d: tx("Les compétences sont validées par l'établissement à partir de preuves.", "Skills are validated by the institution based on proof.") },
-                  { i: Briefcase, t: tx("Offres d'emploi et candidatures", "Job offers and applications"), d: tx("Publiez une offre en 3 étapes et suivez les candidatures dans votre espace.", "Post an offer in 3 steps and track applications in your space.") },
+                  { i: BadgeCheck, t: tx("Badge de certification école", "School certification badge"), d: tx("Le diplôme et les compétences sont confirmés par l'établissement, à partir de preuves.", "Degree and skills are confirmed by the institution, based on proof.") },
+                  { i: QrCode, t: tx("Vérification par QR code", "QR code verification"), d: tx("Un scan montre ce que l'école a certifié, et quand.", "One scan shows what the school certified, and when.") },
+                  { i: Briefcase, t: tx("Annonce de stage gratuite", "Free internship listing"), d: tx("Publiez une offre en 3 étapes et suivez les candidatures dans votre espace.", "Post an offer in 3 steps and track applications in your space.") },
+                  { i: Search, t: tx("CVthèque filtrable", "Filterable CV library"), d: tx("Par domaine, niveau d'études et disponibilité.", "By field, level of study and availability.") },
                   { i: MessageCircle, t: tx("Contact direct", "Direct contact"), d: tx("Rendez-vous, WhatsApp ou e-mail depuis chaque PorteCV.", "Appointments, WhatsApp or email from every PorteCV.") },
                 ].map(({ i: I, t, d }) => (
                   <li key={t} className="flex gap-4"><I className="mt-0.5 h-5 w-5 flex-none text-[hsl(var(--l-blue))]" aria-hidden /><div><p className="font-semibold">{t}</p><p className="l-muted text-sm">{d}</p></div></li>
@@ -490,7 +491,7 @@ const Presentation = () => {
                 <div className="flex items-center gap-2 text-sm text-white/60">
                   {tx("Paiement par", "Pay with")}
                   <MobileMoneyBadge id="airtel_money" className="h-7 w-7" />
-                  <MobileMoneyBadge id="mobicash" className="h-7 w-7" />
+                  {tx("ou sur facture", "or by invoice")}
                 </div>
               </div>
             </Reveal>
@@ -540,7 +541,7 @@ const Presentation = () => {
               <h2 className="font-display text-4xl font-bold leading-tight sm:text-5xl">{tx("Certifiez vos talents, ", "Certify your talent, ")}<span className="l-serif text-[hsl(var(--l-yellow))]">{tx("valorisez votre école", "showcase your school")}</span></h2>
               <p className="l-muted mt-6 text-lg leading-relaxed">{tx("Vos étudiants gagnent en crédibilité, et votre établissement gagne en visibilité auprès des entreprises qui recrutent.", "Your students gain credibility, and your institution gains visibility with the companies that are hiring.")}</p>
               <ul className="mt-8 space-y-3">
-                {[tx("Import de vos étudiants par fichier CSV", "Import your students from a CSV file"), tx("Validation des compétences en un clic, preuves à l'appui", "One-click skill validation, backed by proof"), tx("Logo de l'école sur chaque PorteCV certifié", "School logo on every certified PorteCV"), tx("Statistiques de suivi de vos étudiants", "Tracking statistics for your students")].map((t) => (
+                {[tx("Pilote gratuit pour une promotion", "Free pilot for one graduating class"), tx("Import de vos étudiants par fichier CSV", "Import your students from a CSV file"), tx("Validation des compétences en un clic, preuves à l'appui", "One-click skill validation, backed by proof"), tx("Logo de l'école sur chaque PorteCV certifié", "School logo on every certified PorteCV"), tx("Statistiques de suivi de vos étudiants", "Tracking statistics for your students")].map((t) => (
                   <li key={t} className="flex items-start gap-3"><span className="mt-0.5 flex h-6 w-6 flex-none items-center justify-center rounded-full bg-[hsl(var(--l-green)/.2)] text-[hsl(var(--l-green))]"><Check className="h-4 w-4" /></span><span className="text-white/85">{t}</span></li>
                 ))}
               </ul>
@@ -563,8 +564,8 @@ const Presentation = () => {
               <Reveal className="md:col-span-4 md:row-span-2">
                 <div className="l-card relative flex h-full flex-col overflow-hidden p-8">
                   <PlayCircle className="h-5 w-5 text-[hsl(var(--l-yellow))]" />
-                  <h3 className="mt-4 text-2xl font-bold">{tx("Vidéo de présentation", "Introduction video")}</h3>
-                  <p className="l-muted mt-2 max-w-md">{tx("Une minute pour vous présenter, à votre façon. Le recruteur vous voit et vous entend avant même de vous appeler.", "One minute to introduce yourself, your way. The recruiter sees and hears you before even calling you.")}</p>
+                  <h3 className="mt-4 text-2xl font-bold">{tx("Vidéo de présentation facultative", "Optional intro video")}</h3>
+                  <p className="l-muted mt-2 max-w-md">{tx("Si vous le souhaitez, une minute pour vous présenter à votre façon. Elle complète votre certification, elle ne la remplace pas.", "If you wish, one minute to introduce yourself your way. It adds to your certification, it does not replace it.")}</p>
                   <div className="l-keep relative mt-6 flex-1 overflow-hidden rounded-2xl">
                     <img src={studentLaptop} alt={tx("Un étudiant enregistre sa vidéo de présentation", "A student records his introduction video")} className="absolute inset-0 h-full w-full object-cover object-[50%_25%]" loading="lazy" />
                     <div className="absolute inset-0 bg-black/30" />

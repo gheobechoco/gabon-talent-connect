@@ -1,18 +1,20 @@
 import { CreditCard, Filter, Search, UserCheck } from "lucide-react";
+import { useTx } from "@/contexts/LanguageContext";
 
 const HowItWorks = () => {
+  const tx = useTx();
   const steps = [
     {
       icon: CreditCard,
       step: "01",
-      title: "Choisissez un forfait ou pack CV",
-      description: "Sélectionnez l'offre adaptée à vos besoins de recrutement",
+      title: tx("Choisissez une annonce ou un pack de profils certifiés", "Choose a listing or a certified profile pack"),
+      description: tx("Annonce de stage gratuite, Premium à 25 000 FCFA HT, packs de 5 ou 20 profils", "Free internship listing, Premium at 25,000 FCFA excl. tax, packs of 5 or 20 profiles"),
     },
     {
       icon: Search,
       step: "02",
-      title: "Accédez aux profils certifiés",
-      description: "Parcourez notre base de talents vérifiés par leurs écoles",
+      title: tx("Consultez les profils certifiés", "Browse certified profiles"),
+      description: tx("Le diplôme et les compétences sont confirmés par l'école, vérifiables par QR code", "Degree and skills are confirmed by the school, checkable by QR code"),
     },
     {
       icon: Filter,

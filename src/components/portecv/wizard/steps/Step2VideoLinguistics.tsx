@@ -159,9 +159,12 @@ const Step2VideoLinguistics = ({ data, onChange }: Step2Props) => {
             <Video className="w-5 h-5 text-primary" />
           </div>
           <div className="min-w-0">
-            <h3 className="font-sans font-semibold">{tx("Présentation vidéo", "Video introduction")}</h3>
+            <h3 className="font-sans font-semibold">{tx("Présentation vidéo (facultative)", "Video introduction (optional)")}</h3>
             <p className="text-sm text-muted-foreground">
-              {tx("Présentez-vous en 2 à 3 minutes", "Introduce yourself in 2 to 3 minutes")}
+              {tx(
+                "Vous pouvez publier votre PorteCV sans vidéo. Une vidéo consomme des données mobiles, pour vous comme pour le recruteur : si vous en ajoutez une, visez 1 à 2 minutes.",
+                "You can publish your PorteCV without a video. A video uses mobile data, for you and for the recruiter: if you add one, aim for 1 to 2 minutes."
+              )}
             </p>
           </div>
         </div>
@@ -171,7 +174,7 @@ const Step2VideoLinguistics = ({ data, onChange }: Step2Props) => {
             <div className="space-y-2">
               <div className="flex items-center gap-1">
                 <Label htmlFor="videoUrl" className="text-sm font-medium">
-                  {tx("Lien de la vidéo (YouTube ou Vimeo)", "Video link (YouTube or Vimeo)")}
+                  {tx("Lien de la vidéo, facultatif (YouTube ou Vimeo)", "Video link, optional (YouTube or Vimeo)")}
                 </Label>
                 <TooltipProvider>
                   <Tooltip>

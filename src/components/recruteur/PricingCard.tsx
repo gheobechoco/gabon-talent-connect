@@ -1,12 +1,13 @@
 import { Button } from "@/components/ui/button";
 import { Check, X, Info, ShoppingCart } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { useTx } from "@/contexts/LanguageContext";
 
 interface PricingCardProps {
   name: string;
   description: string;
+  /** Prix hors taxes */
   priceFCFA?: number;
-  priceUSD?: number;
   isFree?: boolean;
   features: { text: string; included: boolean }[];
   ctaLabel: string;
@@ -19,7 +20,6 @@ const PricingCard = ({
   name,
   description,
   priceFCFA,
-  priceUSD,
   isFree = false,
   features,
   ctaLabel,
@@ -27,6 +27,7 @@ const PricingCard = ({
   onAddToCart,
   onInfoClick,
 }: PricingCardProps) => {
+  const tx = useTx();
   return (
     <div
       className={cn(
@@ -38,7 +39,7 @@ const PricingCard = ({
     >
       {popular && (
         <div className="absolute top-0 left-0 right-0 bg-accent text-accent-foreground text-center py-2 text-sm font-semibold flex items-center justify-center gap-1">
-          Meilleur rapport qualité/prix
+          {tx("Le plus choisi", "Most popular")}
         </div>
       )}
 
@@ -54,16 +55,13 @@ const PricingCard = ({
         {/* Price */}
         <div className="text-center mb-6">
           {isFree ? (
-            <div className="text-4xl font-bold text-success">Gratuit</div>
+            <div className="text-4xl font-bold text-success">{tx("Gratuit", "Free")}</div>
           ) : (
             <>
               <div className="text-3xl font-bold text-primary tabular-nums">
                 {priceFCFA?.toLocaleString("fr-FR")} FCFA
               </div>
-              <div className="text-sm text-muted-foreground mt-1 tabular-nums">
-                <span className="font-semibold">{priceUSD}</span>
-                <span className="text-xs ml-1">USD</span>
-              </div>
+              <div className="text-sm text-muted-foreground mt-1">{tx("HT, TVA 18 % en sus", "Excl. tax, plus 18% VAT")}</div>
             </>
           )}
         </div>
@@ -102,7 +100,7 @@ const PricingCard = ({
               <button
                 onClick={() => onInfoClick?.(feature.text)}
                 className="opacity-60 sm:opacity-0 sm:group-hover:opacity-100 focus-visible:opacity-100 transition-opacity"
-                aria-label="Plus d'informations"
+                aria-label={tx("Plus d'informations", "More information")}
               >
                 <Info className="w-4 h-4 text-muted-foreground hover:text-primary transition-colors" />
               </button>

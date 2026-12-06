@@ -30,7 +30,6 @@ const Footer = () => {
   const ressources = [
     { label: tx("Fonctionnalités", "Features"), href: "/fonctionnalites" },
     { label: tx("Tarifs", "Pricing"), href: "/tarifs" },
-    { label: tx("Baromètre de l'emploi", "Job market barometer"), href: "/barometre" },
     { label: tx("Centre d'aide", "Help centre"), href: "/aide" },
     { label: t("footer.res.about"), href: "/about" },
     { label: t("footer.res.faq"), href: "/faq" },

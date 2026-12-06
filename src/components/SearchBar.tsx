@@ -98,7 +98,7 @@ const QUICK_ACTIONS: Record<string, QuickAction[]> = {
   recruiter: [
     { icon: <Plus className="w-4 h-4" />, label: "Publier une offre", description: "Diffusez votre poste en 5 min", badge: "Rapide", badgeColor: "bg-primary/10 text-primary", href: "/recruiter/post-job" },
     { icon: <Eye className="w-4 h-4" />, label: "Parcourir la CVthèque", description: "Profils certifiés par les écoles", href: "/recruiter/cvtheque" },
-    { icon: <ListOrdered className="w-4 h-4" />, label: "Top 25 Talents", description: "Les meilleurs profils du mois", badge: "Sélection", href: "/recruiter/top25" },
+    { icon: <ListOrdered className="w-4 h-4" />, label: "Top 25 Talents", description: "Les PorteCV publiés les plus complets", badge: "Sélection", href: "/recruiter/top25" },
     { icon: <BarChart2 className="w-4 h-4" />, label: "Mon tableau de bord", description: "Suivre mes candidatures", href: "/recruiter/dashboard" },
     { icon: <Bell className="w-4 h-4" />, label: "Mes candidatures reçues", description: "Voir les nouvelles postulations", href: "/recruiter/dashboard" },
   ],

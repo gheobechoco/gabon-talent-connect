@@ -41,9 +41,10 @@ export const MOBILE_MONEY: MobileMoneyMethod[] = [
 /** Moyens proposés au paiement : seulement ceux qui ont un numéro de réception */
 export const AVAILABLE_MOBILE_MONEY = MOBILE_MONEY.filter((m) => PAYMENT_RECEIVERS[m.id]);
 
+/** Libellé d'un moyen de paiement stocké (« invoice » = facture ou bon de commande, payé par virement) */
 export const paymentMethodLabel = (id?: string | null) =>
   MOBILE_MONEY.find((m) => m.id === id)?.name ??
-  (id === "moov_money" ? "Moov Money" : id ? id.replace(/_/g, " ") : "—");
+  (id === "invoice" ? "Facture / virement" : id === "moov_money" ? "Moov Money" : id ? id.replace(/_/g, " ") : "—");
 
 /** Normalise un numéro gabonais saisi (espaces, +241) en 9 chiffres locaux. */
 export const normalizeGabonPhone = (raw: string) => raw.replace(/\D/g, "").replace(/^241/, "");

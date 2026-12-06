@@ -45,7 +45,7 @@ const plans = [
   {
     id: "basic",
     name: "Basic",
-    description: "Pour dépanner",
+    description: "Annonce de stage gratuite",
     priceFCFA: 0,
     popular: false,
     features: [
@@ -78,8 +78,8 @@ const plans = [
     features: [
       "Annonces illimitées pendant 12 mois",
       "Remontée en tête de liste",
-      "Envoi aux candidats en alerte emploi",
-      "Alertes email candidatures",
+      "Convention de stage numérique incluse",
+      "Registre des stagiaires et apprentis (quota de 5 %)",
     ]
   }
 ];
@@ -149,7 +149,7 @@ const PublierAnnonce = () => {
     sessionStorage.setItem("portecv_recruiter_signup", JSON.stringify({ ...formData, logo: undefined, password: undefined, confirmEmail: undefined, plan: selectedPlanId }));
     toast({
       title: "Dernière étape : créez votre accès",
-      description: `Forfait ${selectedPlan?.name}${selectedPlan?.priceFCFA ? ` (${selectedPlan.priceFCFA.toLocaleString("fr-FR")} FCFA HT, payé par Airtel Money à la publication)` : ""}.`,
+      description: `Forfait ${selectedPlan?.name}${selectedPlan?.priceFCFA ? ` (${selectedPlan.priceFCFA.toLocaleString("fr-FR")} FCFA HT, payé par Airtel Money ou sur facture à la publication)` : ""}.`,
     });
     navigate(`/auth?mode=signup&role=recruiter&redirect=${encodeURIComponent("/recruiter/post-job")}`);
   };

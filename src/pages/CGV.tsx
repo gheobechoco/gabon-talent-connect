@@ -2,7 +2,7 @@
  * Conditions générales de vente (route /cgv).
  *
  * À VALIDER PAR LE PROPRIÉTAIRE : les règles chiffrées ci-dessous (durée des annonces 60 jours,
- * forfait illimité 12 mois, crédits CV sans expiration, remboursement sous 14 jours, TVA 18 %,
+ * forfait illimité 12 mois incluant convention et registre, crédits de profils sans expiration, paiement sur facture, remboursement sous 14 jours, TVA 18 %,
  * délai de validation des paiements) sont des propositions alignées sur le fonctionnement actuel
  * du code et de la base. Elles doivent être relues avant d'être opposables aux clients.
  */
@@ -65,8 +65,8 @@ const CGV = () => {
         <Section title={tx("Objet", "Scope")}>
           <p>
             {tx(
-              "Ces conditions s'appliquent aux achats faits sur PorteCV par les recruteurs et les écoles : annonces d'emploi, packs de CV et forfaits école. Le PorteCV reste gratuit pour les étudiants.",
-              "These terms apply to purchases made on PorteCV by recruiters and schools: job listings, CV packs and school packages. PorteCV remains free for students.",
+              "Ces conditions s'appliquent aux achats faits sur PorteCV par les recruteurs et les écoles : annonces Premium, forfait Annonces illimitées, packs de profils certifiés et forfaits école. Le PorteCV reste gratuit pour les étudiants, sans option payante.",
+              "These terms apply to purchases made on PorteCV by recruiters and schools: Premium listings, the Unlimited Listings package, certified profile packs and school packages. PorteCV remains free for students, with no paid option.",
             )}
           </p>
         </Section>
@@ -74,8 +74,8 @@ const CGV = () => {
         <Section title={tx("Offres et prix", "Offers and prices")}>
           <p>
             {tx(
-              "Les offres et leurs prix sont publiés sur la page Tarifs. Les prix sont indiqués en FCFA hors taxes ; la TVA de 18 % est ajoutée au moment de la commande. Le forfait école est établi sur devis.",
-              "Offers and prices are listed on the Pricing page. Prices are in FCFA excluding tax; 18% VAT is added when you order. The school package is quoted on request.",
+              "Les offres et leurs prix sont publiés sur la page Tarifs. Les prix sont indiqués en FCFA hors taxes ; la TVA de 18 % est ajoutée au moment de la commande. Le prix facturé est celui affiché au moment de la commande. Pour les écoles, un pilote gratuit est proposé pour une promotion ; le forfait annuel qui suit dépend de l'effectif et fait l'objet d'un devis.",
+              "Offers and prices are listed on the Pricing page. Prices are in FCFA excluding tax; 18% VAT is added when you order. The price charged is the one shown when you order. Schools are offered a free pilot for one graduating class; the annual package that follows depends on enrolment and is quoted.",
             )}{" "}
             <Link to="/tarifs" className={linkClass}>{tx("Voir les tarifs", "See pricing")}</Link>
           </p>
@@ -90,17 +90,23 @@ const CGV = () => {
           </p>
           <p>
             {tx(
-              "Le forfait Annonces illimitées est valable 12 mois à compter de la validation du paiement.",
-              "The Unlimited Listings package is valid for 12 months from payment validation.",
+              "Le forfait Annonces illimitées est valable 12 mois à compter de la validation du paiement. Il inclut, pendant cette durée, la convention de stage numérique et le registre des stagiaires et apprentis.",
+              "The Unlimited Listings package is valid for 12 months from payment validation. For that period, it includes the digital internship agreement and the register of interns and apprentices.",
             )}
           </p>
         </Section>
 
-        <Section title={tx("Crédits CV", "CV credits")}>
+        <Section title={tx("Packs de profils certifiés", "Certified profile packs")}>
           <p>
             {tx(
-              "Un pack de CV donne un nombre de crédits. Chaque crédit ouvre un profil complet. Les crédits n'ont pas de date d'expiration, et un profil que vous avez déjà ouvert n'est jamais recompté.",
-              "A CV pack gives you a number of credits. Each credit unlocks one full profile. Credits never expire, and a profile you have already opened is never counted again.",
+              "Un pack de profils certifiés donne un nombre de crédits. Chaque crédit ouvre un profil complet. Les crédits n'ont pas de date d'expiration, et un profil que vous avez déjà ouvert n'est jamais recompté.",
+              "A certified profile pack gives you a number of credits. Each credit unlocks one full profile. Credits never expire, and a profile you have already opened is never counted again.",
+            )}
+          </p>
+          <p>
+            {tx(
+              "Les crédits des anciens packs CV, qui ne sont plus vendus, restent valables dans les mêmes conditions.",
+              "Credits from former CV packs, which are no longer sold, remain valid on the same terms.",
             )}
           </p>
         </Section>
@@ -119,6 +125,12 @@ const CGV = () => {
             )}
           </p>
           <p>{tx("Moov Money n'est pas encore disponible.", "Moov Money is not available yet.")}</p>
+          <p>
+            {tx(
+              `Les entreprises peuvent aussi payer sur facture ou bon de commande. Nous envoyons la facture pro forma et nos coordonnées de paiement par e-mail ${PAYMENT_REVIEW_DELAY_FR}. Le paiement se fait par virement ; vous saisissez ensuite la référence du virement ou du bon de commande dans la rubrique Facturation. La commande est activée à réception du paiement.`,
+              `Companies can also pay by invoice or purchase order. We email the pro forma invoice and our payment details ${PAYMENT_REVIEW_DELAY_EN}. Payment is made by bank transfer; you then enter the transfer or purchase order reference in the Billing section. The order is activated once the payment is received.`,
+            )}
+          </p>
         </Section>
 
         <Section title={tx("Annulation et remboursement", "Cancellation and refund")}>

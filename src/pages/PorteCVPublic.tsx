@@ -6,7 +6,10 @@ import { getSchoolLogo } from "@/lib/schoolLogos";
 import { useEffect, useState, useCallback } from "react";
 import { useParams, Link, useNavigate } from "react-router-dom";
 import { motion, AnimatePresence } from "framer-motion";
-import { ArrowLeft, Share2, Printer, MoreVertical, Star, Flag, Download, Edit } from "lucide-react";
+import { ArrowLeft, Share2, Printer, MoreVertical, Star, Flag, Download, Edit, BadgeCheck, ShieldCheck } from "lucide-react";
+import { useTx } from "@/contexts/LanguageContext";
+import { publicVerification } from "@/lib/agreements";
+import { SITE_URL } from "@/lib/seo";
 import LoadingScreen from "@/components/portecv/public/LoadingScreen";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -150,6 +153,21 @@ const PorteCVPublic = () => {
   const [ownerMediumForm, setOwnerMediumForm] = useState<any>(null);
   const [portecvId, setPortecvId] = useState<string | null>(null);
   const [portecvType, setPortecvType] = useState<"premium" | "medium">("medium");
+  const tx = useTx();
+  // Profil réel : ID étudiant (l'URL peut contenir l'ID du PorteCV) et inscription PNPE (booléen seulement)
+  const [realStudentId, setRealStudentId] = useState<string | null>(null);
+  const [pnpeRegistered, setPnpeRegistered] = useState(false);
+  const isDemo = !!studentId && !isUUID(studentId);
+
+  useEffect(() => {
+    if (!realStudentId) return;
+    let cancelled = false;
+    // RPC publique : jamais le numéro PNPE, seulement pnpe_registered. Base non migrée : on n'affiche rien.
+    publicVerification(realStudentId)
+      .then((v) => { if (!cancelled) setPnpeRegistered(!!v?.pnpe_registered); })
+      .catch(() => { /* badge facultatif */ });
+    return () => { cancelled = true; };
+  }, [realStudentId]);
 
   useEffect(() => {
     const fetchPorteCV = async () => {
@@ -310,6 +328,7 @@ const PorteCVPublic = () => {
 
     const buildData = async (portecvData: any) => {
       setPortecvId(portecvData.id);
+      setRealStudentId(portecvData.students?.id || portecvData.student_id || null);
       setPortecvType(portecvData.type || "medium");
 
       // Contenu complet de l'assistant enregistré en base (colonne portecv.content) : visible par tous
@@ -470,10 +489,11 @@ const PorteCVPublic = () => {
   };
 
   const handleShare = () => {
+    const shareUrl = `${SITE_URL}/portecv/${realStudentId ?? studentId}`;
     if (navigator.share) {
-      navigator.share({ title: `PorteCV de ${data?.hero.name}`, url: window.location.href });
+      navigator.share({ title: `PorteCV de ${data?.hero.name}`, url: shareUrl }).catch(() => { /* partage annulé */ });
     } else {
-      navigator.clipboard.writeText(window.location.href);
+      navigator.clipboard.writeText(shareUrl);
       toast({ title: "Lien copié !", description: "Le lien a été copié dans le presse-papier." });
     }
   };
@@ -569,6 +589,33 @@ const PorteCVPublic = () => {
         </div>
       </header>
 
+      {/* Bandeau de vérification : profils réels -> page /verifier ; profils de démonstration signalés comme tels */}
+      {realStudentId ? (
+        <div className="border-b bg-muted/40 font-sans print:hidden">
+          <div className="container mx-auto flex flex-wrap items-center gap-x-4 gap-y-2 px-4 py-2 text-sm">
+            <Link
+              to={`/verifier/${realStudentId}`}
+              className="inline-flex min-h-8 items-center gap-2 font-medium text-primary hover:underline"
+            >
+              <ShieldCheck className="h-4 w-4" aria-hidden="true" />
+              {tx("Vérifier ce profil", "Verify this profile")}
+            </Link>
+            <span className="text-muted-foreground">
+              {tx("Ce que l'école a certifié, quand et par qui", "What the school certified, when and by whom")}
+            </span>
+            {pnpeRegistered && (
+              <Badge variant="outline" className="ml-auto">{tx("Inscrit au PNPE", "Registered with the PNPE")}</Badge>
+            )}
+          </div>
+        </div>
+      ) : isDemo ? (
+        <div className="border-b bg-muted/40 font-sans print:hidden">
+          <p className="container mx-auto px-4 py-2 text-sm text-muted-foreground">
+            {tx("Profil d'exemple : ces informations ne sont pas celles d'un vrai étudiant.", "Sample profile: this is not a real student's information.")}
+          </p>
+        </div>
+      ) : null}
+
       {portecvType === "premium" ? (
         <>
           <main>
@@ -614,8 +661,9 @@ const PorteCVPublic = () => {
 
       {data.schoolCertification?.verified && (
         <div className="fixed bottom-4 left-4 z-50">
-          <Badge className="bg-green-600 text-white shadow-lg px-4 py-2">
-            🏫 Certifié par {data.schoolCertification.schoolName}
+          <Badge className="gap-1.5 bg-green-600 text-white px-4 py-2">
+            <BadgeCheck className="h-4 w-4" aria-hidden="true" />
+            {tx(`Certifié par ${data.schoolCertification.schoolName}`, `Certified by ${data.schoolCertification.schoolName}`)}
           </Badge>
         </div>
       )}

@@ -9,7 +9,9 @@ const RequireAuth: React.FC<{ children: JSX.Element }> = ({ children }) => {
   if (isLoading) return null;
 
   if (!user) {
-    return <Navigate to="/auth" state={{ from: location }} replace />;
+    // Après connexion, retour à la page demandée (ex. un lien de paiement reçu par e-mail)
+    const back = encodeURIComponent(location.pathname + location.search);
+    return <Navigate to={`/auth?redirect=${back}`} state={{ from: location }} replace />;
   }
 
   return children;

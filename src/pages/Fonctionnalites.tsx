@@ -44,7 +44,7 @@ const FEATURE_GROUPS: Array<{ id: string; title: string; intro: string; items: F
     intro: "Trouver, évaluer et rencontrer les bons profils.",
     items: [
       { icon: Search, title: "CVthèque", text: "Recherche par domaine, niveau d'études et disponibilité.", for: ["recruteurs"] },
-      { icon: Star, title: "Top 25 et favoris", text: "Une sélection des meilleurs profils et vos candidats suivis.", for: ["recruteurs"] },
+      { icon: Star, title: "Top 25 et favoris", text: "Les PorteCV publiés les plus complets, et vos candidats suivis.", for: ["recruteurs"] },
       { icon: Briefcase, title: "Offres d'emploi", text: "Publication en 3 étapes : stage, alternance, CDD ou CDI.", for: ["recruteurs"] },
       { icon: Filter, title: "Suivi des candidatures", text: "Toutes les candidatures reçues, triées et filtrables.", for: ["recruteurs"] },
       { icon: CalendarCheck, title: "Rendez-vous", text: "Réservation d'appel et calendrier intégré.", for: ["recruteurs", "etudiants"] },
@@ -197,7 +197,7 @@ const SOLUTIONS = {
     problems: ["Des CV impossibles à départager", "Des compétences déclarées mais jamais prouvées", "Un temps fou passé à organiser les premiers échanges"],
     steps: ["Cherchez dans la CVthèque ou publiez une offre", "Filtrez par domaine, niveau et disponibilité", "Vérifiez les badges de certification école", "Contactez ou réservez un appel en un clic"],
     cta: { label: "Découvrir l'espace recruteur", to: "/espace-recruteur" },
-    pricing: "Annonce Basic gratuite, Premium à partir de 50 000 FCFA",
+    pricing: "Annonce de stage gratuite, Premium à 25 000 FCFA HT, packs de profils certifiés dès 20 000 FCFA HT",
   },
   ecoles: {
     eyebrow: "Pour les écoles et universités",

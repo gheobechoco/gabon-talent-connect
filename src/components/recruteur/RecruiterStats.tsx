@@ -14,16 +14,16 @@ const RecruiterStats = () => {
   const facts = [
     {
       icon: Banknote,
-      title: tx("Annonce Basic gratuite, 60 jours en ligne", "Free Basic job post, online for 60 days"),
+      title: tx("Annonce de stage gratuite, 60 jours en ligne", "Free internship listing, online for 60 days"),
       text: tx(
-        `Annonce Premium à ${premiumPrice.toLocaleString("fr-FR")} FCFA pour remonter en tête.`,
-        `Premium post at ${premiumPrice.toLocaleString("fr-FR")} FCFA to stay at the top.`,
+        `Annonce Premium à ${premiumPrice.toLocaleString("fr-FR")} FCFA HT pour remonter en tête pendant 60 jours.`,
+        `Premium post at ${premiumPrice.toLocaleString("en-US")} FCFA excl. tax to stay at the top for 60 days.`,
       ),
     },
     {
       icon: GraduationCap,
-      title: tx("Profils certifiés par l'école", "School-certified profiles"),
-      text: tx("Le badge indique que l'école a validé le parcours du candidat.", "The badge means the school has validated the candidate's studies."),
+      title: tx("Le CV signé par l'école", "The CV signed by the school"),
+      text: tx("Le badge indique que l'école a confirmé le diplôme et les compétences du candidat. Le QR code du CV permet de le vérifier.", "The badge means the school has confirmed the candidate's degree and skills. The QR code on the CV lets you check it."),
     },
     {
       icon: BadgeCheck,
@@ -32,8 +32,8 @@ const RecruiterStats = () => {
     },
     {
       icon: Smartphone,
-      title: tx("Paiement Airtel Money", "Airtel Money payment"),
-      text: tx("Réglez vos annonces et packs CV depuis votre téléphone. Moov Money bientôt.", "Pay for job posts and CV packs from your phone. Moov Money coming soon."),
+      title: tx("Airtel Money ou facture", "Airtel Money or invoice"),
+      text: tx("Réglez vos annonces et packs de profils depuis votre téléphone, ou par virement sur facture ou bon de commande.", "Pay for job posts and profile packs from your phone, or by bank transfer against an invoice or purchase order."),
     },
   ];
 

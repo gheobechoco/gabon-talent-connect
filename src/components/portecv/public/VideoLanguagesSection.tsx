@@ -4,6 +4,7 @@ import { motion } from "framer-motion";
 import { Play, Pause, Volume2, FileText } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
+import { useTx } from "@/contexts/LanguageContext";
 
 interface Language {
   code: string;
@@ -53,6 +54,8 @@ const defaultLanguages: Language[] = [
 ];
 
 const VideoLanguagesSection = ({ data }: VideoLanguagesSectionProps) => {
+  const tx = useTx();
+  const [videoStarted, setVideoStarted] = useState(false);
   // Merge provided languages with default transcriptions
   const languages = (data.languages?.length > 0 ? data.languages : defaultLanguages).map((lang, i) => ({
     ...lang,
@@ -164,13 +167,27 @@ const VideoLanguagesSection = ({ data }: VideoLanguagesSectionProps) => {
             </p>
 
             <Card className="relative aspect-video bg-gradient-to-br from-pink-200 via-pink-100 to-rose-200 rounded-2xl overflow-hidden group cursor-pointer border-0 shadow-lg">
-              {data.videoUrl ? (
+              {data.videoUrl && videoStarted ? (
                 <iframe
                   src={data.videoUrl}
+                  title={data.videoTitle || "Ma présentation en vidéo"}
                   className="absolute inset-0 w-full h-full"
                   allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
                   allowFullScreen
                 />
+              ) : data.videoUrl ? (
+                // Le lecteur n'est chargé qu'au clic : pas de données mobiles consommées sans le vouloir
+                <button
+                  type="button"
+                  onClick={() => setVideoStarted(true)}
+                  className="absolute inset-0 flex flex-col items-center justify-center gap-3 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                >
+                  <span className="w-16 h-16 bg-white rounded-full flex items-center justify-center">
+                    <Play className="w-7 h-7 text-foreground ml-1" aria-hidden="true" />
+                  </span>
+                  <span className="text-sm font-medium text-foreground">{tx("Lire la vidéo", "Play video")}</span>
+                  <span className="text-xs text-foreground/60">{tx("Utilise des données mobiles", "Uses mobile data")}</span>
+                </button>
               ) : (
                 <div className="absolute inset-0 flex flex-col items-center justify-center">
                   <div className="absolute inset-0 bg-gradient-to-t from-black/10 to-transparent" />

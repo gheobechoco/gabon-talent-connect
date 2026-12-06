@@ -6,7 +6,7 @@
  */
 import { useEffect, useMemo, useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
-import { BadgeCheck, Building2, Clock, MapPin, MessageCircle, Search, Users, Wallet, BarChart3, X } from "lucide-react";
+import { BadgeCheck, Building2, Clock, MapPin, MessageCircle, Search, Users, Wallet, X } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import Header from "@/components/layout/Header";
 import Footer from "@/components/layout/Footer";
@@ -146,9 +146,6 @@ const Jobs = () => {
           <p className="text-sm text-muted-foreground">
             {jobs === null ? tx("Chargement…", "Loading…") : tx(`${filtered.length} offre${filtered.length > 1 ? "s" : ""}`, `${filtered.length} job${filtered.length > 1 ? "s" : ""}`)}
           </p>
-          <Link to="/barometre" className="inline-flex items-center gap-1.5 text-sm font-medium text-primary hover:underline">
-            <BarChart3 className="h-4 w-4" />{tx("Baromètre des salaires", "Salary barometer")}
-          </Link>
         </div>
 
         <div className="mb-6 rounded-lg border bg-card p-3">

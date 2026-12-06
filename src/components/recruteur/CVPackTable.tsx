@@ -1,30 +1,32 @@
 import { Button } from "@/components/ui/button";
 import { ShoppingCart, CreditCard, Check } from "lucide-react";
 import { useCart } from "@/hooks/useCart";
-import { MOBILE_MONEY, MobileMoneyBadge } from "@/components/payments/MobileMoney";
-import { useToast } from "@/hooks/use-toast";
-import { CV_PACKS, formatFCFA } from "@/data/pricing";
+import { AVAILABLE_MOBILE_MONEY, MobileMoneyBadge } from "@/components/payments/MobileMoney";
+import { useLanguage, useTx } from "@/contexts/LanguageContext";
+import { CV_PACKS, formatFCFA, getCvPacks } from "@/data/pricing";
 
 /**
- * Packs d'accès à la CVthèque. Mêmes prix que la page Tarifs (src/data/pricing.ts) et que le
- * catalogue serveur (table price_catalog) : chaque crédit permet de consulter un PorteCV complet,
- * Medium ou Premium.
+ * Packs de profils certifiés. Mêmes prix que la page Tarifs (src/data/pricing.ts) et que le
+ * catalogue serveur (table price_catalog) : chaque crédit ouvre un PorteCV complet.
  */
 const CVPackTable = () => {
   const { addToCart } = useCart();
-  const { toast } = useToast();
+  const tx = useTx();
+  const { language } = useLanguage();
+  const packs = getCvPacks(language);
 
-  const handleAddToCart = async (name: string, price: number) => {
-    const ok = await addToCart("cv_pack", `Pack ${name}`, price);
-    if (ok !== false) toast({ title: "Ajouté au panier", description: `Pack ${name} a été ajouté à votre panier.` });
+  const handleAddToCart = async (index: number) => {
+    const pack = CV_PACKS[index];
+    // Connexion, rôle recruteur et message de confirmation : gérés par useCart
+    await addToCart("cv_pack", pack.cartName, pack.priceFCFA, 1, undefined, pack.code);
   };
 
   return (
     <div className="bg-card rounded-xl border border-border overflow-hidden">
       <div className="flex items-center justify-between px-3 sm:px-6 py-4 bg-muted border-b border-border">
-        <h3 className="font-semibold text-foreground">Nos packs CV</h3>
+        <h3 className="font-semibold text-foreground">{tx("Packs de profils certifiés", "Certified profile packs")}</h3>
         <a href="#comment-ca-marche" className="text-primary hover:underline text-sm font-medium">
-          Comment ça marche ?
+          {tx("Comment ça marche ?", "How does it work?")}
         </a>
       </div>
 
@@ -33,17 +35,17 @@ const CVPackTable = () => {
           <thead>
             <tr className="border-b border-border">
               <th className="text-left px-3 sm:px-6 py-3 text-sm font-semibold text-muted-foreground">Pack</th>
-              <th className="text-left px-3 sm:px-6 py-3 text-sm font-semibold text-muted-foreground hidden sm:table-cell">Inclus</th>
-              <th className="text-center px-3 sm:px-6 py-3 text-sm font-semibold text-muted-foreground">Prix HT</th>
+              <th className="text-left px-3 sm:px-6 py-3 text-sm font-semibold text-muted-foreground hidden sm:table-cell">{tx("Inclus", "Included")}</th>
+              <th className="text-center px-3 sm:px-6 py-3 text-sm font-semibold text-muted-foreground">{tx("Prix HT", "Price excl. tax")}</th>
               <th className="text-right px-3 sm:px-6 py-3"><span className="sr-only">Action</span></th>
             </tr>
           </thead>
           <tbody>
-            {CV_PACKS.map((pack) => (
-              <tr key={pack.name} className="border-b border-border last:border-b-0 hover:bg-muted/50">
+            {packs.map((pack, index) => (
+              <tr key={pack.code} className="border-b border-border last:border-b-0 hover:bg-muted/50">
                 <td className="px-3 sm:px-6 py-4">
                   <span className="font-medium text-primary whitespace-nowrap">{pack.name}</span>
-                  <p className="text-xs text-muted-foreground whitespace-nowrap">{formatFCFA(Math.round(pack.priceFCFA / pack.count))} / CV</p>
+                  <p className="text-xs text-muted-foreground whitespace-nowrap tabular-nums">{formatFCFA(Math.round(pack.priceFCFA / pack.count))} {tx("/ profil", "/ profile")}</p>
                 </td>
                 <td className="px-3 sm:px-6 py-4 hidden sm:table-cell">
                   <ul className="space-y-1 text-sm text-muted-foreground">
@@ -52,16 +54,16 @@ const CVPackTable = () => {
                     ))}
                   </ul>
                 </td>
-                <td className="text-center px-3 sm:px-6 py-4 font-semibold text-foreground whitespace-nowrap">{formatFCFA(pack.priceFCFA)}</td>
+                <td className="text-center px-3 sm:px-6 py-4 font-semibold text-foreground whitespace-nowrap tabular-nums">{formatFCFA(pack.priceFCFA)}</td>
                 <td className="px-3 sm:px-6 py-4 text-right">
                   <Button
                     size="sm"
-                    className="gap-2 bg-accent hover:bg-accent/90 text-accent-foreground"
-                    onClick={() => handleAddToCart(pack.name, pack.priceFCFA)}
-                    aria-label={`Ajouter le pack ${pack.name} au panier`}
+                    className="gap-2"
+                    onClick={() => handleAddToCart(index)}
+                    aria-label={tx(`Ajouter le pack ${pack.name} au panier`, `Add the ${pack.name} pack to cart`)}
                   >
                     <ShoppingCart className="w-4 h-4" />
-                    <span className="hidden sm:inline">Ajouter</span>
+                    <span className="hidden sm:inline">{tx("Ajouter", "Add")}</span>
                   </Button>
                 </td>
               </tr>
@@ -74,11 +76,12 @@ const CVPackTable = () => {
         <div className="flex flex-wrap items-center gap-3">
           <span className="text-sm text-muted-foreground flex items-center gap-2">
             <CreditCard className="w-4 h-4" />
-            Paiement mobile :
+            {tx("Paiement :", "Payment:")}
           </span>
           <div className="flex flex-wrap gap-3">
-            {MOBILE_MONEY.map((m) => <MobileMoneyBadge key={m.id} id={m.id} />)}
+            {AVAILABLE_MOBILE_MONEY.map((m) => <MobileMoneyBadge key={m.id} id={m.id} />)}
           </div>
+          <span className="text-sm text-muted-foreground">{tx("ou facture / bon de commande pour les entreprises", "or invoice / purchase order for companies")}</span>
         </div>
       </div>
     </div>

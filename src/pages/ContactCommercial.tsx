@@ -43,7 +43,7 @@ const ContactCommercial = () => {
           </h1>
           <p className="text-lg text-muted-foreground max-w-2xl mx-auto">
             {tx(
-              "Une question sur les annonces, les packs de CV ou l'offre école ? Écrivez-nous sur WhatsApp ou par e-mail.",
+              "Une question sur les annonces, les packs de profils certifiés ou l'offre école ? Écrivez-nous sur WhatsApp ou par e-mail.",
               "A question about job posts, CV packs or the school offer? Write to us on WhatsApp or by email.",
             )}
           </p>

@@ -6,7 +6,7 @@
  */
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
-import { Briefcase, CheckCircle2, ExternalLink, ListOrdered, Loader2, Users } from "lucide-react";
+import { Briefcase, CheckCircle2, ExternalLink, FileSignature, ListOrdered, Loader2, Users } from "lucide-react";
 import PageShell from "@/components/layout/PageShell";
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -32,6 +32,8 @@ interface Application {
 interface Match { portecv_id: string; student_id: string; title: string | null; score: number; matched_skills: string[]; certified: boolean }
 
 const NEXT_ACTIONS = ["shortlisted", "interview", "offer", "hired", "rejected"] as const;
+/** Étapes à partir desquelles on peut préparer la convention de stage */
+const AGREEMENT_READY = ["shortlisted", "interview", "offer", "hired"];
 
 const Candidatures = () => {
   const { user } = useAuth();
@@ -152,6 +154,13 @@ const Candidatures = () => {
                     <Badge variant={a.status === "rejected" || a.status === "withdrawn" ? "outline" : a.status === "hired" ? "default" : "secondary"}>{applicationStepLabel(a.status, tx)}</Badge>
                   </div>
                   {a.cover_letter && <p className="line-clamp-3 whitespace-pre-line text-sm text-muted-foreground">{a.cover_letter}</p>}
+                  {AGREEMENT_READY.includes(a.status || "") && a.students?.id && (
+                    <Button asChild size="sm" variant="outline">
+                      <Link to={`/conventions/nouvelle?${new URLSearchParams({ student: a.students.id, job: jobId, title: jobs.find((j) => j.id === jobId)?.title ?? "" }).toString()}`}>
+                        <FileSignature className="mr-1 h-3.5 w-3.5" aria-hidden />{tx("Préparer la convention", "Prepare agreement")}
+                      </Link>
+                    </Button>
+                  )}
                   {!["hired", "withdrawn"].includes(a.status || "") && (
                     <>
                       <Textarea rows={2} value={message[a.id] || ""} onChange={(e) => setMessage((m) => ({ ...m, [a.id]: e.target.value }))}
@@ -178,7 +187,7 @@ const Candidatures = () => {
                     <div key={m.portecv_id} className="flex flex-wrap items-center gap-3 p-3">
                       <span className="w-6 text-sm tabular-nums text-muted-foreground">{i + 1}</span>
                       <div className="min-w-0 flex-1">
-                        <p className="flex items-center gap-1.5 font-medium">{matchLocked(i) ? <Spoiler locked onLockedClick={() => navigate("/tarifs?pour=recruteurs")} label={tx("Achetez un pack CV pour voir tous les profils", "Buy a CV pack to see every profile")} placeholder={tx("Titre du profil masqué", "Hidden profile title")} /> : (m.title || "PorteCV")}{m.certified && <CheckCircle2 className="h-4 w-4 text-emerald-600" aria-label={tx("Certifié par l'école", "School-certified")} />}</p>
+                        <p className="flex items-center gap-1.5 font-medium">{matchLocked(i) ? <Spoiler locked onLockedClick={() => navigate("/tarifs?pour=recruteurs")} label={tx("Prenez un pack de profils certifiés pour voir tous les profils", "Get a certified profiles pack to see every profile")} placeholder={tx("Titre du profil masqué", "Hidden profile title")} /> : (m.title || "PorteCV")}{m.certified && <CheckCircle2 className="h-4 w-4 text-emerald-600" aria-label={tx("Certifié par l'école", "School-certified")} />}</p>
                         <p className="truncate text-xs text-muted-foreground">{matchLocked(i) ? <Spoiler locked onLockedClick={() => navigate("/tarifs?pour=recruteurs")} placeholder="compétence, compétence, compétence" /> : m.matched_skills?.length ? m.matched_skills.join(", ") : tx("Aucune compétence en commun", "No skill in common")}</p>
                       </div>
                       <span className="text-xs tabular-nums text-muted-foreground">{tx(`${m.matched_skills?.length ?? 0} compétence(s) en commun`, `${m.matched_skills?.length ?? 0} skill(s) in common`)}</span>

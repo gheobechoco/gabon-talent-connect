@@ -1,6 +1,6 @@
 /**
  * /facturation : forfait actuel, historique des commandes, factures imprimables,
- * moyens de paiement (mobile money uniquement : transfert vérifié par l'équipe, voir lib/payments).
+ * moyens de paiement (mobile money, ou facture / bon de commande payé par virement : vérifiés par l'équipe, voir lib/payments).
  */
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { Link } from "react-router-dom";
@@ -20,6 +20,7 @@ import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } f
 import { COMPANY, PAYMENT_RECEIVERS } from "@/data/company";
 import { formatFCFA } from "@/data/pricing";
 import { db, isMissingSchema } from "@/lib/db";
+import { useTx } from "@/contexts/LanguageContext";
 import { checkPayment, PAYMENT_MODE } from "@/lib/payments";
 
 interface Credits { cv_total: number; cv_used: number; job_total: number; job_used: number; unlimited_jobs: boolean }
@@ -87,6 +88,7 @@ const Facturation = () => {
   const [credits, setCredits] = useState<Credits | null>(null);
   const [checking, setChecking] = useState<string | null>(null);
   const [payOrder, setPayOrder] = useState<Order | null>(null);
+  const tx = useTx();
 
   const load = useCallback(async () => {
     if (!user) return;
@@ -145,12 +147,12 @@ const Facturation = () => {
 
   return (
     <PageShell app noindex docTitle="Facturation" eyebrow="Mon compte" title="Facturation" subtitle="Vos achats, vos factures et vos moyens de paiement."
-      actions={<><Button asChild><Link to={`/tarifs?pour=${primaryRole === "school" ? "ecoles" : "recruteurs"}`}><ArrowUpRight className="mr-2 h-4 w-4" />{primaryRole === "school" ? "Voir le forfait école" : "Acheter des annonces ou des CV"}</Link></Button>{primaryRole === "recruiter" && <Button asChild variant="outline"><Link to="/checkout"><ShoppingCart className="mr-2 h-4 w-4" />Mon panier</Link></Button>}</>}
+      actions={<><Button asChild><Link to={`/tarifs?pour=${primaryRole === "school" ? "ecoles" : "recruteurs"}`}><ArrowUpRight className="mr-2 h-4 w-4" />{primaryRole === "school" ? "Voir le forfait école" : tx("Acheter des annonces ou des profils", "Buy listings or profiles")}</Link></Button>{primaryRole === "recruiter" && <Button asChild variant="outline"><Link to="/checkout"><ShoppingCart className="mr-2 h-4 w-4" />Mon panier</Link></Button>}</>}
     >
       <div className="grid gap-4 md:grid-cols-4">
         <Card><CardContent className="p-5"><p className="text-sm text-muted-foreground">Offre actuelle</p><p className="mt-1 text-lg font-bold">{primaryRole === "school" ? "École partenaire" : stats.unlimited ? "Annonces illimitées" : stats.premiumJobs ? "Premium à l'acte" : "Basic (gratuit)"}</p></CardContent></Card>
         <Card><CardContent className="p-5"><p className="text-sm text-muted-foreground">Annonces Premium restantes</p><p className="mt-1 text-2xl font-bold">{(credits?.unlimited_jobs ?? stats.unlimited) ? "∞" : credits ? Math.max(0, credits.job_total - credits.job_used) : stats.premiumJobs}</p></CardContent></Card>
-        <Card><CardContent className="p-5"><p className="text-sm text-muted-foreground">Accès CVthèque restants</p><p className="mt-1 text-2xl font-bold">{credits ? `${Math.max(0, credits.cv_total - credits.cv_used)} / ${credits.cv_total}` : stats.cvCredits} CV</p></CardContent></Card>
+        <Card><CardContent className="p-5"><p className="text-sm text-muted-foreground">{tx("Profils à ouvrir (crédits)", "Profiles left to open (credits)")}</p><p className="mt-1 text-2xl font-bold">{credits ? `${Math.max(0, credits.cv_total - credits.cv_used)} / ${credits.cv_total}` : stats.cvCredits}</p></CardContent></Card>
         <Card><CardContent className="p-5"><p className="text-sm text-muted-foreground">Total payé</p><p className="mt-1 text-2xl font-bold">{formatFCFA(stats.totalPaid)}</p></CardContent></Card>
       </div>
 
@@ -181,7 +183,7 @@ const Facturation = () => {
                       <TableCell className="whitespace-nowrap text-right">
                         <Button variant="ghost" size="sm" onClick={() => { if (!openInvoice(o, customer)) toast({ title: "Fenêtre bloquée", description: "Autorisez les fenêtres pop-up pour afficher la facture.", variant: "destructive" }); }}><FileText className="mr-1 h-4 w-4" />Facture</Button>
                         {o.status === "pending" && PAYMENT_MODE === "manual" && !o.payment_proof && (
-                          <Button variant="outline" size="sm" onClick={() => setPayOrder(o)}><Smartphone className="mr-1 h-4 w-4" />Payer</Button>
+                          <Button variant="outline" size="sm" asChild><Link to={`/paiement/${o.id}`}>{o.payment_method === "invoice" ? <><FileText className="mr-1 h-4 w-4" />{tx("Référence", "Reference")}</> : <><Smartphone className="mr-1 h-4 w-4" />Payer</>}</Link></Button>
                         )}
                         {o.status === "pending" && PAYMENT_MODE === "api" && (
                           <Button variant="ghost" size="sm" disabled={checking === o.id} onClick={() => verify(o.id)}>{checking === o.id ? <Loader2 className="mr-1 h-4 w-4 animate-spin" /> : <RefreshCw className="mr-1 h-4 w-4" />}Vérifier</Button>
@@ -206,7 +208,7 @@ const Facturation = () => {
       </Card>
 
       <Card className="mt-6">
-        <CardHeader><CardTitle className="flex items-center gap-2"><Smartphone className="h-5 w-5" />Moyens de paiement</CardTitle><CardDescription>Paiement par mobile money, sans carte bancaire. Moov Money sera bientôt disponible.</CardDescription></CardHeader>
+        <CardHeader><CardTitle className="flex items-center gap-2"><Smartphone className="h-5 w-5" />Moyens de paiement</CardTitle><CardDescription>{tx("Paiement par mobile money, sans carte bancaire, ou sur facture pour les entreprises. Moov Money sera bientôt disponible.", "Payment by mobile money, no bank card, or by invoice for companies. Moov Money coming soon.")}</CardDescription></CardHeader>
         <CardContent className="grid gap-4 sm:grid-cols-2">
           {AVAILABLE_MOBILE_MONEY.map((m) => (
             <div key={m.id} className="flex items-center gap-4 rounded-lg border p-4">
@@ -214,6 +216,10 @@ const Facturation = () => {
               <div><p className="font-semibold">{m.name}</p><p className="text-sm text-muted-foreground">Transfert au <span className="font-medium tabular-nums text-foreground">{PAYMENT_RECEIVERS[m.id]?.display}</span>, vérifié sous 24 h ouvrées</p></div>
             </div>
           ))}
+          <div className="flex items-center gap-4 rounded-lg border p-4">
+            <span className="flex h-10 w-10 flex-none items-center justify-center rounded-md border bg-muted"><FileText className="h-5 w-5 text-muted-foreground" aria-hidden /></span>
+            <div><p className="font-semibold">{tx("Facture ou bon de commande", "Invoice or purchase order")}</p><p className="text-sm text-muted-foreground">{tx("Facture pro forma envoyée par e-mail, paiement par virement. À choisir au moment de payer le panier.", "Pro forma invoice sent by email, payment by bank transfer. Choose it when paying your cart.")}</p></div>
+          </div>
           <p className="text-sm text-muted-foreground sm:col-span-2">Une question sur une facture ? <Link to="/contact" className="text-primary hover:underline">Contactez-nous</Link>. <Link to="/cgv" className="text-primary hover:underline">Conditions de vente</Link>.</p>
         </CardContent>
       </Card>
@@ -222,13 +228,13 @@ const Facturation = () => {
         <DialogContent className="max-h-[90dvh] overflow-y-auto sm:max-w-lg">
           <DialogHeader>
             <DialogTitle>Payer la commande {payOrder ? invoiceNumber(payOrder) : ""}</DialogTitle>
-            <DialogDescription>Envoyez le transfert puis saisissez sa référence.</DialogDescription>
+            <DialogDescription>{payOrder?.payment_method === "invoice" ? tx("Saisissez la référence de votre virement ou de votre bon de commande.", "Enter the reference of your transfer or purchase order.") : "Envoyez le transfert puis saisissez sa référence."}</DialogDescription>
           </DialogHeader>
           {payOrder && (
             <ManualPaymentPanel
               orderId={payOrder.id}
               amount={payOrder.total_amount}
-              method={(AVAILABLE_MOBILE_MONEY.some((m) => m.id === payOrder.payment_method) ? payOrder.payment_method : AVAILABLE_MOBILE_MONEY[0]?.id ?? "airtel_money") as MobileMoneyId}
+              method={payOrder.payment_method === "invoice" ? "invoice" : ((AVAILABLE_MOBILE_MONEY.some((m) => m.id === payOrder.payment_method) ? payOrder.payment_method : AVAILABLE_MOBILE_MONEY[0]?.id ?? "airtel_money") as MobileMoneyId)}
               rejectedNote={payOrder.review_note}
               onSubmitted={() => { setPayOrder(null); toast({ title: "Paiement envoyé pour vérification", description: "Vous recevrez une notification dès la validation." }); load(); }}
             />

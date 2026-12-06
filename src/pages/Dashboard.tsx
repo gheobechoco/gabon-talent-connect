@@ -36,7 +36,10 @@ import {
   Shield,
   Upload,
   ArrowUpRight,
+  FileSignature,
+  ClipboardList,
 } from "lucide-react";
+import { useTx } from "@/contexts/LanguageContext";
 import ProfilePhotoCard from "@/components/dashboard/ProfilePhotoCard";
 import { RecentNotifications } from "@/components/notifications/RecentNotifications";
 
@@ -58,6 +61,7 @@ const Dashboard = () => {
   const { user, profile, roles, isLoading, primaryRole } = useAuth();
   const { getFavoriteCount } = useFavorites();
   const navigate = useNavigate();
+  const tx = useTx();
 
   // School-specific data
   const [schoolStats, setSchoolStats] = useState({ students: 0, certifications: 0, pendingCerts: 0, completionRate: 0 });
@@ -358,6 +362,7 @@ const Dashboard = () => {
               <QuickAction icon={<FileText />} color="blue" label="Modifier mon PorteCV" link={studentStats.portecvId ? `/portecv/edit/${studentStats.portecvId}` : "/student/portecv/create"} primary />
               <QuickAction icon={<Search />} color="purple" label="Parcourir les offres" link="/jobs" />
               <QuickAction icon={<Award />} color="green" label="Mes certifications" link="/student/certifications" />
+              <QuickAction icon={<FileSignature />} color="indigo" label={tx("Mes conventions", "My agreements")} link="/conventions" />
               <QuickAction icon={<Settings />} color="teal" label="Paramètres du compte" link="/settings" />
             </CardContent>
           </Card>
@@ -404,6 +409,8 @@ const Dashboard = () => {
                 <QuickAction icon={<Plus />} color="blue" label="Publier une annonce" link="/recruiter/post-job" primary />
                 <QuickAction icon={<Users />} color="purple" label="Parcourir la CVthèque" link="/cvtheque" />
                 <QuickAction icon={<FileText />} color="teal" label="Gérer les candidatures" link="/recruiter/applications" />
+                <QuickAction icon={<FileSignature />} color="indigo" label={tx("Conventions", "Agreements")} link="/conventions" />
+                <QuickAction icon={<ClipboardList />} color="green" label={tx("Registre stagiaires", "Intern register")} link="/recruiter/registre" />
                 <QuickAction icon={<Heart />} color="red" label="Voir mes favoris" link="/recruiter/favoris" badge={favoriteCount} />
                 <QuickAction icon={<Building2 />} color="orange" label="Packs et tarifs" link="/espace-recruteur" />
               </CardContent>
