@@ -39,7 +39,7 @@ const PricingCard = ({
     >
       {popular && (
         <div className="absolute top-0 left-0 right-0 bg-accent text-accent-foreground text-center py-2 text-sm font-semibold flex items-center justify-center gap-1">
-          {tx("Le plus choisi", "Most popular")}
+          {tx("Recommandé", "Recommended")}
         </div>
       )}
 

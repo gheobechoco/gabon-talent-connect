@@ -3,3 +3,7 @@ project_id = "jcqcfclbrqcgsspphiov"
 # Appelée par les opérateurs Mobile Money (callback) : l'authentification est faite dans la fonction
 [functions.mobile-money]
 verify_jwt = false
+
+# Appelée par PVit (notification de paiement) : l'authentification est faite dans la fonction
+[functions.pvit]
+verify_jwt = false

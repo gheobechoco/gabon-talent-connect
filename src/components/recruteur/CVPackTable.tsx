@@ -81,7 +81,7 @@ const CVPackTable = () => {
           <div className="flex flex-wrap gap-3">
             {AVAILABLE_MOBILE_MONEY.map((m) => <MobileMoneyBadge key={m.id} id={m.id} />)}
           </div>
-          <span className="text-sm text-muted-foreground">{tx("ou facture / bon de commande pour les entreprises", "or invoice / purchase order for companies")}</span>
+          <span className="text-sm text-muted-foreground">{tx("Payé mais pas encore utilisé ? Remboursé sur demande sous 14 jours.", "Paid but not used yet? Refunded on request within 14 days.")}</span>
         </div>
       </div>
     </div>

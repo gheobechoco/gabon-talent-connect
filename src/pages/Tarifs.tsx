@@ -1,5 +1,6 @@
-import { useState } from "react";
-import { Link, useNavigate, useSearchParams } from "react-router-dom";
+import { useEffect, useState } from "react";
+import { Link, useLocation, useNavigate, useSearchParams } from "react-router-dom";
+import { useAuth } from "@/contexts/AuthContext";
 import { Check, Minus, ShieldCheck, Smartphone, Receipt, HelpCircle } from "lucide-react";
 import PageShell from "@/components/layout/PageShell";
 import { Button } from "@/components/ui/button";
@@ -65,8 +66,21 @@ const Price = ({ plan }: { plan: Plan }) => {
 
 const Tarifs = () => {
   const [params, setParams] = useSearchParams();
-  const initial = (params.get("pour") as Audience) || "etudiants";
-  const [audience, setAudience] = useState<Audience>(AUDIENCES.some((a) => a.id === initial) ? initial : "etudiants");
+  const { primaryRole } = useAuth();
+  const location = useLocation();
+  // Onglet par défaut : celui de la personne connectée, sinon « Recruteurs » (ceux qui paient regardent les prix)
+  const roleAudience: Audience = primaryRole === "student" ? "etudiants" : primaryRole === "school" ? "ecoles" : "recruteurs";
+  const initial = (params.get("pour") as Audience) || roleAudience;
+  const [audience, setAudience] = useState<Audience>(AUDIENCES.some((a) => a.id === initial) ? initial : "recruteurs");
+  useEffect(() => {
+    if (!params.get("pour")) setAudience(roleAudience);
+  }, [roleAudience, params]);
+  // Lien direct vers les packs (depuis un profil verrouillé de la CVthèque)
+  useEffect(() => {
+    if (location.hash === "#packs" && audience === "recruteurs") {
+      requestAnimationFrame(() => document.getElementById("packs")?.scrollIntoView({ behavior: "smooth", block: "start" }));
+    }
+  }, [location.hash, audience]);
   const { addToCart } = useCart();
   const tx = useTx();
   const { language } = useLanguage();
@@ -99,7 +113,7 @@ const Tarifs = () => {
       docTitle={tx("Tarifs", "Pricing")}
       eyebrow={tx("Tarifs", "Pricing")}
       title={tx(<>Le CV signé par l'école, <span className="text-primary">à des prix simples</span></>, <>The CV signed by the school, <span className="text-primary">at simple prices</span></>)}
-      subtitle={tx("Recrutez un stagiaire ou un jeune diplômé dont le diplôme et les compétences sont confirmés par son école, avec la convention de stage prête à signer. Gratuit pour les étudiants, prix hors taxes, paiement par Airtel Money ou sur facture.", "Hire an intern or a recent graduate whose degree and skills are confirmed by their school, with the internship agreement ready to sign. Free for students, prices excl. tax, payment by Airtel Money or by invoice.")}
+      subtitle={tx("Recrutez un stagiaire ou un jeune diplômé dont le diplôme et les compétences sont confirmés par son école, avec la convention de stage prête à signer. Gratuit pour les étudiants, prix hors taxes, paiement par Airtel Money.", "Hire an intern or a recent graduate whose degree and skills are confirmed by their school, with the internship agreement ready to sign. Free for students, prices excl. tax, payment by Airtel Money.")}
     >
       {/* Sélecteur d'audience */}
       <div role="tablist" aria-label={tx("Tarifs par profil", "Pricing by profile")} className="mx-auto mb-10 flex w-fit rounded-full border bg-muted p-1">
@@ -124,10 +138,13 @@ const Tarifs = () => {
       <div className={cn("mx-auto grid gap-6", plans.length === 1 ? "max-w-md" : plans.length === 2 ? "max-w-3xl md:grid-cols-2" : "md:grid-cols-3")}>
         {plans.map((plan) => (
           <div key={plan.id} className={cn("relative flex flex-col rounded-2xl border bg-card p-7", plan.highlight && "border-2 border-primary")}>
-            {plan.highlight && plans.length > 1 && <Badge className="absolute -top-3 left-7">{tx("Le plus choisi", "Most popular")}</Badge>}
+            {plan.highlight && plans.length > 1 && <Badge className="absolute -top-3 left-7">{tx("Recommandé", "Recommended")}</Badge>}
             <h2 className="text-xl font-bold">{plan.name}</h2>
             <p className="mt-1 text-sm text-muted-foreground">{plan.tagline}</p>
             <Price plan={plan} />
+            {plan.id === "annonces-illimitees" && (
+              <p className="mt-2 text-sm font-medium text-primary">{tx("Rentable dès la 4e annonce Premium (4 × 25 000 = 100 000 FCFA HT).", "Pays off from the 4th Premium listing (4 × 25,000 = 100,000 FCFA excl. tax).")}</p>
+            )}
             <ul className="mt-6 flex-1 space-y-3">
               {plan.features.map((f) => (
                 <li key={f} className="flex items-start gap-3 text-sm">
@@ -139,6 +156,9 @@ const Tarifs = () => {
             <Button className="mt-8 w-full" variant={plan.highlight ? "default" : "outline"} onClick={() => handlePlan(plan)}>
               {plan.cta.label}
             </Button>
+            {plan.cart && plan.priceFCFA ? (
+              <p className="mt-2 text-center text-xs text-muted-foreground">{tx("Remboursé sur demande sous 14 jours si non utilisé.", "Refunded on request within 14 days if unused.")}</p>
+            ) : null}
           </div>
         ))}
       </div>
@@ -162,7 +182,7 @@ const Tarifs = () => {
       {/* Compléments recruteurs */}
       {audience === "recruteurs" && (
         <>
-          <section className="mt-16">
+          <section id="packs" className="mt-16 scroll-mt-24">
             <h2 className="font-display text-2xl font-bold">{tx("Packs de profils certifiés", "Certified profile packs")}</h2>
             <p className="mt-2 text-muted-foreground">{tx("Ouvrez le PorteCV complet d'un candidat, vérifiez ce que son école a certifié et contactez-le directement.", "Open a candidate's full PorteCV, check what their school has certified and contact them directly.")}</p>
             <div className="mt-6 grid max-w-3xl gap-4 md:grid-cols-2">
@@ -171,6 +191,14 @@ const Tarifs = () => {
                   <p className="text-lg font-bold">Pack {p.name}</p>
                   <p className="mt-2 font-display text-3xl font-bold tabular-nums">{formatFCFA(p.priceFCFA)}</p>
                   <p className="text-sm text-muted-foreground tabular-nums">{tx("soit", "or")} {formatFCFA(Math.round(p.priceFCFA / p.count))} {tx("par profil · HT", "per profile · excl. tax")}</p>
+                  {index > 0 && cvPacks[0] && Math.round(p.priceFCFA / p.count) < Math.round(cvPacks[0].priceFCFA / cvPacks[0].count) && (
+                    <p className="mt-1 text-sm font-medium text-primary tabular-nums">
+                      {tx(
+                        `${Math.round((1 - (p.priceFCFA / p.count) / (cvPacks[0].priceFCFA / cvPacks[0].count)) * 100)} % de moins par profil que le pack de ${cvPacks[0].count}`,
+                        `${Math.round((1 - (p.priceFCFA / p.count) / (cvPacks[0].priceFCFA / cvPacks[0].count)) * 100)}% less per profile than the ${cvPacks[0].count}-pack`,
+                      )}
+                    </p>
+                  )}
                   <ul className="mt-4 space-y-2 text-sm">
                     {p.benefits.map((b) => (
                       <li key={b} className="flex items-center gap-2"><Check className="h-4 w-4 text-primary" />{b}</li>

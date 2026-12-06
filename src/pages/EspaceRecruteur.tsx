@@ -8,9 +8,7 @@ import PricingCard from "@/components/recruteur/PricingCard";
 import CVPackTable from "@/components/recruteur/CVPackTable";
 import CabinetSection from "@/components/recruteur/CabinetSection";
 import HowItWorks from "@/components/recruteur/HowItWorks";
-import MissionSection from "@/components/recruteur/MissionSection";
 import RecruiterStats from "@/components/recruteur/RecruiterStats";
-import CompanyCarousel from "@/components/CompanyCarousel";
 import { Button } from "@/components/ui/button";
 import { useTx } from "@/contexts/LanguageContext";
 import { PLANS } from "@/data/pricing";
@@ -175,6 +173,9 @@ const EspaceRecruteur = () => {
       {/* Stats Section */}
       <RecruiterStats />
 
+      {/* Comment ça marche : avant les prix, pour que le recruteur sache ce qu'il achète */}
+      <HowItWorks />
+
       {/* Pricing Section - Job Posts */}
       <section className="py-16 lg:py-24">
         <div className="container mx-auto px-4">
@@ -184,7 +185,7 @@ const EspaceRecruteur = () => {
               {tx("Publiez vos annonces de stage et d'emploi", "Post your internship and job listings")}
             </h2>
             <p className="text-muted-foreground max-w-2xl mx-auto">
-              {tx("Prix hors taxes, TVA 18 % ajoutée au paiement. Airtel Money ou facture pour les entreprises.", "Prices excl. tax, 18% VAT added at checkout. Airtel Money or invoice for companies.")}
+              {tx("Commencez gratuitement. Prix hors taxes, TVA 18 % ajoutée au paiement, par Airtel Money. Payé mais pas encore utilisé ? Remboursé sur demande sous 14 jours.", "Start for free. Prices excl. tax, 18% VAT added at checkout, paid by Airtel Money. Paid but not used yet? Refunded on request within 14 days.")}
             </p>
           </div>
 
@@ -224,37 +225,10 @@ const EspaceRecruteur = () => {
         </div>
       </section>
 
-      {/* Companies Section */}
-      <section className="py-16 lg:py-20">
-        <div className="container mx-auto px-4">
-          <div className="text-center mb-10">
-            <h2 className="font-display text-3xl lg:text-4xl font-bold text-primary mb-4">
-              {tx("Les entreprises qui recrutent", "Companies that are hiring")}
-            </h2>
-            <p className="text-muted-foreground">
-              {tx("Des entreprises du Gabon qui recrutent des jeunes diplômés", "Companies in Gabon that hire young graduates")}
-            </p>
-          </div>
-
-          <CompanyCarousel />
-
-          <div className="text-center mt-10">
-            <Button variant="outline" size="lg" className="gap-2" onClick={() => navigate("/auth")}>
-              <Briefcase className="w-5 h-5" />
-              {tx("Rejoindre ces entreprises", "Join these companies")}
-            </Button>
-          </div>
-        </div>
-      </section>
 
       {/* Cabinet Section */}
       <CabinetSection />
 
-      {/* Mission & Values */}
-      <MissionSection />
-
-      {/* How It Works */}
-      <HowItWorks />
 
       {/* CTA Section */}
       <section className="py-16 lg:py-24 gradient-hero">
@@ -269,8 +243,8 @@ const EspaceRecruteur = () => {
             )}
           </p>
           <div className="flex flex-col sm:flex-row items-center justify-center gap-4">
-            <Button variant="hero" size="xl" className="gap-2" onClick={() => navigate("/auth")}>
-              {tx("Commencer maintenant", "Get started now")}
+            <Button variant="hero" size="xl" className="gap-2" onClick={() => navigate("/publier-annonce")}>
+              {tx("Publier gratuitement", "Post for free")}
               <ArrowRight className="w-5 h-5" />
             </Button>
             <Button variant="hero-outline" size="xl" onClick={() => navigate("/contact-commercial")}>

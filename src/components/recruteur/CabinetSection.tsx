@@ -10,7 +10,7 @@ const CabinetSection = () => {
   const advantages = [
     tx("Annonces illimitées pendant 12 mois, convention de stage et registre des stagiaires inclus", "Unlimited listings for 12 months, internship agreement and intern register included"),
     tx("Packs de profils certifiés sans date d'expiration", "Certified profile packs that never expire"),
-    tx("Paiement par Airtel Money, ou sur facture ou bon de commande", "Payment by Airtel Money, or by invoice or purchase order"),
+    tx("Paiement par Airtel Money, facture TTC après chaque paiement", "Payment by Airtel Money, VAT invoice after each payment"),
     tx("Réponse WhatsApp prioritaire", "Priority WhatsApp replies"),
   ];
   const waText = tx(

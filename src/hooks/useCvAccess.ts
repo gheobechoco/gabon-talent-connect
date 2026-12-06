@@ -46,7 +46,7 @@ export function useCvAccess() {
         description: "Achetez un pack de CV pour consulter de nouveaux profils.",
         variant: "destructive",
       });
-      navigate("/tarifs?pour=recruteurs");
+      navigate("/tarifs?pour=recruteurs#packs");
       return;
     }
     refresh();

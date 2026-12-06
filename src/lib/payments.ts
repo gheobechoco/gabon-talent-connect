@@ -18,6 +18,35 @@ export type PaymentStatus = "pending" | "paid" | "failed" | "cancelled";
 export const PAYMENT_MODE: "manual" | "api" = "manual";
 
 /**
+ * Paiement en ligne par lien PVit (Airtel Money, Moov Money) : le bouton « Payer » envoie le client
+ * sur la page de paiement PVit, puis il revient sur /paiement/retour. Fonction serveur : supabase/functions/pvit.
+ * Activé par VITE_PVIT_ENABLED=true (variables Vercel) une fois les secrets PVit configurés.
+ * Sinon, ou si PVit ne répond pas, le transfert vérifié par l'équipe reste disponible.
+ */
+export const PVIT_ENABLED = import.meta.env.VITE_PVIT_ENABLED === "true";
+const PVIT_LAST_ORDER = "portecv_pvit_order";
+
+/** Demande un lien PVit pour la commande et y envoie le client. Lève une erreur lisible sinon. */
+export async function startPvitPayment(orderId: string): Promise<void> {
+  const { data, error } = await supabase.functions.invoke("pvit", { body: { action: "link", order_id: orderId } });
+  if (error || !data?.url) throw new Error(data?.error || "Le paiement en ligne est indisponible pour le moment.");
+  try { localStorage.setItem(PVIT_LAST_ORDER, orderId); } catch { /* navigation privée */ }
+  window.location.assign(data.url as string);
+}
+
+/** Commande payée via PVit la plus récente (pour la page de retour) */
+export const lastPvitOrder = (): string | null => {
+  try { return localStorage.getItem(PVIT_LAST_ORDER); } catch { return null; }
+};
+
+/** Demande au serveur de vérifier le paiement auprès de PVit */
+export async function checkPvitStatus(orderId: string): Promise<PaymentStatus> {
+  const { data, error } = await supabase.functions.invoke("pvit", { body: { action: "status", order_id: orderId } });
+  if (error) return "pending";
+  return (data?.status as PaymentStatus) ?? "pending";
+}
+
+/**
  * Le client déclare l'identifiant de transaction reçu par SMS après son transfert
  * (ou, pour un paiement sur facture, la référence du virement ou du bon de commande).
  */

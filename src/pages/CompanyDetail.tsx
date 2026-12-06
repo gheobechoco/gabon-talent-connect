@@ -21,104 +21,9 @@ import {
   Loader2,
   Link2,
   ExternalLink,
-  Star
 } from "lucide-react";
 
-// Import des logos pour les données mockées (identique à CompanyCarousel)
-import airFrance from "@/assets/Air-France.jpg";
-import assalaGabon from "@/assets/Assala-Gabon.png";
-import gabonaiseChimie from "@/assets/Gabonaise-chimie.png";
-import ortecGroup from "@/assets/Ortec-Group.png";
-import sogara from "@/assets/Sogara.png";
-import speGabon from "@/assets/SPE-Gabon.png";
-
-// Données mockées des entreprises (mêmes que dans CompanyCarousel)
-const mockCompanies = [
-  { 
-    id: "air-france",
-    name: "Air France", 
-    logo: airFrance, 
-    tagline: "Compagnie aérienne internationale", 
-    sector: "Transport", 
-    jobs: 12, 
-    featured: true,
-    description: "Compagnie aérienne internationale présente au Gabon depuis plusieurs décennies, reliant Libreville à Paris et aux principales villes d'Afrique.",
-    city: "Libreville",
-    country: "Gabon",
-    website: "https://www.airfrance.com",
-    employee_count: "1000+"
-  },
-  { 
-    id: "assala-gabon",
-    name: "Assala Gabon", 
-    logo: assalaGabon, 
-    tagline: "Exploitation pétrolière", 
-    sector: "Énergie", 
-    jobs: 8, 
-    featured: false,
-    description: "Opérateur pétrolier majeur au Gabon, actif dans l'exploration et la production d'hydrocarbures.",
-    city: "Port-Gentil",
-    country: "Gabon",
-    website: "https://www.assalaenergy.com",
-    employee_count: "500+"
-  },
-  { 
-    id: "gabonaise-chimie",
-    name: "Gabonaise Chimie", 
-    logo: gabonaiseChimie, 
-    tagline: "Industrie chimique", 
-    sector: "Industrie", 
-    jobs: 5, 
-    featured: false,
-    description: "Leader de l'industrie chimique au Gabon, spécialisée dans les produits pour l'industrie pétrolière et minière.",
-    city: "Libreville",
-    country: "Gabon",
-    website: "https://www.gabonaise-chimie.com",
-    employee_count: "200+"
-  },
-  { 
-    id: "ortec-group",
-    name: "Ortec Group", 
-    logo: ortecGroup, 
-    tagline: "Services aux entreprises", 
-    sector: "Services", 
-    jobs: 9, 
-    featured: false,
-    description: "Groupe international de services aux entreprises, présent au Gabon dans les secteurs de l'énergie, de l'industrie et de l'environnement.",
-    city: "Port-Gentil",
-    country: "Gabon",
-    website: "https://www.ortec-group.com",
-    employee_count: "1000+"
-  },
-  { 
-    id: "sogara",
-    name: "Sogara", 
-    logo: sogara, 
-    tagline: "Raffinage pétrolier", 
-    sector: "Énergie", 
-    jobs: 7, 
-    featured: false,
-    description: "Société Gabonaise de Raffinage, assure le raffinage du pétrole brut au Gabon.",
-    city: "Port-Gentil",
-    country: "Gabon",
-    website: "https://www.sogara.ga",
-    employee_count: "300+"
-  },
-  { 
-    id: "spe-gabon",
-    name: "SPE Gabon", 
-    logo: speGabon, 
-    tagline: "Société du patrimoine", 
-    sector: "Pétrole", 
-    jobs: 4, 
-    featured: false,
-    description: "Société du Patrimoine des Énergies du Gabon, acteur clé dans la gestion des ressources pétrolières.",
-    city: "Libreville",
-    country: "Gabon",
-    website: "https://www.spe-gabon.com",
-    employee_count: "150+"
-  },
-];
+const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 interface Company {
   id: string;
@@ -130,6 +35,7 @@ interface Company {
   logo_url: string | null;
   description: string | null;
   employee_count: string | null;
+  address?: string | null;
   created_at: string;
 }
 
@@ -149,7 +55,7 @@ const CompanyDetail = () => {
   const { companyId } = useParams<{ companyId: string }>();
   const navigate = useNavigate();
   const { user, primaryRole } = useAuth();
-  const [company, setCompany] = useState<any>(null);
+  const [company, setCompany] = useState<Company | null>(null);
   const [jobs, setJobs] = useState<Job[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -160,23 +66,20 @@ const CompanyDetail = () => {
       setLoading(true);
       setError(null);
 
-      // 1. Vérifier si l'ID correspond à une entreprise mockée (slug)
-      const mockCompany = mockCompanies.find(c => c.id === companyId);
-      if (mockCompany) {
-        setCompany(mockCompany);
-        // Entreprise de présentation (pas de compte PorteCV) : aucune offre inventée
+      // Seules les entreprises inscrites (identifiant de la table companies) ont une page
+      if (!UUID_RE.test(companyId)) {
+        setCompany(null);
         setJobs([]);
         setLoading(false);
         return;
       }
 
-      // 2. Sinon, chercher dans Supabase
       try {
         const { data: companyData, error: companyError } = await supabase
           .from("companies")
           .select("*")
           .eq("id", companyId)
-          .single();
+          .maybeSingle();
 
         if (companyError) throw companyError;
         setCompany(companyData);
@@ -262,9 +165,9 @@ const CompanyDetail = () => {
           {/* En-tête de l'entreprise */}
           <div className="flex flex-col md:flex-row gap-6 items-start md:items-center mb-8 pb-6 border-b border-border">
             <div className="w-28 h-28 rounded-2xl bg-white dark:bg-muted border border-border flex items-center justify-center overflow-hidden shrink-0 shadow-md">
-              {company.logo_url || company.logo ? (
+              {company.logo_url ? (
                 <img
-                  src={company.logo_url || company.logo}
+                  src={company.logo_url}
                   alt={company.name}
                   className="w-full h-full object-contain p-2"
                 />
@@ -283,26 +186,21 @@ const CompanyDetail = () => {
                     {company.sector}
                   </Badge>
                 )}
-                {(company.city || company.cityMock) && (
+                {company.city && (
                   <span className="flex items-center gap-1">
-                    <MapPin className="w-4 h-4" /> {company.city || company.cityMock}
+                    <MapPin className="w-4 h-4" /> {company.city}
                     {company.country && `, ${company.country}`}
                   </span>
                 )}
-                {(company.employee_count || company.employee_countMock) && (
+                {company.employee_count && (
                   <span className="flex items-center gap-1">
-                    <Users className="w-4 h-4" /> {company.employee_count || company.employee_countMock} employés
+                    <Users className="w-4 h-4" /> {company.employee_count} employés
                   </span>
                 )}
                 {activeJobCount > 0 && (
                   <span className="flex items-center gap-1 text-primary">
                     <Briefcase className="w-4 h-4" /> {activeJobCount} offre{activeJobCount > 1 ? "s" : ""} active{activeJobCount > 1 ? "s" : ""}
                   </span>
-                )}
-                {company.featured && (
-                  <Badge className="bg-accent text-white">
-                    <Star className="w-3 h-3 mr-1 fill-white" /> À la une
-                  </Badge>
                 )}
               </div>
             </div>

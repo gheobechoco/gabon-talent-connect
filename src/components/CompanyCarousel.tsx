@@ -1,75 +1,51 @@
-import { Star, ExternalLink } from "lucide-react";
-import { motion } from "framer-motion";
-import { Link } from "react-router-dom";
-
+/**
+ * Logos d'entreprises présentes au Gabon, cités comme exemples de secteurs qui recrutent des jeunes diplômés.
+ * Ce ne sont pas des clientes de PorteCV : pas de lien vers une page d'entreprise ni de nombre d'offres.
+ * La liste des entreprises réellement inscrites est sur /entreprises.
+ */
 import airFrance from "@/assets/Air-France.jpg";
 import assalaGabon from "@/assets/Assala-Gabon.png";
 import gabonaiseChimie from "@/assets/Gabonaise-chimie.png";
 import ortecGroup from "@/assets/Ortec-Group.png";
 import sogara from "@/assets/Sogara.png";
 import speGabon from "@/assets/SPE-Gabon.png";
+import { useTx } from "@/contexts/LanguageContext";
 
 const companies = [
-  { name: "Air France", logo: airFrance, tagline: "Compagnie aérienne internationale", sector: "Transport", jobs: 12, featured: true },
-  { name: "Assala Gabon", logo: assalaGabon, tagline: "Exploitation pétrolière", sector: "Énergie", jobs: 8, featured: false },
-  { name: "Gabonaise Chimie", logo: gabonaiseChimie, tagline: "Industrie chimique", sector: "Industrie", jobs: 5, featured: false },
-  { name: "Ortec Group", logo: ortecGroup, tagline: "Services aux entreprises", sector: "Services", jobs: 9, featured: false },
-  { name: "Sogara", logo: sogara, tagline: "Raffinage pétrolier", sector: "Énergie", jobs: 7, featured: false },
-  { name: "SPE Gabon", logo: speGabon, tagline: "Société du patrimoine", sector: "Pétrole", jobs: 4, featured: false },
+  { name: "Air France", logo: airFrance, sector: "Transport", sectorEn: "Transport" },
+  { name: "Assala Gabon", logo: assalaGabon, sector: "Énergie", sectorEn: "Energy" },
+  { name: "Gabonaise Chimie", logo: gabonaiseChimie, sector: "Industrie", sectorEn: "Industry" },
+  { name: "Ortec Group", logo: ortecGroup, sector: "Services", sectorEn: "Services" },
+  { name: "Sogara", logo: sogara, sector: "Énergie", sectorEn: "Energy" },
+  { name: "SPE Gabon", logo: speGabon, sector: "Énergie", sectorEn: "Energy" },
 ];
 
 const CompanyCarousel = () => {
+  const tx = useTx();
   return (
     <div className="w-full">
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-        {companies.map((company, i) => (
-          <motion.div
-            key={company.name}
-            initial={{ opacity: 0, y: 20 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true }}
-            transition={{ duration: 0.4, delay: i * 0.05 }}
-            className="relative"
-          >
-            {company.featured && (
-              <div className="absolute -top-3 left-4 z-10">
-                <div className="bg-accent text-white text-xs font-semibold px-3 py-1 rounded-full flex items-center gap-1 shadow-lg">
-                  <Star className="w-3 h-3 fill-white" />
-                  À la une
-                </div>
-              </div>
-            )}
-            <Link to={`/entreprise/${company.name.toLowerCase().replace(/\s+/g, "-")}`}>
-              <motion.div
-                whileHover={{ y: -4 }}
-                transition={{ type: "spring", stiffness: 300 }}
-                className={`h-full rounded-2xl bg-card border ${
-                  company.featured ? "border-accent shadow-lg pt-4" : "border-border shadow-sm"
-                } hover:shadow-xl transition-all p-5 flex flex-col items-center text-center`}
-              >
-                <div className="w-20 h-20 rounded-xl overflow-hidden mb-3 bg-white p-2 shadow-sm">
-                  <img
-                    src={company.logo}
-                    alt={company.name}
-                    className="w-full h-full object-contain"
-                    onError={(e) => { e.currentTarget.style.display = "none"; }}
-                  />
-                </div>
-                <h3 className="font-bold text-foreground text-base">{company.name}</h3>
-                <p className="text-xs text-muted-foreground mt-1 line-clamp-2">{company.tagline}</p>
-                <div className="mt-4 flex items-center justify-between w-full pt-3 border-t">
-                  <span className="text-xs bg-muted px-2 py-1 rounded-full">{company.sector}</span>
-                  <span className="inline-flex items-center gap-1 text-xs text-accent font-medium">
-                    {company.jobs} offres <ExternalLink className="w-3 h-3" />
-                  </span>
-                </div>
-              </motion.div>
-            </Link>
-          </motion.div>
+      <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6">
+        {companies.map((company) => (
+          <li key={company.name} className="flex flex-col items-center rounded-lg border bg-card p-4 text-center">
+            <div className="mb-2 h-14 w-14 overflow-hidden rounded-md bg-white p-1.5">
+              <img
+                src={company.logo}
+                alt={company.name}
+                className="h-full w-full object-contain"
+                loading="lazy"
+                onError={(e) => { e.currentTarget.style.display = "none"; }}
+              />
+            </div>
+            <p className="text-sm font-medium">{company.name}</p>
+            <p className="text-xs text-muted-foreground">{tx(company.sector, company.sectorEn)}</p>
+          </li>
         ))}
-      </div>
-      <p className="text-center text-xs text-muted-foreground mt-6">
-        Et de nombreuses autres entreprises partenaires à travers le Gabon et l'Afrique centrale
+      </ul>
+      <p className="mt-4 text-center text-xs text-muted-foreground">
+        {tx(
+          "Entreprises présentes au Gabon, citées comme exemples de secteurs qui recrutent des jeunes diplômés. Elles ne sont pas forcément inscrites sur PorteCV.",
+          "Companies operating in Gabon, shown as examples of sectors that hire young graduates. They are not necessarily registered on PorteCV.",
+        )}
       </p>
     </div>
   );

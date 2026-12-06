@@ -10,7 +10,8 @@ import { Badge } from "@/components/ui/badge";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { useAuth } from "@/contexts/AuthContext";
-import { useFavorites } from "@/hooks/useFavorites";
+import { useProfileFavorites } from "@/hooks/useProfileFavorites";
+import FavoritesPackOffer from "@/components/recruteur/FavoritesPackOffer";
 import { useToast } from "@/hooks/use-toast";
 import { useCvAccess } from "@/hooks/useCvAccess";
 import { useTx } from "@/contexts/LanguageContext";
@@ -150,7 +151,8 @@ const CVTheque = () => {
   const navigate = useNavigate();
   const { toast } = useToast();
   const tx = useTx();
-  const { isSaved, toggleSave, getFavoriteCount } = useFavorites();
+  const favorites = useProfileFavorites();
+  const isSaved = favorites.isFavorite;
 
   const [searchQuery, setSearchQuery] = useState("");
   const [showFilters, setShowFilters] = useState(false);
@@ -171,7 +173,7 @@ const CVTheque = () => {
   const utteranceRef = useRef<SpeechSynthesisUtterance | null>(null);
 
   const isRecruiter = primaryRole === "recruiter";
-  const favoriteCount = getFavoriteCount();
+  const favoriteCount = favorites.count;
 
   // Chaque nouveau profil consulté par un recruteur consomme un crédit CV (décompté par la base)
   const { viewProfile: handleViewProfile, remaining: cvCreditsLeft } = useCvAccess();
@@ -182,7 +184,7 @@ const CVTheque = () => {
   const lockedLabel = !user ? tx("Créez un compte recruteur pour voir ce profil", "Create a recruiter account to view this profile") : isRecruiter ? tx("Achetez un pack de profils certifiés pour voir ce profil", "Buy a certified profile pack to view this profile") : tx("Réservé aux recruteurs", "Recruiters only");
   const onLockedClick = () => {
     if (!user) navigate(`/auth?mode=signup&role=recruiter&redirect=${encodeURIComponent("/cvtheque")}`);
-    else if (isRecruiter) navigate("/tarifs?pour=recruteurs");
+    else if (isRecruiter) navigate("/tarifs?pour=recruteurs#packs");
     else toast({ title: "Réservé aux recruteurs", description: "Les détails des profils sont visibles par les recruteurs inscrits." });
   };
 
@@ -224,15 +226,8 @@ const CVTheque = () => {
   const handleToggleFavorite = (profile: ExtendedDemoProfile, e: React.MouseEvent) => {
     e.preventDefault();
     e.stopPropagation();
-    if (!user) {
-      toast({ title: "Connexion requise", description: "Connectez-vous pour ajouter des profils aux favoris", variant: "destructive" });
-      return;
-    }
-    if (!isRecruiter) {
-      toast({ title: "Action réservée", description: "Seuls les recruteurs peuvent ajouter des profils aux favoris", variant: "destructive" });
-      return;
-    }
-    toggleSave(profile.id, { title: profile.name, company: profile.diplome, location: profile.localisation, contractType: profile.disponibilite, salary: "À discuter" });
+    // Connexion et rôle recruteur : vérifiés par useProfileFavorites
+    favorites.toggle(profile.id);
   };
 
   const toggleSelect = (id: string) => {
@@ -420,6 +415,8 @@ const CVTheque = () => {
                 </Link>
               </Button>
             </div>
+            {/* Le bon moment pour proposer un pack : quand la sélection dépasse les crédits disponibles */}
+            <FavoritesPackOffer lockedCertified={favorites.lockedCertified} creditsLeft={cvCreditsLeft} compact className="mt-2" />
           </div>
         )}
 

@@ -78,20 +78,6 @@ const studentCatalog: LiveStudent[] = [
   { id: "20", name: "Charlène Bourdes", photo: "https://images.unsplash.com/photo-1573497491765-dccce02b29df?w=80&h=80&fit=crop&crop=faces&q=80&auto=format", field: "Ressources Humaines", level: "Licence 3", school: "SUP DE COM", score: 88 },
 ];
 
-const companyCatalog: LiveCompany[] = [
-  { id: "c1", name: "Total Energies Gabon", logo: null, sector: "Pétrole & Gaz", city: "Libreville", jobCount: 8 },
-  { id: "c2", name: "SOGARA", logo: null, sector: "Raffinage", city: "Port-Gentil", jobCount: 3 },
-  { id: "c3", name: "Air France Gabon", logo: null, sector: "Transport aérien", city: "Libreville", jobCount: 5 },
-  { id: "c4", name: "Assala Energy", logo: null, sector: "Pétrole & Gaz", city: "Port-Gentil", jobCount: 6 },
-  { id: "c5", name: "Ortec Group Gabon", logo: null, sector: "Ingénierie", city: "Libreville", jobCount: 4 },
-  { id: "c6", name: "Gabon Oil Company", logo: null, sector: "Pétrole & Gaz", city: "Libreville", jobCount: 7 },
-  { id: "c7", name: "Afrijet Business Service", logo: null, sector: "Aviation", city: "Libreville", jobCount: 2 },
-  { id: "c8", name: "Gabonaise de Chimie", logo: null, sector: "Chimie industrielle", city: "Libreville", jobCount: 3 },
-  { id: "c9", name: "SPE Gabon", logo: null, sector: "Énergie électrique", city: "Libreville", jobCount: 4 },
-  { id: "c10", name: "BGFIBank Gabon", logo: null, sector: "Banque & Finance", city: "Libreville", jobCount: 9 },
-  { id: "c11", name: "Ciments du Gabon", logo: null, sector: "BTP & Construction", city: "Libreville", jobCount: 3 },
-  { id: "c12", name: "Olam Gabon", logo: null, sector: "Agro-industrie", city: "Libreville", jobCount: 5 },
-];
 
 // Quick actions with actual navigation hrefs per role
 const QUICK_ACTIONS: Record<string, QuickAction[]> = {
@@ -213,15 +199,16 @@ const SearchBar = ({ variant = "default" }: SearchBarProps) => {
         (s.level && s.level.toLowerCase().includes(q))
       )
       .slice(0, 4);
-    const matchedCompanies = companyCatalog
-      .filter(c =>
-        c.name.toLowerCase().includes(q) ||
-        (c.sector && c.sector.toLowerCase().includes(q)) ||
-        (c.city && c.city.toLowerCase().includes(q))
-      )
-      .slice(0, 3);
     setLiveStudents(matchedStudents);
-    setLiveCompanies(matchedCompanies);
+    try {
+      const safe = q.replace(/[%,()]/g, " ");
+      const { data: companies } = await supabase
+        .from("companies")
+        .select("id, name, logo_url, sector, city")
+        .or(`name.ilike.%${safe}%,sector.ilike.%${safe}%,city.ilike.%${safe}%`)
+        .limit(3);
+      setLiveCompanies((companies ?? []).map((c) => ({ id: c.id, name: c.name, logo: c.logo_url, sector: c.sector, city: c.city })));
+    } catch { setLiveCompanies([]); }
     try {
       const { data: jobs } = await supabase
         .from("job_postings")
@@ -230,7 +217,7 @@ const SearchBar = ({ variant = "default" }: SearchBarProps) => {
         .or(`title.ilike.%${q}%,location.ilike.%${q}%`)
         .limit(3);
       if (jobs) {
-        setLiveJobs(jobs.map((j: any) => ({
+        setLiveJobs((jobs as Array<{ id: string; title: string; location: string; contract_type: string; companies: { name: string; logo_url: string | null } | null }>).map((j) => ({
           id: j.id,
           title: j.title,
           company: j.companies?.name || "Entreprise",
@@ -299,7 +286,7 @@ const SearchBar = ({ variant = "default" }: SearchBarProps) => {
 
   const handleCompanyClick = (company: LiveCompany) => {
     setIsFocused(false);
-    navigate(`/recruiter/cvtheque`);
+    navigate(`/entreprise/${company.id}`);
   };
 
   const handleJobClick = (job: LiveJob) => {
@@ -470,7 +457,7 @@ const SearchBar = ({ variant = "default" }: SearchBarProps) => {
                               <Highlight text={c.name} query={keyword.trim()} />
                             </p>
                             <p className="text-xs text-muted-foreground truncate">
-                              <Highlight text={c.sector || ""} query={keyword.trim()} /> · {c.city}
+                              <Highlight text={c.sector || ""} query={keyword.trim()} />{c.city ? ` · ${c.city}` : ""}
                             </p>
                           </div>
                           <div className="flex items-center gap-1.5 flex-shrink-0">

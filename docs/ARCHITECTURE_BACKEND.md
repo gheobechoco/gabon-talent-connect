@@ -156,6 +156,7 @@ Créées uniquement côté serveur par `push_notification` (non appelable depuis
    6. `20261205090000_notifications.sql` (à appliquer **avant** de déployer le front correspondant : le navigateur ne crée plus lui-même les notifications de certification) ;
    7. `20261206090000_manual_payments.sql` (paiement par transfert vérifié : `submit_payment_proof`, `pending_manual_payments`, `review_manual_payment` ; annonces illimitées valables 12 mois). Puis ajoutez au moins un administrateur : `INSERT INTO platform_admins (user_id) SELECT id FROM auth.users WHERE email = '…';`. Les paiements à vérifier sont sur `/admin/paiements`.
    8. `20261207090000_market_fit.sql` (recommandations de l'étude de marché : nouveaux prix et packs de profils certifiés, paiement sur facture, numéro PNPE, effectif salarié, vérification publique `public_verification`, conventions de stage à trois signataires `internship_agreements`, registre `company_registry`, rapport d'insertion `school_insertion_report`).
+   9. `20261208090000_favorites_pvit.sql` (profils favoris des recruteurs `recruiter_favorites` et leur état `my_favorites_status`, colonne `orders.payment_provider` pour le paiement par lien PVit ; fonction `supabase/functions/pvit`, voir `docs/ANALYSE_FAVORIS_PACKS_PVIT.md`).
 2. **Régénérer les types TypeScript :**
    `npx supabase gen types typescript --project-id jcqcfclbrqcgsspphiov > src/integrations/supabase/types.ts`
    (ensuite, `db` dans `src/lib/db.ts` pourra être remplacé progressivement par le client typé).

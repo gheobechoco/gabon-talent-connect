@@ -5,6 +5,7 @@ import { wizardToMedium } from "@/components/portecv/medium/mappers";
 import { getSchoolLogo } from "@/lib/schoolLogos";
 import { useEffect, useState, useCallback } from "react";
 import { useParams, Link, useNavigate } from "react-router-dom";
+import { useProfileFavorites } from "@/hooks/useProfileFavorites";
 import { motion, AnimatePresence } from "framer-motion";
 import { ArrowLeft, Share2, Printer, MoreVertical, Star, Flag, Download, Edit, BadgeCheck, ShieldCheck } from "lucide-react";
 import { useTx } from "@/contexts/LanguageContext";
@@ -142,6 +143,7 @@ interface PorteCVData {
 
 const PorteCVPublic = () => {
   const { studentId } = useParams();
+  const favorites = useProfileFavorites();
   const { toast } = useToast();
   const { user } = useAuth();
   const navigate = useNavigate();
@@ -576,8 +578,8 @@ const PorteCVPublic = () => {
                   <DropdownMenuItem>
                     <Flag className="w-4 h-4 mr-2" />Signaler
                   </DropdownMenuItem>
-                  <DropdownMenuItem>
-                    <Star className="w-4 h-4 mr-2" />Ajouter aux favoris
+                  <DropdownMenuItem onSelect={() => { if (studentId) favorites.toggle(studentId); }}>
+                    <Star className="w-4 h-4 mr-2" />{studentId && favorites.isFavorite(studentId) ? "Retirer des favoris" : "Ajouter aux favoris"}
                   </DropdownMenuItem>
                   <DropdownMenuItem>
                     <Download className="w-4 h-4 mr-2" />Exporter PDF

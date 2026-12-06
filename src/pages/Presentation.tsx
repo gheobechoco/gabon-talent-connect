@@ -491,7 +491,7 @@ const Presentation = () => {
                 <div className="flex items-center gap-2 text-sm text-white/60">
                   {tx("Paiement par", "Pay with")}
                   <MobileMoneyBadge id="airtel_money" className="h-7 w-7" />
-                  {tx("ou sur facture", "or by invoice")}
+                  {tx("Airtel Money", "Airtel Money")}
                 </div>
               </div>
             </Reveal>

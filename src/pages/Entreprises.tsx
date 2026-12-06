@@ -1,96 +1,76 @@
-import { useState } from "react";
+/**
+ * /entreprises : les entreprises réellement inscrites sur PorteCV (table companies, lecture publique),
+ * avec leur nombre d'offres actives. Aucune entreprise ni chiffre de démonstration.
+ */
+import { useEffect, useMemo, useState } from "react";
 import { Link } from "react-router-dom";
-import { motion } from "framer-motion";
 import Header from "@/components/layout/Header";
 import Footer from "@/components/layout/Footer";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
-import { Search, Building2, MapPin, Briefcase, ExternalLink } from "lucide-react";
+import { Search, Building2, MapPin, Briefcase, Loader2, Send } from "lucide-react";
+import { supabase } from "@/integrations/supabase/client";
+import { useTx } from "@/contexts/LanguageContext";
+import { useSeo } from "@/lib/seo";
 
-// Import des logos (identique au carrousel)
-import airFrance from "@/assets/Air-France.jpg";
-import assalaGabon from "@/assets/Assala-Gabon.png";
-import gabonaiseChimie from "@/assets/Gabonaise-chimie.png";
-import ortecGroup from "@/assets/Ortec-Group.png";
-import sogara from "@/assets/Sogara.png";
-import speGabon from "@/assets/SPE-Gabon.png";
-
-// Liste complète des entreprises (identique à celle du carrousel)
-const allCompanies = [
-  { 
-    id: "air-france",
-    name: "Air France", 
-    logo: airFrance, 
-    tagline: "Compagnie aérienne internationale", 
-    sector: "Transport", 
-    jobs: 12, 
-    city: "Libreville",
-    featured: true 
-  },
-  { 
-    id: "assala-gabon",
-    name: "Assala Gabon", 
-    logo: assalaGabon, 
-    tagline: "Exploitation pétrolière", 
-    sector: "Énergie", 
-    jobs: 8, 
-    city: "Port-Gentil",
-    featured: false 
-  },
-  { 
-    id: "gabonaise-chimie",
-    name: "Gabonaise Chimie", 
-    logo: gabonaiseChimie, 
-    tagline: "Industrie chimique", 
-    sector: "Industrie", 
-    jobs: 5, 
-    city: "Libreville",
-    featured: false 
-  },
-  { 
-    id: "ortec-group",
-    name: "Ortec Group", 
-    logo: ortecGroup, 
-    tagline: "Services aux entreprises", 
-    sector: "Services", 
-    jobs: 9, 
-    city: "Port-Gentil",
-    featured: false 
-  },
-  { 
-    id: "sogara",
-    name: "Sogara", 
-    logo: sogara, 
-    tagline: "Raffinage pétrolier", 
-    sector: "Énergie", 
-    jobs: 7, 
-    city: "Port-Gentil",
-    featured: false 
-  },
-  { 
-    id: "spe-gabon",
-    name: "SPE Gabon", 
-    logo: speGabon, 
-    tagline: "Société du patrimoine", 
-    sector: "Pétrole", 
-    jobs: 4, 
-    city: "Libreville",
-    featured: false 
-  },
-];
+interface CompanyRow {
+  id: string;
+  name: string;
+  sector: string | null;
+  city: string | null;
+  logo_url: string | null;
+  description: string | null;
+}
 
 const Entreprises = () => {
+  const tx = useTx();
+  const [companies, setCompanies] = useState<CompanyRow[] | null>(null);
+  const [jobCounts, setJobCounts] = useState<Record<string, number>>({});
   const [searchTerm, setSearchTerm] = useState("");
-  const [selectedSector, setSelectedSector] = useState<string>("Tous");
+  const [selectedSector, setSelectedSector] = useState<string>("");
+  const [loadError, setLoadError] = useState(false);
+  const [attempt, setAttempt] = useState(0);
 
-  const sectors = ["Tous", ...new Set(allCompanies.map(c => c.sector))];
+  useSeo({
+    title: tx("Entreprises qui recrutent sur PorteCV", "Companies hiring on PorteCV"),
+    description: tx("Les entreprises inscrites sur PorteCV et leurs offres de stage et d'emploi au Gabon.", "Companies registered on PorteCV and their internship and job offers in Gabon."),
+  });
 
-  const filteredCompanies = allCompanies.filter(company => {
-    const matchesSearch = company.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
-                          company.tagline.toLowerCase().includes(searchTerm.toLowerCase());
-    const matchesSector = selectedSector === "Tous" || company.sector === selectedSector;
+  useEffect(() => {
+    let cancelled = false;
+    setLoadError(false);
+    setCompanies(null);
+    (async () => {
+      const [{ data, error }, { data: jobs }] = await Promise.all([
+        supabase.from("companies").select("id, name, sector, city, logo_url, description").order("name"),
+        supabase.from("job_postings").select("company_id").eq("status", "active"),
+      ]);
+      if (cancelled) return;
+      if (error) {
+        setLoadError(true);
+        setCompanies([]);
+        return;
+      }
+      const counts: Record<string, number> = {};
+      for (const j of jobs ?? []) if (j.company_id) counts[j.company_id] = (counts[j.company_id] ?? 0) + 1;
+      setJobCounts(counts);
+      // Entreprises qui recrutent en premier
+      setCompanies(((data as CompanyRow[]) ?? []).sort((a, b) => (counts[b.id] ?? 0) - (counts[a.id] ?? 0)));
+    })();
+    return () => { cancelled = true; };
+  }, [attempt]);
+
+  const sectors = useMemo(
+    () => [...new Set((companies ?? []).map((c) => c.sector).filter((s): s is string => !!s))].sort(),
+    [companies],
+  );
+
+  const q = searchTerm.trim().toLowerCase();
+  const filtered = (companies ?? []).filter((c) => {
+    const matchesSearch = !q || c.name.toLowerCase().includes(q) || (c.sector ?? "").toLowerCase().includes(q) || (c.city ?? "").toLowerCase().includes(q);
+    const matchesSector = !selectedSector || c.sector === selectedSector;
     return matchesSearch && matchesSector;
   });
 
@@ -99,85 +79,104 @@ const Entreprises = () => {
       <Header />
       <main className="flex-1 container mx-auto px-4 py-8">
         <div className="max-w-4xl mx-auto">
-          <h1 className="text-3xl font-bold text-foreground mb-2">Toutes les entreprises</h1>
+          <h1 className="text-3xl font-bold text-foreground mb-2">{tx("Entreprises sur PorteCV", "Companies on PorteCV")}</h1>
           <p className="text-muted-foreground mb-6">
-            Découvrez les entreprises partenaires qui recrutent sur PorteCV
+            {tx("Les entreprises inscrites qui publient leurs offres de stage et d'emploi.", "Registered companies posting their internship and job offers.")}
           </p>
 
-          {/* Barre de recherche et filtres */}
-          <div className="flex flex-col md:flex-row gap-4 mb-8">
-            <div className="relative flex-1">
-              <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
-              <Input
-                type="text"
-                placeholder="Rechercher une entreprise..."
-                value={searchTerm}
-                onChange={(e) => setSearchTerm(e.target.value)}
-                className="pl-10"
-              />
+          {companies === null ? (
+            <div className="flex justify-center py-16" role="status">
+              <Loader2 className="h-6 w-6 animate-spin text-muted-foreground" aria-label={tx("Chargement", "Loading")} />
             </div>
-            <div className="flex gap-2 overflow-x-auto pb-2 md:pb-0">
-              {sectors.map(sector => (
-                <Button
-                  key={sector}
-                  variant={selectedSector === sector ? "default" : "outline"}
-                  size="sm"
-                  onClick={() => setSelectedSector(sector)}
-                  className="whitespace-nowrap"
-                >
-                  {sector}
-                </Button>
-              ))}
+          ) : loadError ? (
+            <div className="rounded-lg border p-8 text-center">
+              <p className="font-medium">{tx("La liste n'a pas pu être chargée", "The list could not be loaded")}</p>
+              <p className="mt-1 text-sm text-muted-foreground">{tx("Vérifiez votre connexion puis réessayez.", "Check your connection and try again.")}</p>
+              <Button className="mt-5" size="sm" onClick={() => setAttempt((n) => n + 1)}>{tx("Réessayer", "Try again")}</Button>
             </div>
-          </div>
-
-          {/* Grille des entreprises */}
-          {filteredCompanies.length === 0 ? (
-            <div className="text-center py-12">
-              <Building2 className="w-12 h-12 mx-auto text-muted-foreground mb-3" />
-              <p className="text-muted-foreground">Aucune entreprise ne correspond à vos critères.</p>
+          ) : companies.length === 0 ? (
+            <div className="rounded-lg border p-8 text-center">
+              <Building2 className="mx-auto mb-3 h-10 w-10 text-muted-foreground" aria-hidden />
+              <p className="font-medium">{tx("Aucune entreprise inscrite pour l'instant", "No companies registered yet")}</p>
+              <p className="mt-1 text-sm text-muted-foreground">{tx("Soyez la première : l'annonce de stage est gratuite et reste en ligne 60 jours.", "Be the first: internship listings are free and stay online for 60 days.")}</p>
+              <Button className="mt-5" asChild>
+                <Link to="/publier-annonce"><Send className="mr-1.5 h-4 w-4" />{tx("Publier une offre", "Post a job")}</Link>
+              </Button>
             </div>
           ) : (
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
-              {filteredCompanies.map((company, index) => (
-                <motion.div
-                  key={company.id}
-                  initial={{ opacity: 0, y: 20 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  transition={{ delay: index * 0.05 }}
-                >
-                  <Link to={`/entreprise/${company.id}`}>
-                    <Card className="h-full p-5 hover:shadow-lg transition-all hover:border-primary/30 group">
-                      <div className="flex items-center gap-4 mb-3">
-                        <div className="w-16 h-16 rounded-xl bg-white dark:bg-muted border border-border flex items-center justify-center overflow-hidden p-2">
-                          <img src={company.logo} alt={company.name} className="w-full h-full object-contain" />
-                        </div>
-                        <div>
-                          <h3 className="font-bold text-lg group-hover:text-primary transition-colors">
-                            {company.name}
-                          </h3>
-                          <p className="text-sm text-muted-foreground">{company.tagline}</p>
-                        </div>
-                      </div>
-                      <div className="flex flex-wrap gap-2 mt-2">
-                        <Badge variant="outline" className="text-xs">{company.sector}</Badge>
-                        <span className="flex items-center gap-1 text-xs text-muted-foreground">
-                          <MapPin className="w-3 h-3" /> {company.city}
-                        </span>
-                        <span className="flex items-center gap-1 text-xs text-primary">
-                          <Briefcase className="w-3 h-3" /> {company.jobs} offres
-                        </span>
-                      </div>
-                      <div className="mt-4 flex justify-end">
-                        <span className="text-sm text-primary flex items-center gap-1 opacity-0 group-hover:opacity-100 transition-opacity">
-                          Voir détails <ExternalLink className="w-3 h-3" />
-                        </span>
-                      </div>
-                    </Card>
-                  </Link>
-                </motion.div>
-              ))}
-            </div>
+            <>
+              <div className="flex flex-col md:flex-row gap-4 mb-8">
+                <div className="relative flex-1">
+                  <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
+                  <Input
+                    type="search"
+                    placeholder={tx("Rechercher une entreprise, un secteur, une ville", "Search a company, sector or city")}
+                    value={searchTerm}
+                    onChange={(e) => setSearchTerm(e.target.value)}
+                    className="pl-10"
+                    aria-label={tx("Rechercher une entreprise", "Search a company")}
+                  />
+                </div>
+                {sectors.length > 1 && (
+                  <div className="flex gap-2 overflow-x-auto pb-2 md:pb-0">
+                    {["", ...sectors].map((sector) => (
+                      <Button
+                        key={sector || "all"}
+                        variant={selectedSector === sector ? "default" : "outline"}
+                        size="sm"
+                        aria-pressed={selectedSector === sector}
+                        onClick={() => setSelectedSector(sector)}
+                        className="whitespace-nowrap"
+                      >
+                        {sector || tx("Tous", "All")}
+                      </Button>
+                    ))}
+                  </div>
+                )}
+              </div>
+
+              {filtered.length === 0 ? (
+                <div className="text-center py-12">
+                  <Building2 className="w-10 h-10 mx-auto text-muted-foreground mb-3" aria-hidden />
+                  <p className="text-muted-foreground">{tx("Aucune entreprise ne correspond à votre recherche.", "No company matches your search.")}</p>
+                </div>
+              ) : (
+                <ul className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                  {filtered.map((company) => {
+                    const count = jobCounts[company.id] ?? 0;
+                    return (
+                      <li key={company.id}>
+                        <Link to={`/entreprise/${company.id}`} className="block h-full">
+                          <Card className="h-full p-5 transition-colors hover:border-primary/40">
+                            <div className="flex items-center gap-4">
+                              <div className="flex h-14 w-14 flex-none items-center justify-center overflow-hidden rounded-lg border bg-white p-1.5 dark:bg-muted">
+                                {company.logo_url
+                                  ? <img src={company.logo_url} alt="" className="h-full w-full object-contain" loading="lazy" />
+                                  : <Building2 className="h-6 w-6 text-muted-foreground" aria-hidden />}
+                              </div>
+                              <div className="min-w-0">
+                                <h2 className="truncate font-semibold">{company.name}</h2>
+                                {company.description && <p className="line-clamp-1 text-sm text-muted-foreground">{company.description}</p>}
+                              </div>
+                            </div>
+                            <div className="mt-3 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-muted-foreground">
+                              {company.sector && <Badge variant="outline" className="text-xs">{company.sector}</Badge>}
+                              {company.city && <span className="flex items-center gap-1"><MapPin className="h-3 w-3" aria-hidden />{company.city}</span>}
+                              <span className={count > 0 ? "flex items-center gap-1 text-primary tabular-nums" : "flex items-center gap-1 tabular-nums"}>
+                                <Briefcase className="h-3 w-3" aria-hidden />
+                                {count > 0
+                                  ? tx(`${count} offre${count > 1 ? "s" : ""} en ligne`, `${count} open job${count > 1 ? "s" : ""}`)
+                                  : tx("Aucune offre en ce moment", "No open jobs right now")}
+                              </span>
+                            </div>
+                          </Card>
+                        </Link>
+                      </li>
+                    );
+                  })}
+                </ul>
+              )}
+            </>
           )}
         </div>
       </main>

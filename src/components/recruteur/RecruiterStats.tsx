@@ -32,8 +32,8 @@ const RecruiterStats = () => {
     },
     {
       icon: Smartphone,
-      title: tx("Airtel Money ou facture", "Airtel Money or invoice"),
-      text: tx("Réglez vos annonces et packs de profils depuis votre téléphone, ou par virement sur facture ou bon de commande.", "Pay for job posts and profile packs from your phone, or by bank transfer against an invoice or purchase order."),
+      title: tx("Paiement par Airtel Money", "Pay with Airtel Money"),
+      text: tx("Réglez vos annonces et packs de profils depuis votre téléphone. Moov Money bientôt.", "Pay for job posts and profile packs from your phone. Moov Money coming soon."),
     },
   ];
 

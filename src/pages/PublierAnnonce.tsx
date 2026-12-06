@@ -149,7 +149,7 @@ const PublierAnnonce = () => {
     sessionStorage.setItem("portecv_recruiter_signup", JSON.stringify({ ...formData, logo: undefined, password: undefined, confirmEmail: undefined, plan: selectedPlanId }));
     toast({
       title: "Dernière étape : créez votre accès",
-      description: `Forfait ${selectedPlan?.name}${selectedPlan?.priceFCFA ? ` (${selectedPlan.priceFCFA.toLocaleString("fr-FR")} FCFA HT, payé par Airtel Money ou sur facture à la publication)` : ""}.`,
+      description: `Forfait ${selectedPlan?.name}${selectedPlan?.priceFCFA ? ` (${selectedPlan.priceFCFA.toLocaleString("fr-FR")} FCFA HT, payé par Airtel Money à la publication)` : ""}.`,
     });
     navigate(`/auth?mode=signup&role=recruiter&redirect=${encodeURIComponent("/recruiter/post-job")}`);
   };

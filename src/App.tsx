@@ -66,6 +66,7 @@ const AdminVerifications = lazy(() => import("./pages/admin/Verifications"));
 const AdminPayments = lazy(() => import("./pages/admin/Payments"));
 const CGV = lazy(() => import("./pages/CGV"));
 const Payment = lazy(() => import("./pages/Payment"));
+const PaymentReturn = lazy(() => import("./pages/PaymentReturn"));
 const Verify = lazy(() => import("./pages/Verify"));
 const AgreementsList = lazy(() => import("./pages/conventions/AgreementsList"));
 const AgreementNew = lazy(() => import("./pages/conventions/AgreementNew"));
@@ -225,6 +226,7 @@ const App = () => (
             <Route path="/admin/verifications" element={<RequireAuth><AdminVerifications /></RequireAuth>} />
             <Route path="/admin/paiements" element={<RequireAuth><AdminPayments /></RequireAuth>} />
             <Route path="/cgv" element={<CGV />} />
+            <Route path="/paiement/retour" element={<RequireAuth><PaymentReturn /></RequireAuth>} />
             <Route path="/paiement/:orderId" element={<RequireAuth><Payment /></RequireAuth>} />
             <Route path="/paiement" element={<Navigate to="/checkout" replace />} />
             <Route path="/verifier/:studentId" element={<Verify />} />

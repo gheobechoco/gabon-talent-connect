@@ -390,7 +390,7 @@ const PostJob = () => {
                         <div className="flex-1">
                           <p className="font-semibold text-foreground flex items-center gap-1">
                             {plan.label}
-                            {plan.popular && <Badge variant="secondary" className="text-[10px] ml-2">{tx("Populaire", "Popular")}</Badge>}
+                            {plan.popular && <Badge variant="secondary" className="text-[10px] ml-2">{tx("Recommandé", "Recommendar")}</Badge>}
                           </p>
                           <p className="text-xs text-muted-foreground">{plan.desc}</p>
                         </div>
