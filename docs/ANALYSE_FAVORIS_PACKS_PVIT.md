@@ -65,9 +65,9 @@ Frais PVit : par défaut `owner_charge = MERCHANT`, donc le client paie exacteme
 1. Créer le compte d'opération et noter son code `ACC_…`.
 2. Dans le menu APIs : définir le mot de passe de rotation de la clé, et noter les codes URL des APIs « lien », « statut » et « clé secrète ».
 3. Enregistrer trois URL et noter leurs codes :
-   - callback : `https://jcqcfclbrqcgsspphiov.supabase.co/functions/v1/pvit?callback=pvit`
+   - callback : `https://jcqcfclbrqcgsspphiov.supabase.co/functions/v1/pvit/callback`
    - succès : `https://gabon-talent-connect.vercel.app/paiement/retour`
-   - échec : `https://gabon-talent-connect.vercel.app/paiement/retour?echec=1`
+   - échec : `https://gabon-talent-connect.vercel.app/paiement/echec`
 4. `supabase secrets set` : `PVIT_ACCOUNT_CODE`, `PVIT_LINK_URL_CODE`, `PVIT_STATUS_URL_CODE`, `PVIT_SECRET_URL_CODE`, `PVIT_SECRET_PASSWORD`, `PVIT_CALLBACK_URL_CODE`, `PVIT_SUCCESS_URL_CODE`, `PVIT_FAILED_URL_CODE` (et `PVIT_OWNER_CHARGE` si besoin).
 5. `supabase functions deploy pvit`.
 6. Tester en sandbox PVit, puis mettre `VITE_PVIT_ENABLED=true` dans les variables Vercel et redéployer.

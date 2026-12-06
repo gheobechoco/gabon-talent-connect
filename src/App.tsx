@@ -227,6 +227,7 @@ const App = () => (
             <Route path="/admin/paiements" element={<RequireAuth><AdminPayments /></RequireAuth>} />
             <Route path="/cgv" element={<CGV />} />
             <Route path="/paiement/retour" element={<RequireAuth><PaymentReturn /></RequireAuth>} />
+            <Route path="/paiement/echec" element={<RequireAuth><PaymentReturn failed /></RequireAuth>} />
             <Route path="/paiement/:orderId" element={<RequireAuth><Payment /></RequireAuth>} />
             <Route path="/paiement" element={<Navigate to="/checkout" replace />} />
             <Route path="/verifier/:studentId" element={<Verify />} />

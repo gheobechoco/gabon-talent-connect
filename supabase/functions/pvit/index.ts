@@ -7,7 +7,7 @@
  *
  *   POST { action: "link",   order_id }  (utilisateur connecté) → { url } : page de paiement PVit
  *   POST { action: "status", order_id }  (utilisateur connecté) → { status: pending | paid | failed }
- *   POST ?callback=pvit                   (PVit)                  → accusé de réception exigé par PVit
+ *   POST /pvit/callback (ou ?callback=pvit) (PVit)                → accusé de réception exigé par PVit
  *
  * Secrets à définir (supabase secrets set …), tous fournis par l'espace marchand PVit :
  *   PVIT_ACCOUNT_CODE          code du compte d'opération (ACC_xxx)
@@ -16,9 +16,9 @@
  *   PVIT_SECRET_URL_CODE       code URL de l'API « génération de la clé secrète »
  *   PVIT_SECRET_PASSWORD       mot de passe de rotation de la clé (menu APIs de l'espace marchand)
  *   PVIT_CALLBACK_URL_CODE     code de l'URL de callback enregistrée :
- *                              https://<projet>.supabase.co/functions/v1/pvit?callback=pvit
+ *                              https://<projet>.supabase.co/functions/v1/pvit/callback
  *   PVIT_SUCCESS_URL_CODE      code de l'URL de retour en cas de succès : https://<site>/paiement/retour
- *   PVIT_FAILED_URL_CODE       code de l'URL de retour en cas d'échec :  https://<site>/paiement/retour?echec=1
+ *   PVIT_FAILED_URL_CODE       code de l'URL de retour en cas d'échec :  https://<site>/paiement/echec
  *   PVIT_OWNER_CHARGE          MERCHANT (défaut : le client paie exactement le prix affiché) ou CUSTOMER
  *   PVIT_OPERATOR_OWNER_CHARGE facultatif : MERCHANT ou CUSTOMER
  *   PVIT_API_URL               facultatif, défaut https://api.mypvit.pro
@@ -143,7 +143,7 @@ Deno.serve(async (req) => {
   const url = new URL(req.url);
 
   // ── Notification de PVit ──
-  if (url.searchParams.get("callback") === "pvit") {
+  if (url.searchParams.get("callback") === "pvit" || url.pathname.replace(/\/$/, "").endsWith("/callback")) {
     const body = await req.json().catch(() => ({} as Record<string, unknown>));
     const transactionId = String(body?.transactionId ?? "");
     const ref = String(body?.merchantReferenceId ?? "");
