@@ -15,6 +15,13 @@
       "when": 1796338462043,
       "tag": "0001_restrict_private_settings_tables",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1796590311176,
+      "tag": "0002_content_payments_credits_mfa",
+      "breakpoints": true
     }
   ]
 }

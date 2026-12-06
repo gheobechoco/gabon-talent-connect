@@ -41,6 +41,7 @@ export type Database = {
       }
       cart_items: {
         Row: {
+          code: string | null
           created_at: string | null
           id: string
           item_name: string
@@ -51,6 +52,7 @@ export type Database = {
         }
         ComputedFields: never
         Insert: {
+          code?: string | null
           created_at?: string | null
           id?: string
           item_name: string
@@ -60,6 +62,7 @@ export type Database = {
           user_id: string
         }
         Update: {
+          code?: string | null
           created_at?: string | null
           id?: string
           item_name?: string
@@ -68,7 +71,15 @@ export type Database = {
           unit_price?: number
           user_id?: string
         }
-        Relationships: []
+        Relationships: [
+          {
+            foreignKeyName: "cart_items_code_fkey"
+            columns: ["code"]
+            isOneToOne: false
+            referencedRelation: "price_catalog"
+            referencedColumns: ["code"]
+          },
+        ]
       }
       certification_documents: {
         Row: {
@@ -265,6 +276,25 @@ export type Database = {
           },
         ]
       }
+      cv_unlocks: {
+        Row: {
+          created_at: string
+          profile_key: string
+          recruiter_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          profile_key: string
+          recruiter_id: string
+        }
+        Update: {
+          created_at?: string
+          profile_key?: string
+          recruiter_id?: string
+        }
+        Relationships: []
+      }
       job_applications: {
         Row: {
           cover_letter: string | null
@@ -332,6 +362,7 @@ export type Database = {
           expires_at: string | null
           id: string
           location: string | null
+          plan: string
           salary_max: number | null
           salary_min: number | null
           skills_required: string[] | null
@@ -350,6 +381,7 @@ export type Database = {
           expires_at?: string | null
           id?: string
           location?: string | null
+          plan?: string
           salary_max?: number | null
           salary_min?: number | null
           skills_required?: string[] | null
@@ -367,6 +399,7 @@ export type Database = {
           expires_at?: string | null
           id?: string
           location?: string | null
+          plan?: string
           salary_max?: number | null
           salary_min?: number | null
           skills_required?: string[] | null
@@ -417,6 +450,7 @@ export type Database = {
       }
       order_items: {
         Row: {
+          code: string | null
           created_at: string | null
           id: string
           item_name: string
@@ -427,6 +461,7 @@ export type Database = {
         }
         ComputedFields: never
         Insert: {
+          code?: string | null
           created_at?: string | null
           id?: string
           item_name: string
@@ -436,6 +471,7 @@ export type Database = {
           unit_price: number
         }
         Update: {
+          code?: string | null
           created_at?: string | null
           id?: string
           item_name?: string
@@ -445,6 +481,13 @@ export type Database = {
           unit_price?: number
         }
         Relationships: [
+          {
+            foreignKeyName: "order_items_code_fkey"
+            columns: ["code"]
+            isOneToOne: false
+            referencedRelation: "price_catalog"
+            referencedColumns: ["code"]
+          },
           {
             foreignKeyName: "order_items_order_id_fkey"
             columns: ["order_id"]
@@ -459,6 +502,7 @@ export type Database = {
           created_at: string | null
           currency: string | null
           id: string
+          paid_at: string | null
           payment_method: string | null
           payment_phone: string | null
           payment_reference: string | null
@@ -472,6 +516,7 @@ export type Database = {
           created_at?: string | null
           currency?: string | null
           id?: string
+          paid_at?: string | null
           payment_method?: string | null
           payment_phone?: string | null
           payment_reference?: string | null
@@ -484,6 +529,7 @@ export type Database = {
           created_at?: string | null
           currency?: string | null
           id?: string
+          paid_at?: string | null
           payment_method?: string | null
           payment_phone?: string | null
           payment_reference?: string | null
@@ -497,6 +543,7 @@ export type Database = {
       portecv: {
         Row: {
           completion_percentage: number | null
+          content: Json | null
           created_at: string | null
           id: string
           is_public: boolean | null
@@ -504,11 +551,13 @@ export type Database = {
           student_id: string
           summary: string | null
           title: string | null
+          type: string
           updated_at: string | null
         }
         ComputedFields: never
         Insert: {
           completion_percentage?: number | null
+          content?: Json | null
           created_at?: string | null
           id?: string
           is_public?: boolean | null
@@ -516,10 +565,12 @@ export type Database = {
           student_id: string
           summary?: string | null
           title?: string | null
+          type?: string
           updated_at?: string | null
         }
         Update: {
           completion_percentage?: number | null
+          content?: Json | null
           created_at?: string | null
           id?: string
           is_public?: boolean | null
@@ -527,6 +578,7 @@ export type Database = {
           student_id?: string
           summary?: string | null
           title?: string | null
+          type?: string
           updated_at?: string | null
         }
         Relationships: [
@@ -745,6 +797,37 @@ export type Database = {
             referencedColumns: ["id"]
           },
         ]
+      }
+      price_catalog: {
+        Row: {
+          active: boolean
+          code: string
+          cv_credits: number
+          item_type: string
+          job_credits: number
+          name: string
+          unit_price: number
+        }
+        ComputedFields: never
+        Insert: {
+          active?: boolean
+          code: string
+          cv_credits?: number
+          item_type: string
+          job_credits?: number
+          name: string
+          unit_price: number
+        }
+        Update: {
+          active?: boolean
+          code?: string
+          cv_credits?: number
+          item_type?: string
+          job_credits?: number
+          name?: string
+          unit_price?: number
+        }
+        Relationships: []
       }
       profiles: {
         Row: {
@@ -1204,6 +1287,24 @@ export type Database = {
         Args: Record<PropertyKey, never>
         Returns: number
       }
+      cancel_my_order: { Args: { _order_id: string }; Returns: undefined }
+      catalog_code_for: {
+        Args: { _code: string; _item_name: string; _item_type: string }
+        Returns: string
+      }
+      create_order: {
+        Args: {
+          _codes: string[]
+          _payment_method: string
+          _phone: string
+          _quantities: number[]
+        }
+        Returns: string
+      }
+      create_order_from_cart: {
+        Args: { _payment_method: string; _phone: string }
+        Returns: string
+      }
       get_student_school_id: { Args: { _user_id: string }; Returns: string }
       get_user_school_id: { Args: { _user_id: string }; Returns: string }
       has_role: {
@@ -1216,6 +1317,25 @@ export type Database = {
       is_team_admin: {
         Args: { _company_id: string; _school_id: string }
         Returns: boolean
+      }
+      mark_order_failed: {
+        Args: { _order_id: string; _reference: string }
+        Returns: undefined
+      }
+      mark_order_paid: {
+        Args: { _order_id: string; _reference: string }
+        Returns: undefined
+      }
+      mfa_satisfied: { Args: Record<PropertyKey, never>; Returns: boolean }
+      my_credits: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          cv_total: number
+          cv_used: number
+          job_total: number
+          job_used: number
+          unlimited_jobs: boolean
+        }[]
       }
       my_team_members: {
         Args: Record<PropertyKey, never>
@@ -1232,6 +1352,7 @@ export type Database = {
           user_id: string
         }[]
       }
+      unlock_cv: { Args: { _profile_key: string }; Returns: boolean }
       update_team_member: {
         Args: { _member_role: string; _user_id: string }
         Returns: undefined
