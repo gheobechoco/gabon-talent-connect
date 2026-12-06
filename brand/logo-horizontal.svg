@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 100" role="img" aria-labelledby="titre">
+  <title id="titre">PorteCV — logo horizontal</title>
+  <!-- Nom en DM Sans 700 (repli : Inter, Helvetica, Arial). Pour un rendu garanti hors ligne, vectoriser le texte. -->
+  <style>.lumiere{fill:#FCD116}.seuil{fill:#009E60}.battant{fill:#136AD5}.cadre{stroke:#136AD5}.encre{fill:#0B1B33}.bleu{fill:#136AD5}.nom{font-family:'DM Sans','Inter','Helvetica Neue',Arial,sans-serif;font-weight:700;font-size:54px;letter-spacing:-1.5px}</style>
+  <g id="symbole"><path class="lumiere" d="M30.5 90V40a19.5 19.5 0 0 1 39 0v50z"/>
+    <rect class="seuil" x="30.5" y="84" width="39" height="6"/>
+    <polygon class="battant" points="34.5,42 58,47 58,80 34.5,84"/>
+    <path class="cadre" d="M26 90V40a24 24 0 0 1 48 0v50" fill="none" stroke-width="9"/></g>
+  <g id="nom"><text class="nom" x="100" y="70"><tspan class="encre">Porte</tspan><tspan class="bleu">CV</tspan></text></g>
+</svg>

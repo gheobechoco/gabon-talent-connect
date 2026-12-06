@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" role="img" aria-labelledby="titre">
+  <title id="titre">PorteCV — piste 3, la porte tricolore</title>
+  <g id="symbole">
+    <!-- Battant ouvert vers l'intérieur, charnière à gauche, découpé en trois bandes égales :
+         vert, jaune, bleu, dans l'ordre du drapeau gabonais. En monochrome : un seul polygone 28,16 54,24 54,84 28,90 -->
+    <polygon fill="#009E60" points="28,16 54,24 54,44 28,40.7"/>
+    <polygon fill="#FCD116" points="28,40.7 54,44 54,64 28,65.3"/>
+    <polygon fill="#3A75C4" points="28,65.3 54,64 54,84 28,90"/>
+    <!-- Encadrement : trait de 8, coins supérieurs arrondis (rayon 6) -->
+    <path d="M24 90V18q0-6 6-6h40q6 0 6 6v72" fill="none" stroke="#136AD5" stroke-width="8"/>
+  </g>
+</svg>

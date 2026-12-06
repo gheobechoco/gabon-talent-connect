@@ -6,6 +6,7 @@
  * Les visuels « produit » sont le VRAI rendu d'un PorteCV, affiché en direct.
  */
 import { useEffect, useMemo, useState } from "react";
+import { LogoMark, Wordmark } from "@/components/brand/LogoMark";
 import { Link } from "react-router-dom";
 import { AnimatePresence, MotionConfig, motion, useReducedMotion } from "framer-motion";
 import {
@@ -129,7 +130,7 @@ const buildLandingJsonLd = (faq: Record<FaqGroup, Array<{ q: string; a: string }
     "@type": "Organization",
     name: "PorteCV",
     url: SITE_URL,
-    logo: `${SITE_URL}/portecvIcon.png`,
+    logo: `${SITE_URL}/icons/icon-512.png`,
     email: "contact@portecv.ga",
     telephone: "+241 077 65 76 35",
     address: { "@type": "PostalAddress", addressLocality: "Port-Gentil", addressCountry: "GA" },
@@ -245,8 +246,8 @@ const Presentation = () => {
       <header className={`fixed inset-x-0 top-0 z-50 transition-all duration-300 ${scrolled ? "l-glass py-3" : "py-5"}`}>
         <div className="container mx-auto flex items-center justify-between px-4">
           <Link to="/" className="flex items-center gap-2" aria-label={tx("PorteCV, accueil", "PorteCV, home")}>
-            <span className="l-keep flex h-10 w-10 items-center justify-center rounded-xl bg-[hsl(var(--l-blue))] font-display text-xl font-bold text-white">P</span>
-            <span className="font-display text-xl font-bold">Porte<span className="text-[hsl(var(--l-yellow))]">CV</span></span>
+            <LogoMark className="h-10" />
+            <Wordmark cvClassName="text-[hsl(var(--l-yellow))]" />
           </Link>
           <nav className="hidden items-center gap-7 lg:flex" aria-label={tx("Navigation principale", "Main navigation")}>
             {nav.map((n) => <a key={n.href} href={n.href} className="text-sm font-medium text-white/75 transition hover:text-white">{n.label}</a>)}

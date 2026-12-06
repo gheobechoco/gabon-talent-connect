@@ -10,7 +10,7 @@
  *
  * Changer VERSION invalide tous les caches au prochain déploiement.
  */
-const VERSION = "v1";
+const VERSION = "v2";
 const PREFIX = "portecv-";
 const SHELL_CACHE = `${PREFIX}shell-${VERSION}`;
 const ASSETS_CACHE = `${PREFIX}assets-${VERSION}`;

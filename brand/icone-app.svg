@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-labelledby="titre">
+  <title id="titre">PorteCV — icône d'application</title>
+  <!-- Carré à coins arrondis bleu ; symbole blanc agrandi 3,6× et centré (zone utile 80 %) -->
+  <g id="fond"><rect width="512" height="512" rx="112" fill="#136AD5"/></g>
+  <g id="symbole" transform="translate(76 77) scale(3.6)">
+    <path d="M30.5 90V40a19.5 19.5 0 0 1 39 0v50z" fill="#FCD116"/>
+    <rect x="30.5" y="84" width="39" height="6" fill="#009E60"/>
+    <polygon points="34.5,42 58,47 58,80 34.5,84" fill="#FFFFFF"/>
+    <path d="M26 90V40a24 24 0 0 1 48 0v50" fill="none" stroke="#FFFFFF" stroke-width="9"/>
+  </g>
+</svg>

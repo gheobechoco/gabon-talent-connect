@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" role="img" aria-labelledby="titre">
+  <title id="titre">PorteCV — piste 2, le P-porte</title>
+  <style>.bleu{fill:#136AD5}.jaune{fill:#FCD116}</style>
+  <g id="symbole">
+    <!-- Lettre P : fût 18 de large, panse de rayon 22. L'œil du P est découpé en forme de porte (evenodd) -->
+    <path class="bleu" fill-rule="evenodd" d="M22 12H58a22 22 0 0 1 0 44H40V88H22Z M48 56V31a7 7 0 0 1 14 0v25Z"/>
+    <!-- Version couleur : la porte laisse passer la lumière (retirer en monochrome) -->
+    <path class="jaune" d="M48 56V31a7 7 0 0 1 14 0v25Z"/>
+  </g>
+</svg>

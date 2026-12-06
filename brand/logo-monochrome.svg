@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" role="img" aria-labelledby="titre">
+  <title id="titre">PorteCV — symbole monochrome</title>
+  <!-- Une seule couleur (currentColor) : la lumière devient le vide, le seuil reste plein -->
+  <g id="symbole" fill="currentColor">
+    <rect x="30.5" y="84" width="39" height="6"/>
+    <polygon points="34.5,42 58,47 58,80 34.5,84"/>
+    <path d="M26 90V40a24 24 0 0 1 48 0v50" fill="none" stroke="currentColor" stroke-width="9"/>
+  </g>
+</svg>

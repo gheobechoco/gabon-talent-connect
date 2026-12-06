@@ -1,4 +1,5 @@
 import { useState, useEffect } from "react";
+import { LogoMark, Wordmark } from "@/components/brand/LogoMark";
 import { useNavigate, useSearchParams, Link } from "react-router-dom";
 import { motion } from "framer-motion";
 import { Button } from "@/components/ui/button";
@@ -426,7 +427,7 @@ const Auth = () => {
                 transition={{ delay: 0.2, type: "spring", stiffness: 200 }}
                 className="w-16 h-16 rounded-2xl bg-white/20 backdrop-blur-md mx-auto mb-4 flex items-center justify-center shadow-lg border border-white/30"
               >
-                <span className="text-primary-foreground font-display font-bold text-3xl">P</span>
+                <LogoMark tone="onBlue" className="h-10" />
               </motion.div>
               <CardTitle className="text-2xl font-display text-primary-foreground">
                 {activeTab === "login" ? t("auth.login.title") : t("auth.signup.title")}

@@ -1,4 +1,5 @@
 import { useState, useEffect } from "react";
+import { LogoMark, Wordmark } from "@/components/brand/LogoMark";
 import { Button } from "@/components/ui/button";
 import { Building2, ChevronDown, GraduationCap, LayoutDashboard, LifeBuoy, ListChecks, LogOut, Menu, Receipt, SettingsIcon, ShoppingCart, User, Users, X } from "lucide-react";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel, DropdownMenuSeparator, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
@@ -112,13 +113,8 @@ const Header = () => {
         <div className="flex items-center justify-between h-14 lg:h-16">
           {/* Logo */}
           <Link to="/" className="flex items-center gap-2" aria-label="PorteCV, accueil">
-            <div className="w-9 h-9 rounded-lg bg-primary flex items-center justify-center">
-              <span className="text-primary-foreground font-display font-bold text-xl">P</span>
-            </div>
-            <div>
-              <span className="font-display font-bold text-xl text-foreground">Porte</span>
-              <span className="font-display font-bold text-xl text-primary">CV</span>
-            </div>
+            <LogoMark className="h-9" />
+            <Wordmark className="text-foreground" />
           </Link>
 
           {/* Navigation desktop */}

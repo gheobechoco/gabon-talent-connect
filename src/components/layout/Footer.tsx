@@ -1,4 +1,5 @@
 import { Link } from "react-router-dom";
+import { LogoMark, Wordmark } from "@/components/brand/LogoMark";
 import { Mail, Phone, MapPin } from "lucide-react";
 import { useLanguage, useTx } from "@/contexts/LanguageContext";
 import { COMPANY } from "@/data/company";
@@ -53,13 +54,8 @@ const Footer = () => {
           {/* Brand */}
           <div className="lg:col-span-1 space-y-4">
             <Link to="/" className="flex items-center gap-2">
-              <div className="w-10 h-10 rounded-lg bg-primary-foreground flex items-center justify-center">
-                <span className="text-primary font-display font-bold text-xl">P</span>
-              </div>
-              <div>
-                <span className="font-display font-bold text-xl text-primary-foreground">Porte</span>
-                <span className="font-display font-bold text-xl text-accent">CV</span>
-              </div>
+              <span className="flex h-10 w-10 items-center justify-center rounded-lg bg-primary-foreground"><LogoMark className="h-7" /></span>
+              <Wordmark className="text-primary-foreground" cvClassName="text-accent" />
             </Link>
             <p className="text-sm text-secondary-foreground/80 leading-relaxed max-w-xs">
               {t("footer.brand_desc")}

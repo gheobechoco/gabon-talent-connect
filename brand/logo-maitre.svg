@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" role="img" aria-labelledby="titre">
+  <title id="titre">PorteCV — symbole « Le seuil »</title>
+  <!-- Grille 100 × 100. Marges : le symbole occupe x 21,5–78,5 et y 11,5–90 (zone de protection 10 %). -->
+  <style>.lumiere{fill:#FCD116}.seuil{fill:#009E60}.battant{fill:#136AD5}.cadre{stroke:#136AD5}.encre{fill:#0B1B33}.bleu{fill:#136AD5}</style>
+  <g id="symbole">
+    <!-- 1. Lumière : intérieur de l'arche (rayon 19,5, centre 50,40) -->
+    <!-- 2. Seuil vert : la touche gabonaise, au sol -->
+    <!-- 3. Battant entrouvert : décollé de 4 du montant (la lumière passe à la charnière), posé sur le seuil, en perspective -->
+    <!-- 4. Encadrement en arche, trait de 9 -->
+    <path class="lumiere" d="M30.5 90V40a19.5 19.5 0 0 1 39 0v50z"/>
+    <rect class="seuil" x="30.5" y="84" width="39" height="6"/>
+    <polygon class="battant" points="34.5,42 58,47 58,80 34.5,84"/>
+    <path class="cadre" d="M26 90V40a24 24 0 0 1 48 0v50" fill="none" stroke-width="9"/>
+  </g>
+</svg>

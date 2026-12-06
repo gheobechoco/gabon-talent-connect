@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" role="img" aria-labelledby="titre">
+  <title id="titre">PorteCV — piste 1, le seuil</title>
+  <style>.bleu{fill:#136AD5}.jaune{fill:#FCD116}.vert{fill:#009E60}</style>
+  <g id="symbole">
+    <!-- Lumière derrière la porte : intérieur de l'arche (rayon 19,5, centre 50,40) -->
+    <path class="jaune" d="M30.5 90V40a19.5 19.5 0 0 1 39 0v50z"/>
+    <!-- Seuil vert : la touche gabonaise, au sol -->
+    <rect class="vert" x="30.5" y="84" width="39" height="6"/>
+    <!-- Battant entrouvert, charnière à gauche, vu en perspective -->
+    <polygon class="bleu" points="30.5,40 55,45 55,86 30.5,90"/>
+    <!-- Encadrement en arche, trait de 9 sur la grille de 100 -->
+    <path d="M26 90V40a24 24 0 0 1 48 0v50" fill="none" stroke="#136AD5" stroke-width="9"/>
+  </g>
+</svg>

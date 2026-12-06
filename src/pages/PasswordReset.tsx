@@ -4,6 +4,7 @@
  *  - /reinitialiser-mot-de-passe : saisie du nouveau mot de passe (page ouverte depuis le lien)
  */
 import { ReactNode, useEffect, useState } from "react";
+import { LogoMark, Wordmark } from "@/components/brand/LogoMark";
 import { Link, useNavigate } from "react-router-dom";
 import { ArrowLeft, CheckCircle2, KeyRound, Loader2, Mail } from "lucide-react";
 import { z } from "zod";
@@ -18,8 +19,8 @@ const AuthCard = ({ icon, title, subtitle, children }: { icon: ReactNode; title:
   <div className="flex min-h-screen items-center justify-center bg-gradient-to-br from-primary to-secondary px-4 py-12">
     <div className="w-full max-w-md rounded-3xl bg-background p-8 shadow-2xl">
       <Link to="/" className="mb-8 flex items-center gap-2">
-        <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-primary font-display text-xl font-bold text-primary-foreground">P</span>
-        <span className="font-display text-xl font-bold">Porte<span className="text-primary">CV</span></span>
+        <LogoMark className="h-10" />
+        <Wordmark />
       </Link>
       <div className="mb-4 flex h-12 w-12 items-center justify-center rounded-2xl bg-muted text-primary">{icon}</div>
       <h1 className="font-display text-2xl font-bold">{title}</h1>
