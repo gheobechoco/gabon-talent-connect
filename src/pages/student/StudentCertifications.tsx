@@ -10,6 +10,7 @@ import { Label } from "@/components/ui/label";
 import { toast } from "sonner";
 import { Award, Clock, CheckCircle2, XCircle, Send, ArrowLeft, Loader2, FileText, School } from "lucide-react";
 import { useTx } from "@/contexts/LanguageContext";
+import PageSkeleton from "@/components/PageSkeleton";
 
 interface Certification {
   id: string;
@@ -165,9 +166,7 @@ const StudentCertifications = () => {
 
   if (loading) {
     return (
-      <div className="min-h-screen flex items-center justify-center" role="status">
-        <Loader2 className="h-6 w-6 animate-spin text-muted-foreground" aria-label={tx("Chargement", "Loading")} />
-      </div>
+      <PageSkeleton variant="list" withHeader delayMs={0} />
     );
   }
 

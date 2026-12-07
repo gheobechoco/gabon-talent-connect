@@ -13,6 +13,7 @@ import { useToast } from "@/hooks/use-toast";
 import { Award, ArrowLeft, Send, CheckCircle2, Clock, AlertCircle, Loader2, XCircle } from "lucide-react";
 import { Label } from "@/components/ui/label";
 import { useTx } from "@/contexts/LanguageContext";
+import PageSkeleton from "@/components/PageSkeleton";
 
 const CertificationRequest = () => {
   const { user, profile } = useAuth();
@@ -120,9 +121,7 @@ const CertificationRequest = () => {
     return (
       <div className="min-h-screen bg-background">
         <Header />
-        <div className="flex items-center justify-center py-20">
-          <Loader2 className="h-6 w-6 animate-spin text-muted-foreground" aria-label={tx("Chargement", "Loading")} />
-        </div>
+        <PageSkeleton variant="form" delayMs={0} className="min-h-0" />
       </div>
     );
   }

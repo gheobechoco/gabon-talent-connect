@@ -8,6 +8,7 @@ import { Card } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/contexts/AuthContext";
+import PageSkeleton from "@/components/PageSkeleton";
 import {
   ArrowLeft,
   Building2,
@@ -17,9 +18,7 @@ import {
   Briefcase,
   Calendar,
   CircleDollarSign,
-  ChevronRight,
-  Loader2,
-  Link2,
+  ChevronRight, Link2,
   ExternalLink,
 } from "lucide-react";
 
@@ -118,9 +117,7 @@ const CompanyDetail = () => {
     return (
       <div className="min-h-screen bg-background flex flex-col">
         <Header />
-        <main className="flex-1 flex items-center justify-center">
-          <Loader2 className="w-8 h-8 animate-spin text-primary" />
-        </main>
+        <PageSkeleton variant="detail" delayMs={0} className="min-h-0 flex-1" />
         <Footer />
       </div>
     );

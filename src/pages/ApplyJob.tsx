@@ -15,6 +15,7 @@ import { useAuth } from "@/contexts/AuthContext";
 import { supabase } from "@/integrations/supabase/client";
 import { db } from "@/lib/db";
 import { useTx } from "@/contexts/LanguageContext";
+import PageSkeleton from "@/components/PageSkeleton";
 import {
   ArrowLeft, 
   Send, 
@@ -260,12 +261,7 @@ const ApplyJob = () => {
     return (
       <div className="min-h-screen bg-muted/30 flex flex-col">
         <Header />
-        <div className="flex-1 flex items-center justify-center" role="status">
-          <div className="text-center">
-            <Loader2 className="w-6 h-6 animate-spin text-muted-foreground mx-auto mb-3" aria-hidden="true" />
-            <p className="text-sm text-muted-foreground">{tx("Chargement du formulaire…", "Loading the form…")}</p>
-          </div>
-        </div>
+        <PageSkeleton variant="form" delayMs={0} className="min-h-0 flex-1 bg-transparent" />
         <Footer />
       </div>
     );

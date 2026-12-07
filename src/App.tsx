@@ -88,6 +88,7 @@ const ContactCommercial = lazy(() => import("./pages/ContactCommercial"));
 
 // Pages espace-ecole (privé avec layout)
 import SchoolLayout from "./components/layout/SchoolLayout";
+import PageSkeleton from "@/components/PageSkeleton";
 const EcoleDashboard = lazy(() => import("./pages/espace-ecole/Dashboard"));
 const EcoleEtudiants = lazy(() => import("./pages/espace-ecole/Etudiants"));
 const EcoleCertifications = lazy(() => import("./pages/espace-ecole/Certifications"));
@@ -99,13 +100,26 @@ const StudentImport = lazy(() => import("./pages/school/StudentImport"));
 const Checkout = lazy(() => import("./pages/Checkout"));
 
 /** Affiché pendant le téléchargement d'une page (découpage du code par route) */
-const PageLoader = () => (
-  <div className="flex min-h-screen items-center justify-center" role="status" aria-label="Chargement">
-    <div className="h-10 w-10 animate-spin rounded-full border-4 border-primary border-t-transparent" />
-  </div>
-);
+const PageLoader = () => <PageSkeleton withHeader />;
 
-const queryClient = new QueryClient();
+// Données gardées 1 minute : revenir sur une page ne relance pas toutes les requêtes
+const queryClient = new QueryClient({
+  defaultOptions: { queries: { staleTime: 60_000, gcTime: 5 * 60_000, refetchOnWindowFocus: false, retry: 1 } },
+});
+
+// Pages les plus visitées : téléchargées en arrière-plan quand le navigateur est inactif,
+// pour qu'elles s'ouvrent sans attente au premier clic
+if (typeof window !== "undefined") {
+  const preload = () => {
+    void import("./pages/Auth");
+    void import("./pages/Tarifs");
+    void import("./pages/Jobs");
+    void import("./pages/EspaceRecruteur");
+    void import("./pages/Dashboard");
+  };
+  const ric = (window as Window & { requestIdleCallback?: (cb: () => void) => number }).requestIdleCallback;
+  window.addEventListener("load", () => (ric ? ric(preload) : window.setTimeout(preload, 2000)), { once: true });
+}
 
 // Wrapper for school layout with providers
 const SchoolPage = ({ children }: { children: React.ReactNode }) => (

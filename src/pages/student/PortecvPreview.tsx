@@ -7,8 +7,7 @@ import { useToast } from "@/hooks/use-toast";
 import { useTx } from "@/contexts/LanguageContext";
 import { SITE_URL } from "@/lib/seo";
 import { 
-  ArrowLeft, Edit, Share2, Download, Send, Copy,
-  Loader2, Lock, Globe, ExternalLink, Linkedin, Twitter
+  ArrowLeft, Edit, Share2, Download, Send, Copy, Lock, Globe, ExternalLink, Linkedin, Twitter
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -24,6 +23,7 @@ import {
 import { PreviewData } from "@/types/portfolio";
 import LivePreviewPanel from "@/components/portecv/wizard/LivePreviewPanel";
 import { getProfileScore } from "@/lib/profileScore";
+import PageSkeleton from "@/components/PageSkeleton";
 
 const PortecvPreview = () => {
   const { id } = useParams<{ id: string }>();
@@ -286,12 +286,7 @@ const PortecvPreview = () => {
 
   if (loading) {
     return (
-      <div className="min-h-screen bg-background flex items-center justify-center">
-        <div className="text-center space-y-3" role="status">
-          <Loader2 className="w-6 h-6 animate-spin text-muted-foreground mx-auto" aria-hidden="true" />
-          <p className="text-sm text-muted-foreground">{tx("Chargement de votre PorteCV…", "Loading your PorteCV…")}</p>
-        </div>
-      </div>
+      <PageSkeleton variant="detail" delayMs={0} />
     );
   }
 

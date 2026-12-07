@@ -1,6 +1,7 @@
 import React from "react";
 import { Navigate } from "react-router-dom";
 import { useAuth } from "@/contexts/AuthContext";
+import PageSkeleton from "@/components/PageSkeleton";
 
 type Props = {
   allowedRoles: string[];
@@ -10,7 +11,7 @@ type Props = {
 const RequireRole: React.FC<Props> = ({ allowedRoles, children }) => {
   const { primaryRole, isLoading } = useAuth();
 
-  if (isLoading) return null;
+  if (isLoading) return <PageSkeleton withHeader />;
 
   if (!primaryRole) return <Navigate to="/auth" replace />;
 

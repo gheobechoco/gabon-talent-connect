@@ -13,6 +13,7 @@ import { useTx } from "@/contexts/LanguageContext";
 import { formatSalary, timeAgo, whatsappShareUrl } from "@/lib/jobs";
 import { SITE_URL } from "@/lib/seo";
 import { BadgeCheck, MessageCircle } from "lucide-react";
+import PageSkeleton from "@/components/PageSkeleton";
 
 import { 
   ArrowLeft, 
@@ -216,9 +217,7 @@ const JobDetail = () => {
     return (
       <div className="min-h-screen bg-background flex flex-col">
         <Header />
-        <main className="flex-1 flex items-center justify-center">
-          <Loader2 className="w-6 h-6 animate-spin text-muted-foreground" aria-label={tx("Chargement", "Loading")} />
-        </main>
+        <PageSkeleton variant="detail" delayMs={0} className="min-h-0 flex-1" />
       </div>
     );
   }
