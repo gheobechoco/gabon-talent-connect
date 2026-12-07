@@ -4,8 +4,7 @@ import Header from "@/components/layout/Header";
 import Footer from "@/components/layout/Footer";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
-import GlassIcons from "@/components/ui/GlassIcons";
-import { pickLang, useLanguage, useTx } from "@/contexts/LanguageContext";
+import { useTx } from "@/contexts/LanguageContext";
 import {
   ArrowLeft,
   Target,
@@ -19,116 +18,42 @@ import {
   Building2,
   School,
   ArrowRight,
-  HelpCircle,
-  Briefcase,
-  FileCheck,
-  TrendingUp
 } from "lucide-react";
 
 // Import des photos d'équipe
 import geoffImage from "@/assets/Mr MOUELET pro.jpg";
 import sergentImage from "@/assets/SERGENT Lazare Pro.jpeg";
 
-// Données FAQ
-const faqs = [
-  {
-    question: "Combien coûte la création d'un PorteCV ?",
-    answer: "La création d'un PorteCV est totalement gratuite pour les étudiants et diplômés. Il n'y a ni abonnement ni frais cachés : seuls les recruteurs paient (annonces Premium et accès CVthèque), par Airtel Money (Moov Money bientôt). Voir la page Tarifs."
-  },
-  {
-    question: "Comment fonctionne la certification par l'école ?",
-    answer: "Votre école partenaire reçoit une notification pour vérifier vos diplômes et compétences. Une fois certifié, votre profil affiche un badge officiel qui garantit l'authenticité de vos informations."
-  },
-  {
-    question: "Les entreprises peuvent-elles me contacter directement ?",
-    answer: "Oui ! Les recruteurs ayant un abonnement Entreprise peuvent vous envoyer des messages et des propositions d'entretien directement via la plateforme."
-  },
-  {
-    question: "Puis-je exporter mon CV ailleurs ?",
-    answer: "Absolument. Vous pouvez exporter votre PorteCV en format PDF standard, en Word, ou même le partager via un lien public sécurisé."
-  },
-  {
-    question: "Comment mon école peut-elle rejoindre la plateforme ?",
-    answer: "Contactez notre équipe via le formulaire dédié. Nous vous accompagnerons dans l'intégration de votre établissement et la formation de vos équipes."
-  },
-  {
-    question: "Mes données sont-elles sécurisées ?",
-    answer: "Nous utilisons un chiffrement de bout en bout et respectons les normes RGPD. Vos données personnelles ne sont jamais partagées sans votre consentement explicite."
-  }
-];
-
-const faqsEn = [
-  {
-    question: "How much does it cost to create a PorteCV?",
-    answer: "Creating a PorteCV is completely free for students and graduates. There is no subscription and there are no hidden fees: only recruiters pay (Premium listings and CV library access), by Airtel Money (Moov Money coming soon). See the Pricing page."
-  },
-  {
-    question: "How does certification by the school work?",
-    answer: "Your partner school receives a notification to verify your diplomas and skills. Once certified, your profile displays an official badge that guarantees the authenticity of your information."
-  },
-  {
-    question: "Can companies contact me directly?",
-    answer: "Yes! Recruiters with a Business subscription can send you messages and interview proposals directly through the platform."
-  },
-  {
-    question: "Can I export my CV elsewhere?",
-    answer: "Absolutely. You can export your PorteCV as a standard PDF, as a Word file, or even share it through a secure public link."
-  },
-  {
-    question: "How can my school join the platform?",
-    answer: "Contact our team through the dedicated form. We will support you in onboarding your institution and training your staff."
-  },
-  {
-    question: "Is my data secure?",
-    answer: "We use end-to-end encryption and comply with GDPR standards. Your personal data is never shared without your explicit consent."
-  }
-];
-
-const glassLabelsEn = ["Students", "Companies", "Certifications", "Jobs", "Growth", "Excellence"];
-
-// GlassIcons data
-const glassIconItems = [
-  { icon: <GraduationCap />, color: "blue" as const, label: "Étudiants" },
-  { icon: <Building2 />, color: "purple" as const, label: "Entreprises" },
-  { icon: <FileCheck />, color: "green" as const, label: "Certifications" },
-  { icon: <Briefcase />, color: "orange" as const, label: "Emplois" },
-  { icon: <TrendingUp />, color: "teal" as const, label: "Croissance" },
-  { icon: <Award />, color: "gold" as const, label: "Excellence" },
-];
-
 const About = () => {
   const tx = useTx();
-  const { language } = useLanguage();
-  const glassItems = glassIconItems.map((g, i) => ({ ...g, label: tx(g.label, glassLabelsEn[i]) }));
-  const faqList = pickLang(language, faqs, faqsEn);
   const values = [
     {
       icon: Shield,
       title: tx("Confiance", "Trust"),
       description: tx("Tous les profils sont certifiés par les établissements d'enseignement pour garantir l'authenticité des informations.", "All profiles are certified by educational institutions to guarantee the authenticity of the information."),
-      gradient: "from-blue-500 to-indigo-600",
-      bgGradient: "from-blue-500/10 to-indigo-600/10"
+      gradient: "bg-blue-500",
+      bgGradient: "bg-blue-500/10"
     },
     {
       icon: Target,
       title: tx("Pertinence", "Relevance"),
       description: tx("Des filtres par domaine, niveau et disponibilité pour trouver vite le bon profil.", "Filters by field, level and availability to find the right profile fast."),
-      gradient: "from-emerald-500 to-teal-600",
-      bgGradient: "from-emerald-500/10 to-teal-600/10"
+      gradient: "bg-emerald-500",
+      bgGradient: "bg-emerald-500/10"
     },
     {
       icon: Heart,
       title: tx("Engagement", "Commitment"),
       description: tx("Notre mission : contribuer à réduire le chômage des jeunes diplômés au Gabon.", "Our mission: help reduce unemployment among young graduates in Gabon."),
-      gradient: "from-rose-500 to-pink-600",
-      bgGradient: "from-rose-500/10 to-pink-600/10"
+      gradient: "bg-rose-500",
+      bgGradient: "bg-rose-500/10"
     },
     {
       icon: Globe,
       title: tx("Rayonnement", "Influence"),
       description: tx("Valoriser les talents gabonais à l'échelle nationale et internationale.", "Showcase Gabonese talent nationally and internationally."),
-      gradient: "from-amber-500 to-orange-600",
-      bgGradient: "from-amber-500/10 to-orange-600/10"
+      gradient: "bg-amber-500",
+      bgGradient: "bg-amber-500/10"
     }
   ];
 
@@ -140,14 +65,14 @@ const About = () => {
       role: tx("Développeur web", "Web developer"),
       bio: tx("Passionné par l'innovation et l'employabilité des jeunes au Gabon.", "Passionate about innovation and youth employability in Gabon."),
       image: geoffImage,
-      gradient: "from-blue-600 to-indigo-600"
+      gradient: "bg-blue-600"
     },
     {
       name: "Sergent Lazare",
       role: "CTO",
       bio: tx("Conçoit et développe la plateforme.", "Designs and builds the platform."),
       image: sergentImage,
-      gradient: "from-emerald-500 to-teal-600"
+      gradient: "bg-emerald-500"
     }
   ];
 
@@ -155,40 +80,11 @@ const About = () => {
     <div className="min-h-screen bg-background flex flex-col">
       <Header />
 
-      {/* Hero Section - Glassmorphism Design */}
+      {/* Hero */}
       <section className="relative py-24 lg:py-32 overflow-hidden">
-        {/* Premium gradient background */}
-        <div className="absolute inset-0 bg-gradient-to-br from-slate-900 via-blue-950 to-indigo-950" />
+        {/* Fond */}
+        <div className="absolute inset-0 bg-slate-900" />
         
-        {/* Animated gradient orbs */}
-        <div className="absolute inset-0 overflow-hidden">
-          <motion.div 
-            className="absolute -top-40 -right-40 w-[500px] h-[500px] bg-gradient-to-br from-blue-500/30 to-cyan-500/20 rounded-full blur-3xl"
-            animate={{ 
-              scale: [1, 1.2, 1],
-              opacity: [0.3, 0.5, 0.3]
-            }}
-            transition={{ duration: 8, repeat: Infinity }}
-          />
-          <motion.div 
-            className="absolute -bottom-40 -left-40 w-[600px] h-[600px] bg-gradient-to-br from-indigo-500/20 to-purple-600/20 rounded-full blur-3xl"
-            animate={{ 
-              scale: [1.2, 1, 1.2],
-              opacity: [0.2, 0.4, 0.2]
-            }}
-            transition={{ duration: 10, repeat: Infinity }}
-          />
-          <motion.div 
-            className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[800px] h-[800px] bg-gradient-to-r from-amber-500/10 to-orange-500/10 rounded-full blur-3xl"
-            animate={{ rotate: 360 }}
-            transition={{ duration: 60, repeat: Infinity, ease: "linear" }}
-          />
-        </div>
-
-        {/* Glass Icons floating decoration */}
-        <div className="absolute inset-0 opacity-40 pointer-events-none">
-          <GlassIcons items={glassItems} colorful />
-        </div>
 
         <div className="container mx-auto px-4 relative z-10">
           <Link to="/" className="inline-flex items-center gap-2 text-white/70 hover:text-white mb-8 transition-colors group">
@@ -213,7 +109,7 @@ const About = () => {
 
             <h1 className="text-4xl md:text-5xl lg:text-6xl xl:text-7xl font-display font-bold mb-6 leading-tight text-white">
               {tx("Connecter les talents gabonais aux", "Connecting Gabonese talent to")}{" "}
-              <span className="bg-gradient-to-r from-amber-400 via-orange-400 to-amber-500 bg-clip-text text-transparent">
+              <span className="text-amber-400">
                 {tx("opportunités", "opportunities")}
               </span>
             </h1>
@@ -238,9 +134,9 @@ const About = () => {
                 </Button>
               </Link>
               <Link to="/contact">
-                <Button variant="outline" size="xl" className="gap-2 border-2 border-white/30 text-white hover:bg-white/10 backdrop-blur-sm">
+                <Button variant="outline" size="lg" className="gap-2 border-white/30 bg-transparent text-white hover:bg-white/10 hover:text-white">
                   {tx("Nous contacter", "Contact us")}
-                  <ArrowRight className="w-5 h-5" />
+                  <ArrowRight className="w-4 h-4" />
                 </Button>
               </Link>
             </motion.div>
@@ -264,11 +160,11 @@ const About = () => {
                 initial={{ opacity: 0, x: -20 }}
                 whileInView={{ opacity: 1, x: 0 }}
                 viewport={{ once: true }}
-                className="inline-flex items-center gap-2 bg-gradient-to-r from-amber-500/10 to-orange-500/10 border border-amber-500/20 text-amber-600 dark:text-amber-400 text-sm font-semibold px-4 py-1.5 rounded-full mb-4"
+                className="inline-flex items-center gap-2 bg-amber-500/10 border border-amber-500/20 text-amber-600 dark:text-amber-400 text-sm font-semibold px-4 py-1.5 rounded-full mb-4"
               >
                 {tx("Notre histoire", "Our story")}
               </motion.span>
-              <h2 className="text-3xl lg:text-4xl font-display font-bold mb-6 bg-gradient-to-r from-foreground to-foreground/70 bg-clip-text text-transparent">
+              <h2 className="text-3xl lg:text-4xl font-display font-bold mb-6 text-foreground">
                 {tx("Du CV papier au PorteCV certifié", "From paper CV to certified PorteCV")}
               </h2>
               <div className="space-y-4 text-muted-foreground">
@@ -293,12 +189,12 @@ const About = () => {
               </div>
 
               <motion.div 
-                className="mt-8 p-6 bg-gradient-to-br from-blue-500/5 via-indigo-500/5 to-purple-500/5 rounded-2xl border border-blue-500/10 backdrop-blur-sm"
+                className="mt-8 p-6 bg-blue-500/5 rounded-2xl border border-blue-500/10 backdrop-blur-sm"
                 whileHover={{ scale: 1.02 }}
                 transition={{ type: "spring", stiffness: 300 }}
               >
                 <div className="flex items-start gap-4">
-                  <div className="w-14 h-14 rounded-2xl bg-gradient-to-br from-blue-500 to-indigo-600 flex items-center justify-center shrink-0 shadow-lg shadow-blue-500/25">
+                  <div className="w-14 h-14 rounded-2xl bg-blue-500 flex items-center justify-center shrink-0 shadow-lg">
                     <Award className="w-7 h-7 text-white" />
                   </div>
                   <div>
@@ -319,14 +215,14 @@ const About = () => {
       </section>
 
       {/* Values Section */}
-      <section className="py-16 lg:py-24 bg-gradient-to-br from-slate-50 via-blue-50/50 to-indigo-50/30 dark:from-slate-900/50 dark:via-blue-950/30 dark:to-indigo-950/20">
+      <section className="py-16 lg:py-24 bg-slate-50 dark:bg-slate-900/50">
         <div className="container mx-auto px-4">
           <div className="text-center max-w-2xl mx-auto mb-12">
             <motion.span 
               initial={{ opacity: 0, y: 10 }}
               whileInView={{ opacity: 1, y: 0 }}
               viewport={{ once: true }}
-              className="inline-flex items-center gap-2 bg-gradient-to-r from-blue-500/10 to-indigo-500/10 border border-blue-500/20 text-blue-600 dark:text-blue-400 text-sm font-semibold px-4 py-1.5 rounded-full mb-4"
+              className="inline-flex items-center gap-2 bg-blue-500/10 border border-blue-500/20 text-blue-600 dark:text-blue-400 text-sm font-semibold px-4 py-1.5 rounded-full mb-4"
             >
               <Heart className="w-4 h-4" />
               {tx("Nos valeurs", "Our values")}
@@ -339,29 +235,19 @@ const About = () => {
             </p>
           </div>
 
-          <div className="grid md:grid-cols-2 lg:grid-cols-4 gap-6">
-            {values.map((value, index) => (
-              <motion.div
-                key={index}
-                initial={{ opacity: 0, y: 20 }}
-                whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true }}
-                transition={{ delay: index * 0.1 }}
-                whileHover={{ y: -8 }}
-              >
-                <Card className={`relative p-6 text-center h-full border-0 shadow-lg hover:shadow-xl transition-all bg-gradient-to-br ${value.bgGradient} backdrop-blur-sm overflow-hidden`}>
-                  {/* Glass effect top highlight */}
-                  <div className="absolute top-0 left-0 right-0 h-px bg-gradient-to-r from-transparent via-white/50 to-transparent" />
-                  
-                  <div className={`w-16 h-16 rounded-2xl bg-gradient-to-br ${value.gradient} flex items-center justify-center mx-auto mb-4 shadow-lg`}>
-                    <value.icon className="w-8 h-8 text-white" />
-                  </div>
-                  <h3 className="font-bold text-lg mb-2 text-foreground">{value.title}</h3>
-                  <p className="text-sm text-muted-foreground leading-relaxed">{value.description}</p>
-                </Card>
-              </motion.div>
+          <ul className="mx-auto grid max-w-4xl gap-x-10 gap-y-6 sm:grid-cols-2">
+            {values.map((value) => (
+              <li key={value.title} className="flex gap-4">
+                <span className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-lg ${value.bgGradient}`}>
+                  <value.icon className="h-5 w-5 text-foreground" aria-hidden />
+                </span>
+                <div>
+                  <h3 className="font-semibold text-foreground">{value.title}</h3>
+                  <p className="mt-1 text-sm leading-relaxed text-muted-foreground">{value.description}</p>
+                </div>
+              </li>
             ))}
-          </div>
+          </ul>
         </div>
       </section>
 
@@ -373,7 +259,7 @@ const About = () => {
               initial={{ opacity: 0, y: 10 }}
               whileInView={{ opacity: 1, y: 0 }}
               viewport={{ once: true }}
-              className="inline-flex items-center gap-2 bg-gradient-to-r from-purple-500/10 to-pink-500/10 border border-purple-500/20 text-purple-600 dark:text-purple-400 text-sm font-semibold px-4 py-1.5 rounded-full mb-4"
+              className="inline-flex items-center gap-2 bg-purple-500/10 border border-purple-500/20 text-purple-600 dark:text-purple-400 text-sm font-semibold px-4 py-1.5 rounded-full mb-4"
             >
               <Users className="w-4 h-4" />
               {tx("L'équipe", "The team")}
@@ -396,15 +282,15 @@ const About = () => {
                 transition={{ delay: index * 0.1 }}
                 whileHover={{ y: -8 }}
               >
-                <Card className="relative p-8 text-center border-0 shadow-lg hover:shadow-xl transition-all overflow-hidden bg-card">
+                <Card className="relative p-8 text-center border-0 shadow-lg hover:shadow-md transition-all overflow-hidden bg-card">
                   {/* Glassmorphism overlay */}
                   <div className="absolute inset-0 bg-gradient-to-br from-white/50 to-transparent dark:from-white/5 pointer-events-none" />
                   
-                  <div className={`relative w-24 h-24 rounded-2xl bg-gradient-to-br ${member.gradient} mx-auto mb-5 flex items-center justify-center text-white text-2xl font-bold shadow-xl ring-4 ring-white/50 dark:ring-white/10 overflow-hidden`}>
+                  <div className={`relative w-24 h-24 rounded-2xl ${member.gradient} mx-auto mb-5 flex items-center justify-center text-white text-2xl font-bold shadow-sm ring-4 ring-white/50 dark:ring-white/10 overflow-hidden`}>
                     <img src={member.image} alt={member.name} className="w-full h-full object-cover" />
                   </div>
                   <h3 className="font-bold text-xl text-foreground">{member.name}</h3>
-                  <p className={`text-sm font-semibold mb-3 bg-gradient-to-r ${member.gradient} bg-clip-text text-transparent`}>{member.role}</p>
+                  <p className={`text-sm font-semibold mb-3 text-primary`}>{member.role}</p>
                   <p className="text-sm text-muted-foreground">{member.bio}</p>
                 </Card>
               </motion.div>
@@ -414,7 +300,7 @@ const About = () => {
       </section>
 
       {/* For Schools Section */}
-      <section className="py-16 lg:py-24 bg-gradient-to-br from-emerald-50/50 via-teal-50/30 to-cyan-50/50 dark:from-emerald-950/20 dark:via-teal-950/10 dark:to-cyan-950/20">
+      <section className="py-16 lg:py-24 bg-emerald-50/50 dark:bg-emerald-950/20">
         <div className="container mx-auto px-4">
           <div className="grid lg:grid-cols-2 gap-12 items-center">
             <div>
@@ -422,7 +308,7 @@ const About = () => {
                 initial={{ opacity: 0, x: -20 }}
                 whileInView={{ opacity: 1, x: 0 }}
                 viewport={{ once: true }}
-                className="inline-flex items-center gap-2 bg-gradient-to-r from-emerald-500/10 to-teal-500/10 border border-emerald-500/20 text-emerald-600 dark:text-emerald-400 text-sm font-semibold px-4 py-1.5 rounded-full mb-4"
+                className="inline-flex items-center gap-2 bg-emerald-500/10 border border-emerald-500/20 text-emerald-600 dark:text-emerald-400 text-sm font-semibold px-4 py-1.5 rounded-full mb-4"
               >
                 <School className="w-4 h-4" />
                 {tx("Pour les écoles", "For schools")}
@@ -451,7 +337,7 @@ const About = () => {
                     viewport={{ once: true }}
                     transition={{ delay: index * 0.1 }}
                   >
-                    <div className="w-6 h-6 rounded-full bg-gradient-to-br from-emerald-500 to-teal-500 flex items-center justify-center flex-shrink-0 shadow-lg shadow-emerald-500/25">
+                    <div className="w-6 h-6 rounded-full bg-emerald-500 flex items-center justify-center flex-shrink-0 shadow-lg">
                       <CheckCircle2 className="w-4 h-4 text-white" />
                     </div>
                     <span className="text-foreground font-medium">{item}</span>
@@ -473,12 +359,12 @@ const About = () => {
               whileInView={{ opacity: 1, scale: 1 }}
               viewport={{ once: true }}
             >
-              <Card className="p-8 border-0 shadow-2xl bg-gradient-to-br from-card via-card to-emerald-500/5 overflow-hidden">
+              <Card className="p-8 border-0 shadow-sm bg-card overflow-hidden">
                 {/* Glass effect */}
                 <div className="absolute inset-0 bg-gradient-to-br from-white/80 to-transparent dark:from-white/5 pointer-events-none" />
                 
                 <div className="relative text-center space-y-4">
-                  <div className="w-20 h-20 rounded-2xl bg-gradient-to-br from-emerald-500 to-teal-600 mx-auto flex items-center justify-center shadow-xl shadow-emerald-500/30">
+                  <div className="w-20 h-20 rounded-2xl bg-emerald-500 mx-auto flex items-center justify-center shadow-sm">
                     <GraduationCap className="w-10 h-10 text-white" />
                   </div>
                   <p className="text-xl font-bold text-foreground">{tx("Vous représentez une école ?", "Do you represent a school?")}</p>
@@ -500,74 +386,11 @@ const About = () => {
         </div>
       </section>
 
-      {/* FAQ Section */}
-      <section className="py-16 lg:py-24">
-        <div className="container mx-auto px-4">
-          <motion.div 
-            className="text-center max-w-2xl mx-auto mb-12"
-            initial={{ opacity: 0, y: 20 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true }}
-          >
-            <span className="inline-flex items-center gap-2 bg-gradient-to-r from-indigo-500/10 to-purple-500/10 border border-indigo-500/20 text-indigo-600 dark:text-indigo-400 text-sm font-semibold px-4 py-1.5 rounded-full mb-4">
-              <HelpCircle className="w-4 h-4" />
-              {tx("Questions fréquentes", "Frequently asked questions")}
-            </span>
-            <h2 className="text-3xl lg:text-4xl font-display font-bold mb-4">
-              {tx("Vos questions, nos réponses", "Your questions, our answers")}
-            </h2>
-            <p className="text-muted-foreground">
-              {tx("Tout ce que vous devez savoir sur PorteCV", "Everything you need to know about PorteCV")}
-            </p>
-          </motion.div>
-
-          <div className="max-w-3xl mx-auto">
-            <div className="space-y-4">
-              {faqList.map((faq, index) => (
-                <motion.div
-                  key={index}
-                  className="group relative bg-card rounded-2xl p-6 border border-border/50 hover:border-primary/30 hover:shadow-lg hover:shadow-primary/5 transition-all overflow-hidden"
-                  initial={{ opacity: 0, y: 20 }}
-                  whileInView={{ opacity: 1, y: 0 }}
-                  viewport={{ once: true }}
-                  transition={{ delay: index * 0.05 }}
-                  whileHover={{ x: 5 }}
-                >
-                  {/* Left accent bar */}
-                  <div className="absolute left-0 top-0 bottom-0 w-1 bg-gradient-to-b from-primary via-primary/50 to-transparent opacity-0 group-hover:opacity-100 transition-opacity" />
-                  
-                  <h3 className="text-lg font-semibold text-foreground mb-2 flex items-start gap-3">
-                    <span className="inline-flex items-center justify-center w-7 h-7 rounded-lg bg-primary/10 text-primary text-sm font-bold shrink-0">
-                      {index + 1}
-                    </span>
-                    {faq.question}
-                  </h3>
-                  <p className="text-muted-foreground pl-10">{faq.answer}</p>
-                </motion.div>
-              ))}
-            </div>
-          </div>
-        </div>
-      </section>
-
       {/* CTA Section */}
       <section className="relative py-20 lg:py-28 overflow-hidden">
-        {/* Premium gradient background */}
-        <div className="absolute inset-0 bg-gradient-to-br from-slate-900 via-blue-950 to-indigo-950" />
+        {/* Fond */}
+        <div className="absolute inset-0 bg-slate-900" />
         
-        {/* Animated orbs */}
-        <div className="absolute inset-0 overflow-hidden">
-          <motion.div 
-            className="absolute top-0 right-0 w-[400px] h-[400px] bg-gradient-to-br from-amber-500/30 to-orange-500/20 rounded-full blur-3xl"
-            animate={{ scale: [1, 1.3, 1] }}
-            transition={{ duration: 6, repeat: Infinity }}
-          />
-          <motion.div 
-            className="absolute bottom-0 left-0 w-[500px] h-[500px] bg-gradient-to-br from-blue-500/20 to-cyan-500/10 rounded-full blur-3xl"
-            animate={{ scale: [1.2, 1, 1.2] }}
-            transition={{ duration: 8, repeat: Infinity }}
-          />
-        </div>
 
         <div className="container mx-auto px-4 text-center relative z-10">
           <motion.h2 
@@ -589,12 +412,18 @@ const About = () => {
               </Button>
             </Link>
             <Link to="/espace-recruteur">
-              <Button variant="outline" size="xl" className="gap-2 border-2 border-white/30 text-white hover:bg-white/10 backdrop-blur-sm">
-                <Building2 className="w-5 h-5" />
-                {tx("Espace Recruteur", "Recruiter Area")}
+              <Button variant="outline" size="lg" className="gap-2 border-white/30 bg-transparent text-white hover:bg-white/10 hover:text-white">
+                <Building2 className="w-4 h-4" />
+                {tx("Espace recruteur", "Recruiter area")}
               </Button>
             </Link>
           </div>
+          <p className="mt-8 text-sm text-white/70">
+            {tx("D'autres questions ?", "More questions?")}{" "}
+            <Link to="/faq" className="font-medium text-white underline underline-offset-4 hover:text-amber-300">
+              {tx("Consultez la FAQ", "Read the FAQ")}
+            </Link>
+          </p>
         </div>
       </section>
 

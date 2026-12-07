@@ -112,7 +112,7 @@ const Tarifs = () => {
     <PageShell
       docTitle={tx("Tarifs", "Pricing")}
       eyebrow={tx("Tarifs", "Pricing")}
-      title={tx(<>Le CV signé par l'école, <span className="text-primary">à des prix simples</span></>, <>The CV signed by the school, <span className="text-primary">at simple prices</span></>)}
+      title={tx(<>Des prix simples, <span className="text-primary">sans engagement</span></>, <>Simple prices, <span className="text-primary">no commitment</span></>)}
       subtitle={tx("Recrutez un stagiaire ou un jeune diplômé dont le diplôme et les compétences sont confirmés par son école, avec la convention de stage prête à signer. Gratuit pour les étudiants, prix hors taxes, paiement par Airtel Money.", "Hire an intern or a recent graduate whose degree and skills are confirmed by their school, with the internship agreement ready to sign. Free for students, prices excl. tax, payment by Airtel Money.")}
     >
       {/* Sélecteur d'audience */}

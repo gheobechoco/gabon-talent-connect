@@ -183,27 +183,9 @@ const EcolesPartenaires = () => {
 
       {/* Hero Section - style About avec fond sombre et orbes */}
       <section className="relative py-24 lg:py-32 overflow-hidden">
-        {/* Premium gradient background */}
-        <div className="absolute inset-0 bg-gradient-to-br from-slate-900 via-blue-950 to-indigo-950" />
+        {/* Fond */}
+        <div className="absolute inset-0 bg-slate-900" />
         
-        {/* Animated gradient orbs */}
-        <div className="absolute inset-0 overflow-hidden">
-          <motion.div 
-            className="absolute -top-40 -right-40 w-[500px] h-[500px] bg-gradient-to-br from-blue-500/30 to-cyan-500/20 rounded-full blur-3xl"
-            animate={{ scale: [1, 1.2, 1], opacity: [0.3, 0.5, 0.3] }}
-            transition={{ duration: 8, repeat: Infinity }}
-          />
-          <motion.div 
-            className="absolute -bottom-40 -left-40 w-[600px] h-[600px] bg-gradient-to-br from-indigo-500/20 to-purple-600/20 rounded-full blur-3xl"
-            animate={{ scale: [1.2, 1, 1.2], opacity: [0.2, 0.4, 0.2] }}
-            transition={{ duration: 10, repeat: Infinity }}
-          />
-          <motion.div 
-            className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[800px] h-[800px] bg-gradient-to-r from-amber-500/10 to-orange-500/10 rounded-full blur-3xl"
-            animate={{ rotate: 360 }}
-            transition={{ duration: 60, repeat: Infinity, ease: "linear" }}
-          />
-        </div>
 
         <div className="container mx-auto px-4 relative z-10">
           <motion.div
@@ -228,7 +210,7 @@ const EcolesPartenaires = () => {
               animate={{ opacity: 1, y: 0 }}
               transition={{ delay: 0.3 }}
             >
-              {tx("Écoles", "Partner")} <span className="bg-gradient-to-r from-amber-400 via-orange-400 to-amber-500 bg-clip-text text-transparent">{tx("partenaires", "schools")}</span>
+              {tx("Écoles", "Partner")} <span className="text-amber-400">{tx("partenaires", "schools")}</span>
             </motion.h1>
             
             <motion.p 
@@ -249,7 +231,7 @@ const EcolesPartenaires = () => {
               animate={{ opacity: 1, y: 0 }}
               transition={{ delay: 0.5 }}
             >
-              <div className="bg-white/10 backdrop-blur-sm border border-white/20 rounded-lg px-6 py-3 shadow-xl">
+              <div className="bg-white/10 backdrop-blur-sm border border-white/20 rounded-lg px-6 py-3 shadow-sm">
                 <div className="text-2xl font-bold text-amber-400 tabular-nums">{totalSchools}</div>
                 <div className="text-xs text-white/80">{tx("Écoles", "Schools")}</div>
               </div>
@@ -267,7 +249,7 @@ const EcolesPartenaires = () => {
 
       {/* Search and Filters - adapté avec glassmorphism */}
       <section className="container mx-auto px-4 -mt-6 relative z-20">
-        <Card className="p-4 shadow-xl border-0 bg-gradient-to-br from-card to-muted/50 backdrop-blur-sm">
+        <Card className="p-4 shadow-sm border-0 bg-card backdrop-blur-sm">
           <div className="flex flex-col sm:flex-row gap-2">
             <div className="flex-1 relative">
               <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
@@ -392,13 +374,11 @@ const EcolesPartenaires = () => {
       {/* Carousel Section - Écoles partenaires avec design amélioré */}
       <section 
         ref={carouselRef}
-        className="py-16 lg:py-20 bg-gradient-to-b from-gray-50 to-white dark:from-gray-900 dark:to-gray-800 relative overflow-hidden"
+        className="py-16 lg:py-20 bg-gray-50 dark:bg-gray-900 relative overflow-hidden"
         onMouseEnter={pauseAutoplay}
         onMouseLeave={resumeAutoplay}
       >
         <div className="absolute inset-0 bg-grid-pattern opacity-5" />
-        <div className="absolute top-0 left-0 w-64 h-64 bg-primary/5 rounded-full blur-3xl" />
-        <div className="absolute bottom-0 right-0 w-64 h-64 bg-accent/5 rounded-full blur-3xl" />
 
         <div className="container mx-auto px-4 relative z-10">
           {/* En-tête du carousel */}
@@ -408,7 +388,7 @@ const EcolesPartenaires = () => {
             transition={{ duration: 0.6 }}
             className="text-center mb-10"
           >
-            <div className="inline-flex items-center gap-2 bg-gradient-to-r from-blue-500/10 to-indigo-500/10 border border-blue-500/20 text-blue-600 dark:text-blue-400 text-sm font-semibold px-4 py-1.5 rounded-full mb-4">
+            <div className="inline-flex items-center gap-2 bg-blue-500/10 border border-blue-500/20 text-blue-600 dark:text-blue-400 text-sm font-semibold px-4 py-1.5 rounded-full mb-4">
               <GraduationCap className="w-4 h-4" />
               {tx("Écoles partenaires", "Partner schools")}
             </div>
@@ -457,8 +437,8 @@ const EcolesPartenaires = () => {
                         transition={{ duration: 0.5, delay: index * 0.05 }}
                         whileHover={{ y: -5 }}
                       >
-                        <Card className="overflow-hidden hover:shadow-xl transition-all group border-0 hover:border-primary/20 h-full bg-gradient-to-br from-card to-muted/50 backdrop-blur-sm">
-                          <div className="h-32 bg-gradient-to-r from-primary/80 to-secondary/80 relative overflow-hidden flex-shrink-0">
+                        <Card className="overflow-hidden hover:shadow-md transition-all group border-0 hover:border-primary/20 h-full bg-card backdrop-blur-sm">
+                          <div className="h-32 bg-primary/80 relative overflow-hidden flex-shrink-0">
                             {school.bgImage ? (
                               <img 
                                 src={school.bgImage} 
@@ -470,7 +450,7 @@ const EcolesPartenaires = () => {
                                 }}
                               />
                             ) : (
-                              <div className="w-full h-full bg-gradient-to-br from-primary to-secondary" />
+                              <div className="w-full h-full bg-primary" />
                             )}
                             <div className="absolute inset-0 bg-gradient-to-t from-black/60 to-transparent" />
                             
@@ -494,7 +474,7 @@ const EcolesPartenaires = () => {
                             </div>
 
                             {school.featured && (
-                              <Badge className="absolute top-3 right-3 bg-gradient-to-r from-amber-500 to-orange-500 text-white border-none z-10 text-[10px] px-1.5 py-0.5">
+                              <Badge className="absolute top-3 right-3 bg-amber-500 text-white border-none z-10 text-[10px] px-1.5 py-0.5">
                                 <Star className="w-2 h-2 mr-0.5 fill-current" />
                                 {tx("Partenaire", "Partner")}
                               </Badge>
@@ -537,7 +517,7 @@ const EcolesPartenaires = () => {
                             </div>
 
                             <Link to={`/ecole/${school.id}`}>
-                              <Button size="sm" className="w-full h-7 text-xs gap-1 bg-gradient-to-r from-primary to-primary/90 hover:from-primary/90 hover:to-primary text-white border-0">
+                              <Button size="sm" className="w-full h-7 text-xs gap-1 bg-primary hover:bg-primary/90 text-white border-0">
                                 {tx("Voir le profil", "View profile")}
                                 <ChevronRight className="w-3 h-3" />
                               </Button>
@@ -597,7 +577,7 @@ const EcolesPartenaires = () => {
       </section>
 
       {/* Section "Pourquoi devenir partenaire ?" style "For Schools" de About */}
-      <section className="py-16 lg:py-20 bg-gradient-to-br from-emerald-50/50 via-teal-50/30 to-cyan-50/50 dark:from-emerald-950/20 dark:via-teal-950/10 dark:to-cyan-950/20">
+      <section className="py-16 lg:py-20 bg-emerald-50/50 dark:bg-emerald-950/20">
         <div className="container mx-auto px-4">
           <div className="grid lg:grid-cols-2 gap-12 items-center">
             <div>
@@ -605,7 +585,7 @@ const EcolesPartenaires = () => {
                 initial={{ opacity: 0, x: -20 }}
                 whileInView={{ opacity: 1, x: 0 }}
                 viewport={{ once: true }}
-                className="inline-flex items-center gap-2 bg-gradient-to-r from-emerald-500/10 to-teal-500/10 border border-emerald-500/20 text-emerald-600 dark:text-emerald-400 text-sm font-semibold px-4 py-1.5 rounded-full mb-4"
+                className="inline-flex items-center gap-2 bg-emerald-500/10 border border-emerald-500/20 text-emerald-600 dark:text-emerald-400 text-sm font-semibold px-4 py-1.5 rounded-full mb-4"
               >
                 <School className="w-4 h-4" />
                 {tx("Pour les écoles", "For schools")}
@@ -634,7 +614,7 @@ const EcolesPartenaires = () => {
                     viewport={{ once: true }}
                     transition={{ delay: index * 0.1 }}
                   >
-                    <div className="w-6 h-6 rounded-full bg-gradient-to-br from-emerald-500 to-teal-500 flex items-center justify-center flex-shrink-0 shadow-lg shadow-emerald-500/25">
+                    <div className="w-6 h-6 rounded-full bg-emerald-500 flex items-center justify-center flex-shrink-0 shadow-lg">
                       <CheckCircle2 className="w-4 h-4 text-white" />
                     </div>
                     <span className="text-foreground font-medium">{item}</span>
@@ -656,10 +636,10 @@ const EcolesPartenaires = () => {
               whileInView={{ opacity: 1, scale: 1 }}
               viewport={{ once: true }}
             >
-              <Card className="p-8 border-0 shadow-2xl bg-gradient-to-br from-card via-card to-emerald-500/5 overflow-hidden">
+              <Card className="p-8 border-0 shadow-sm bg-card overflow-hidden">
                 <div className="absolute inset-0 bg-gradient-to-br from-white/80 to-transparent dark:from-white/5 pointer-events-none" />
                 <div className="relative text-center space-y-4">
-                  <div className="w-20 h-20 rounded-2xl bg-gradient-to-br from-emerald-500 to-teal-600 mx-auto flex items-center justify-center shadow-xl shadow-emerald-500/30">
+                  <div className="w-20 h-20 rounded-2xl bg-emerald-500 mx-auto flex items-center justify-center shadow-sm">
                     <GraduationCap className="w-10 h-10 text-white" />
                   </div>
                   <p className="text-xl font-bold text-foreground">{tx("Vous représentez une école ?", "Do you represent a school?")}</p>
@@ -690,7 +670,7 @@ const EcolesPartenaires = () => {
             animate={{ opacity: 1, scale: 1 }}
             exit={{ opacity: 0, scale: 0.8 }}
             onClick={scrollToTop}
-            className="fixed bottom-6 right-6 bg-gradient-to-r from-primary to-accent text-white p-2 rounded-full shadow-lg hover:opacity-90 transition-opacity z-50"
+            className="fixed bottom-6 right-6 bg-primary text-white p-2 rounded-full shadow-lg hover:opacity-90 transition-opacity z-50"
             aria-label={tx("Retour en haut", "Back to top")}
           >
             <ChevronUp className="w-5 h-5" />

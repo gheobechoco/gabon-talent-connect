@@ -1,7 +1,7 @@
 /** /aide : centre d'aide ; /aide/:slug : un guide. */
 import { useMemo, useState } from "react";
 import { Link, Navigate, useParams } from "react-router-dom";
-import { ArrowLeft, ArrowRight, BookOpen, HelpCircle, Lightbulb, MessageCircle, Newspaper, Search } from "lucide-react";
+import { ArrowLeft, ArrowRight, BookOpen, HelpCircle, Lightbulb, MessageCircle, Search } from "lucide-react";
 import PageShell from "@/components/layout/PageShell";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
@@ -13,10 +13,9 @@ const normalize = (s: string) => s.toLowerCase().normalize("NFD").replace(/[̀-�
 const ExtraResources = () => {
   const tx = useTx();
   return (
-  <section className="mt-16 grid gap-4 md:grid-cols-3">
+  <section className="mt-16 grid gap-4 md:grid-cols-2">
     {[
       { icon: HelpCircle, title: tx("Questions fréquentes", "Frequently asked questions"), text: tx("Les réponses courtes aux questions les plus posées.", "Short answers to the most common questions."), to: "/faq" },
-      { icon: Newspaper, title: tx("Actualités", "News"), text: tx("Nouveautés de la plateforme et conseils emploi.", "Platform updates and job-search advice."), to: "/news" },
       { icon: MessageCircle, title: tx("Nous contacter", "Contact us"), text: tx("Une question sans réponse ? Écrivez-nous.", "A question left unanswered? Write to us."), to: "/contact" },
     ].map((r) => (
       <Link key={r.to} to={r.to} className="group rounded-2xl border bg-card p-6 transition hover:shadow-md">

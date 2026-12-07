@@ -8,7 +8,6 @@
   <url><loc>https://portecv.ga/solutions/recruteurs</loc><changefreq>monthly</changefreq><priority>0.8</priority></url>
   <url><loc>https://portecv.ga/solutions/ecoles</loc><changefreq>monthly</changefreq><priority>0.8</priority></url>
   <url><loc>https://portecv.ga/jobs</loc><changefreq>daily</changefreq><priority>0.8</priority></url>
-  <url><loc>https://portecv.ga/barometre</loc><changefreq>weekly</changefreq><priority>0.7</priority></url>
   <url><loc>https://portecv.ga/cvtheque</loc><changefreq>daily</changefreq><priority>0.7</priority></url>
   <url><loc>https://portecv.ga/ecoles-partenaires</loc><changefreq>monthly</changefreq><priority>0.7</priority></url>
   <url><loc>https://portecv.ga/espace-recruteur</loc><changefreq>monthly</changefreq><priority>0.7</priority></url>

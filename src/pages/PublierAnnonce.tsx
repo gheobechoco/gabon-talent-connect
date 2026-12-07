@@ -229,7 +229,7 @@ const PublierAnnonce = () => {
               {currentStep === 1 && (
                 <Card className="border-0 shadow-lg rounded-2xl overflow-hidden">
                   {/* ... contenu inchangé ... */}
-                  <div className="bg-gradient-to-r from-primary to-primary/90 text-primary-foreground px-6 py-4">
+                  <div className="bg-primary text-primary-foreground px-6 py-4">
                     <div className="flex items-center gap-3"><Building2 className="w-5 h-5" /><h2 className="font-display text-xl font-semibold">Informations de l'entreprise</h2></div>
                   </div>
                   <div className="p-6 space-y-6">
@@ -242,7 +242,7 @@ const PublierAnnonce = () => {
               {/* Étape 2 : Contact (identique) */}
               {currentStep === 2 && (
                 <Card className="border-0 shadow-lg rounded-2xl overflow-hidden">
-                  <div className="bg-gradient-to-r from-primary to-primary/90 text-primary-foreground px-6 py-4">
+                  <div className="bg-primary text-primary-foreground px-6 py-4">
                     <div className="flex items-center gap-3"><User className="w-5 h-5" /><h2 className="font-display text-xl font-semibold">Coordonnées de contact</h2></div>
                   </div>
                   <div className="p-6 space-y-6">
@@ -254,7 +254,7 @@ const PublierAnnonce = () => {
               {/* Étape 3 : Choix du forfait (NOUVEAU) */}
               {currentStep === 3 && (
                 <Card className="border-0 shadow-lg rounded-2xl overflow-hidden">
-                  <div className="bg-gradient-to-r from-primary to-primary/90 text-primary-foreground px-6 py-4">
+                  <div className="bg-primary text-primary-foreground px-6 py-4">
                     <div className="flex items-center gap-3"><CreditCard className="w-5 h-5" /><h2 className="font-display text-xl font-semibold">Choisissez votre forfait</h2></div>
                   </div>
                   <div className="p-6">
@@ -311,7 +311,7 @@ const PublierAnnonce = () => {
               {/* Étape 4 : Identifiants (identique) */}
               {currentStep === 4 && (
                 <Card className="border-0 shadow-lg rounded-2xl overflow-hidden">
-                  <div className="bg-gradient-to-r from-primary to-primary/90 text-primary-foreground px-6 py-4">
+                  <div className="bg-primary text-primary-foreground px-6 py-4">
                     <div className="flex items-center gap-3"><Lock className="w-5 h-5" /><h2 className="font-display text-xl font-semibold">Identifiants de connexion</h2></div>
                   </div>
                   <div className="p-6 space-y-6">

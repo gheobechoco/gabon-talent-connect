@@ -386,7 +386,7 @@ const CompanyDetail = () => {
 
           {/* Espace recruteur */}
           {!isRecruiter && (
-            <Card className="mt-8 p-6 bg-gradient-to-r from-primary/5 to-accent/5 border-primary/20">
+            <Card className="mt-8 p-6 bg-primary/5 border-primary/20">
               <div className="flex flex-col md:flex-row items-center justify-between gap-4">
                 <div className="flex-1">
                   <h3 className="font-semibold text-lg mb-1">Vous recrutez pour {company.name} ?</h3>

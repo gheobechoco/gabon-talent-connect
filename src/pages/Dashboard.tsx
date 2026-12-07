@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { useNavigate, Link } from "react-router-dom";
 import { motion, AnimatePresence } from "framer-motion";
 import { useAuth } from "@/contexts/AuthContext";
-import { useFavorites } from "@/hooks/useFavorites";
+import { useProfileFavorites } from "@/hooks/useProfileFavorites";
 import { supabase } from "@/integrations/supabase/client";
 import Header from "@/components/layout/Header";
 import Footer from "@/components/layout/Footer";
@@ -29,6 +29,7 @@ import {
   Heart,
   Search,
   BarChart3,
+  ShoppingCart,
   FolderOpen,
   Star,
   Calendar,
@@ -59,7 +60,7 @@ const item = {
 
 const Dashboard = () => {
   const { user, profile, roles, isLoading, primaryRole } = useAuth();
-  const { getFavoriteCount } = useFavorites();
+  const { count: profileFavoriteCount } = useProfileFavorites();
   const navigate = useNavigate();
   const tx = useTx();
 
@@ -382,17 +383,16 @@ const Dashboard = () => {
 
   // ─── Recruiter Dashboard ────────────────────────────────────────────
   const renderRecruiterDashboard = () => {
-    const favoriteCount = getFavoriteCount();
+    const favoriteCount = profileFavoriteCount;
 
     return (
       <motion.div variants={container} initial="hidden" animate="show" className="space-y-6">
         {/* Stats Grid */}
-        <div className="grid grid-cols-2 lg:grid-cols-5 gap-4">
-          <StatCard icon={<FileText />} color="blue" title="Annonces actives" value={recruiterStats.activeJobs} link="/recruiter/post-job" linkLabel="Publier" delay={0} />
-          <StatCard icon={<Users />} color="purple" title="Candidatures reçues" value={recruiterStats.totalApplications} link="/recruiter/applications" linkLabel="Voir" delay={0.08} />
-          <StatCard icon={<Eye />} color="teal" title="CVthèque" value="∞" link="/cvtheque" linkLabel="Explorer" delay={0.16} />
-          <StatCard icon={<Heart />} color="red" title="Mes favoris" value={favoriteCount} subtitle="Profils sauvegardés" link="/recruiter/favoris" linkLabel="Voir" delay={0.24} />
-          <StatCard icon={<BarChart3 />} color="orange" title="Panier" value={recruiterStats.cartItems} link="/checkout" linkLabel="Voir" delay={0.32} />
+        <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
+          <StatCard icon={<FileText />} color="blue" title={tx("Annonces actives", "Active listings")} value={recruiterStats.activeJobs} link="/recruiter/post-job" linkLabel={tx("Publier", "Post")} delay={0} />
+          <StatCard icon={<Users />} color="purple" title={tx("Candidatures reçues", "Applications received")} value={recruiterStats.totalApplications} link="/recruiter/applications" linkLabel={tx("Voir", "View")} delay={0.08} />
+          <StatCard icon={<Heart />} color="red" title={tx("Profils en favoris", "Saved profiles")} value={favoriteCount} link="/recruiter/favoris" linkLabel={tx("Voir", "View")} delay={0.16} />
+          <StatCard icon={<ShoppingCart />} color="orange" title={tx("Panier", "Cart")} value={recruiterStats.cartItems} link="/checkout" linkLabel={tx("Voir", "View")} delay={0.24} />
         </div>
 
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
@@ -465,11 +465,10 @@ const Dashboard = () => {
   const renderSchoolDashboard = () => (
     <motion.div variants={container} initial="hidden" animate="show" className="space-y-6">
       {/* Stats Grid */}
-      <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
-        <StatCard icon={<Users />} color="blue" title="Étudiants" value={schoolStats.students} link="/school/students" linkLabel="Gérer" delay={0} />
-        <StatCard icon={<Award />} color="green" title="Certifications" value={schoolStats.certifications} link="/school/certifications" linkLabel="Valider" delay={0.1} subtitle={schoolStats.pendingCerts > 0 ? `${schoolStats.pendingCerts} en attente` : undefined} />
-        <StatCard icon={<TrendingUp />} color="purple" title="Taux complétion" value={`${schoolStats.completionRate}%`} link="/school/statistics" linkLabel="Statistiques" delay={0.2} />
-        <StatCard icon={<Briefcase />} color="orange" title="Insertion" value="—" subtitle="Consultez les stats" link="/school/statistics" linkLabel="Voir" delay={0.3} />
+      <div className="grid grid-cols-2 lg:grid-cols-3 gap-4">
+        <StatCard icon={<Users />} color="blue" title={tx("Étudiants", "Students")} value={schoolStats.students} link="/espace-ecole/etudiants" linkLabel={tx("Gérer", "Manage")} delay={0} />
+        <StatCard icon={<Award />} color="green" title="Certifications" value={schoolStats.certifications} link="/espace-ecole/certifications" linkLabel={tx("Valider", "Review")} delay={0.1} subtitle={schoolStats.pendingCerts > 0 ? tx(`${schoolStats.pendingCerts} en attente`, `${schoolStats.pendingCerts} pending`) : undefined} />
+        <StatCard icon={<TrendingUp />} color="purple" title={tx("Profils complétés", "Profiles completed")} value={`${schoolStats.completionRate}%`} link="/espace-ecole/statistiques" linkLabel={tx("Statistiques", "Statistics")} delay={0.2} />
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
@@ -484,9 +483,9 @@ const Dashboard = () => {
             </CardHeader>
             <CardContent className="space-y-1">
               <QuickAction icon={<Upload />} color="blue" label="Importer des étudiants (CSV)" link="/espace-ecole/etudiants/import" primary />
-              <QuickAction icon={<Users />} color="purple" label="Gérer les étudiants" link="/school/students" />
-              <QuickAction icon={<Shield />} color="green" label="Valider les certifications" link="/school/certifications" />
-              <QuickAction icon={<BarChart3 />} color="teal" label="Voir les statistiques" link="/school/statistics" />
+              <QuickAction icon={<Users />} color="purple" label="Gérer les étudiants" link="/espace-ecole/etudiants" />
+              <QuickAction icon={<Shield />} color="green" label="Valider les certifications" link="/espace-ecole/certifications" />
+              <QuickAction icon={<BarChart3 />} color="teal" label="Voir les statistiques" link="/espace-ecole/statistiques" />
             </CardContent>
           </Card>
         </motion.div>
@@ -500,7 +499,7 @@ const Dashboard = () => {
                   <GlassIcon icon={<Award />} color="green" size="sm" animate={false} />
                   Demandes de certification en attente
                 </CardTitle>
-                <Link to="/school/certifications">
+                <Link to="/espace-ecole/certifications">
                   <Button variant="ghost" size="sm" className="text-xs">Voir tout</Button>
                 </Link>
               </div>

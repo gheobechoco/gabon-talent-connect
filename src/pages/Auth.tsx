@@ -287,7 +287,7 @@ const Auth = () => {
             transition={{ duration: 0.5 }}
             className="w-full max-w-lg"
           >
-            <Card className="relative backdrop-blur-2xl bg-white/10 dark:bg-white/5 border border-white/20 shadow-2xl rounded-3xl overflow-hidden">
+            <Card className="relative backdrop-blur-2xl bg-white/10 dark:bg-white/5 border border-white/20 shadow-sm rounded-3xl overflow-hidden">
               <div className="absolute inset-0 bg-gradient-to-br from-white/15 via-white/5 to-transparent pointer-events-none rounded-3xl" />
 
               <CardHeader className="text-center relative">
@@ -417,7 +417,7 @@ const Auth = () => {
           transition={{ duration: 0.5, ease: "easeOut" }}
           className="w-full max-w-md"
         >
-          <Card className="relative backdrop-blur-2xl bg-white/10 dark:bg-white/5 border border-white/20 shadow-2xl shadow-black/20 overflow-hidden rounded-3xl">
+          <Card className="relative backdrop-blur-2xl bg-white/10 dark:bg-white/5 border border-white/20 shadow-sm shadow-black/20 overflow-hidden rounded-3xl">
             <div className="absolute inset-0 bg-gradient-to-br from-white/15 via-white/5 to-transparent pointer-events-none rounded-3xl" />
 
             <CardHeader className="text-center pb-2 relative">

@@ -398,7 +398,7 @@ const DevenirPartenaire = () => {
 
             {/* Sidebar avec avantages */}
             <div className="lg:col-span-1">
-              <Card className="p-6 bg-gradient-to-br from-primary/5 to-accent/5 sticky top-24">
+              <Card className="p-6 bg-primary/5 sticky top-24">
                 <h3 className="font-semibold text-lg mb-4">{tx("Avantages du partenariat", "Partnership benefits")}</h3>
                 <div className="space-y-4">
                   {benefits.map((benefit, index) => (

@@ -132,8 +132,6 @@ const EspaceRecruteur = () => {
         />
         
         {/* Decorative elements */}
-        <div className="absolute top-20 right-10 w-64 h-64 bg-accent/20 rounded-full blur-3xl" />
-        <div className="absolute bottom-10 left-10 w-48 h-48 bg-primary-foreground/10 rounded-full blur-2xl" />
 
         <div className="relative container mx-auto px-4 py-16 lg:py-24">
           <div className="max-w-4xl mx-auto text-center">
@@ -143,8 +141,8 @@ const EspaceRecruteur = () => {
             </div>
 
             <h1 className="font-display text-4xl md:text-5xl lg:text-6xl font-bold text-primary-foreground mb-4 leading-tight">
-              {tx("Le CV signé", "The CV signed")}{" "}
-              <span className="text-accent">{tx("par l'école", "by the school")}</span>
+              {tx("Recrutez des profils", "Hire profiles")}{" "}
+              <span className="text-accent">{tx("certifiés par leur école", "certified by their school")}</span>
             </h1>
             
             <p className="mx-auto max-w-2xl text-lg text-primary-foreground/90 mb-8">

@@ -209,7 +209,7 @@ const SOLUTIONS = {
     problems: ["Difficile de suivre l'insertion de vos diplômés", "Les entreprises connaissent mal vos formations", "La valeur de vos diplômes n'est pas visible en ligne"],
     steps: ["Importez vos étudiants par fichier CSV", "Validez leurs compétences, preuves à l'appui", "Votre logo apparaît sur chaque PorteCV certifié", "Suivez les statistiques de votre établissement"],
     cta: { label: "Devenir école partenaire", to: "/devenir-partenaire" },
-    pricing: "Forfait annuel sur devis",
+    pricing: "Pilote gratuit pour une promotion, puis dès 150 000 FCFA HT par an",
   },
 } as const;
 
@@ -232,7 +232,7 @@ const SOLUTIONS_EN: Record<keyof typeof SOLUTIONS, { eyebrow: string; title: str
     problems: ["CVs that are impossible to tell apart", "Skills that are claimed but never proven", "A huge amount of time spent organizing first conversations"],
     steps: ["Search the CV library or post a job listing", "Filter by field, level and availability", "Check the school certification badges", "Contact or book a call in one click"],
     cta: "Discover the recruiter space",
-    pricing: "Basic listing free, Premium from 50,000 FCFA",
+    pricing: "Free internship listing, Premium at 25,000 FCFA excl. tax, certified profile packs from 20,000 FCFA excl. tax",
   },
   ecoles: {
     eyebrow: "For schools and universities",
@@ -242,7 +242,7 @@ const SOLUTIONS_EN: Record<keyof typeof SOLUTIONS, { eyebrow: string; title: str
     problems: ["Hard to track your graduates' career outcomes", "Companies know little about your programs", "The value of your degrees isn't visible online"],
     steps: ["Import your students via CSV file", "Validate their skills, backed by proof", "Your logo appears on every certified PorteCV", "Track your institution's statistics"],
     cta: "Become a partner school",
-    pricing: "Annual package, on quote",
+    pricing: "Free pilot for one graduating class, then from 150,000 FCFA excl. tax per year",
   },
 };
 

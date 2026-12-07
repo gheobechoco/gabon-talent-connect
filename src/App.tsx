@@ -13,7 +13,6 @@ import RequireAuth from "@/components/auth/RequireAuth";
 import RequireRole from "@/components/auth/RequireRole";
 
 // Pages publiques
-const Index = lazy(() => import("./pages/Index"));
 import Presentation from "./pages/Presentation";
 const Tarifs = lazy(() => import("./pages/Tarifs"));
 const Fonctionnalites = lazy(() => import("./pages/Fonctionnalites").then((m) => ({ default: m.Fonctionnalites })));
@@ -44,7 +43,6 @@ const Privacy = lazy(() => import("./pages/Privacy"));
 const MentionsLegales = lazy(() => import("./pages/MentionsLegales"));
 const Jobs = lazy(() => import("./pages/Jobs"));
 const PorteCVPublic = lazy(() => import("./pages/PorteCVPublic"));
-const News = lazy(() => import("./pages/News"));
 const NotFound = lazy(() => import("./pages/NotFound"));
 const ApplyJob = lazy(() => import("./pages/ApplyJob"));
 const CompanyDetail = lazy(() => import("./pages/CompanyDetail"));
@@ -73,10 +71,7 @@ const AgreementNew = lazy(() => import("./pages/conventions/AgreementNew"));
 const AgreementDetail = lazy(() => import("./pages/conventions/AgreementDetail"));
 const Registry = lazy(() => import("./pages/recruiter/Registry"));
 const EcoleInsertion = lazy(() => import("./pages/espace-ecole/Insertion"));
-const Barometre = lazy(() => import("./pages/Barometre"));
-const CVGame = lazy(() => import("./pages/student/CVGame"));
 const Applications = lazy(() => import("./pages/dashboard/Applications"));
-const Calendrier = lazy(() => import("./pages/Calendrier"));
 
 // Pages étudiant
 const PorteCVEntryScreen = lazy(() => import("./pages/student/PorteCVEntryScreen"));
@@ -143,7 +138,7 @@ const App = () => (
           <Routes>
             {/* ═══════ Routes publiques ═══════ */}
             <Route path="/" element={<Presentation />} />
-            <Route path="/accueil" element={<Index />} />
+            <Route path="/accueil" element={<Navigate to="/" replace />} />
             <Route path="/presentation" element={<Presentation />} />
             <Route path="/tarifs" element={<Tarifs />} />
             <Route path="/fonctionnalites" element={<Fonctionnalites />} />
@@ -162,7 +157,6 @@ const App = () => (
             <Route path="/mentions-legales" element={<MentionsLegales />} />
             <Route path="/devenir-partenaire" element={<DevenirPartenaire />} />
             <Route path="/jobs" element={<Jobs />} />
-            <Route path="/barometre" element={<Barometre />} />
             <Route path="/jobs/:jobId" element={<JobDetail />} />
             <Route path="/jobs/:jobId/apply" element={<ApplyJob />} />
             <Route path="/entreprise/:companyId" element={<CompanyDetail />} />
@@ -175,13 +169,10 @@ const App = () => (
             <Route path="/portecv/:studentId" element={<PorteCVPublic />} />
             <Route path="/espace-recruteur" element={<EspaceRecruteur />} />
             <Route path="/contact-commercial" element={<ContactCommercial />} />
-            <Route path="/news" element={<News />} />
-            <Route path="/calendrier" element={<RequireAuth><Calendrier /></RequireAuth>} />
 
             {/* ═══════ Dashboard unifié (redirige selon rôle) ═══════ */}
             <Route path="/dashboard" element={<RequireAuth><Dashboard /></RequireAuth>} />
             <Route path="/student/dashboard" element={<RequireAuth><RequireRole allowedRoles={["student"]}><Dashboard /></RequireRole></RequireAuth>} />
-            <Route path="/student/jeu" element={<RequireAuth><RequireRole allowedRoles={["student"]}><CVGame /></RequireRole></RequireAuth>} />
             <Route path="/recruiter/dashboard" element={<RequireAuth><RequireRole allowedRoles={["recruiter"]}><Dashboard /></RequireRole></RequireAuth>} />
 
             {/* ═══════ Espace École (privé, layout avec sidebar) ═══════ */}
@@ -238,7 +229,6 @@ const App = () => (
             <Route path="/espace-ecole/insertion" element={<SchoolPage><EcoleInsertion /></SchoolPage>} />
             <Route path="/recruiter/edit-job/:jobId" element={<RequireAuth><RequireRole allowedRoles={["recruiter"]}><EditJob /></RequireRole></RequireAuth>} />
             <Route path="/recruiter/top25" element={<Top25 />} />
-            <Route path="/recruiter/actualites" element={<News />} />
             <Route path="/recruiter/cvtheque" element={<CVTheque />} />
             <Route path="/checkout" element={<RequireAuth><RequireRole allowedRoles={["recruiter"]}><Checkout /></RequireRole></RequireAuth>} />
 

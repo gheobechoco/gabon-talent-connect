@@ -16,8 +16,8 @@ import { useToast } from "@/hooks/use-toast";
 import { useTx } from "@/contexts/LanguageContext";
 
 const AuthCard = ({ icon, title, subtitle, children }: { icon: ReactNode; title: string; subtitle: string; children: ReactNode }) => (
-  <div className="flex min-h-screen items-center justify-center bg-gradient-to-br from-primary to-secondary px-4 py-12">
-    <div className="w-full max-w-md rounded-3xl bg-background p-8 shadow-2xl">
+  <div className="flex min-h-screen items-center justify-center bg-primary px-4 py-12">
+    <div className="w-full max-w-md rounded-3xl bg-background p-8 shadow-sm">
       <Link to="/" className="mb-8 flex items-center gap-2">
         <LogoMark className="h-10" />
         <Wordmark />
