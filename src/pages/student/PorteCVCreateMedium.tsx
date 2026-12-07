@@ -1,7 +1,7 @@
 import { useState, useEffect, useRef } from "react";
 import { useNavigate } from "react-router-dom";
 import { persistMedia, MediaUploadError } from "@/lib/portecvContent";
-import { db, isMissingSchema } from "@/lib/db";
+import { db } from "@/lib/db";
 import { motion, AnimatePresence, useReducedMotion } from "framer-motion";
 import { useAuth } from "@/contexts/AuthContext";
 import { supabase } from "@/integrations/supabase/client";
@@ -221,7 +221,7 @@ const PorteCVCreateMedium = () => {
       }
       if (content) {
         const { error: contentError } = await db.from("portecv").update({ content, type: "medium" }).eq("id", portecvId);
-        if (contentError && !isMissingSchema(contentError)) throw contentError;
+        if (contentError) throw contentError;
       }
       localStorage.setItem("portecv_form_data", JSON.stringify(content ?? raw));
       localStorage.setItem("portecv_documents", JSON.stringify((content ?? raw).documents));

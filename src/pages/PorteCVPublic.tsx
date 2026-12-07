@@ -55,6 +55,8 @@ interface PorteCVData {
     };
     schoolLogoUrl?: string;
     schoolName?: string;
+    roles?: string[];
+    searchTypes?: string[];
   };
   video: {
     videoUrl?: string;
@@ -463,6 +465,89 @@ const PorteCVPublic = () => {
         };
       }
 
+      // Le contenu Premium enregistré par l'assistant est la source de vérité :
+      // photo, vidéo, rôles, documents et coordonnées doivent être identiques à l'aperçu.
+      const savedPremium = portecvData.content?.portecvType === "premium" ? portecvData.content : null;
+      if (savedPremium) {
+        const premiumSkills = [
+          ...(savedPremium.digitalSkills?.officeSuite || []),
+          ...(savedPremium.digitalSkills?.managementTools || []),
+        ].filter((skill: any) => skill.name);
+        portecvResult.hero = {
+          ...portecvResult.hero,
+          name: savedPremium.hero?.name || portecvResult.hero.name,
+          title: savedPremium.hero?.title || portecvResult.hero.title,
+          tagline: savedPremium.hero?.tagline || portecvResult.hero.tagline,
+          description: savedPremium.hero?.description || portecvResult.hero.description,
+          photoUrl: savedPremium.hero?.photoUrl || undefined,
+          roles: savedPremium.hero?.roles || [],
+          searchTypes: savedPremium.hero?.searchTypes || [],
+          stats: {
+            skills: savedPremium.hero?.skillsCount || premiumSkills.length,
+            projects: savedPremium.hero?.projectsCount || 0,
+            experience: `${savedPremium.experiences?.length || 0} expérience(s)`,
+          },
+        };
+        portecvResult.video = {
+          videoUrl: savedPremium.video?.url || undefined,
+          videoTitle: savedPremium.video?.title,
+          videoSubtitle: savedPremium.video?.subtitle,
+          transcript: savedPremium.video?.transcript,
+          languages: savedPremium.languages || [],
+        };
+        portecvResult.skills = {
+          profile: {
+            ...portecvResult.skills.profile,
+            field: savedPremium.hero?.title || portecvResult.skills.profile.field,
+            availability: savedPremium.hero?.searchTypes?.join(" / ") || portecvResult.skills.profile.availability,
+          },
+          domains: premiumSkills.map((skill: any, index: number) => ({
+            id: `premium-skill-${index}`,
+            name: skill.name,
+            percentage: skill.percentage || 0,
+            count: 1,
+            color: "bg-primary",
+            icon: null,
+          })),
+        };
+        portecvResult.experiences.experiences = (savedPremium.experiences || []).map((exp: any, index: number) => ({
+          id: `premium-exp-${index}`,
+          company: exp.company,
+          role: exp.position,
+          period: exp.period || "",
+          location: exp.location || "",
+          category: "Professionnel",
+          categoryColor: "bg-primary/10 text-primary",
+          testimonialCount: 0,
+          highlight: exp.result || exp.description || "",
+          achievements: exp.description ? [{ icon: "✓", text: exp.description }] : [],
+          imageUrl: exp.imageUrl || undefined,
+        }));
+        portecvResult.documents.documents = (savedPremium.documents || []).map((doc: any, index: number) => ({
+          id: `premium-doc-${index}`,
+          title: doc.title,
+          type: doc.type,
+          description: doc.description || "",
+          size: doc.size || "",
+          badge: doc.badge || "Document",
+          badgeColor: "bg-primary/10 text-primary",
+          icon: null,
+          iconBg: "bg-primary/10",
+          downloadUrl: doc.fileUrl || undefined,
+        }));
+        portecvResult.contact = {
+          ...portecvResult.contact,
+          ...savedPremium.appointment,
+          notificationEmail: savedPremium.appointment?.notificationEmail || savedPremium.footer?.email || portecvResult.contact.notificationEmail,
+        };
+        portecvResult.footer = {
+          ...portecvResult.footer,
+          ...savedPremium.footer,
+          name: savedPremium.hero?.name || portecvResult.footer.name,
+          initials: (savedPremium.hero?.name || portecvResult.footer.name).split(" ").map((part: string) => part[0]).join("").slice(0, 3).toUpperCase(),
+        };
+      }
+
       setData(portecvResult);
       setLoading(false);
     };
@@ -623,8 +708,8 @@ const PorteCVPublic = () => {
           <main>
             <PremiumHero
               name={data.hero.name}
-              roles={[data.skills.profile.field || data.hero.title].filter(Boolean)}
-              searchTypes={data.skills.profile.availability ? data.skills.profile.availability.split(/[\/,]/).map((x) => x.trim()).filter(Boolean) : undefined}
+              roles={data.hero.roles?.length ? data.hero.roles : [data.skills.profile.field || data.hero.title].filter(Boolean)}
+              searchTypes={data.hero.searchTypes?.length ? data.hero.searchTypes : data.skills.profile.availability ? data.skills.profile.availability.split(/[\/,]/).map((x) => x.trim()).filter(Boolean) : undefined}
               description={data.hero.description}
               photoUrl={data.hero.photoUrl}
               projects={data.hero.stats.projects}

@@ -19,7 +19,7 @@ import { ManualPaymentPanel } from "@/components/payments/ManualPaymentPanel";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { COMPANY, PAYMENT_RECEIVERS } from "@/data/company";
 import { formatFCFA } from "@/data/pricing";
-import { db, isMissingSchema } from "@/lib/db";
+import { db } from "@/lib/db";
 import { useTx } from "@/contexts/LanguageContext";
 import { checkPayment, PAYMENT_MODE } from "@/lib/payments";
 
@@ -115,8 +115,7 @@ const Facturation = () => {
   }, [orders]);
 
   const cancel = async (id: string) => {
-    let { error } = await db.rpc("cancel_my_order", { _order_id: id });
-    if (error && isMissingSchema(error)) ({ error } = await supabase.from("orders").update({ status: "cancelled" }).eq("id", id).eq("status", "pending"));
+    const { error } = await db.rpc("cancel_my_order", { _order_id: id });
     if (error) return toast({ title: "Annulation impossible", description: error.message, variant: "destructive" });
     toast({ title: "Commande annulée" });
     load();

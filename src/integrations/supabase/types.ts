@@ -39,6 +39,42 @@ export type Database = {
         }
         Relationships: []
       }
+      application_events: {
+        Row: {
+          application_id: string
+          created_at: string
+          created_by: string | null
+          id: string
+          message: string | null
+          status: string
+        }
+        ComputedFields: never
+        Insert: {
+          application_id: string
+          created_at?: string
+          created_by?: string | null
+          id?: string
+          message?: string | null
+          status: string
+        }
+        Update: {
+          application_id?: string
+          created_at?: string
+          created_by?: string | null
+          id?: string
+          message?: string | null
+          status?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "application_events_application_id_fkey"
+            columns: ["application_id"]
+            isOneToOne: false
+            referencedRelation: "job_applications"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       cart_items: {
         Row: {
           code: string | null
@@ -202,8 +238,14 @@ export type Database = {
           id: string
           logo_url: string | null
           name: string
+          nif: string | null
+          rccm: string | null
           sector: string | null
           updated_at: string | null
+          verification_document: string | null
+          verification_note: string | null
+          verification_status: string
+          verified_at: string | null
           website: string | null
         }
         ComputedFields: never
@@ -217,8 +259,14 @@ export type Database = {
           id?: string
           logo_url?: string | null
           name: string
+          nif?: string | null
+          rccm?: string | null
           sector?: string | null
           updated_at?: string | null
+          verification_document?: string | null
+          verification_note?: string | null
+          verification_status?: string
+          verified_at?: string | null
           website?: string | null
         }
         Update: {
@@ -231,8 +279,14 @@ export type Database = {
           id?: string
           logo_url?: string | null
           name?: string
+          nif?: string | null
+          rccm?: string | null
           sector?: string | null
           updated_at?: string | null
+          verification_document?: string | null
+          verification_note?: string | null
+          verification_status?: string
+          verified_at?: string | null
           website?: string | null
         }
         Relationships: []
@@ -295,6 +349,49 @@ export type Database = {
         }
         Relationships: []
       }
+      job_alerts: {
+        Row: {
+          active: boolean
+          channel: string
+          contract_type: string | null
+          created_at: string
+          id: string
+          keywords: string | null
+          last_sent_at: string | null
+          location: string | null
+          sector: string | null
+          user_id: string
+          whatsapp_phone: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          active?: boolean
+          channel?: string
+          contract_type?: string | null
+          created_at?: string
+          id?: string
+          keywords?: string | null
+          last_sent_at?: string | null
+          location?: string | null
+          sector?: string | null
+          user_id: string
+          whatsapp_phone?: string | null
+        }
+        Update: {
+          active?: boolean
+          channel?: string
+          contract_type?: string | null
+          created_at?: string
+          id?: string
+          keywords?: string | null
+          last_sent_at?: string | null
+          location?: string | null
+          sector?: string | null
+          user_id?: string
+          whatsapp_phone?: string | null
+        }
+        Relationships: []
+      }
       job_applications: {
         Row: {
           cover_letter: string | null
@@ -302,9 +399,12 @@ export type Database = {
           id: string
           job_id: string
           portecv_id: string | null
+          recruiter_note: string | null
           status: string | null
+          status_changed_at: string | null
           student_id: string
           updated_at: string | null
+          viewed_at: string | null
         }
         ComputedFields: never
         Insert: {
@@ -313,9 +413,12 @@ export type Database = {
           id?: string
           job_id: string
           portecv_id?: string | null
+          recruiter_note?: string | null
           status?: string | null
+          status_changed_at?: string | null
           student_id: string
           updated_at?: string | null
+          viewed_at?: string | null
         }
         Update: {
           cover_letter?: string | null
@@ -323,9 +426,12 @@ export type Database = {
           id?: string
           job_id?: string
           portecv_id?: string | null
+          recruiter_note?: string | null
           status?: string | null
+          status_changed_at?: string | null
           student_id?: string
           updated_at?: string | null
+          viewed_at?: string | null
         }
         Relationships: [
           {
@@ -353,6 +459,7 @@ export type Database = {
       }
       job_postings: {
         Row: {
+          benefits: string[]
           company_id: string
           contract_type: string | null
           created_at: string | null
@@ -360,11 +467,15 @@ export type Database = {
           description: string | null
           experience_required: string | null
           expires_at: string | null
+          filled_at: string | null
           id: string
+          last_activity_at: string | null
           location: string | null
           plan: string
           salary_max: number | null
           salary_min: number | null
+          salary_period: string
+          sector: string | null
           skills_required: string[] | null
           status: string | null
           title: string
@@ -372,6 +483,7 @@ export type Database = {
         }
         ComputedFields: never
         Insert: {
+          benefits?: string[]
           company_id: string
           contract_type?: string | null
           created_at?: string | null
@@ -379,17 +491,22 @@ export type Database = {
           description?: string | null
           experience_required?: string | null
           expires_at?: string | null
+          filled_at?: string | null
           id?: string
+          last_activity_at?: string | null
           location?: string | null
           plan?: string
           salary_max?: number | null
           salary_min?: number | null
+          salary_period?: string
+          sector?: string | null
           skills_required?: string[] | null
           status?: string | null
           title: string
           updated_at?: string | null
         }
         Update: {
+          benefits?: string[]
           company_id?: string
           contract_type?: string | null
           created_at?: string | null
@@ -397,11 +514,15 @@ export type Database = {
           description?: string | null
           experience_required?: string | null
           expires_at?: string | null
+          filled_at?: string | null
           id?: string
+          last_activity_at?: string | null
           location?: string | null
           plan?: string
           salary_max?: number | null
           salary_min?: number | null
+          salary_period?: string
+          sector?: string | null
           skills_required?: string[] | null
           status?: string | null
           title?: string
@@ -505,7 +626,12 @@ export type Database = {
           paid_at: string | null
           payment_method: string | null
           payment_phone: string | null
+          payment_proof: string | null
           payment_reference: string | null
+          proof_submitted_at: string | null
+          review_note: string | null
+          reviewed_at: string | null
+          reviewed_by: string | null
           status: string | null
           total_amount: number
           updated_at: string | null
@@ -519,7 +645,12 @@ export type Database = {
           paid_at?: string | null
           payment_method?: string | null
           payment_phone?: string | null
+          payment_proof?: string | null
           payment_reference?: string | null
+          proof_submitted_at?: string | null
+          review_note?: string | null
+          reviewed_at?: string | null
+          reviewed_by?: string | null
           status?: string | null
           total_amount: number
           updated_at?: string | null
@@ -532,10 +663,31 @@ export type Database = {
           paid_at?: string | null
           payment_method?: string | null
           payment_phone?: string | null
+          payment_proof?: string | null
           payment_reference?: string | null
+          proof_submitted_at?: string | null
+          review_note?: string | null
+          reviewed_at?: string | null
+          reviewed_by?: string | null
           status?: string | null
           total_amount?: number
           updated_at?: string | null
+          user_id?: string
+        }
+        Relationships: []
+      }
+      platform_admins: {
+        Row: {
+          created_at: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
           user_id?: string
         }
         Relationships: []
@@ -1292,6 +1444,10 @@ export type Database = {
         Args: { _code: string; _item_name: string; _item_type: string }
         Returns: string
       }
+      choose_initial_role: {
+        Args: { _role: Database["public"]["Enums"]["app_role"] }
+        Returns: Database["public"]["Enums"]["app_role"]
+      }
       create_order: {
         Args: {
           _codes: string[]
@@ -1305,6 +1461,7 @@ export type Database = {
         Args: { _payment_method: string; _phone: string }
         Returns: string
       }
+      expire_stale_jobs: { Args: Record<PropertyKey, never>; Returns: number }
       get_student_school_id: { Args: { _user_id: string }; Returns: string }
       get_user_school_id: { Args: { _user_id: string }; Returns: string }
       has_role: {
@@ -1314,9 +1471,21 @@ export type Database = {
         }
         Returns: boolean
       }
+      is_job_recruiter: { Args: { _job_id: string }; Returns: boolean }
+      is_platform_admin: { Args: Record<PropertyKey, never>; Returns: boolean }
       is_team_admin: {
         Args: { _company_id: string; _school_id: string }
         Returns: boolean
+      }
+      job_market_barometer: { Args: { _months?: number }; Returns: Json }
+      job_public_stats: {
+        Args: { _job_ids: string[] }
+        Returns: {
+          applicants: number
+          company_verified: boolean
+          job_id: string
+          last_activity_at: string
+        }[]
       }
       mark_order_failed: {
         Args: { _order_id: string; _reference: string }
@@ -1325,6 +1494,17 @@ export type Database = {
       mark_order_paid: {
         Args: { _order_id: string; _reference: string }
         Returns: undefined
+      }
+      match_profiles_for_job: {
+        Args: { _job_id: string; _limit?: number }
+        Returns: {
+          certified: boolean
+          matched_skills: string[]
+          portecv_id: string
+          score: number
+          student_id: string
+          title: string
+        }[]
       }
       mfa_satisfied: { Args: Record<PropertyKey, never>; Returns: boolean }
       my_credits: {
@@ -1352,7 +1532,108 @@ export type Database = {
           user_id: string
         }[]
       }
+      pending_company_verifications: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          address: string | null
+          city: string | null
+          country: string | null
+          created_at: string | null
+          description: string | null
+          employee_count: string | null
+          id: string
+          logo_url: string | null
+          name: string
+          nif: string | null
+          rccm: string | null
+          sector: string | null
+          updated_at: string | null
+          verification_document: string | null
+          verification_note: string | null
+          verification_status: string
+          verified_at: string | null
+          website: string | null
+        }[]
+        SetofOptions: {
+          from: "*"
+          to: "companies"
+          isOneToOne: false
+          isSetofReturn: true
+        }
+      }
+      pending_manual_payments: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          buyer_email: string
+          buyer_name: string
+          company_name: string
+          created_at: string
+          items: string
+          order_id: string
+          payment_method: string
+          payment_phone: string
+          payment_proof: string
+          proof_submitted_at: string
+          review_note: string
+          total_amount: number
+        }[]
+      }
+      portecv_skill_names: {
+        Args: { _portecv_id: string }
+        Returns: {
+          name: string
+        }[]
+      }
+      push_notification: {
+        Args: {
+          _content: string
+          _link?: string
+          _pref: string
+          _type: string
+          _user_id: string
+        }
+        Returns: undefined
+      }
+      request_company_verification: {
+        Args: {
+          _company_id: string
+          _document: string
+          _nif: string
+          _rccm: string
+        }
+        Returns: undefined
+      }
+      review_company_verification: {
+        Args: { _approve: boolean; _company_id: string; _note?: string }
+        Returns: undefined
+      }
+      review_manual_payment: {
+        Args: { _approve: boolean; _note?: string; _order_id: string }
+        Returns: string
+      }
+      set_application_status: {
+        Args: { _application_id: string; _message?: string; _status: string }
+        Returns: string
+      }
+      submit_payment_proof: {
+        Args: { _order_id: string; _transaction_id: string }
+        Returns: string
+      }
+      try_push_notification: {
+        Args: {
+          _content: string
+          _link: string
+          _pref: string
+          _type: string
+          _user_id: string
+        }
+        Returns: undefined
+      }
       unlock_cv: { Args: { _profile_key: string }; Returns: boolean }
+      update_my_application: {
+        Args: { _application_id: string; _status: string }
+        Returns: string
+      }
       update_team_member: {
         Args: { _member_role: string; _user_id: string }
         Returns: undefined

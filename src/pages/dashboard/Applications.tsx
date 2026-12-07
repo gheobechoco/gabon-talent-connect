@@ -81,7 +81,7 @@ const Applications = () => {
   const act = async (appId: string, status: "interview_confirmed" | "withdrawn") => {
     if (status === "withdrawn" && !window.confirm(tx("Retirer cette candidature ? Le recruteur ne la verra plus comme active.", "Withdraw this application? The recruiter will no longer see it as active."))) return;
     setBusy(appId);
-    const { error } = await db.rpc("update_my_application", { _id: appId, _status: status });
+    const { error } = await db.rpc("update_my_application", { _application_id: appId, _status: status });
     setBusy(null);
     if (error) return toast({ title: tx("Erreur", "Error"), description: error.message, variant: "destructive" });
     toast({ title: status === "withdrawn" ? tx("Candidature retirée", "Application withdrawn") : tx("Entretien confirmé", "Interview confirmed") });

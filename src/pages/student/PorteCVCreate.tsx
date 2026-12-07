@@ -1,8 +1,10 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import { useNavigate } from "react-router-dom";
 import { motion, AnimatePresence, useReducedMotion } from "framer-motion";
 import { useAuth } from "@/contexts/AuthContext";
 import { supabase } from "@/integrations/supabase/client";
+import { persistMedia } from "@/lib/portecvContent";
+import { db } from "@/lib/db";
 import Header from "@/components/layout/Header";
 import { Button } from "@/components/ui/button";
 import { useToast } from "@/hooks/use-toast";
@@ -75,6 +77,23 @@ const PorteCVCreate = () => {
     }
   }, [profile]);
 
+  const mediaCache = useRef(new Map<unknown, string>());
+
+  // Reprendre le brouillon Premium enregistré en base, y compris depuis un autre appareil.
+  useEffect(() => {
+    if (!user) return;
+    let cancelled = false;
+    (async () => {
+      const { data: student } = await supabase.from("students").select("id").eq("user_id", user.id).maybeSingle();
+      if (!student) return;
+      const { data, error } = await db.from("portecv").select("content").eq("student_id", student.id).maybeSingle();
+      if (error || data?.content?.portecvType !== "premium" || cancelled) return;
+      const { portecvType: _type, ...saved } = data.content;
+      setFormData((prev) => ({ ...prev, ...saved }));
+    })();
+    return () => { cancelled = true; };
+  }, [user]);
+
   const updateField = (field: string, value: unknown) => setFormData(prev => ({ ...prev, [field]: value }));
 
   // ----- Validation détaillée -----
@@ -99,7 +118,7 @@ const PorteCVCreate = () => {
         break;
       case 5:
         if (formData.documents.length === 0) missing.push("Au moins un document (CV, diplôme, etc.)");
-        else if (formData.documents.some(doc => !doc.file)) missing.push("Certains documents n'ont pas de fichier joint");
+        else if (formData.documents.some(doc => !doc.file && !doc.fileUrl)) missing.push("Certains documents n'ont pas de fichier joint");
         break;
       case 6:
         if (!formData.footer.email?.trim()) missing.push("Email");
@@ -217,6 +236,15 @@ const PorteCVCreate = () => {
       .eq("id", portecvId);
   };
 
+  const savePremiumContent = async (portecvId: string) => {
+    const raw = { ...formData, portecvType: "premium" as const };
+    const content = await persistMedia(raw, user!.id, mediaCache.current);
+    const { error } = await db.from("portecv").update({ content, type: "premium" }).eq("id", portecvId);
+    if (error) throw error;
+    localStorage.setItem("portecv_form_data", JSON.stringify(content));
+    localStorage.setItem("portecv_documents", JSON.stringify(content.documents));
+  };
+
   const handleSave = async () => {
     setIsSaving(true);
     try {
@@ -266,8 +294,7 @@ const PorteCVCreate = () => {
       }
 
       await saveMetadata(portecvId, false);
-      localStorage.setItem("portecv_form_data", JSON.stringify({ ...formData, portecvType: "premium" }));
-      localStorage.setItem("portecv_documents", JSON.stringify(formData.documents));
+      await savePremiumContent(portecvId);
       toast({ title: tx("Brouillon enregistré", "Draft saved"), description: tx("Votre PorteCV a été sauvegardé", "Your PorteCV has been saved") });
     } catch (error: any) {
       console.error("Save error:", error);
@@ -332,8 +359,7 @@ const PorteCVCreate = () => {
       }
 
       await saveMetadata(portecvId, true);
-      localStorage.setItem("portecv_form_data", JSON.stringify({ ...formData, portecvType: "premium" }));
-      localStorage.setItem("portecv_documents", JSON.stringify(formData.documents));
+      await savePremiumContent(portecvId);
 
       fireConfetti();
       setTimeout(() => fireSideConfetti(), 300);

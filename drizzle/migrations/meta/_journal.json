@@ -22,6 +22,48 @@
       "when": 1796590311176,
       "tag": "0002_content_payments_credits_mfa",
       "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "7",
+      "when": 1796610705481,
+      "tag": "0003_application_tracking",
+      "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1796610722416,
+      "tag": "0004_company_verification_job_quality",
+      "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "7",
+      "when": 1796610747847,
+      "tag": "0005_matching_stats_job_alerts",
+      "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "7",
+      "when": 1796610772915,
+      "tag": "0006_oauth_signup_role",
+      "breakpoints": true
+    },
+    {
+      "idx": 7,
+      "version": "7",
+      "when": 1796610791467,
+      "tag": "0007_server_notifications",
+      "breakpoints": true
+    },
+    {
+      "idx": 8,
+      "version": "7",
+      "when": 1796610812201,
+      "tag": "0008_manual_mobile_money_payments",
+      "breakpoints": true
     }
   ]
 }

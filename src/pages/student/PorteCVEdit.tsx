@@ -26,7 +26,7 @@ import Step3SkillsManagement from "@/components/portecv/wizard/steps/Step3Skills
 import Step4ExperiencesPro from "@/components/portecv/wizard/steps/Step4ExperiencesPro";
 import Step5AcademicVault from "@/components/portecv/wizard/steps/Step5AcademicVault";
 import Step6ContactFooter from "@/components/portecv/wizard/steps/Step6ContactFooter";
-import { db, isMissingSchema } from "@/lib/db";
+import { db } from "@/lib/db";
 import { persistMedia, MediaUploadError } from "@/lib/portecvContent";
 
 type SkillDomainList = NonNullable<ComponentProps<typeof Step3SkillsManagement>["data"]["professionalDomains"]>;
@@ -308,7 +308,7 @@ const PorteCVEdit = () => {
       try {
         const content = await persistMedia({ ...formData, professionalDomains, portecvType }, user!.id, mediaCache.current);
         const { error: contentError } = await db.from("portecv").update({ content, type: portecvType }).eq("id", portecvId);
-        if (contentError && !isMissingSchema(contentError)) throw contentError;
+        if (contentError) throw contentError;
       } catch (e) {
         if (e instanceof MediaUploadError) toast({ title: "Média non enregistré", description: e.message, variant: "destructive" });
         else throw e;

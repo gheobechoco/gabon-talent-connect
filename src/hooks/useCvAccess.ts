@@ -7,7 +7,7 @@ import { useCallback, useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { useAuth } from "@/contexts/AuthContext";
 import { useToast } from "@/hooks/use-toast";
-import { db, isMissingSchema } from "@/lib/db";
+import { db } from "@/lib/db";
 
 export function useCvAccess() {
   const { user, primaryRole } = useAuth();
@@ -36,7 +36,7 @@ export function useCvAccess() {
     if (!isRecruiter) return navigate(`/portecv/${profileId}`);
 
     const { data, error } = await db.rpc("unlock_cv", { _profile_key: profileId });
-    if (error && !isMissingSchema(error)) {
+    if (error) {
       toast({ title: "Accès impossible", description: error.message, variant: "destructive" });
       return;
     }

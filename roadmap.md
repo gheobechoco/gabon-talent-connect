@@ -1,5 +1,6 @@
 # Roadmap
 - [ ] Finaliser la base de données : schéma utilisé par les parcours, sauvegardes et contrôles d’accès
+- [ ] Accorder à moueletgeoff@gmail.com la vérification des paiements et des entreprises
 - [x] Vérifier et harmoniser les photos des cartes et des PorteCV
 - [x] Configurer les paramètres d’équipe et de compte ; vérifier la sauvegarde des préférences et les protections d’accès
 - [x] Redonner les accès des trois comptes de démonstration
