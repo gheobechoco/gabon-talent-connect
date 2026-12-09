@@ -235,6 +235,7 @@ export type Database = {
           created_at: string | null
           description: string | null
           employee_count: string | null
+          headcount: number | null
           id: string
           logo_url: string | null
           name: string
@@ -256,6 +257,7 @@ export type Database = {
           created_at?: string | null
           description?: string | null
           employee_count?: string | null
+          headcount?: number | null
           id?: string
           logo_url?: string | null
           name: string
@@ -276,6 +278,7 @@ export type Database = {
           created_at?: string | null
           description?: string | null
           employee_count?: string | null
+          headcount?: number | null
           id?: string
           logo_url?: string | null
           name?: string
@@ -332,22 +335,142 @@ export type Database = {
       }
       cv_unlocks: {
         Row: {
+          charged: boolean
           created_at: string
           profile_key: string
           recruiter_id: string
         }
         ComputedFields: never
         Insert: {
+          charged?: boolean
           created_at?: string
           profile_key: string
           recruiter_id: string
         }
         Update: {
+          charged?: boolean
           created_at?: string
           profile_key?: string
           recruiter_id?: string
         }
         Relationships: []
+      }
+      internship_agreements: {
+        Row: {
+          allowance_fcfa: number | null
+          cnss_affiliation: boolean
+          company_id: string
+          company_signed_at: string | null
+          company_signer: string | null
+          company_tutor: string | null
+          created_at: string
+          created_by: string | null
+          end_date: string
+          id: string
+          job_id: string | null
+          kind: string
+          location: string | null
+          missions: string | null
+          school_id: string | null
+          school_referent: string | null
+          school_signed_at: string | null
+          school_signer: string | null
+          start_date: string
+          status: string
+          student_id: string
+          student_signed_at: string | null
+          student_signer: string | null
+          title: string
+          updated_at: string
+          weekly_hours: number | null
+        }
+        ComputedFields: never
+        Insert: {
+          allowance_fcfa?: number | null
+          cnss_affiliation?: boolean
+          company_id: string
+          company_signed_at?: string | null
+          company_signer?: string | null
+          company_tutor?: string | null
+          created_at?: string
+          created_by?: string | null
+          end_date: string
+          id?: string
+          job_id?: string | null
+          kind?: string
+          location?: string | null
+          missions?: string | null
+          school_id?: string | null
+          school_referent?: string | null
+          school_signed_at?: string | null
+          school_signer?: string | null
+          start_date: string
+          status?: string
+          student_id: string
+          student_signed_at?: string | null
+          student_signer?: string | null
+          title: string
+          updated_at?: string
+          weekly_hours?: number | null
+        }
+        Update: {
+          allowance_fcfa?: number | null
+          cnss_affiliation?: boolean
+          company_id?: string
+          company_signed_at?: string | null
+          company_signer?: string | null
+          company_tutor?: string | null
+          created_at?: string
+          created_by?: string | null
+          end_date?: string
+          id?: string
+          job_id?: string | null
+          kind?: string
+          location?: string | null
+          missions?: string | null
+          school_id?: string | null
+          school_referent?: string | null
+          school_signed_at?: string | null
+          school_signer?: string | null
+          start_date?: string
+          status?: string
+          student_id?: string
+          student_signed_at?: string | null
+          student_signer?: string | null
+          title?: string
+          updated_at?: string
+          weekly_hours?: number | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "internship_agreements_company_id_fkey"
+            columns: ["company_id"]
+            isOneToOne: false
+            referencedRelation: "companies"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "internship_agreements_job_id_fkey"
+            columns: ["job_id"]
+            isOneToOne: false
+            referencedRelation: "job_postings"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "internship_agreements_school_id_fkey"
+            columns: ["school_id"]
+            isOneToOne: false
+            referencedRelation: "schools"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "internship_agreements_student_id_fkey"
+            columns: ["student_id"]
+            isOneToOne: false
+            referencedRelation: "students"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       job_alerts: {
         Row: {
@@ -627,6 +750,7 @@ export type Database = {
           payment_method: string | null
           payment_phone: string | null
           payment_proof: string | null
+          payment_provider: string | null
           payment_reference: string | null
           proof_submitted_at: string | null
           review_note: string | null
@@ -646,6 +770,7 @@ export type Database = {
           payment_method?: string | null
           payment_phone?: string | null
           payment_proof?: string | null
+          payment_provider?: string | null
           payment_reference?: string | null
           proof_submitted_at?: string | null
           review_note?: string | null
@@ -664,6 +789,7 @@ export type Database = {
           payment_method?: string | null
           payment_phone?: string | null
           payment_proof?: string | null
+          payment_provider?: string | null
           payment_reference?: string | null
           proof_submitted_at?: string | null
           review_note?: string | null
@@ -1051,6 +1177,25 @@ export type Database = {
           },
         ]
       }
+      recruiter_favorites: {
+        Row: {
+          created_at: string
+          profile_key: string
+          recruiter_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          profile_key: string
+          recruiter_id: string
+        }
+        Update: {
+          created_at?: string
+          profile_key?: string
+          recruiter_id?: string
+        }
+        Relationships: []
+      }
       school_admins: {
         Row: {
           created_at: string | null
@@ -1182,6 +1327,7 @@ export type Database = {
           level: string | null
           matricule: string | null
           nationality: string | null
+          pnpe_number: string | null
           promotion: string | null
           school_id: string | null
           updated_at: string | null
@@ -1197,6 +1343,7 @@ export type Database = {
           level?: string | null
           matricule?: string | null
           nationality?: string | null
+          pnpe_number?: string | null
           promotion?: string | null
           school_id?: string | null
           updated_at?: string | null
@@ -1211,6 +1358,7 @@ export type Database = {
           level?: string | null
           matricule?: string | null
           nationality?: string | null
+          pnpe_number?: string | null
           promotion?: string | null
           school_id?: string | null
           updated_at?: string | null
@@ -1439,6 +1587,12 @@ export type Database = {
         Args: Record<PropertyKey, never>
         Returns: number
       }
+      agreement_details: { Args: { _agreement_id: string }; Returns: Json }
+      agreement_party: {
+        Args: { _company_id: string; _school_id: string; _student_id: string }
+        Returns: string
+      }
+      cancel_agreement: { Args: { _agreement_id: string }; Returns: undefined }
       cancel_my_order: { Args: { _order_id: string }; Returns: undefined }
       catalog_code_for: {
         Args: { _code: string; _item_name: string; _item_type: string }
@@ -1448,6 +1602,7 @@ export type Database = {
         Args: { _role: Database["public"]["Enums"]["app_role"] }
         Returns: Database["public"]["Enums"]["app_role"]
       }
+      company_registry: { Args: { _year?: number }; Returns: Json }
       create_order: {
         Args: {
           _codes: string[]
@@ -1462,6 +1617,16 @@ export type Database = {
         Returns: string
       }
       expire_stale_jobs: { Args: Record<PropertyKey, never>; Returns: number }
+      find_student_for_agreement: {
+        Args: { _email: string }
+        Returns: {
+          level: string
+          name: string
+          school_id: string
+          school_name: string
+          student_id: string
+        }[]
+      }
       get_student_school_id: { Args: { _user_id: string }; Returns: string }
       get_user_school_id: { Args: { _user_id: string }; Returns: string }
       has_role: {
@@ -1471,6 +1636,7 @@ export type Database = {
         }
         Returns: boolean
       }
+      is_certified_profile: { Args: { _profile_key: string }; Returns: boolean }
       is_job_recruiter: { Args: { _job_id: string }; Returns: boolean }
       is_platform_admin: { Args: Record<PropertyKey, never>; Returns: boolean }
       is_team_admin: {
@@ -1507,6 +1673,7 @@ export type Database = {
         }[]
       }
       mfa_satisfied: { Args: Record<PropertyKey, never>; Returns: boolean }
+      my_agreements: { Args: Record<PropertyKey, never>; Returns: Json[] }
       my_credits: {
         Args: Record<PropertyKey, never>
         Returns: {
@@ -1515,6 +1682,18 @@ export type Database = {
           job_total: number
           job_used: number
           unlimited_jobs: boolean
+        }[]
+      }
+      my_favorites_status: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          certified: boolean
+          created_at: string
+          display_name: string
+          field: string
+          level: string
+          profile_key: string
+          unlocked: boolean
         }[]
       }
       my_team_members: {
@@ -1541,6 +1720,7 @@ export type Database = {
           created_at: string | null
           description: string | null
           employee_count: string | null
+          headcount: number | null
           id: string
           logo_url: string | null
           name: string
@@ -1584,6 +1764,7 @@ export type Database = {
           name: string
         }[]
       }
+      public_verification: { Args: { _student_id: string }; Returns: Json }
       push_notification: {
         Args: {
           _content: string
@@ -1611,10 +1792,15 @@ export type Database = {
         Args: { _approve: boolean; _note?: string; _order_id: string }
         Returns: string
       }
+      school_insertion_report: {
+        Args: { _from?: string; _to?: string }
+        Returns: Json
+      }
       set_application_status: {
         Args: { _application_id: string; _message?: string; _status: string }
         Returns: string
       }
+      sign_agreement: { Args: { _agreement_id: string }; Returns: string }
       submit_payment_proof: {
         Args: { _order_id: string; _transaction_id: string }
         Returns: string

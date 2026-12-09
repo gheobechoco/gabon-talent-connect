@@ -64,6 +64,27 @@
       "when": 1796610812201,
       "tag": "0008_manual_mobile_money_payments",
       "breakpoints": true
+    },
+    {
+      "idx": 9,
+      "version": "7",
+      "when": 1796792420350,
+      "tag": "0009_apply_20261206090000_manual_payments",
+      "breakpoints": true
+    },
+    {
+      "idx": 10,
+      "version": "7",
+      "when": 1796792450906,
+      "tag": "0010_apply_20261207090000_market_fit",
+      "breakpoints": true
+    },
+    {
+      "idx": 11,
+      "version": "7",
+      "when": 1796792462992,
+      "tag": "0011_apply_20261208090000_favorites_pvit",
+      "breakpoints": true
     }
   ]
 }
